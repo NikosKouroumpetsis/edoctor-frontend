@@ -64,12 +64,35 @@ Client-visible values must use SvelteKit's public prefix, normally `PUBLIC_`. Pr
 Public runtime settings (all read through `$env/dynamic/public`, so a deployed value is picked up at runtime by the server and serialized to the browser without a rebuild; `import.meta.env` only exposes Vite's own values such as `MODE`, never `PUBLIC_*`):
 
 - `PUBLIC_TENANT_SLUG` — the tenant every sign-in request names (default `edoctor-seed-main`, the seeded server's).
-- `PUBLIC_API_BASE_URL` — the marketplace API base (`{origin}/api/v1`) used by both the SSR load and the browser, resolved by `getApiBaseUrl()` in `src/shared/config/api.ts`. A trailing slash is dropped; a missing or blank value falls back to `http://localhost:8080/api/v1` (the local seed-mock backend). Every deployed environment must set it, and the backend's `CORS_ALLOWED_ORIGINS` must include the web origin for the browser requests.
+- `PUBLIC_API_BASE_URL` — the marketplace API base (`{origin}/api/v1`) used by both the SSR load and the browser, resolved by `getApiBaseUrl()` in `src/shared/config/api.ts`. A trailing slash is dropped; a missing or blank value falls back to `http://localhost:8080/api/v1` (the local seed-mock backend). Every deployed environment must set it, and the backend's `CORS_ALLOWED_ORIGINS` must include the web origin for the browser requests. Its origin joins each page's `connect-src` / `img-src` (see «Content-Security-Policy» below).
 - `PUBLIC_APP_ENV` — `development | test | preview | production`, resolved once at startup by `src/shared/config/env.ts`. A missing or unknown value falls back to the Vite mode, then `development`. It scopes the preferences key `edoctor.<appEnv>.preferences.v1`, which `src/hooks.server.ts` also writes into the theme pre-paint script of `src/app.html`.
 - `PUBLIC_APP_VARIANT` — `development | preview | production`. A missing or unknown value is derived from `appEnv`.
 - `PUBLIC_SUPPORT_EMAIL` — the support mailbox shown on the public account deletion page (`/account-deletion`, `/en/account-deletion`, the "Delete account URL" of the store listings), on the help centre's «Δεν βρήκατε απάντηση;» (`/help`) and in the footer. Read through `$env/dynamic/public` by `getSupportEmail()` in `src/shared/config/support.ts` (a leaf import, not exported from the `src/shared/config` barrel), so a new value needs no rebuild. A missing or malformed value falls back to `support@edoctor.gr`.
 - `PUBLIC_SITE_ORIGIN` — the site's public origin (`https://…`, no path), the base of every absolute address a page prints: the doctor's canonical address, `og:url`, the `hreflang` alternates and the shared link. Read through `$env/dynamic/public` by `getSiteOrigin()` / `siteUrl()` in `src/shared/config/site.ts` (a leaf import). Never the request's `Host` (a header anyone sets) and never a relative `resolve()` result. A missing or malformed value (anything but a bare http(s) origin) falls back to `https://edoctor.gr`; every deployed environment sets its own (a local one may set `http://localhost:5173` for shared links that open locally).
 - While prerendering, `$env/dynamic/public` returns the build machine's values and they are frozen into the prerendered HTML (for example the preferences key that `src/hooks.server.ts` writes into the pre-paint script), while the browser then loads the runtime values from `/_app/env.js`, so a different runtime `PUBLIC_APP_ENV` would bring back the wrong-theme flash on load. Every page reads these settings through `src/shared/config/env.ts`, so keep pages server-rendered (none is prerendered today), or move the settings to `$env/static/public` before prerendering one.
+
+## Content-Security-Policy (U-243.2)
+
+Every server-rendered page answers with a `Content-Security-Policy` header. Its guards live in `tests/architecture/csp-rules.test.ts`.
+
+- **Where it is defined.**
+  - `svelte.config.js` `kit.csp` holds the fixed directives (`mode: 'auto'`).
+  - SvelteKit gives each answer a nonce for the scripts it writes itself.
+  - The two pre-paint scripts of `src/app.html` (theme, doctor mode) carry `nonce="%sveltekit.nonce%"`. A new inline script there needs the same attribute.
+- **`script-src`: `'self'`, the nonce, and `'unsafe-hashes'` with ONE hash.**
+  - The hash is that of `this.__e=event`. Svelte's SSR writes that attribute on an `<img>` with `onload` / `onerror`, so that an event fired before hydration is replayed.
+  - The policy never takes `'unsafe-inline'`, `'unsafe-eval'`, a wildcard or a scheme. A feature that needs one is redesigned instead.
+- **`style-src`: `'self' 'unsafe-inline'`.** Svelte writes inline `style=""`. A nonce in `style-src` would switch `'unsafe-inline'` off, so SvelteKit adds none there.
+- **Fixed origins:**
+  - `connect-src` allows the map host (`src/shared/config/map.ts`, OpenFreeMap). MapLibre fetches its style, tiles, glyphs and sprites from there.
+  - `worker-src 'self'` covers the map worker, a file of the build.
+  - `frame-src` allows the two article-video templates (`articleVideoEmbedUrl`).
+  - `img-src` is `'self' data: blob: https:`: photos come from the backend's storage provider, which the web does not know.
+  - `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`.
+- **Run-time origin.**
+  - The API's origin comes from `PUBLIC_API_BASE_URL`, which is read at run time.
+  - `src/hooks.server.ts` adds it to `connect-src` and `img-src` of each page's header, through `withPolicyOrigins` in `src/shared/lib/csp`. Only a bare http(s) origin is ever added.
+- **A new external source** (a script, an API, a frame, a font) is added to `kit.csp` in the same change, and measured live with the browser console's CSP errors at zero.
 
 ## Suggested scripts
 

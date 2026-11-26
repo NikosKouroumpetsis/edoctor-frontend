@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isRedirect } from '@sveltejs/kit';
+import { env } from '$env/dynamic/public';
 import { handle } from './hooks.server';
 
 /** Runs the hook for an address; the `Location` of its redirect, or `null` when it lets the request through. */
@@ -64,5 +65,52 @@ describe('hooks.server · the page’s before-paint keys (D-W51-19)', () => {
 		const event = { url: new URL(address), request: new Request(address) };
 		await handle({ event, resolve } as unknown as Parameters<typeof handle>[0]);
 		expect(html).toMatch(/^edoctor\.[a-z]+\.preferences\.v1 edoctor\.[a-z]+\.doctor-mode\.v1$/u);
+	});
+});
+
+describe('hooks.server · the API’s origin joins the page’s policy (🔴 U-243.2)', () => {
+	const POLICY =
+		"default-src 'self'; script-src 'self' 'nonce-abc'; img-src 'self' https:; connect-src 'self' https://tiles.example";
+
+	async function policyOf(answer: Response): Promise<string | null> {
+		const resolve = vi.fn(async () => answer);
+		const address = 'https://edoctor.invalid/doctors';
+		const event = { url: new URL(address), request: new Request(address) };
+		const response = await handle({ event, resolve } as unknown as Parameters<typeof handle>[0]);
+		return response.headers.get('content-security-policy');
+	}
+
+	afterEach(() => {
+		delete env.PUBLIC_API_BASE_URL;
+	});
+
+	it('the configured API’s origin, and only its origin, in `connect-src` and `img-src`', async () => {
+		env.PUBLIC_API_BASE_URL = 'https://api.edoctor.invalid/api/v1';
+		const policy = await policyOf(
+			new Response('page', { headers: { 'content-security-policy': POLICY } })
+		);
+		expect(policy).toBe(
+			"default-src 'self'; script-src 'self' 'nonce-abc'; img-src 'self' https: https://api.edoctor.invalid; connect-src 'self' https://tiles.example https://api.edoctor.invalid"
+		);
+	});
+
+	it('without a configured API, the local one (`http://localhost:8080`)', async () => {
+		const policy = await policyOf(
+			new Response('page', { headers: { 'content-security-policy': POLICY } })
+		);
+		expect(policy).toContain("connect-src 'self' https://tiles.example http://localhost:8080");
+	});
+
+	it('(negative) an answer without a policy (a file, an endpoint) gets none', async () => {
+		env.PUBLIC_API_BASE_URL = 'https://api.edoctor.invalid/api/v1';
+		expect(await policyOf(new Response('{}'))).toBeNull();
+	});
+
+	it('(negative) a value that is not an http(s) address adds nothing to the policy', async () => {
+		env.PUBLIC_API_BASE_URL = "javascript:alert(1); script-src 'unsafe-inline'";
+		const policy = await policyOf(
+			new Response('page', { headers: { 'content-security-policy': POLICY } })
+		);
+		expect(policy).toBe(POLICY);
 	});
 });

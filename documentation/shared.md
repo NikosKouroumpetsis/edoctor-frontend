@@ -153,6 +153,9 @@ Wave 4.0 (the patient's appointments, screens 50–55) adds:
   (`valueText`: «4,5 στα 5») and its name (`aria-label`, required) the caller's; each star a 48 box with the 32
   glyph; no hover colour, no tap flash, no double-tap zoom (U-100). Its rules `toggleStar` and `starInputKey` are
   exported, and stay its own: the rating's `lib/` holds no copy (a press is the component's).
+- `lib/csp` (🔴 U-243.2), used by `src/hooks.server.ts`, which gives the policy its run-time origins (`development-workflow.md` «Content-Security-Policy»):
+  - `policyOrigin(address)`: the bare origin of an http(s) address, or `null` for anything else;
+  - `withPolicyOrigins(policy, directives, origins)`: adds those origins, once each, to the named directives that a policy header already lists. It never creates a directive, and it drops anything that is not a bare http(s) origin, so a `;`, a space, a path or a keyword cannot change the policy.
 - `lib/save-file` (`saveFile`, moved from the messages with its one reader): a file handed to the browser by a `blob:`
   address revoked at once, named by the caller by a date, never a person (the inbox's copy, the appointment's `.ics`).
 - `lib/office` (`officeFloorValue`, `officeDialNumber`, moved from `modules/doctor/lib/detail/labels`, P-W4 Σ-26): an

@@ -7,7 +7,9 @@ const KEY = 'edoctor.test.doctor-mode.v1';
 /** `app.html`'s before-paint script of the doctor standing (the one that reads the doctor-mode key). */
 function doctorModeScript(): string {
 	const html = readFileSync(join(process.cwd(), 'src/app.html'), 'utf8');
-	const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gu)].map((match) => match[1]);
+	const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gu)].map(
+		(match) => match[1]
+	);
 	const script = scripts.find((body) => body.includes('%edoctor.doctor-mode.key%'));
 	if (!script) throw new Error('no doctor-mode script in app.html');
 	return script.replace('%edoctor.doctor-mode.key%', KEY);
