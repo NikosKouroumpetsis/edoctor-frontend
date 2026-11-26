@@ -1059,11 +1059,14 @@ appointment,relatives,phone,keys}` (the generated contract's views and bodies, `
   31 with no `?appointment=` is a 404) ⇒ `screens/doctors/[slug]/booking/[...step]`, which composes the doctor
   module's `ui/availability-picker` and profile reads (a module never imports another).
 - Doctor's sign-up (`src/modules/doctor-onboarding`, wave 3, screens 33–42, the application's module name):
-  `api/{progress,address-search,professions,town,terms,keys}` (the generated contract's views and bodies; the Places
-  proxy's token in a hook's closure, D-W3-02), `lib/{steps,validation,values,payload,content,office,professions}`,
-  `config/`, `types.ts` (the draft's fields; the enums are the contract's, named in `api/progress`), `ui/draft-host` (the
-  `OnboardingDraftHost` of the root layout), `ui/steps` (ONE slice: a page per screen, the controller
-  `hooks/use-step.svelte.ts`, the address search's hook). ONE route `routes/doctor/onboarding/[...step]` with a closed list
+  `api/{progress,professions,terms,keys}` (the generated contract's views and bodies), `lib/{steps,validation,values,
+payload,content,office,professions}`, `config/`, `types.ts` (the draft's fields; the enums are the contract's, named in
+  `api/progress`), `ui/draft-host` (the `OnboardingDraftHost` of the root layout), `ui/steps` (ONE slice: a page per
+  screen, the controller `hooks/use-step.svelte.ts`). 🔴 D-W53-03 (wave 5.3, card w53-w1): the address flow — the Places
+  proxy's client and its hook (the token in its closure, D-W3-02), a town's centre, the fields' rules, the row, the
+  joined fields, the search and the map with the pin — is the shared one (`$shared/lib/address-search`,
+  `$shared/ui/{molecules/address-row,molecules/address-fields,organisms/address-search,organisms/pin-map}`): ONE code for
+  the sign-up and a new office of the doctor's dashboard. ONE route `routes/doctor/onboarding/[...step]` with a closed list
   of 21 screens (D-W3-28) ⇒ `screens/doctor/onboarding/[...step]` (the language, the addresses, the help, the home, the
   sign-in's reading of a refused code).
 - The patient's pages (wave 4.0, screens 50–55, D-W4-20 / D-W4-51): three routes, each a closed list read at the
@@ -1105,7 +1108,8 @@ appointment,relatives,phone,keys}` (the generated contract's views and bodies, `
   🔴 A guest whose address names a member's section is asked to sign in over the shell, once and only when the page
   arrived as a guest's (`session.requireSignIn()`, the rating page's way): under the sign-in the guest's own shell,
   signed in the section the address names. `config/groups`: the page's three groups and the kinds each lists, a fixed
-  table (🔴 D-W45-22: the PATIENT's side alone, also on a doctor's account); `lib/preferences`
+  table (🔴 D-W45-22: the PATIENT's side alone, also on a doctor's account; the doctor's own side is screen 93's, the same
+  slice with `side="doctor"`, D-W53-104.2); `lib/preferences`
   `buildNotificationGroups(facts, options)`: the rows — title, what is on («Ενεργό: …», «Πάντα: …» when every channel
   of the kind is the server's to keep on, «Ανενεργό»; `SET_BY_DOCTOR` is never counted as on), the window's line and
   cells — a kind the server does not send has no row, one outside the table joins the last group, one the page cannot
@@ -1238,7 +1242,8 @@ no-store`, `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex, nofollow` (gu
   «Μηνύματα» the current tab and pushes a conversation, `/new` and the archive over the tabs below 744.
 - The doctor's notifications (wave 5.1, screen 75, card w51-w11; D-W51-89 … 91): `routes/doctor/(dashboard)/notifications`
   (its `+page.ts` reads `?filter=` with screen 63's `readNotificationsAddress`) ⇒ `screens/doctor/notifications` (the
-  doctor's addresses: «←» `/doctor/menu`, no gear, a line's 68 `/doctor/appointments/<id>` opened one step on through
+  doctor's addresses: «←» `/doctor/menu`, the gear his «Ειδοποιήσεις και SMS» `/doctor/practice-settings/notifications`
+  (D-W53-104.1; none in 5.1), a line's 68 `/doctor/appointments/<id>` opened one step on through
   `useHistorySteps('doctorNotification')`) ⇒ the notifications module's ONE slice `ui/inbox` with `side="doctor"` (the
   patient's `/notifications` passes `side="patient"`). `DOCTOR_DASHBOARD_PAGES` holds `/doctor/notifications` (no bar of
   the patient's); `lib/paths` `isDoctorMenuTab` keeps «Μενού» current and the capsule there; the ☰ row and the bell of
@@ -1341,6 +1346,201 @@ no-store`, `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex, nofollow` (gu
   `buildArticleRichText` (every node its own block, a node outside the list not drawn, an image only by its upload's
   address from `contentImages`), an older article as before — and `RichText` `userContent` (`nofollow ugc` links in a
   new tab, a video only on a press); «ενημερώθηκε» after an approved change (`revisedAt`, D-W52-94α).
+- The doctor's «Ρυθμίσεις ιατρείου» and «Ιατρεία» (wave 5.3, screen 86, card w53-w1; U-231, D-W53-02, D-W53-21 /
+  22): a row of «Μενού» and of the ☰, the FIRST of the settings' group (`lib/menu` `practice-settings`, the house with a
+  cross), and the link of the footnotes of 77 / 78 (`lib/profile` `splitDoctorOfficeSettings`, the shared
+  `InlineLinkText`). ONE route `/doctor/practice-settings/[...path]` under the doctor's frame («Μενού» the current tab),
+  a closed list read by `lib/paths` `readDoctorPracticeSettingsAddress` — the list `/doctor/practice-settings`, «Ιατρεία»
+  `/offices` and the three steps of «Νέο ιατρείο» `/offices/new`, `/offices/new/confirm`, `/offices/new/pin`
+  (`doctorNewOfficeStepPath`), the steps pushed over the tabs below 744 (`isDoctorNewOfficePage`), in
+  `DOCTOR_DASHBOARD_PAGES`. Slice `ui/practice-settings` (the `SplitView` `menu` `centred` WITHOUT a fold, U-215.3; its
+  sections the register `lib/practice-settings`, «Ιατρεία» alone since 86; from 950 the first section beside the list
+  on the list's own address), `ui/offices` (the list: «+ Νέο ιατρείο», out at ten with its sentence, the cards — a
+  photo or the house, «Κύριο», `lib/offices` `buildDoctorOfficeCard` and the week's line `buildDoctorOfficeHoursLine`,
+  `sw.js` `hrSummary` —, the one just added marked; since screen 87 each card a link to its office) and `ui/new-office` (ONE
+  flow for the three steps, its address in its memory alone: the shared `AddressSearch`, `AddressFields` and `PinMap`
+  in the shared `StepScreen` `menu`; the same address refused from the list by the server's rule,
+  `isDoctorOfficeAddressTaken`; «Προσθήκη ιατρείου» ONE `POST /doctor/profile/offices`, then the two reads of the
+  offices and the readiness again, the toast, the list — since screen 87 the new office itself). Facts `api/offices`: the cards' own mapper `mapDoctorOfficeCards`
+  (`officeCards()` key) beside screen 67's `mapDoctorOffices`, `createDoctorOffice` and `readDoctorNewOfficeFailure`
+  (the limit, the same address, 422, 403, 429, 401); `config` `DOCTOR_OFFICE_LIMIT` (10, the server's own).
+- The doctor's «Το ιατρείο» (wave 5.3, screen 87, card w53-w2; U-232, U-233, D-W53-39 / 40): the card of «Ιατρεία» is a
+  link (with «›») to `/doctor/practice-settings/offices/<id>` (`lib/paths` `doctorOfficePath`, a server id), and under it
+  each page of its own (U-102; `doctorOfficePagePath`): `…/photos` (and `…/photos/<imageId>/crop`), the three steps of
+  `…/address` (`…/address/search`, `…/address/pin`), `…/reach`, `…/amenities`, `…/payments` — words of
+  `readDoctorPracticeSettingsAddress` (`{ section: 'offices', step: null, officeId, page }`), in
+  `DOCTOR_DASHBOARD_PAGES`; the office and its photos keep the capsule, the rest are pushed over the tabs below 744
+  (`isDoctorOfficeEditPage`). After «Προσθήκη ιατρείου» the new office opens. Slices: `ui/office` (the office: the
+  title, the town with «Κύριο ιατρείο», the status box of 77 from `bookable` and the hours, six rows from `lib/offices`
+  `buildDoctorOfficeRows` — «Ώρες» a link to screen 89 since it (D-W53-69) — and the deletion: the only office says why, appointments
+  not over «Δεν διαγράφεται ακόμη» with «Τα ραντεβού του ιατρείου» (67 narrowed to it), else «Διαγραφή ιατρείου;»;
+  a 403 of the read leaves for the list), `ui/office-edit` («Πώς θα σας βρουν», «Παροχές», «Πληρωμές» with the shared
+  `PlaceDetails`, `AmenityPicker`, `PaymentPicker` in the `StepScreen` `menu`, «Άκυρο · Αποθήκευση», ONE `PATCH` of
+  the page's group), `ui/new-office` with `edit` (the SAME three steps change an office's address, from its
+  confirmation; «Αλλαγή διεύθυνσης;» first when appointments are booked there, U-232.3) and screen 78's `ui/photos` /
+  `ui/crop` with a `source` (`api/offices` `doctorOfficePhotoSource`: the office's images, up to 12; the doctor's own
+  photos are `api/images` `doctorProfilePhotoSource`, the default) and `kind="office"` (its words). Facts `api/offices`:
+  `doctorOfficeQuery` / `mapDoctorOfficeDetail` (`office(id)` key, the images under it), `changeDoctorOffice` /
+  `readDoctorOfficeChangeFailure`, `deleteDoctorOffice` / `readDoctorOfficeDeleteFailure`. Every write reads again the
+  office, both lists, the readiness and the profile's preview; the screen (`screens/doctor/practice-settings`) composes
+  what no module may — the sign-in's rule for a phone (`auth/lib/identifier` `phoneNumberOf` / `phoneNumberShown`, the
+  sign-up's own) and the public page's reads (`doctor` `doctorQueryKeys.all`) made old in the same tab.
+- The doctor's «Ασφαλιστικοί φορείς και ΕΟΠΥΥ» (wave 5.3, screen 88, card w53-w3; U-234, D-W53-57 … 59): the SECOND
+  section of «Ρυθμίσεις ιατρείου» (`lib/practice-settings`, the shield with its tick), `/doctor/practice-settings/insurers`
+  (`lib/paths` `doctorInsurersPath`; `{ section: 'insurers' }` of `readDoctorPracticeSettingsAddress`, nothing under it
+  — a 404), in `DOCTOR_DASHBOARD_PAGES`, pushed over the tabs below 744 (`isDoctorInsurersPage`). Slice `ui/insurers`
+  (82's way: the shared `StepScreen` `menu`, `SearchField` and `CheckRows` — «Οι φορείς σας» as the page opened over
+  «ΕΟΠΥΥ και ταμεία» and «Ιδιωτικές ασφαλιστικές», with words ONE list; with two offices or more each chosen insurer
+  `followed` by «Σε όλα τα ιατρεία» / «Μόνο: …» with «Αλλαγή», a button in `CheckRows` `after`; the count; «Γράψτε μας»
+  to the Help Centre with `InlineLinkText`; «Άκυρο · Αποθήκευση»: below 950 back to the settings, from 950 the page stays
+  and goes to its top). 🔴 D-W53-59: «Σε ποια ιατρεία;» is the prototype's `foSheet` — `components/where-dialog.svelte`,
+  the shared `ActionDialog` (from below under 744, in the middle from it, the 87's deletion way): the offices as rows, at
+  least one, ONE wide dark «Εντάξει»; no address. Facts `api/insurers` (the catalogue in the page's language, the
+  choice as ids and offices, ONE `PUT { insurers: [{ id, officeIds? }] }` — every office without `officeIds` —, the
+  refusals, under the `insurers()` key); rules `lib/insurers` (pure: the lists, the search over the name and the long
+  name, the choice, D-W53-55 mirrored before a save) and `config` `DOCTOR_INSURER_*`, the server's own
+  (`tests/architecture/insurer-rules.test.ts`). The offices come from `api/offices` (`doctorOfficeCardsQuery`).
+- The doctor's «Ώρες διαθεσιμότητας» (wave 5.3, screen 89, card w53-w4; U-235, D-W53-67 … 70): the FIRST section of
+  «Ρυθμίσεις ιατρείου» (`lib/practice-settings`, the clock; from 950 the one beside the list on its own address),
+  `/doctor/practice-settings/hours` (the main office's) and `…/hours/<officeId>`, and under an office each page of its own
+  (U-102; `lib/paths` `doctorHoursPagePath`): `…/day/<monday…sunday>`, «Μία ημέρα» `…/date` and `…/date/<YYYY-MM-DD>`,
+  «Διακοπές» `…/vacation` and `…/vacation/<id>`, `…/step`, `…/period` — words of `readDoctorPracticeSettingsAddress`
+  (`{ section: 'hours', officeId, page }`), in `DOCTOR_DASHBOARD_PAGES`; the hours keep the capsule, their pages are
+  pushed over the tabs below 744 (`isDoctorHoursEditPage`). Slice `ui/hours` (ONE hook `use-hours.svelte.ts`: the offices,
+  the schedules, the vacations, the open office's phone; the hub — the box «Ιατρείο» with its window, the switch, the
+  week, «Αλλαγές σε ημερομηνίες» as the server resolved them (D-W53-70.6), the step and the period —, and five pages in
+  the shared `StepScreen` `menu` with «Άκυρο · Αποθήκευση»; the hours from the kit's `Select` every 5 minutes, the hour
+  in the middle with no chevron (D-W53-73); «Ίδιες ώρες σε άλλες ημέρες» opens `CheckRows` in the page, beside
+  «Προσθήκη διαστήματος» from 744; the step's pills the `Chip` `ring`). 🔴 U-235.2 · D-W53-62: before a week, a day or a vacation
+  is saved, «τι μένει απέξω» is read with the same body and its appointments open `components/outside-dialog.svelte`
+  (the shared `ActionDialog`; each row a link to 68, «Αποθήκευση» / «Πίσω»). An office without a schedule gets one on its
+  first write (empty, off, from today, no end: D-W53-70.2; its first hours turn it on, D-W53-64) — 🔴 D-W53-87: only with
+  the last «Αποθήκευση», never before «τι μένει απέξω» (it has no schedule to compare: its week and days show no window,
+  a vacation reads it at the offices with one). Facts
+  `api/availability` (the schedules with `openEnded`, never the far date; the vacations; the three reads; the writes and
+  `readDoctorAvailabilityFailure`), under the `availability()` key; rules `lib/hours` (pure: the hours' list, the ranges'
+  errors, the rows, the words) and `config` `DOCTOR_HOURS_*`, `DOCTOR_VACATION_MAX_DAYS`, `DOCTOR_SLOT_STEPS`, the
+  server's own. Every write reads again the hours, the offices (86, 87), the readiness, the free hours of 70 / 72 and the
+  public page (the screen's `onOfficeWrite`). Entries: the row «Ώρες» of 87 (`links.hours`) and «Ορίστε τις ώρες σας» of
+  66 (`hoursHref`).
+- The doctor's «Ρυθμίσεις κρατήσεων» (wave 5.3, screen 91, card w53-w6; U-237, D-W53-90 … 92): the THIRD section of
+  «Ρυθμίσεις ιατρείου» (`lib/practice-settings`, the sliders), `/doctor/practice-settings/booking` and the page of each
+  rule `…/booking/mode|cancellation|notice|horizon` (U-102; `lib/paths` `doctorBookingRulePath`, `DOCTOR_BOOKING_RULES`) —
+  words of `readDoctorPracticeSettingsAddress` (`{ section: 'booking', rule }`), in `DOCTOR_DASHBOARD_PAGES`; the hub
+  keeps the capsule, a rule's page is pushed over the tabs below 744 (`isDoctorBookingRulePage`). Slice `ui/booking` (ONE
+  hook `use-booking.svelte.ts`; the hub — `SwitchCard` «Δέχεστε ραντεβού online», on only when the doctor turned it on
+  and nothing is missing, «Για να δέχεστε ραντεβού λείπει:» with a way on for the mobile and the hours, the four rules as
+  rows with the offices that differ, «Κινητό» as the session's server mask (U-169) — and a rule's page in the shared
+  `StepScreen` `menu`: `RadioRows` `strong` in words, a value outside the list its own row (D-W53-88.2), «Σε κάποιο
+  ιατρείο διαφορετικά» a `Select` `label` per office with a schedule — 2+, or one that keeps a value of its own; never the
+  horizon —, the note of the mode and of the cancellation (D-W53-88.4)). Facts `api/booking` (the doctor's rules of
+  `GET /doctor/profile/base` under `profileBooking()`, the rules of each schedule of `GET /availability/availabilities`
+  under `officeBookingRules()` (the hours' root), the readiness's mobile — `facts.loginPhone.verified`, never the blocker
+  alone — and `NO_ENABLED_AVAILABILITY` under `bookingReadiness()` (the readiness's root); the writes: `PATCH` of the base
+  with ONLY the field that changed, `PATCH` of a schedule with only its changed rule, `null` «Όπως παραπάνω»;
+  `readDoctorBookingFailure`); rules `lib/booking` (pure: the words, the choices, the offices' line, what is missing, the
+  save's writes) and `config` `DOCTOR_*_RANGE` / `DOCTOR_CANCELLATION_HOURS` / `DOCTOR_NOTICE_HOURS` /
+  `DOCTOR_HORIZON_DAYS`. Nothing is written before «Αποθήκευση» (D-W53-87); then the hub with «Αποθηκεύτηκε.», and the
+  rules, the hours, the readiness, the free hours of 70 / 72 and the public page are read again. Ways on: «Ώρες
+  διαθεσιμότητας» opens 89 with `?from=booking` (`readDoctorBookingReturn`: the hours' «‹» below 950 and every page of
+  their hub keep it), and «Κινητό» / «Επαλήθευση κινητού» the account's ONE mobile flow — «Προσωπικά στοιχεία» of 57 with
+  `?back=doctor-booking` (`profile/lib/paths` `readProfileReturn`): its «Κινητό» opens open, its «‹» and the verified
+  mobile lead back to 91 — composed by the screen (`accountPhone`, a module never imports another).
+- The doctor's «Σύνδεση ημερολογίου» (wave 5.3, screen 92, card w53-w7; U-238, U-241, D-W53-100): the FOURTH section of
+  «Ρυθμίσεις ιατρείου» (`lib/practice-settings`, the chain `link`, Lucide's — the Ionicons kit has none),
+  `/doctor/practice-settings/calendar-sync` and the two pages of each connection `…/calendar-sync/google|microsoft/read|write`
+  (U-102; `lib/paths` `doctorCalendarSyncChoicePath`, `DOCTOR_CALENDAR_SYNC_PROVIDERS` / `_PAGES`) — words of
+  `readDoctorPracticeSettingsAddress` (`{ section: 'calendar-sync', choice }`, a provider alone a 404), in
+  `DOCTOR_DASHBOARD_PAGES`; the hub keeps the capsule, a page of the choice is pushed over the tabs below 744
+  (`isDoctorCalendarSyncChoicePage`). Slice `ui/calendar-sync` (two hooks, one per view: `use-calendar-sync.svelte.ts` the
+  hub — a card per provider, «Σύνδεση» or the connected card with the account as the server masks it (U-169), the
+  `contrast` `Switch` (`enable` / `disable`), the state's line, ONE note by the server's codes (D-W53-100.5),
+  «Ποια ημερολόγια ελέγχουμε» / «Πού γράφουμε τα ραντεβού» rows, «Συγχρονισμός τώρα» (queued: the state read again a few
+  seconds later) and «Αποσύνδεση» (`ActionDialog`), «Τι ακριβώς» (`ActionDialog`, D-33) —, `use-calendar-choice.svelte.ts`
+  a page in the shared `StepScreen` `menu`: `CheckRows` with the calendar written to ticked and locked, `RadioRows`
+  `strong` with only those we may write to). Facts `api/calendar-sync` (`GET /calendar-sync/connection` under
+  `calendarSyncState()`, the calendars of a provider under `calendarSyncCalendars(provider)` — both under
+  `calendarSync()`; the module answers its own refusals with `200` and the code in `message`, read through the shared
+  `httpSessionEnvelope` against closed lists; the selection's `PATCH` with ONLY refs of 32 hex), rules `lib/calendar-sync`
+  (pure: the card's state and line, the names, the note, the message of a return, the saves of the two pages) and
+  `config` `DOCTOR_CALENDAR_*`. «Σύνδεση» (D-W53-100.3): the server's `init` with `redirectUrl` = the hub's absolute
+  address on the web's origin, then the WHOLE page leaves (`window.location.assign`, only an `https` address of the
+  provider's own consent host — `DOCTOR_CALENDAR_CONSENT_HOSTS`); the provider's `302` comes back to the hub with
+  `?code=&provider=`, which the route reads against closed lists (`readDoctorCalendarSyncReturn`, the hub alone) and the
+  page keeps as its message while it takes the words out of the address (`goto` with `replaceState: true`); nothing is
+  turned on by the page (the server does it after the consent, D-W53-98.2 / 98.2α). Every write reads again the state,
+  the calendars, 90's busy times (`calendarBusyAll()`), the readiness and the free hours of 70 / 72. The doctor's
+  notification «Ο συγχρονισμός σταμάτησε» (`CALENDAR_CONNECTION`) opens the hub (`notifications` `NotificationTarget`
+  `calendar-sync`, without the connection's id, D-W53-100.8).
+- The doctor's «Ειδοποιήσεις και SMS» (wave 5.3, screen 93, card w53-w8; U-239, D-W53-104): the SIXTH section of
+  «Ρυθμίσεις ιατρείου» (`lib/practice-settings`, the phone `phone-portrait-outline`), `/doctor/practice-settings/notifications`
+  and «Ιστορικό SMS» `…/notifications/history` (U-102; `lib/paths` `doctorNotificationSettingsPath`, `doctorSmsHistoryPath`)
+  — words of `readDoctorPracticeSettingsAddress` (`{ section: 'notifications', page }`), in `DOCTOR_DASHBOARD_PAGES`; the
+  page keeps the capsule, the history is pushed over the tabs below 744 (`isDoctorSmsHistoryPage`). Two parts:
+  «Οι ειδοποιήσεις σας» are the doctor's OWN side of the account's centre as screen 59's rows and window — the
+  `notifications` module's settings with `side="doctor"` (`buildDoctorNotificationRows`: the `DOCTOR` section alone, its
+  six kinds in `config/groups` `doctorNotificationCategories`, «SMS σε εσάς» and its notes, «Εντάξει», «Αποθηκεύτηκε.» at
+  each kept press; the same read, the same one-cell writes and the same cache key as 59), handed in by the SCREEN as a
+  snippet (`notifications` of the practice settings' page: a module never imports another, the bell of 76's way); «SMS
+  προς τους ασθενείς σας» is the slice `ui/notifications` (`use-sms.svelte.ts`: the four switches as `SwitchCard`
+  `look="row"`, the reminder as `CheckRows` of ONLY the server's `reminderOffsetOptionsHours`, each press ONE field of
+  `PUT /notification/settings/me` at once, held in place while out — the 59's D-W45-24 — then the answer, a refusal back
+  with the page's words; `use-sms-history.svelte.ts`: the ledger page after page and the packages). Facts `api/sms`
+  (72's two reads kept as they were; `smsSwitches()`, `smsAccount()`, `smsLedger()` beside them; field by field against
+  closed lists: the kinds of a line, its status, a mask of `***` and digits, never a reason, U-169), rules `lib/sms`
+  (pure: the balance «R από T μονάδες, έως Δ», the reminder's rows, the history's months of Athens with a package only
+  inside what was read) and `config` `DOCTOR_SMS_LEDGER_LIMIT`. «γράψτε μας» leads to the Help Centre's contact
+  (`doctorHelpContactHash`). The gear of the doctor's notifications (screen 75) opens this page (D-W53-104.1).
+- The doctor's «Λογαριασμός γιατρού» (wave 5.3, screen 94, card w53-w9; U-240, D-W53-108): the SEVENTH and last section
+  of «Ρυθμίσεις ιατρείου» (`lib/practice-settings`, the case `medkit-outline`), `/doctor/practice-settings/account` and its
+  three pages `…/account/licences|email|insurance` (U-102; `lib/paths` `doctorAccountPath`, `doctorAccountPagePath`) — words
+  of `readDoctorPracticeSettingsAddress` (`{ section: 'account', page }`), in `DOCTOR_DASHBOARD_PAGES`; the hub keeps the
+  capsule, the pages are pushed over the tabs below 744 (`isDoctorAccountPage`). Slice `ui/account`: the hub (the licence's
+  box from `/me/dashboard` and `/me/licences`, «Οι άδειές σας», «Υπηρεσίες eDoctor» with «Θέλω να ενεργοποιηθεί» ⇒
+  `POST onboarding/activation-intent` with `wantsPayments: true` (the other two as read; D-W53-108.11 — the team's line
+  then comes from the server's `activationIntent.wantsPayments`, never `payments-interest`), «Στοιχεία»), «Οι άδειές σας», «Email επικοινωνίας» (`use-contact-email.svelte.ts`:
+  the address's step and the code's — the code's at once while `contactEmail.pending`; `{ notificationEmail }`, `{}` again,
+  the code ALONE `{ code }` (D-W53-107.12), «Άκυρο» `DELETE …/pending`; only the server's masks, U-169) and «Ασφάλιση αστικής
+  ευθύνης» (`use-insurance.svelte.ts`: the registration's cards; an end not before today nor past ten years; the contract
+  only a PDF of at most 10 MB whose bytes begin `%PDF-`, read with `readAsDataUri`; «Αποθήκευση» first
+  `POST onboarding/liability` when the insurance changed, then `PUT` / `DELETE` of the contract). Facts `api/account`
+  (`account()` root of the cache: `accountView()`, `accountLicences()`; field by field against closed lists — the four
+  states of a licence, `REJECTED` no row, `DOCTOR | TEAM`, an address only as a mask), rules `lib/account` (pure) and
+  `config` (`DOCTOR_LIABILITY_*`, `DOCTOR_CONTACT_EMAIL_*`). «Όροι για γιατρούς» opens the legal page of the doctors' terms
+  (the announced edition with `?edition=upcoming`); the slice `ui/terms-accept` — composed at the END of that legal page by
+  its SCREEN (`LegalDocument` `after`) — shows «Αποδέχομαι» only to a doctor of the dashboard whose version in force is not
+  accepted, on its own text (Ε-Β19-4), ⇒ `POST /doctor/profile/terms/accept` and back to the hub. The licence's notice of
+  «Σήμερα» has the button «Λογαριασμός γιατρού», and the doctor's notifications (screen 75) open the hub for a licence
+  (`NotificationTarget` `doctor-account`) and the insurance for its two reminders (`doctor-insurance`, the inbox facts'
+  `topic`), never with an id (D-W53-108.8). The registration (41) takes the same bounds of the end (`min` today, the two
+  422s in the field's words, D-W53-108.9).
+- The doctor's «Ημερολόγιο» (wave 5.3, screen 90, card w53-w5; U-236, D-W53-81 … 85): the doctor's SECOND tab (U-186.2:
+  Σήμερα · Ημερολόγιο · Μηνύματα [· Μενού]; `DoctorFrameLink` `calendar`, `isDoctorCalendarTab`), ONE route
+  `routes/doctor/(dashboard)/calendar/[...path]` mirrored by `screens/doctor/calendar/[...path]` — a closed list
+  (`lib/paths` `readDoctorCalendarAddress`, in `DOCTOR_DASHBOARD_PAGES`): `/doctor/calendar` with its state in the search
+  (`?view=week|day`, `?date=YYYY-MM-DD`, `?office=<id>`: `readDoctorCalendarState`, written in place by the screen,
+  `goto` with `replaceState`), and INSIDE the tab what it opens — 68 at `/<id>` (`DoctorAppointment` `solo`: «‹» at every
+  width), its steps 69 / 70 / 71 at `/<id>/<step>` and 72 at `/new` (`DoctorNew` `from="calendar"` with the day:
+  `date`), each alone in the middle; the steps and 72 are pushed over the tabs below 744 (`isDoctorCalendarPushedPage`).
+  The external link `/doctor/appointments/<id>` still opens 68 inside «Σήμερα» (D-W51-35). Slice `ui/calendar` (ONE hook
+  `use-calendar.svelte.ts`: the server's clock, the range of the view, its reads; the page with the month — cells with
+  hours and surnames and the day beside it from 950, dots and the day under it below —, the week — seven columns from
+  950 (`components/time-grid.svelte`, columns `h-calendar-week` / `h-calendar-day` of the grid's `--calendar-hours`, an
+  appointment as high as its length, 24 at least — D-W53-85.1 / 85.2), a list below —, the day — one column —, and
+  «Ιατρεία» in the shared `ActionDialog`, only with two offices with hours or more (D-W53-85.5); the width from 950 read
+  with `MediaQuery`, the practice settings' way). A day names the office chosen, else each with hours or with an
+  appointment the view reads (`lib/calendar` `pickDoctorCalendarOffices`, the application's rule, D-W53-85.6: the facts of
+  an appointment carry its `officeId`), «Χωρίς ώρες» for one without hours; its «Αλλαγή» opens that office's hours, not
+  one day (D-W53-85.7); the week's grid leaves `pt-2` under the days' heads for its first hour (D-W53-85.8). Facts `api/calendar` (the days
+  of a range in ONE read `GET /availability/calendar-days`, the busy times `GET /calendar-sync/busy-windows`, field by
+  field) and `api/appointments` `doctorCalendarAppointmentsQuery` (the window drawn whole, `as=doctor`), all under the
+  `calendar()` key — itself under `appointments()`, so every write of an appointment reads it again, and the hours'
+  writes (89) invalidate it; rules `lib/calendar` (pure: the grid, the instants on Athens' clock, the titles — the week
+  as `Intl`'s range —, the cells, the lines, the rows, the columns' shares). «Ώρες» and «Αλλαγή» open 89 with
+  `?from=calendar` and the calendar's state (`readDoctorCalendarReturn`): the hours' «‹» below 950, and a day's «Μία
+  ημέρα» opened by «Αλλαγή» after «Αποθήκευση» / «Άκυρο», go back to the calendar on that day. Every page the hub opens
+  then (a weekday, «Μία ημέρα», «Διακοπές», the step, the period) keeps it with `&back=hours` (`hub`, D-W53-85.9): its
+  «Αποθήκευση» / «Άκυρο» / «‹» lead to the hub, the calendar kept, so the hub's «‹» still leads to the calendar.
 - The doctor's «Υπηρεσίες και τιμές» (wave 5.2, screen 83, card w52-w7; U-212, U-214, U-217.3, D-W52-81 … 83):
   `/doctor/profile/services` (`lib/paths` `doctorProfileServicesPath`) and three pages of their own under it (U-102:
   never a window) — ONE service `…/services/<id>` (`doctorProfileServicePath`), «Νέα υπηρεσία» `…/services/new`

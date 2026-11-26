@@ -1,4 +1,5 @@
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
+import type { DoctorPhotoSource } from '$modules/doctor-dashboard/api/images';
 
 /**
  * «Προσαρμογή» of one photo (screen 78, D-W52-40): the page's language, the photo the address names, where «‹» leads
@@ -9,6 +10,9 @@ export type DoctorPhotoCropProps = {
 	imageId: string;
 	photosHref: string;
 	onClose: () => void;
+	/** 🔴 D-W53-39: one office's photo (screen 87); the doctor's own when none is given. */
+	source?: DoctorPhotoSource;
+	onWrite?: () => void;
 };
 
 /**

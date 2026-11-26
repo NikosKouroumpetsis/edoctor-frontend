@@ -276,4 +276,25 @@ describe('Chip', () => {
 		const link = screen.getByRole('link', { name: 'Άρθρα' });
 		expect(hovers(link.querySelector('[data-slot="chip-pill"]') as HTMLElement)).toEqual([]);
 	});
+
+	it('🔴 D-W53-73 (`89-hours/shots/m-step.png`, `sw.css` `.w-hr .b-pill`): `variant="ring"` — the chosen pill ringed 2 in the words’ colour (border and inset ring, no reflow), NO fill, its words bold; idle the thin `line-2` border', () => {
+		const chosen = render(Chip, { props: { label: '30 λεπτά', variant: 'ring', selected: true } });
+		const pill = () => pillOf(screen.getByRole('button', { name: '30 λεπτά' }));
+		expect(pill()).toHaveClass(
+			'border-foreground',
+			'bg-card',
+			'ring-1',
+			'ring-foreground',
+			'ring-inset'
+		);
+		expect(pill().className).not.toMatch(/\bbg-(?:background|foreground|primary)\b/u);
+		const words = pill().querySelector('span') as HTMLElement;
+		expect(words).toHaveClass('font-semibold', 'text-foreground');
+		expect(words).not.toHaveClass('font-medium');
+		chosen.unmount();
+		render(Chip, { props: { label: '30 λεπτά', variant: 'ring' } });
+		expect(pill()).toHaveClass('border-line-2', 'bg-card');
+		expect(pill()).not.toHaveClass('ring-1');
+		expect(pill().querySelector('span')).toHaveClass('font-medium');
+	});
 });

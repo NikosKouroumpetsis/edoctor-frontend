@@ -10,7 +10,8 @@ import {
 	buildDoctorProfileRows,
 	buildDoctorProfileStatus,
 	doctorProfileSections,
-	emphasizeDoctorOfficeSettings
+	emphasizeDoctorOfficeSettings,
+	splitDoctorOfficeSettings
 } from './index';
 
 type View = NonNullable<Parameters<typeof sampleMyProfileView>[0]>;
@@ -291,6 +292,27 @@ describe('«Ρυθμίσεις ιατρείου» in the footnotes (D-W52-27, D-
 		expect(emphasizeDoctorOfficeSettings('Ρυθμίσεις ιατρείου', 'el')).toEqual([
 			{ text: 'Ρυθμίσεις ιατρείου', strong: true }
 		]);
+	});
+
+	it('🔴 D-W53-21: the footnote cut for its link — the words before, the name of the page, the full stop; none without the name', () => {
+		expect(
+			splitDoctorOfficeSettings(
+				'Ιατρεία, ώρες και ασφαλιστικοί φορείς: στις Ρυθμίσεις ιατρείου.',
+				'el'
+			)
+		).toEqual({
+			text: 'Ιατρεία, ώρες και ασφαλιστικοί φορείς: στις',
+			link: 'Ρυθμίσεις ιατρείου',
+			tail: '.'
+		});
+		expect(
+			splitDoctorOfficeSettings('The photos of an office go to it, in Practice settings.', 'en')
+		).toEqual({
+			text: 'The photos of an office go to it, in',
+			link: 'Practice settings',
+			tail: '.'
+		});
+		expect(splitDoctorOfficeSettings('Καμία αναφορά.', 'el')).toBeNull();
 	});
 });
 

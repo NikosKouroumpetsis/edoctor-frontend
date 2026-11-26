@@ -1,22 +1,32 @@
 import { PLATFORM_TIME_ZONE } from '$shared/config/time-zone';
 import { zonedDay } from '$shared/lib/format';
+import { isValidOfficePhone, keepGettingThere } from '$shared/lib/office-form';
 import {
-	DOCTOR_ONBOARDING_ADDRESS_QUERY_MAX_LENGTH,
-	DOCTOR_ONBOARDING_ADDRESS_QUERY_MIN_LENGTH,
-	DOCTOR_ONBOARDING_CITY_MAX_LENGTH,
 	DOCTOR_ONBOARDING_EMAIL_CODE_LENGTH,
 	DOCTOR_ONBOARDING_EMAIL_MAX_LENGTH,
-	DOCTOR_ONBOARDING_GETTING_THERE_MAX_LENGTH,
 	DOCTOR_ONBOARDING_LIABILITY_COMPANY_MAX_LENGTH,
+	DOCTOR_ONBOARDING_LIABILITY_EXPIRY_MAX_YEARS,
 	DOCTOR_ONBOARDING_LICENSE_NUMBER_MAX_LENGTH,
 	DOCTOR_ONBOARDING_MIN_AGE_YEARS,
 	DOCTOR_ONBOARDING_NAME_MAX_LENGTH,
-	DOCTOR_ONBOARDING_POSTAL_CODE_MAX_LENGTH,
 	DOCTOR_ONBOARDING_PRICE_DIGITS,
 	DOCTOR_ONBOARDING_PRICE_MAX,
-	DOCTOR_ONBOARDING_SPECIALTY_SEARCH_MAX_LENGTH,
-	DOCTOR_ONBOARDING_STREET_LINE_MAX_LENGTH
+	DOCTOR_ONBOARDING_SPECIALTY_SEARCH_MAX_LENGTH
 } from '$modules/doctor-onboarding/config';
+
+/*
+ * 🔴 D-W53-03 (card w53-w1): the address's rules are the shared ones now — ONE code for the sign-up and a new office
+ * of the doctor's dashboard (`$shared/lib/address-search`); the sign-up reads them here by the same names.
+ */
+export {
+	formatPostalCode,
+	isSearchableAddressQuery,
+	isValidCity,
+	isValidPostalCode,
+	isValidStreetLine,
+	keepPostalCodeInput,
+	readAddressQuery
+} from '$shared/lib/address-search';
 
 /**
  * 🔴 U-65.6: the sign-up's rules on the page, the application's `lib/validation` one to one (`how-we-work.md` §4: one
@@ -97,56 +107,19 @@ export function isValidLicenseDate(value: string, now: number): boolean {
 	return day !== null && value <= zonedDay(now, PLATFORM_TIME_ZONE);
 }
 
-/** «Οδός και αριθμός» in one line (D-W3-04, the server splits it): 1…200. */
-export function isValidStreetLine(value: string): boolean {
-	return isBoundedText(value, DOCTOR_ONBOARDING_STREET_LINE_MAX_LENGTH);
-}
-
-/** «Πόλη ή περιοχή»: 1…200. */
-export function isValidCity(value: string): boolean {
-	return isBoundedText(value, DOCTOR_ONBOARDING_CITY_MAX_LENGTH);
-}
-
-/** A Greek postal code: five digits, a space after the third allowed («185 32» or «18532», §5.2). */
-export function isValidPostalCode(value: string): boolean {
-	return /^\d{3} ?\d{2}$/u.test(value.trim());
-}
-
-/** What the postal code field keeps of a keystroke: digits and spaces only, six characters at most. */
-export function keepPostalCodeInput(value: string): string {
-	return value.replace(/[^\d ]/gu, '').slice(0, DOCTOR_ONBOARDING_POSTAL_CODE_MAX_LENGTH);
-}
-
-/** A Greek postal code as people write it, «185 32»; anything that is not five digits stays as it is. */
-export function formatPostalCode(value: string): string {
-	const digits = value.replace(/\s/gu, '');
-	return /^\d{5}$/u.test(digits) ? `${digits.slice(0, 3)} ${digits.slice(3)}` : value;
-}
-
-/** What the address search sends: the typed words, cut at 120 (the server refuses more). */
-export function readAddressQuery(value: string): string {
-	return value.slice(0, DOCTOR_ONBOARDING_ADDRESS_QUERY_MAX_LENGTH);
-}
-
-/** Whether the typed words are enough to ask: two letters after the blanks are trimmed. */
-export function isSearchableAddressQuery(value: string): boolean {
-	return value.trim().length >= DOCTOR_ONBOARDING_ADDRESS_QUERY_MIN_LENGTH;
-}
-
 /** What the specialty list's search keeps: the typed words, cut at 60. */
 export function readSpecialtyQuery(value: string): string {
 	return value.slice(0, DOCTOR_ONBOARDING_SPECIALTY_SEARCH_MAX_LENGTH);
 }
 
-/** An office or contact phone (the prototype's rule, the application's): 10 to 16 digits and spaces, an optional `+`. */
-export function isValidPhone(value: string): boolean {
-	return /^\+?[0-9 ]{10,16}$/u.test(value.trim());
-}
+/**
+ * An office or contact phone (the prototype's rule, the application's): 10 to 16 digits and spaces, an optional `+`.
+ * 🔴 D-W53-39: the shared rule of an office's facts, read here by its old name.
+ */
+export const isValidPhone = isValidOfficePhone;
 
-/** The directions to the office as they are kept and sent: cut at 1000 (U-68.2), whatever a paste brought. */
-export function readGettingThere(value: string): string {
-	return value.slice(0, DOCTOR_ONBOARDING_GETTING_THERE_MAX_LENGTH);
-}
+/** The directions to the office as they are kept and sent: cut at 1000 (U-68.2) — the shared rule (D-W53-39). */
+export const readGettingThere = keepGettingThere;
 
 /** The visit's price: digits only, 1 to 9999 (record §6.4, the server's maximum). */
 export function isValidPrice(value: string): boolean {
@@ -167,7 +140,28 @@ export function isValidLiabilityCompany(value: string): boolean {
 	);
 }
 
-/** An optional policy expiry: empty, or a real calendar day — the past and the future alike (a policy may lapse). */
+/**
+ * An optional policy expiry's shape: empty, or a real calendar day. 🔴 D-W53-108.9: which days the server takes is
+ * `policyExpiryProblem`'s.
+ */
 export function isValidPolicyExpiry(value: string): boolean {
 	return value === '' || dayParts(value) !== null;
+}
+
+/** Today on the platform's calendar (Athens), `YYYY-MM-DD` — the least end of a policy, the field's `min`. */
+export function policyExpiryToday(now: number): string {
+	return zonedDay(now, PLATFORM_TIME_ZONE);
+}
+
+/**
+ * 🔴 D-W53-108.9 (`DoctorLiabilityPolicy.expiryProblemOf`, D-W53-106.3 / 107.8 Π4): what the server refuses of a policy's end
+ * — a day before today (Athens) is `past`, a day after today ten years on `too-far`; empty, a half day, today and any day
+ * up to then none (the shape is `isValidPolicyExpiry`'s).
+ */
+export function policyExpiryProblem(value: string, now: number): 'past' | 'too-far' | null {
+	if (dayParts(value) === null) return null;
+	const today = policyExpiryToday(now);
+	if (value < today) return 'past';
+	const latest = `${String(Number(today.slice(0, 4)) + DOCTOR_ONBOARDING_LIABILITY_EXPIRY_MAX_YEARS).padStart(4, '0')}${today.slice(4)}`;
+	return value > latest ? 'too-far' : null;
 }

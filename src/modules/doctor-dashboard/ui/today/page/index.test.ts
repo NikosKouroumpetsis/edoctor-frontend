@@ -247,7 +247,9 @@ describe('screen 66 «Σήμερα», by state (full · empty · quiet · notrea
 		expect(screen.queryByTestId('doctor-today-empty')).toBeNull();
 	});
 
-	it('🔴 D-W51-22 (4) · D-W51-02: notready — «Δεν δέχεστε ακόμη ραντεβού» and its sentence, WITHOUT «Ορίστε τις ώρες σας» on the web', async () => {
+	// Inverted by D-W53-69 (U-235.1: «ο φρουρός του web «notready … WITHOUT «Ορίστε τις ώρες σας»» αντιστρέφεται»): the
+	// button now opens screen 89; the words and both pills are as they were.
+	it('🔴 D-W51-22 (4) · D-W53-69: notready — «Δεν δέχεστε ακόμη ραντεβού», its sentence and «Ορίστε τις ώρες σας» to the hours (screen 89)', async () => {
 		serve({ requests: [], day: [], upcoming: [], blockers: ['NO_ENABLED_AVAILABILITY'] });
 		open();
 		const notready = await screen.findByTestId('doctor-today-notready');
@@ -256,9 +258,9 @@ describe('screen 66 «Σήμερα», by state (full · empty · quiet · notrea
 		expect(notready).toHaveTextContent(
 			'Για να σας κλείνουν ραντεβού οι ασθενείς, ορίστε τις ώρες που δέχεστε στο ιατρείο σας.'
 		);
+		const action = within(notready).getByRole('link', { name: 'Ορίστε τις ώρες σας' });
+		expect(action).toHaveAttribute('href', '/doctor/practice-settings/hours');
 		expect(within(notready).queryByRole('button')).toBeNull();
-		expect(within(notready).queryByRole('link')).toBeNull();
-		expect(document.body.textContent).not.toContain('Ορίστε τις ώρες σας');
 		// Both pills say it (`sw.js:274`).
 		await fireEvent.click(screen.getByRole('tab', { name: 'Επερχόμενα' }));
 		expect(screen.getByTestId('doctor-today-notready')).toBeInTheDocument();
@@ -320,14 +322,19 @@ describe('screen 66 «Σήμερα», by state (full · empty · quiet · notrea
 		expect(screen.queryByTestId('doctor-licence-notice')).toBeNull();
 	});
 
-	it('U-185.2: «Η άδειά σας έληξε στις …» after the end; D-W51-18 (negative): no «Λογαριασμός γιατρού» in 5.1', async () => {
+	// Rewrites «D-W51-18 (negative): no «Λογαριασμός γιατρού» in 5.1» by D-W53-108.8 (card w53-w9 §2, screen 94, `sw.js:1633`):
+	// the notice's ONE way on is «Λογαριασμός γιατρού», a link to screen 94; the rest of the guard is as it was.
+	it('U-185.2: «Η άδειά σας έληξε στις …» after the end; 🔴 D-W53-108.8: its one way on, «Λογαριασμός γιατρού» (screen 94)', async () => {
 		serve(FULL);
 		open({ notice: { kind: 'EXPIRED', endsAt: '2026-10-31T10:00:00.000Z' } });
 		await ready();
 		const notice = screen.getByTestId('doctor-licence-notice');
 		expect(notice).toHaveTextContent('Η άδειά σας έληξε στις 31 Οκτωβρίου 2026');
-		expect(notice).not.toHaveTextContent('Λογαριασμός γιατρού');
-		expect(notice.querySelector('a, button')).toBeNull();
+		const ways = notice.querySelectorAll('a, button');
+		expect(ways).toHaveLength(1);
+		expect(ways[0]).toHaveTextContent('Λογαριασμός γιατρού');
+		expect(ways[0]).toHaveAttribute('href', '/doctor/practice-settings/account');
+		expect(ways[0]).toHaveAttribute('data-testid', 'doctor-licence-notice-account');
 	});
 
 	// Rewrites the «?» of round 1 (the clients' contract, corrected 15/11): the prototype's `.t-hint` (`sw.js:268`).

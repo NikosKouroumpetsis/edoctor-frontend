@@ -1,8 +1,9 @@
+import { formatAddressLine } from '$shared/lib/address-search';
 import type { DoctorOnboardingProgress } from '$modules/doctor-onboarding/api/progress';
+import { officePaymentOptionsOf } from '$shared/lib/office-form';
 import {
 	DOCTOR_ONBOARDING_DEFAULT_DURATION,
-	DOCTOR_ONBOARDING_DURATIONS,
-	DOCTOR_ONBOARDING_PAYMENT_OPTIONS
+	DOCTOR_ONBOARDING_DURATIONS
 } from '$modules/doctor-onboarding/config';
 import type {
 	DoctorOnboardingAddressSource,
@@ -133,8 +134,8 @@ export function readDoctorAddressValues(
 export function formatDoctorAddress(
 	values: Pick<DoctorAddressValues, 'streetLine' | 'postalCode' | 'city'>
 ) {
-	const town = [values.postalCode.trim(), values.city.trim()].filter(Boolean).join(' ');
-	return [values.streetLine.trim(), town].filter(Boolean).join(', ');
+	// 🔴 D-W53-03: the one line of the shared address flow (a new office of the dashboard writes it the same way).
+	return formatAddressLine(values);
 }
 
 export type DoctorOfficeDetailsValues = { phone: string; floor: number; gettingThere: string };
@@ -216,7 +217,7 @@ export function readDoctorPaymentOptions(
 		'paymentOptions',
 		progress?.office?.paymentOptions ?? []
 	);
-	return DOCTOR_ONBOARDING_PAYMENT_OPTIONS.filter((option) => chosen.includes(option));
+	return officePaymentOptionsOf(chosen);
 }
 
 export type DoctorServicePricingValues = { price: string; customDurationInMinutes: number };

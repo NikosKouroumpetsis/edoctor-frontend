@@ -109,6 +109,26 @@ export function doctorTodayScopeQuery(officeId: string | null = null) {
 }
 
 /**
+ * 🔴 Screen 90 «Ημερολόγιο» (D-W53-77 / 83): the appointments of the window the calendar shows (the day of the month, the
+ * week, the day) — every state, to the end like «Σήμερα»'s, for every office or the one chosen — under the calendar's
+ * root (a write of an appointment reads it again); read again when the page comes back to the front, never on a clock.
+ */
+export function doctorCalendarAppointmentsQuery(
+	window: { from: string; to: string },
+	officeId: string | null = null
+) {
+	return queryOptions({
+		queryKey: doctorDashboardQueryKeys.calendarAppointments(window.from, window.to, officeId),
+		queryFn: ({ signal }) =>
+			scan({ from: window.from, to: window.to, ...officeOf(officeId) }, signal),
+		refetchOnWindowFocus: 'always',
+		staleTime: 0,
+		retry: (failures, error) => !isFinalDoctorRefusal(error) && failures < 1,
+		meta: personalQueryMeta
+	});
+}
+
+/**
  * 🔴 D-W51-29: screen 67's «Ιστορικό» — newest first (`scope=history&sortDir=desc`), a page as the end of the list nears
  * the screen, each next one by its `nextCursor`. The server's history holds the open visits of the days before too;
  * `lib/` keeps only the closed ones (they are «Τι έγινε» of screen 66). Read again when the page comes back to the
@@ -190,11 +210,15 @@ function nextWeekOf(page: DoctorRescheduleSlotsFacts): string | undefined {
  * 🔴 Screen 72 (D-W51-56 / 70; U-189.1): the doctor's REAL free hours for a NEW appointment at one office and for the
  * chosen service, a week a page from the server's «today», «Επόμενες ημέρες» as screen 70's. Read each time the choice
  * changes and whenever the screen asks (an hour taken meanwhile: `staleTime` 0); personal, gone at a sign-out. The caller
- * enables it in the browser, with an office and a service.
+ * enables it in the browser, with an office and a service. 🔴 D-W53-84: from the calendar, the week starts on its day.
  */
-export function doctorNewSlotsQuery(officeId: string, serviceIds: readonly string[]) {
+export function doctorNewSlotsQuery(
+	officeId: string,
+	serviceIds: readonly string[],
+	startDay: string | null = null
+) {
 	return infiniteQueryOptions({
-		queryKey: doctorDashboardQueryKeys.newSlots(officeId, serviceIds),
+		queryKey: doctorDashboardQueryKeys.newSlots(officeId, serviceIds, startDay),
 		queryFn: ({ pageParam, signal }) =>
 			listDoctorNewSlots(
 				{
@@ -205,7 +229,7 @@ export function doctorNewSlotsQuery(officeId: string, serviceIds: readonly strin
 				},
 				signal
 			),
-		initialPageParam: undefined as string | undefined,
+		initialPageParam: (startDay ?? undefined) as string | undefined,
 		getNextPageParam: nextWeekOf,
 		staleTime: 0,
 		retry: (failures, error) => !isFinalDoctorRefusal(error) && failures < 1,

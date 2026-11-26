@@ -3,7 +3,7 @@
 	import { Chip } from '$shared/ui/primitives/chip';
 
 	const sizes = ['sm', 'md', 'tab'] as const;
-	const variants = ['filled', 'tinted', 'outline', 'contrast'] as const;
+	const variants = ['filled', 'tinted', 'outline', 'contrast', 'ring'] as const;
 	const filters = ['Καρδιολόγος', 'Παιδίατρος', 'Δερματολόγος', 'Ορθοπαιδικός'] as const;
 
 	// The application's meta (`atoms/chip`).
@@ -91,6 +91,18 @@
 				hover={false}
 			/>
 			<Chip label="Ιστορικό" href="#history" variant="contrast" size="tab" hover={false} />
+		</div>
+	{/snippet}
+</Story>
+
+<!-- Wave 5.3 · screen 89 (`89-hours/shots/m-step.png`, `sw.css` `.w-hr .b-pill`): one choice of pills — the chosen one
+     ringed 2 in the words' colour, no fill, its words bold. -->
+<Story name="Ring Choice">
+	{#snippet template()}
+		<div role="radiogroup" aria-label="Βήμα" class="flex flex-row flex-wrap gap-2">
+			<Chip label="15 λεπτά" variant="ring" hover={false} />
+			<Chip label="30 λεπτά" variant="ring" hover={false} selected />
+			<Chip label="60 λεπτά" variant="ring" hover={false} />
 		</div>
 	{/snippet}
 </Story>

@@ -20,12 +20,15 @@
 		class: className,
 		size = 'default',
 		chevronSize = 'md',
+		indicator = true,
 		children,
 		...restProps
 	}: WithElementRef<HTMLButtonAttributes, HTMLButtonElement> & {
 		size?: SelectTriggerSize;
 		/** The chevron's icon size: `md` in a field, `sm` in the compact dial-code trigger. */
 		chevronSize?: 'sm' | 'md';
+		/** `false`: no chevron — a value alone in its box (the hours' «Από» / «Έως», `sw.css` `.w-hrrange select`). */
+		indicator?: boolean;
 	} = $props();
 
 	const ctx = getSelectContext();
@@ -71,8 +74,10 @@
 	{...restProps}
 >
 	{@render children?.()}
-	<Ionicon
-		name="chevron-down"
-		class={cn(chevronSize === 'sm' ? 'icon-sm' : 'icon-md', 'text-muted-foreground')}
-	/>
+	{#if indicator}
+		<Ionicon
+			name="chevron-down"
+			class={cn(chevronSize === 'sm' ? 'icon-sm' : 'icon-md', 'text-muted-foreground')}
+		/>
+	{/if}
 </button>

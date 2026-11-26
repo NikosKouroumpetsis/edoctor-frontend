@@ -22,7 +22,8 @@
 		from = 'list',
 		patient = null,
 		session = null,
-		locale = 'el'
+		locale = 'el',
+		date = null
 	}: {
 		toasts: ToastState;
 		client: QueryClient;
@@ -32,6 +33,7 @@
 		patient?: DoctorNewAppointmentPatientKey | null;
 		session?: Session | null;
 		locale?: 'el' | 'en';
+		date?: string | null;
 	} = $props();
 
 	untrack(() => {
@@ -43,5 +45,5 @@
 
 <!-- Tests only: screen 72 «Νέο ραντεβού» under the site frame's toast, the screen's memory and the page tree's query client. -->
 <QueryClientProvider {client}>
-	<DoctorNew {locale} {from} {patient} {links} />
+	<DoctorNew {locale} {from} {patient} {links} {date} />
 </QueryClientProvider>

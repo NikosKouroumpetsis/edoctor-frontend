@@ -7,16 +7,14 @@
 	import { getToastsOptional } from '$shared/ui/molecules/toast';
 	import { Button } from '$shared/ui/primitives/button';
 	import { ActionDialog } from '$shared/ui/templates/action-dialog';
-	import {
-		deleteDoctorProfileImage,
-		readDoctorPhotoFailure
-	} from '$modules/doctor-dashboard/api/images';
+	import { readDoctorPhotoFailure } from '$modules/doctor-dashboard/api/images';
 
 	let {
 		open = $bindable(false),
 		locale,
 		imageId,
 		promotesNext,
+		remove,
 		onDeleted
 	}: {
 		open?: boolean;
@@ -25,6 +23,8 @@
 		imageId: string | null;
 		/** It is the main one and others follow it: the next becomes the main one, and the window says so. */
 		promotesNext: boolean;
+		/** 🔴 D-W53-39: the source's own deletion (the doctor's photo or an office's). */
+		remove: (imageId: string) => Promise<void>;
 		/** The server no longer keeps it (deleted now, or already gone): the list drops it. */
 		onDeleted: (imageId: string) => void;
 	} = $props();
@@ -39,7 +39,7 @@
 
 	const removal = createMutation<void, unknown, string>(() => ({
 		networkMode: 'always' as const,
-		mutationFn: (id: string) => deleteDoctorProfileImage(id),
+		mutationFn: (id: string) => remove(id),
 		onSettled: () => {
 			deleting = false;
 		},

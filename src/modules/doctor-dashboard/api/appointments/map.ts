@@ -194,6 +194,7 @@ export function mapDoctorAppointment(
 		patientNote: textUpTo(MAX_NOTE)(appointment.patientNote),
 		service: mapService(appointment),
 		office: mapOfficeLines(appointment.officeSnapshot),
+		officeId: text(appointment.officeId),
 		canceledBy: actorOf(appointment.canceledBy),
 		rejectedBy: actorOf(appointment.rejectedBy),
 		actions: mapActions(appointment.actions)

@@ -2,24 +2,19 @@
 	import MapPinIcon from '~icons/lucide/map-pin';
 	import { untrack } from 'svelte';
 	import { m } from '$paraglide/messages.js';
+	import { ADDRESS_MAP, isCompleteAddress } from '$shared/lib/address-search';
 	import type { MapViewCenter, MapViewMove } from '$shared/ui/organisms/map-view';
-	import { DOCTOR_ONBOARDING_MAP } from '$modules/doctor-onboarding/config';
+	import { PinMap } from '$shared/ui/organisms/pin-map';
 	import { isDoctorOnboardingBeyondProgress } from '$modules/doctor-onboarding/lib/steps';
 	import {
 		DOCTOR_ADDRESS_FIELDS,
 		toDoctorOfficeAddressInput
 	} from '$modules/doctor-onboarding/lib/payload';
 	import {
-		isValidCity,
-		isValidPostalCode,
-		isValidStreetLine
-	} from '$modules/doctor-onboarding/lib/validation';
-	import {
 		formatDoctorAddress,
 		readDoctorAddressValues
 	} from '$modules/doctor-onboarding/lib/values';
 	import Frame from '../components/frame.svelte';
-	import MapBox from '../components/map-box.svelte';
 	import { useDoctorOnboardingStep } from '../hooks/use-step.svelte';
 	import type { DoctorOnboardingContext } from '../types';
 
@@ -30,17 +25,13 @@
 	const options = $derived({ locale: props.locale });
 	const values = $derived(readDoctorAddressValues(draft.edits, controller.progress));
 	const complete = $derived(
-		isValidStreetLine(values.streetLine) &&
-			isValidPostalCode(values.postalCode) &&
-			isValidCity(values.city) &&
-			values.latitude !== null &&
-			values.longitude !== null
+		isCompleteAddress(values) && values.latitude !== null && values.longitude !== null
 	);
 	// The map opens where the address is (read once, when the step is ready), Athens without a point.
 	const start = $derived(
 		values.latitude !== null && values.longitude !== null
 			? { latitude: values.latitude, longitude: values.longitude }
-			: DOCTOR_ONBOARDING_MAP.athens
+			: ADDRESS_MAP.athens
 	);
 	let moved = $state(untrack(() => values.pinMoved));
 
@@ -93,7 +84,8 @@
 <!-- 37 · «Είναι η πινέζα στο σωστό σημείο;» (record §6.7.4, Airbnb's 9.30.11): the map at a doorway's zoom, the doctor's own
      address in the capsule (the one confirmed, never Google's text beside a map: record §6.6), the pin fixed in the middle
      while the map moves under it, «Σύρετε τον χάρτη…» until the first move, «+» / «−» at the bottom left. The arrows of
-     the keyboard move the map too. 🔴 D-W3-33: the server alone judges whether the point stays Google's. -->
+     the keyboard move the map too. 🔴 D-W3-33: the server alone judges whether the point stays Google's. 🔴 D-W53-03:
+     the map is the shared one (`PinMap`), the one a new office's pin stands on. -->
 <Frame
 	{controller}
 	context={props}
@@ -103,9 +95,9 @@
 	commit={complete ? commit : undefined}
 	testId="doctor-onboarding-pin"
 >
-	<MapBox
+	<PinMap
 		center={start}
-		zoom={DOCTOR_ONBOARDING_MAP.pinZoom}
+		zoom={ADDRESS_MAP.pinZoom}
 		marker
 		live
 		label={m.doctor_onboarding_pin_map_label({}, options)}

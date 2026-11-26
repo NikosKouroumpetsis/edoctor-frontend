@@ -1255,10 +1255,24 @@ describe('the providers (Ε5, `P-B-backend.md` §8.3)', () => {
 			...readSourceFiles(),
 			{ path: 'src/app.html', text: readFileSync(join(projectRoot, 'src/app.html'), 'utf8') }
 		];
-		const found = sources.filter((file) =>
-			/appleid\.apple\.com|accounts\.google\.com|apis\.google\.com|gsi\/client/u.test(file.text)
+		// D-W53-100.3 (screen 92): the calendar «Σύνδεση» sends the whole page to Google's consent host — a navigation, never a
+		// script — so only these two files may name that host, and they still name no script, no Apple and no other Google host.
+		const consentHostFiles = [
+			'src/modules/doctor-dashboard/config/index.ts',
+			'src/modules/doctor-dashboard/api/calendar-sync/calendar-sync.sample.ts'
+		];
+		const found = sources.filter(
+			(file) =>
+				/appleid\.apple\.com|accounts\.google\.com|apis\.google\.com|gsi\/client/u.test(
+					file.text
+				) &&
+				!(
+					consentHostFiles.includes(file.path) &&
+					!/appleid\.apple\.com|apis\.google\.com|gsi\/client|<script/u.test(file.text)
+				)
 		);
 		expect(found.map((file) => file.path)).toEqual([]);
+		expect(sources.filter((file) => consentHostFiles.includes(file.path))).toHaveLength(2);
 	});
 
 	it('Μ14, U-95: the old CC0 mark is gone, and each official Apple file is drawn in one place', () => {

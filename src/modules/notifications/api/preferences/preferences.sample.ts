@@ -73,3 +73,57 @@ export function samplePreferencesView(
 	};
 	return { updatedAt: null, sections: options.withDoctor ? [patient, doctor] : [patient] };
 }
+
+/**
+ * Tests only (screen 93, D-W53-104.2): a doctor's centre as the server answers it — the patient's side, and the doctor's
+ * OWN side as the server's table writes it (`notification-preferences/Policy.ts:96-121`): email always for new
+ * appointments and changes, a push switch each, the SMS to the doctor (off, with its scope); reviews and messages a switch
+ * a channel; the account email and push always; the calendar and expiring requests email always.
+ */
+export function sampleDoctorCentreView(set: Record<string, boolean> = {}) {
+	const toggle = (category: string, channel: string, on: boolean, scope: string | null = null) =>
+		cell(channel, 'TOGGLE', set[`${category}:${channel}`] ?? on, scope);
+	return {
+		updatedAt: null,
+		sections: [
+			samplePreferencesView().sections[0],
+			{
+				side: 'DOCTOR',
+				categories: [
+					{
+						category: 'DOCTOR_NEW_APPOINTMENTS',
+						cells: [
+							cell('EMAIL', 'ALWAYS', true),
+							toggle('DOCTOR_NEW_APPOINTMENTS', 'PUSH', true),
+							toggle('DOCTOR_NEW_APPOINTMENTS', 'SMS', false, 'NEW_REQUESTS_ONLY')
+						]
+					},
+					{
+						category: 'DOCTOR_PATIENT_CHANGES',
+						cells: [
+							cell('EMAIL', 'ALWAYS', true),
+							toggle('DOCTOR_PATIENT_CHANGES', 'PUSH', true),
+							toggle('DOCTOR_PATIENT_CHANGES', 'SMS', false, 'LATE_CANCELLATIONS_ONLY')
+						]
+					},
+					{
+						category: 'DOCTOR_RATINGS',
+						cells: [toggle('DOCTOR_RATINGS', 'EMAIL', true), toggle('DOCTOR_RATINGS', 'PUSH', true)]
+					},
+					{
+						category: 'DOCTOR_MESSAGES',
+						cells: [
+							toggle('DOCTOR_MESSAGES', 'EMAIL', true),
+							toggle('DOCTOR_MESSAGES', 'PUSH', true)
+						]
+					},
+					{
+						category: 'DOCTOR_ACCOUNT',
+						cells: [cell('EMAIL', 'ALWAYS', true), cell('PUSH', 'ALWAYS', true)]
+					},
+					{ category: 'DOCTOR_OPERATIONS', cells: [cell('EMAIL', 'ALWAYS', true)] }
+				]
+			}
+		]
+	};
+}

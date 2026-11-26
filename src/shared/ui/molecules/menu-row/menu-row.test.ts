@@ -67,3 +67,17 @@ describe('MenuRow · the dot (D-W45-17, screen 76)', () => {
 		expect(document.querySelector('[data-slot="menu-row-dot"]')).toBeNull();
 	});
 });
+
+describe('MenuRow · the house with a cross (D-W53-02)', () => {
+	it('D-W53-02: `house-cross` draws the house with a cross, the application’s `MenuRowIconName`; a font glyph draws none', () => {
+		const view = render(MenuRow, {
+			props: { icon: 'house-cross', label: 'Χώρος', href: '/x', testId: 'row' }
+		});
+		const row = screen.getByTestId('row');
+		expect(row.querySelector('[data-slot="house-cross"]')).toHaveClass('icon-lg');
+		expect(row.querySelector('[data-icon]')?.getAttribute('data-icon')).toBe('chevron-forward');
+		view.unmount();
+		render(MenuRow, { props: { icon: 'settings-outline', label: 'Ρυθμίσεις', href: '/y' } });
+		expect(document.querySelector('[data-slot="house-cross"]')).toBeNull();
+	});
+});

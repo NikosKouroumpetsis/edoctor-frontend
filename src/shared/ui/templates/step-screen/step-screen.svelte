@@ -17,6 +17,8 @@
 
 	/** The frame of every step screen (record §3.3, §8.2): «←», the title, the content, «Άκυρο» and the step's action. */
 	export type StepScreenProps = {
+		/** A line over the title, already localized (a step of a few: «Νέο ιατρείο · 1 από 3»). */
+		eyebrow?: string;
 		title: string;
 		subtitle?: string;
 		/** The subtitle's id, for a control of the content that it describes (`aria-describedby`). */
@@ -30,7 +32,11 @@
 		backLabel: string;
 		/** «←» by default; «‹» where the caller's pages go back with it. */
 		backIcon?: IoniconName;
-		saveLabel: string;
+		/**
+		 * The step's action; `null` leaves «Άκυρο» alone at the bar's start — a step whose way on is in its content (a
+		 * choice of a list).
+		 */
+		saveLabel: string | null;
 		saveDisabled?: boolean;
 		saveLoading?: boolean;
 		/** «Άκυρο» (or «Να μείνει»); `null` leaves the primary alone at the bar's end (one way on). */
@@ -52,7 +58,7 @@
 		/** The screen's end after its bar: below 744 under the content, the bar pinned beneath it; from 744 last. */
 		footer?: Snippet;
 		onCancel: () => void;
-		onSave: () => void;
+		onSave?: () => void;
 		placement?: StepScreenPlacement;
 		testId?: string;
 		backTestId?: string;
@@ -111,6 +117,7 @@
 	import { Button } from '$shared/ui/primitives/button';
 
 	let {
+		eyebrow,
 		title,
 		subtitle,
 		subtitleId,
@@ -171,7 +178,18 @@
 				/>
 			</div>
 		{/if}
-		<svelte:element this={placement === 'page' ? 'h1' : 'h2'} class={titleClasses[placement]}>
+		{#if eyebrow}
+			<p
+				data-slot="step-screen-eyebrow"
+				class="mt-3 text-label-lg font-semibold text-muted-foreground tablet:mt-0"
+			>
+				{eyebrow}
+			</p>
+		{/if}
+		<svelte:element
+			this={placement === 'page' ? 'h1' : 'h2'}
+			class={cn(titleClasses[placement], eyebrow && 'mt-1.5 tablet:mt-1.5')}
+		>
 			{title}
 		</svelte:element>
 		{#if subtitle}
@@ -208,7 +226,7 @@
 						{/if}
 					</div>
 				{/if}
-				{#if cancelLabel === null}
+				{#if cancelLabel === null && saveLabel !== null}
 					<!-- `appt.css:381` `.a-sbar.one`: the one way on, at the bar's end. -->
 					<div
 						class="flex flex-row justify-end px-5 pt-3 pb-safe-area-action tablet:px-0 tablet:pt-6 tablet:pb-0"
@@ -220,19 +238,19 @@
 							label={saveLabel}
 							loading={saveLoading}
 							disabled={saveDisabled}
-							onclick={onSave}
+							onclick={() => onSave?.()}
 							textClass="text-body-lg"
 							data-testid={saveTestId}
 						/>
 					</div>
-				{:else}
+				{:else if cancelLabel !== null}
 					<ActionBar
 						preset="plain"
 						secondaryLabel={cancelLabel}
 						onSecondaryClick={onCancel}
 						secondaryTestId={cancelTestId}
 						primaryLabel={saveLabel}
-						onPrimaryClick={onSave}
+						onPrimaryClick={() => onSave?.()}
 						primaryDisabled={saveDisabled}
 						primaryLoading={saveLoading}
 						primaryShape="pill"

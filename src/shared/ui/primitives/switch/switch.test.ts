@@ -98,4 +98,21 @@ describe('Switch', () => {
 		expect([...track().classList].filter((name) => name.includes('hover:'))).toEqual([]);
 		expect([...track().classList]).toEqual(kept);
 	});
+
+	it('🔴 D-W53-67 (`89-hours` `sw.css` `.w-hrsw`): `tone="contrast"` turns the track on in the page’s ink, the kit’s primary otherwise — the off track the same', () => {
+		const track = () => document.querySelector('[data-slot="switch-track"]') as HTMLElement;
+		const primary = render(Switch, { props: { 'aria-label': 'Online', checked: true } });
+		expect(track()).toHaveClass(
+			'data-[state=checked]:bg-primary',
+			'data-[state=unchecked]:bg-input'
+		);
+		expect(track()).not.toHaveClass('data-[state=checked]:bg-foreground');
+		primary.unmount();
+		render(Switch, { props: { 'aria-label': 'Online', checked: true, tone: 'contrast' } });
+		expect(track()).toHaveClass(
+			'data-[state=checked]:bg-foreground',
+			'data-[state=unchecked]:bg-input'
+		);
+		expect(track()).not.toHaveClass('data-[state=checked]:bg-primary');
+	});
 });

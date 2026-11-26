@@ -79,3 +79,24 @@ export function isSameIdentifier(left: AuthIdentifier | null, right: AuthIdentif
 		? left.email === right.email
 		: 'mobilePhone' in left && 'mobilePhone' in right && left.mobilePhone === right.mobilePhone;
 }
+
+/**
+ * 🔴 W8-Σ1 · D-W53-39: a phone a person typed in the server's form (E.164), by the sign-in's own rule — a national one
+ * takes the default +30; `null` for what cannot be a number. One rule for the sign-up's office and «Το ιατρείο».
+ */
+export function phoneNumberOf(typed: string): string | null {
+	const identifier = parseIdentifier(typed);
+	return identifier && 'mobilePhone' in identifier ? identifier.mobilePhone : null;
+}
+
+/**
+ * 🔴 W8 Delta 3 (N1) · D-W53-39: a kept number as the sign-in's field shows one — the default country's (+30) national
+ * digits; another country's prefix, a space, then its digits. `phoneNumberOf` reads each back to the same E.164.
+ */
+export function phoneNumberShown(stored: string): string {
+	const split = readDialCode(stored);
+	if (!split) return stored;
+	return split.dialCode === DEFAULT_PHONE_DIAL_CODE
+		? split.national
+		: `${split.dialCode} ${split.national}`;
+}

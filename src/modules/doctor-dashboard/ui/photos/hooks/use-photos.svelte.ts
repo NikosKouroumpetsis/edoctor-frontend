@@ -8,13 +8,11 @@ import { getSessionOptional } from '$shared/state/session';
 import { move } from '$shared/ui/organisms/image-uploader/lib/reorder';
 import { m } from '$paraglide/messages.js';
 import {
-	doctorProfileImagesQuery,
+	doctorProfilePhotoSource,
 	readDoctorPhotoFailure,
-	reorderDoctorProfileImages,
-	uploadDoctorProfileImage,
+	type DoctorPhotoSource,
 	type DoctorProfileImageFacts
 } from '$modules/doctor-dashboard/api/images';
-import { doctorDashboardQueryKeys } from '$modules/doctor-dashboard/api/keys';
 import {
 	DOCTOR_PHOTO_FILE_RULES,
 	doctorPhotoIssueOf,
@@ -38,9 +36,15 @@ const MAX_NAME = 80;
  *   is away become the next call (the last order wanted, once). A refusal puts the photos back and says so.
  * - Every write that ends reads «Το προφίλ μου» again with the photos (the profile's root): the row of screen 77 follows.
  * A session the server no longer knows (`401`) ends here.
+ * 🔴 D-W53-39 (card w53-w2): ONE flow for every photos of the dashboard — its `source` says where they are read and
+ * written, their limit and what a write makes old: the doctor's own (by default, 20) or one office's (screen 87, 12).
  */
 export function useDoctorPhotos(options: {
 	locale: () => SupportedLocale;
+	/** Where the photos live (the doctor's own when none is given, D-W53-39). */
+	source?: () => DoctorPhotoSource | undefined;
+	/** What else a write makes old, outside the module (the public page in the same tab, the screen's own). */
+	onWrite?: () => void;
 	/** The device's own check and read of a file (the shared ones; a spec hands in its own). */
 	check?: typeof checkImageFile;
 	read?: typeof readAsDataUri;
@@ -49,10 +53,11 @@ export function useDoctorPhotos(options: {
 	const session = getSessionOptional();
 	const check = options.check ?? checkImageFile;
 	const readFile = options.read ?? readAsDataUri;
-	const key = doctorDashboardQueryKeys.profileImages();
+	const source = $derived(options.source?.() ?? doctorProfilePhotoSource());
+	const key = $derived(source.key);
 	const messages = () => ({ locale: options.locale() });
 
-	const list = createQuery(() => ({ ...doctorProfileImagesQuery(), enabled: browser }));
+	const list = createQuery(() => ({ ...source.query(), enabled: browser }));
 	// 🔴 Every field the page needs is READ every time (the library tells a result only what it saw read, 66's gotcha).
 	const answer = $derived({ data: list.data, isError: list.isError, error: list.error });
 	const view = $derived.by((): DoctorPhotosView => {
@@ -71,9 +76,14 @@ export function useDoctorPhotos(options: {
 	});
 
 	const stored = () => client.getQueryData<DoctorProfileImageFacts[]>(key) ?? [];
-	/** 🔴 D-W52-41: a write ended — the photos and «Το προφίλ μου» (the row of 77, the preview) are read again. */
-	const refresh = () =>
-		void client.invalidateQueries({ queryKey: doctorDashboardQueryKeys.profile() });
+	/**
+	 * 🔴 D-W52-41: a write ended — the photos and «Το προφίλ μου» (the row of 77, the preview) are read again; 🔴 D-W53-39
+	 * an office's: its page, its card, the lists and the profile's preview (the source's own list of what is old).
+	 */
+	const refresh = () => {
+		for (const written of source.written) void client.invalidateQueries({ queryKey: written });
+		options.onWrite?.();
+	};
 
 	// ── Ανέβασμα ────────────────────────────────────────────────────────────────────────────────────────────────────
 	let uploads = $state<DoctorPhotoUpload[]>([]);
@@ -101,7 +111,7 @@ export function useDoctorPhotos(options: {
 		mutationFn: async (id: number) => {
 			const file = files[id];
 			if (!file) throw new Error('The picked file is gone');
-			return uploadDoctorProfileImage(await readFile(file), {
+			return source.upload(await readFile(file), {
 				onProgress: (fraction) => patch(id, { progress: fraction })
 			});
 		}
@@ -160,7 +170,7 @@ export function useDoctorPhotos(options: {
 	async function add(picked: readonly File[]) {
 		rejected = [];
 		full = false;
-		let room = doctorPhotoRoom(stored().length, uploads.length);
+		let room = doctorPhotoRoom(stored().length, uploads.length, source.limit);
 		const locale = options.locale();
 		for (const file of picked) {
 			const issue = await check(file, DOCTOR_PHOTO_FILE_RULES);
@@ -212,7 +222,7 @@ export function useDoctorPhotos(options: {
 
 	const write = createMutation<DoctorProfileImageFacts[] | null, unknown, string[]>(() => ({
 		networkMode: 'always' as const,
-		mutationFn: (ids: string[]) => reorderDoctorProfileImages(ids)
+		mutationFn: (ids: string[]) => source.reorder(ids)
 	}));
 
 	/** 🔴 D-W52-39: the order shows at once; one call carries it, and the last order wanted while it was away, once. */
@@ -279,7 +289,11 @@ export function useDoctorPhotos(options: {
 		},
 		/** How many more photos may be picked now. */
 		get room() {
-			return doctorPhotoRoom(images.length, uploads.length);
+			return doctorPhotoRoom(images.length, uploads.length, source.limit);
+		},
+		/** The source's own deletion, for the window that asks first. */
+		get remove() {
+			return source.remove;
 		},
 		/** What a reader is told of the last change of the order (`aria-live`). */
 		get announcement() {

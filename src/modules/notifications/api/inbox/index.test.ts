@@ -136,6 +136,32 @@ describe('modules/notifications/api/inbox · the answer as facts (W-4, U-65.6)',
 		expect(page.unreadCount).toBe(3);
 	});
 
+	it('🔴 D-W53-108.8 (`w53-b9` §Β.5): a `DOCTOR` line about the insurance (`LIABILITY_INSURANCE_EXPIRING` / `_EXPIRES_TODAY`) says so (`topic`); a licence’s does not; (negative) the topic is never taken from another target or another kind, and the line’s kind is still not kept', () => {
+		const doctor = { kind: 'DOCTOR', id: DOCTOR_SAMPLE_IDS.doctor };
+		const line = (id: string, kind: string, target: unknown) =>
+			({ ...sampleDoctorInboxItems()[5], id, kind, target }) as never;
+		const page = mapNotificationInboxPage(
+			sampleInboxPage([
+				line('018f3c1e-0000-7000-8000-000000000e01', 'LIABILITY_INSURANCE_EXPIRING', doctor),
+				line('018f3c1e-0000-7000-8000-000000000e02', 'LIABILITY_INSURANCE_EXPIRES_TODAY', doctor),
+				line('018f3c1e-0000-7000-8000-000000000e03', 'LICENSE_EXPIRING', doctor),
+				line('018f3c1e-0000-7000-8000-000000000e04', 'LIABILITY_INSURANCE_EXPIRING', {
+					kind: 'APPOINTMENT',
+					id: DOCTOR_SAMPLE_IDS.requestAppointment
+				}),
+				line('018f3c1e-0000-7000-8000-000000000e05', 'liability_insurance_expiring', doctor)
+			])
+		);
+		expect(page.items.map((entry) => entry.target)).toEqual([
+			{ ...doctor, topic: 'insurance' },
+			{ ...doctor, topic: 'insurance' },
+			doctor,
+			{ kind: 'APPOINTMENT', id: DOCTOR_SAMPLE_IDS.requestAppointment },
+			doctor
+		]);
+		expect(Object.keys(page.items[0] ?? {})).not.toContain('kind');
+	});
+
 	it('🔴 `w45-b4`: a line’s second line MAY be empty (the two of the questions today) — it stays empty, never a made-up word', () => {
 		const page = mapNotificationInboxPage(sampleInboxPage());
 		expect(page.items.find((entry) => entry.id === SAMPLE_IDS.question)).toMatchObject({

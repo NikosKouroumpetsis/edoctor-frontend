@@ -11,11 +11,13 @@ describe('the doctor menu on the web (D-W51-04, D-W51-16; since wave 5.2 D-W52-2
 	// ασθενείς μου» (`64-switch/sw.js:192`).
 	// Widened by D-W52-102 (wave 5.2, card w52-w9; the card «Από τη γραμμή του Μενού (76)»): «Τα άρθρα μου» after
 	// «Κριτικές» (`sw.js:192`).
-	it('D-W51-04 · D-W51-73 · 🔴 D-W52-22 · D-W52-91 · D-W52-102: Ειδοποιήσεις · Το προφίλ μου · Οι ασθενείς μου · Κριτικές · Τα άρθρα μου · Ρυθμίσεις λογαριασμού · Κέντρο βοήθειας · Όροι γιατρών · Αποσύνδεση, in five groups', () => {
+	// Rewritten by D-W53-02 · D-W53-21 (wave 5.3, card w53-w1; card §3): «Ρυθμίσεις ιατρείου» the FIRST row of the
+	// settings' group, before «Ρυθμίσεις λογαριασμού» (`sw.js` `DOC_MENU`, the application's group `settings`).
+	it('D-W53-02 · D-W53-21: Ειδοποιήσεις · Το προφίλ μου · Οι ασθενείς μου · Κριτικές · Τα άρθρα μου · Ρυθμίσεις ιατρείου · Ρυθμίσεις λογαριασμού · Κέντρο βοήθειας · Όροι γιατρών · Αποσύνδεση, in five groups', () => {
 		expect(buildDoctorMenuGroups('el').map((group) => group.map((row) => row.label))).toEqual([
 			['Ειδοποιήσεις'],
 			['Το προφίλ μου', 'Οι ασθενείς μου', 'Κριτικές', 'Τα άρθρα μου'],
-			['Ρυθμίσεις λογαριασμού'],
+			['Ρυθμίσεις ιατρείου', 'Ρυθμίσεις λογαριασμού'],
 			['Κέντρο βοήθειας', 'Όροι γιατρών'],
 			['Αποσύνδεση']
 		]);
@@ -24,14 +26,26 @@ describe('the doctor menu on the web (D-W51-04, D-W51-16; since wave 5.2 D-W52-2
 	// Rewrites «U-186.2: πλαίσιο γιατρού χωρίς Προφίλ / Συγγενείς …» by D-W52-22 (task doc §6, U-186.2 word for word): the
 	// frame has no TAB «Προφίλ» and no «Οι συγγενείς μου», ever (the bar and the capsule: `ui/frame/page/index.test.ts`);
 	// «Το προφίλ μου» IS a row of the «Μενού» — the one row with the word, and exactly that row.
-	it('🔴 U-186.2 · D-W52-22: «Το προφίλ μου» is a ROW of the Μενού and the only one that says «προφίλ» — never the patient’s «Προφίλ», never «Οι συγγενείς μου»; no «Ρυθμίσεις ιατρείου» / «Ταμείο» on the web yet', () => {
+	// Rewritten by D-W53-02 · D-W53-21 (card w53-w1, card §3): «Ρυθμίσεις ιατρείου» is a row now — the ONE row of the
+	// settings of the practice, the house with a cross; «Ταμείο» stays out (wave 6), «Οι συγγενείς μου» never comes.
+	it('🔴 U-186.2 · D-W52-22 · D-W53-02 · D-W53-21: «Το προφίλ μου» is a ROW of the Μενού and the only one that says «προφίλ» — never the patient’s «Προφίλ», never «Οι συγγενείς μου»; «Ρυθμίσεις ιατρείου» a row, «Ταμείο» not on the web yet', () => {
 		for (const locale of ['el', 'en'] as const) {
 			for (const place of ['menu', 'page'] as const) {
 				const rows = buildDoctorMenuGroups(locale, place).flat();
 				const words = rows.map((row) => row.label).join(' | ');
 				// Rewrites «no «Οι ασθενείς μου» until step 9» of card w51-w1 (D-W51-04, D-W51-73): the row is there since step 9.
-				expect(words, locale).not.toMatch(/συγγενείς|Ρυθμίσεις ιατρείου|Ταμείο/iu);
-				expect(words, locale).not.toMatch(/relatives|Practice settings|Till/iu);
+				expect(words, locale).not.toMatch(/συγγενείς|Ταμείο/iu);
+				expect(words, locale).not.toMatch(/relatives|Till/iu);
+				expect(
+					rows.filter((row) => /Ρυθμίσεις ιατρείου|Practice settings/u.test(row.label)),
+					`${locale} ${place}`
+				).toEqual([
+					{
+						id: 'practice-settings',
+						label: locale === 'el' ? 'Ρυθμίσεις ιατρείου' : 'Practice settings',
+						icon: 'house-cross'
+					}
+				]);
 				const profile = rows.filter((row) => /προφίλ|profile/iu.test(row.label));
 				expect(
 					profile.map((row) => [row.id, row.label]),
@@ -49,6 +63,7 @@ describe('the doctor menu on the web (D-W51-04, D-W51-16; since wave 5.2 D-W52-2
 			'patients',
 			'reviews',
 			'articles',
+			'practice-settings',
 			'account-settings',
 			'help',
 			'terms',
@@ -78,13 +93,15 @@ describe('the doctor menu on the web (D-W51-04, D-W51-16; since wave 5.2 D-W52-2
 		]);
 	});
 
-	it('round 2 (U-81.2, `76-menu` m-51): the page «Μενού» — no row «Ειδοποιήσεις» (its bell is at the title), «Βρείτε βοήθεια» as the «Προφίλ» says it; the ☰ keeps both', () => {
+	// Rewritten by D-W53-02 · D-W53-21 (card w53-w1, card §3): «Ρυθμίσεις ιατρείου» first in the settings' group of the
+	// page too, the same place as in the ☰ and in the application.
+	it('round 2 (U-81.2, `76-menu` m-51) · D-W53-02: the page «Μενού» — no row «Ειδοποιήσεις» (its bell is at the title), «Βρείτε βοήθεια» as the «Προφίλ» says it, «Ρυθμίσεις ιατρείου» before «Ρυθμίσεις λογαριασμού»; the ☰ keeps both', () => {
 		expect(
 			buildDoctorMenuGroups('el', 'page').map((group) => group.map((row) => row.label))
 		).toEqual([
 			// D-W52-22 (wave 5.2): «Το προφίλ μου» first; D-W52-91: «Κριτικές» after «Οι ασθενείς μου»; D-W52-102 «Τα άρθρα μου».
 			['Το προφίλ μου', 'Οι ασθενείς μου', 'Κριτικές', 'Τα άρθρα μου'],
-			['Ρυθμίσεις λογαριασμού'],
+			['Ρυθμίσεις ιατρείου', 'Ρυθμίσεις λογαριασμού'],
 			['Βρείτε βοήθεια', 'Όροι γιατρών'],
 			['Αποσύνδεση']
 		]);

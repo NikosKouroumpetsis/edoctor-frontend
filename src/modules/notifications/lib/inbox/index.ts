@@ -146,9 +146,11 @@ export function notificationWhen(
  * 🔴 D-W45-45 / D-W45-59: what a press opens. `APPOINTMENT` the appointment's screen (51; the doctor's 68, D-W51-90),
  * `RATING_INVITATION` the visit's review (54), 🔴 D-W52-88 / 91 `RATING` the doctor's review in «Κριτικές» (84: «Νέα
  * κριτική» and «Η απάντησή σας δεν δημοσιεύτηκε»), 🔴 D-W52-102 `ARTICLE` the doctor's article (85: «Το άρθρο σας
- * δημοσιεύτηκε / δεν δημοσιεύτηκε»). `QUESTION` — no «οι ερωτήσεις μου» exists on
- * the site — `CALENDAR_CONNECTION` and `DOCTOR` — the web has no «Σύνδεση ημερολογίου» and no «Λογαριασμός γιατρού» in
- * 5.1 (D-W51-04, D-W51-90) — and a kind the page does not know open NOTHING: the press only reads the line.
+ * δημοσιεύτηκε / δεν δημοσιεύτηκε»), 🔴 D-W53-100.8 `CALENDAR_CONNECTION` the hub of «Σύνδεση ημερολογίου» (92: «Ο
+ * συγχρονισμός σταμάτησε»; never the connection's id), 🔴 D-W53-108.8 `DOCTOR` the doctor's «Λογαριασμός γιατρού» (94:
+ * the licence's «λήγει / έληξε»), or its «Ασφάλιση αστικής ευθύνης» for a line about the insurance (its two reminders;
+ * never the doctor's id). `QUESTION` — no «οι ερωτήσεις μου» exists on the site — and a kind the page does not know open
+ * NOTHING: the press only reads the line.
  */
 export function notificationTargetOf(
 	target: NotificationInboxTargetFacts | null
@@ -157,6 +159,10 @@ export function notificationTargetOf(
 	if (target?.kind === 'RATING_INVITATION') return { kind: 'rating', id: target.id };
 	if (target?.kind === 'RATING') return { kind: 'review', id: target.id };
 	if (target?.kind === 'ARTICLE') return { kind: 'article', id: target.id };
+	if (target?.kind === 'CALENDAR_CONNECTION') return { kind: 'calendar-sync' };
+	if (target?.kind === 'DOCTOR') {
+		return target.topic === 'insurance' ? { kind: 'doctor-insurance' } : { kind: 'doctor-account' };
+	}
 	return null;
 }
 

@@ -293,6 +293,16 @@ role under it, a role of the web alone (`platform.typography`), outside the shar
 Screen 50's capsules «Επερχόμενα / Ιστορικό» are `chip-tab` 36 high (D-W4-66). Screen 85's article editor writes in an
 area at least `article-editor` 300 high (`64-switch/sw.css:653`); a cover at most `cover-max` 260 and a picture of a
 text at most `figure-max` 320 (`sw.css:635`, `:668`), and the glyph of a picture that is not there `figure-glyph` 40.
+Screen 90's calendar (`64-switch/sw.css:809-899`): the page `calendar-page` 1280 from 950, the day beside the month
+`calendar-side` 360 (`grid-calendar-split`, 32 apart) held `calendar-side-top` 88 under the top while the month scrolls;
+a month's cell `calendar-cell` 112 from 950 and `calendar-cell-sm` 52 below it, its day's mark `calendar-mark` 28 from
+950; the week's and the day's hours down the side `calendar-rail` 52 (`grid-calendar-week`, `grid-calendar-day`), an hour
+`calendar-hour` 52 high in the week and `calendar-hour-lg` 84 in the day — read through `h-calendar-week` and
+`h-calendar-day`, which multiply the hour by the grid's own `--calendar-hours` (D-W53-85.1: Tailwind v4 writes a theme
+variable only where CSS reads it, never for a `style` alone; `tests/architecture/theme-vars.test.ts`). What is closed is
+hatched with `bg-hatch` (the chip's lines at 135°), a busy time of the connected calendar with `bg-hatch-busy` (the same
+over the page's colour). Screen 92's cards (`64-switch/sw.css:923` `.w-ckic`): the tile of a provider's mark
+`provider-tile` 44; its blue (Outlook's mark, the line of «Τι ακριβώς») is the theme's `primary-text`, no hex (U-128).
 
 The patient's appointments and relatives (wave 4.0, screens 50–55, web only, the `SplitView` template; the approved
 prototype's `appt.css:227-333`, `55-relatives/appt.css:456-463`): from 950 `grid-split` sets the list `split-list-w` 420

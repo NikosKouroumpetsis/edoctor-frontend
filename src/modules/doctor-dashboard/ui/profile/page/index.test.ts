@@ -422,7 +422,9 @@ describe('«Το προφίλ μου» of the doctor (wave 5.2 · screen 77)', (
 		).toContain('text-muted-foreground');
 	});
 
-	it('🔴 D-W52-26 · D-W52-27: «Δείτε πώς σας βλέπουν» is a link to the preview’s own page (U-102: never a window) — also while the search does not show the doctor; the end is plain words, no link', async () => {
+	// Rewritten by D-W53-21 (wave 5.3, card w53-w1, card §3): «Ρυθμίσεις ιατρείου» at the end is the link to its page now
+	// (the application's); D-W52-27's words and weight stay.
+	it('🔴 D-W52-26 · D-W53-21: «Δείτε πώς σας βλέπουν» is a link to the preview’s own page (U-102: never a window) — also while the search does not show the doctor; at the end «Ρυθμίσεις ιατρείου» is the link to its page', async () => {
 		serve(() => ({ status: 200, data: sampleEmptyProfileView() }));
 		open();
 		await settled('ready');
@@ -436,13 +438,18 @@ describe('«Το προφίλ μου» of the doctor (wave 5.2 · screen 77)', (
 		expect(foot).toHaveTextContent(
 			'Ιατρεία, ώρες και ασφαλιστικοί φορείς: στις Ρυθμίσεις ιατρείου.'
 		);
-		expect(foot.querySelector('a, button')).toBeNull();
-		// 🔴 D-W52-27 (U-179, `77-profile/shots/w-*-1440.png`): «Ρυθμίσεις ιατρείου» in bold — the weight alone (the
-		// kit's token), the footnote's own colour and size, words and no link.
-		const strong = foot.querySelectorAll('strong');
-		expect(strong).toHaveLength(1);
-		expect(strong[0].textContent).toBe('Ρυθμίσεις ιατρείου');
-		expect(strong[0].className).toBe('font-semibold');
+		// 🔴 D-W52-27 (U-179, `77-profile/shots/w-*-1440.png`) · D-W53-21 (`sw.css` `.w-pffoot a`): «Ρυθμίσεις ιατρείου»
+		// in bold and the text's colour, underlined — the ONE link of the footnote, to its page; no button.
+		expect(foot.querySelector('button')).toBeNull();
+		const links = foot.querySelectorAll('a');
+		expect(links).toHaveLength(1);
+		expect(links[0]).toHaveTextContent('Ρυθμίσεις ιατρείου');
+		expect(links[0]).toHaveAttribute('href', '/doctor/practice-settings');
+		expect(links[0]).toHaveAttribute('data-testid', 'doctor-profile-practice-settings');
+		expect(links[0]).toHaveClass('font-semibold', 'text-foreground', 'underline');
+		// The kit's sentence with its link (InlineLinkText): no colour under the pointer (U-100).
+		expect(links[0].className).not.toMatch(/hover:(?:bg|text)-/u);
+		expect(foot).toHaveAttribute('data-slot', 'inline-link-text');
 		expect(foot.textContent?.trim()).toBe(
 			'Ιατρεία, ώρες και ασφαλιστικοί φορείς: στις Ρυθμίσεις ιατρείου.'
 		);

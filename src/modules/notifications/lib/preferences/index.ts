@@ -8,7 +8,10 @@ import type {
 	NotificationPreferenceScope,
 	NotificationPreferencesFacts
 } from '$modules/notifications/api/preferences';
-import { notificationGroups } from '$modules/notifications/config/groups';
+import {
+	doctorNotificationCategories,
+	notificationGroups
+} from '$modules/notifications/config/groups';
 import type {
 	NotificationGroupId,
 	NotificationGroupSeed,
@@ -52,17 +55,21 @@ const channelLabels: Record<NotificationPreferenceChannel, Words> = {
 	SMS: (options) => m.notifications_center_channel_sms({}, options)
 };
 
-// The patient's one partial switch; the doctor's two scopes are the doctor's dashboard's to say.
+// The patient's one partial switch; the doctor's two scopes are the doctor's own side's (below).
 const scopeNotes: Partial<Record<NotificationPreferenceScope, Words>> = {
 	WHEN_DOCTOR_OFFERS: (options) => m.notifications_center_scope_when_doctor_offers({}, options)
 };
 
 function buildCell(
 	cell: NotificationPreferenceCellFacts,
-	options: MessageOptions
+	options: MessageOptions,
+	words: { labels: Record<NotificationPreferenceChannel, Words>; notes: typeof scopeNotes } = {
+		labels: channelLabels,
+		notes: scopeNotes
+	}
 ): NotificationSettingsCell {
-	const note = cell.scope ? (scopeNotes[cell.scope]?.(options) ?? null) : null;
-	const base = { channel: cell.channel, label: channelLabels[cell.channel](options), note };
+	const note = cell.scope ? (words.notes[cell.scope]?.(options) ?? null) : null;
+	const base = { channel: cell.channel, label: words.labels[cell.channel](options), note };
 	if (cell.mode === 'ALWAYS') {
 		return {
 			...base,
@@ -88,8 +95,12 @@ function buildCell(
  * server's order — «Πάντα: …» when EVERY channel of the kind is the server's to keep on, «Ενεργό: …» otherwise — or
  * «Ανενεργό» with none on.
  */
-function buildSummary(cells: readonly NotificationSettingsCell[], options: MessageOptions): string {
-	const channels = cells.filter((cell) => cell.on).map((cell) => cell.label);
+function buildSummary(
+	cells: readonly NotificationSettingsCell[],
+	options: MessageOptions,
+	nameOf: (cell: NotificationSettingsCell) => string = (cell) => cell.label
+): string {
+	const channels = cells.filter((cell) => cell.on).map(nameOf);
 	if (channels.length === 0) return m.notifications_settings_summary_off({}, options);
 	const joined = { channels: channels.join(', ') };
 	return cells.every((cell) => cell.control === 'always')
@@ -176,4 +187,71 @@ export function applyNotificationChanges(
 			}))
 		}))
 	};
+}
+
+// 🔴 D-W53-104.2 (`sw.js:827-835` `NT_CH`, `NTC`): the doctor's own six kinds, the window's line of the four with a switch,
+// the SMS to the doctor himself («SMS σε εσάς» in the window, «SMS» in the row's summary) and its two notes — the
+// prototype's words, never the patient's.
+const doctorTitles: Partial<Record<NotificationPreferenceCategory, Words>> = {
+	DOCTOR_NEW_APPOINTMENTS: (options) =>
+		m.notifications_center_category_doctor_new_appointments({}, options),
+	DOCTOR_PATIENT_CHANGES: (options) =>
+		m.notifications_center_category_doctor_patient_changes({}, options),
+	DOCTOR_RATINGS: (options) => m.notifications_center_category_doctor_ratings({}, options),
+	DOCTOR_MESSAGES: (options) => m.notifications_center_category_doctor_messages({}, options),
+	DOCTOR_ACCOUNT: (options) => m.notifications_center_category_doctor_account({}, options),
+	DOCTOR_OPERATIONS: (options) => m.notifications_center_category_doctor_operations({}, options)
+};
+const doctorLines: Partial<Record<NotificationPreferenceCategory, Words>> = {
+	DOCTOR_NEW_APPOINTMENTS: (options) =>
+		m.notifications_settings_line_doctor_new_appointments({}, options),
+	DOCTOR_PATIENT_CHANGES: (options) =>
+		m.notifications_settings_line_doctor_patient_changes({}, options),
+	DOCTOR_RATINGS: (options) => m.notifications_settings_line_doctor_ratings({}, options),
+	DOCTOR_MESSAGES: (options) => m.notifications_settings_line_doctor_messages({}, options)
+};
+const doctorChannelLabels: Record<NotificationPreferenceChannel, Words> = {
+	...channelLabels,
+	SMS: (options) => m.notifications_doctor_channel_sms({}, options)
+};
+const doctorScopeNotes: Partial<Record<NotificationPreferenceScope, Words>> = {
+	NEW_REQUESTS_ONLY: (options) => m.notifications_doctor_sms_note_new_requests({}, options),
+	LATE_CANCELLATIONS_ONLY: (options) => m.notifications_doctor_sms_note_cancellations({}, options)
+};
+
+/**
+ * 🔴 D-W53-104.2 (screen 93 «Οι ειδοποιήσεις σας», `sw.js:841` `ntStatus`, `:855` the rows): the doctor's OWN side as the 59's
+ * rows — ONLY the `DOCTOR` section and ONLY its six kinds (the closed list, in its order; a kind of the patient's side, one
+ * the page cannot name, or with no channel, is no row; each kind once). Each row: the title, «Ενεργό: …» / «Πάντα: …» /
+ * «Ανενεργό» with the SMS called «SMS», the window's line, and «Αλλαγή» only with a switch. A cell the doctor's side
+ * cannot have (one «the doctor decides») is left out: the doctor IS the doctor.
+ */
+export function buildDoctorNotificationRows(
+	facts: NotificationPreferencesFacts,
+	options: MessageOptions,
+	categories: readonly NotificationPreferenceCategory[] = doctorNotificationCategories
+): NotificationSettingsRow[] {
+	const entries = facts.sections
+		.filter((section) => section.side === 'DOCTOR')
+		.flatMap((section) => section.categories);
+	const words = { labels: doctorChannelLabels, notes: doctorScopeNotes };
+	return categories.flatMap((category) => {
+		const entry = entries.find((candidate) => candidate.category === category);
+		const title = doctorTitles[category]?.(options);
+		if (!entry || !title) return [];
+		const cells = entry.cells
+			.filter((cell) => cell.mode !== 'SET_BY_DOCTOR')
+			.map((cell) => buildCell(cell, options, words));
+		if (cells.length === 0) return [];
+		return [
+			{
+				category,
+				title,
+				summary: buildSummary(cells, options, (cell) => channelLabels[cell.channel](options)),
+				line: doctorLines[category]?.(options) ?? null,
+				canChange: cells.some((cell) => cell.control === 'switch'),
+				cells
+			}
+		];
+	});
 }

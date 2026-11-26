@@ -1,3 +1,4 @@
+import type { UndefinedInitialDataOptions } from '@tanstack/svelte-query';
 import type { ApiResponseData } from '$shared/lib/api-client';
 
 /** `GET /doctor/profile/images` as the contract writes it (D-W52-36); it stays inside `api/`. */
@@ -40,4 +41,28 @@ export type DoctorPhotoSendOptions = {
 	signal?: AbortSignal;
 	/** How much of the file has left the browser, `0…1`. */
 	onProgress?: (fraction: number) => void;
+};
+
+/**
+ * 🔴 D-W53-39 (card w53-w2): where ONE flow of photos (screen 78's: its grid, its order, «Προσαρμογή», its deletion)
+ * reads and writes — the doctor's own photos (`/doctor/profile/images`, up to 20) or one office's (`/doctor/profile/
+ * offices/:id/images`, up to 12, screen 87). The list's key and read, the four writes, the limit, and the reads a write
+ * makes old (each invalidated after it).
+ */
+export type DoctorPhotoSource = {
+	key: readonly unknown[];
+	limit: number;
+	query: () => UndefinedInitialDataOptions<DoctorProfileImageFacts[]>;
+	upload: (
+		file: string,
+		options?: DoctorPhotoSendOptions
+	) => Promise<DoctorProfileImageFacts | null>;
+	replace: (
+		imageId: string,
+		file: string,
+		options?: DoctorPhotoSendOptions
+	) => Promise<DoctorProfileImageFacts | null>;
+	remove: (imageId: string) => Promise<void>;
+	reorder: (imageIds: readonly string[]) => Promise<DoctorProfileImageFacts[] | null>;
+	written: readonly (readonly unknown[])[];
 };

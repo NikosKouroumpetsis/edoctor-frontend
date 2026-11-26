@@ -3,7 +3,11 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import userEvent from '@testing-library/user-event';
 import { QueryClient } from '@tanstack/svelte-query';
 import type { Session, SessionMember, SessionStatus } from '$shared/state/session';
-import type { PersonalChallengeFailure, PersonalWriteFailure } from '$modules/profile/types';
+import type {
+	PersonalChallengeFailure,
+	PersonalRowId,
+	PersonalWriteFailure
+} from '$modules/profile/types';
 import type { PersonalChallengePort, PersonalPorts } from '../types';
 import Harness from './personal.harness.svelte';
 
@@ -125,6 +129,8 @@ async function draw(
 		locale?: 'el' | 'en';
 		offline?: boolean;
 		doctor?: Doctor;
+		open?: PersonalRowId | null;
+		onDone?: (row: PersonalRowId) => void;
 	} = {}
 ) {
 	let handle: Handle | undefined;
@@ -136,6 +142,8 @@ async function draw(
 			locale: options.locale ?? 'el',
 			offline: options.offline ?? false,
 			doctor: options.doctor,
+			open: options.open ?? null,
+			onDone: options.onDone,
 			onReady: (found: Handle) => (handle = found)
 		}
 	});
@@ -1011,6 +1019,43 @@ describe('profile/ui/personal · «Κινητό» IN the row, at every width (U-
 		expect(keptAnywhere()).not.toMatch(/6977654321/u);
 		// There is no removal of a mobile.
 		expect(screen.queryByTestId('personal-remove')).toBeNull();
+	});
+
+	it('🔴 D-W53-92 (screen 91): opened from the doctor’s «Ρυθμίσεις κρατήσεων» the page opens with «Κινητό» open — the one flow of the mobile — and once the code is right the row hands the person back (`onDone("phone")`); every other row stays closed', async () => {
+		const onDone = vi.fn();
+		const handle = await draw({ open: 'phone', onDone });
+		await waitFor(() =>
+			expect(screen.getByTestId('personal-details')).toHaveAttribute('data-view', 'ready')
+		);
+		expect(row('phone')).toHaveAttribute('data-state', 'open');
+		expect(row('name')).not.toHaveAttribute('data-state', 'open');
+		await user().type(input('personal-phone-input'), '6977654321');
+		await user().click(screen.getByTestId('personal-phone-continue'));
+		ports.refresh.mockImplementation(async () => {
+			handle().answer({ ...ELENI, maskedLoginPhone: '+30 *** *** 4321' });
+		});
+		await user().type(await screen.findByTestId('personal-code-input'), '123456');
+		await user().click(screen.getByTestId('personal-code-verify'));
+		await waitFor(() => expect(onDone).toHaveBeenCalledWith('phone'));
+		expect(onDone).toHaveBeenCalledTimes(1);
+		expect(await screen.findByText('Το κινητό σας επαληθεύτηκε.')).toBeInTheDocument();
+	});
+
+	it('🔴 D-W53-92 (negative): without a row to open the page opens with every row closed; a wrong code hands nobody back', async () => {
+		const onDone = vi.fn();
+		await draw({ onDone });
+		await waitFor(() =>
+			expect(screen.getByTestId('personal-details')).toHaveAttribute('data-view', 'ready')
+		);
+		expect(row('phone')).not.toHaveAttribute('data-state', 'open');
+		await user().click(action('phone'));
+		await user().type(input('personal-phone-input'), '6977654321');
+		await user().click(screen.getByTestId('personal-phone-continue'));
+		ports.phone.verify.mockRejectedValueOnce(refused('invalid-code'));
+		await user().type(await screen.findByTestId('personal-code-input'), '000000');
+		await user().click(screen.getByTestId('personal-code-verify'));
+		await screen.findByText('Ο κωδικός δεν είναι σωστός. Δοκιμάστε ξανά.');
+		expect(onDone).not.toHaveBeenCalled();
 	});
 
 	it('(negative) a number the sign-in’s rule refuses: «Γράψτε ένα έγκυρο κινητό, π.χ. 6941234567.» and no request; another account’s number, an already verified one and the limit are said under the field', async () => {

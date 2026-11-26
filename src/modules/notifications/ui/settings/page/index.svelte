@@ -14,7 +14,7 @@
 	import { useNotificationPreferences } from '../hooks/use-preferences.svelte';
 	import type { NotificationSettingsPageProps } from '../types';
 
-	let { locale, offline }: NotificationSettingsPageProps = $props();
+	let { locale, offline, side = 'patient' }: NotificationSettingsPageProps = $props();
 
 	const options = $derived({ locale });
 	const session = getSessionOptional();
@@ -27,20 +27,24 @@
 		if (failure === 'session') session?.expire({});
 	}
 
+	// 🔴 D-W53-104.2 (`sw.js:2425` `nt-flip`): on the doctor's own side every switch the server kept says «Αποθηκεύτηκε.».
+	function saved() {
+		if (side === 'doctor') toasts?.show({ message: m.doctor_photos_saved({}, options) });
+	}
+
 	const preferences = useNotificationPreferences({
 		enabled: () => session?.isMember === true,
 		locale: () => locale,
 		offline: () => offline,
-		onFailed: failed
+		side: () => side,
+		onFailed: failed,
+		onSaved: saved
 	});
 
 	// The window keeps its kind while it closes (its way out is drawn), so which kind and whether it is open are two.
 	let chosen = $state<string | null>(null);
 	let open = $state(false);
-	const row = $derived(
-		preferences.groups.flatMap((group) => group.rows).find((entry) => entry.category === chosen) ??
-			null
-	);
+	const row = $derived(preferences.rows.find((entry) => entry.category === chosen) ?? null);
 	// A kind that left the answer under its open window (another account's, a broken read) takes the window with it.
 	$effect(() => {
 		if (open && row === null) open = false;
@@ -61,10 +65,16 @@
      groups — «Ραντεβού», «Μηνύματα και ερωτήσεις», «Λογαριασμός» — each kind a row: title, what is on, «Αλλαγή» where it
      has a switch. «Αλλαγή» opens the kind's window; every press of a switch is saved at once (D-W45-24) and the row
      behind says the new state. Its states in the 55's words: the wait, a read with no answer and «Δοκιμάστε ξανά».
-     No card «Ενεργοποίηση ειδοποιήσεων» here: that is the application's alone (D-W45-25). -->
-<div data-testid="notification-settings" data-view={preferences.view}>
+     No card «Ενεργοποίηση ειδοποιήσεων» here: that is the application's alone (D-W45-25). 🔴 D-W53-104.2 (screen 93,
+     `side="doctor"`): the doctor's OWN six kinds as the same rows under the screen's «Οι ειδοποιήσεις σας», no group,
+     the last row without its line (`sw.css` `.w-ntrows`); the window with «Εντάξει»; «Αποθηκεύτηκε.» at each kept press. -->
+<div data-testid="notification-settings" data-view={preferences.view} data-side={side}>
 	{#if preferences.view === 'loading'}
-		<Skeleton label={m.profile_account_settings_sections_notifications({}, options)} />
+		<Skeleton
+			label={side === 'doctor'
+				? m.doctor_notifications_yours({}, options)
+				: m.profile_account_settings_sections_notifications({}, options)}
+		/>
 	{:else if preferences.view === 'failed'}
 		<EmptyState
 			titleAs="h3"
@@ -77,6 +87,16 @@
 			class="pt-section"
 			testId="notification-settings-error"
 		/>
+	{:else if side === 'doctor'}
+		<ul data-testid="notification-rows-doctor" class="[&>li:last-child]:border-b-0">
+			{#each preferences.rows as entry (entry.category)}
+				<Row
+					row={entry}
+					changeLabel={m.profile_account_settings_change({}, options)}
+					onChange={() => change(entry.category)}
+				/>
+			{/each}
+		</ul>
 	{:else}
 		{#each preferences.groups as group (group.id)}
 			{@const titleId = `notification-group-title-${group.id}`}
@@ -105,5 +125,6 @@
 	bind:open
 	{row}
 	closeLabel={m.common_close({}, options)}
+	doneLabel={side === 'doctor' ? m.doctor_office_active_ok({}, options) : undefined}
 	onToggle={(next) => preferences.toggle(next)}
 />

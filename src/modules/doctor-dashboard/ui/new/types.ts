@@ -16,13 +16,16 @@ export type DoctorNewLinks = {
 
 /**
  * Screen 72 «Νέο ραντεβού» (D-W51-69 / 70): the page's language, where it was opened from (`today`: alone in the middle;
- * `list`: beside «Ραντεβού» from 1128), the patient the address names (`?kind=&id=`), where it leads.
+ * `list`: beside «Ραντεβού» from 1128), the patient the address names (`?kind=&id=`), where it leads. 🔴 D-W53-84: `date`
+ * — the day the calendar chose (`YYYY-MM-DD`): the free hours start there and that day is chosen; a day before the
+ * server's today is none.
  */
 export type DoctorNewProps = {
 	locale: SupportedLocale;
 	from: DoctorNewAppointmentOrigin;
 	patient: DoctorNewAppointmentPatientKey | null;
 	links: DoctorNewLinks;
+	date?: string | null;
 };
 
 /** What the page draws: its wait, the form, a read that failed, nothing to book with (no office or no service). */

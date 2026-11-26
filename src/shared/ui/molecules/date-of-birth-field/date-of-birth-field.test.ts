@@ -213,6 +213,16 @@ describe('DateOfBirthField', () => {
 			expect(screen.getByTestId('dob-typed')).toHaveTextContent('blank');
 		});
 
+		it('🔴 D-W53-67 (`89-hours` `sw.js` `min="${HR_TODAY}"`): `min` is the first day the control offers; none without it', () => {
+			const offered = render(Harness, {
+				props: { variant: 'single', allowFuture: true, min: '2026-11-22' }
+			});
+			expect(dateInput()).toHaveAttribute('min', '2026-11-22');
+			offered.unmount();
+			render(Harness, { props: { variant: 'single' } });
+			expect(dateInput()).not.toHaveAttribute('min');
+		});
+
 		it('U-129 (negative): the boxes stay the default — no `date` control without the variant', () => {
 			const { container } = render(Harness);
 			expect(container.querySelector('input[type="date"]')).toBeNull();

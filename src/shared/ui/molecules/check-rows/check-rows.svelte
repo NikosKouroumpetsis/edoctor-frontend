@@ -2,16 +2,19 @@
 	/**
 	 * One row: its value, its words (bold) and a muted line under them, already localized. `disabled`: the row cannot be
 	 * pressed now (a limit the caller keeps is reached) — it stays in the list, dimmed, and a press changes nothing.
+	 * `followed`: the caller's `after` draws a line of its own under the row, inside the frame (the row ends closer to it).
 	 */
 	export type CheckRowsOption = {
 		value: string;
 		label: string;
 		detail?: string;
 		disabled?: boolean;
+		followed?: boolean;
 	};
 </script>
 
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { cn } from '$shared/lib/utils';
 	import { Tick } from '$shared/ui/icons/tick';
 	import {
@@ -26,6 +29,7 @@
 		values,
 		options,
 		onToggle,
+		after,
 		testId
 	}: {
 		/** The heading that names the group (one of the two names). */
@@ -37,6 +41,11 @@
 		options: readonly CheckRowsOption[];
 		/** A press: the row's value (the caller decides what the new set is). */
 		onToggle: (value: string) => void;
+		/**
+		 * What stands under a `followed` row, inside the frame and above the next row's line — a line with a press of its
+		 * own (a link or a button), so never inside the row's button.
+		 */
+		after?: Snippet<[CheckRowsOption]>;
 		testId?: string;
 	} = $props();
 
@@ -48,7 +57,9 @@
      its tick on the right (24, the 6 corner), a thin line between rows, framed in the 12 corner. No colour under the
      pointer (U-100). Every word a text node (U-65.6). A row the caller holds back (`sw.css:512` `.w-chkrow[disabled]`)
      is dimmed and says so to a reader (`aria-disabled`: it keeps its place in the keyboard's order, so the list reads
-     whole), and its press reaches nobody. -->
+     whole), and its press reaches nobody. 🔴 D-W53-58 (`sw.css` `.w-forow.on .w-chkrow`, screen 88): a `followed` row
+     ends closer, 2 from its bottom (48: the shared step nearest the prototype's 52), and the caller's `after` stands
+     under it in the frame. -->
 <div
 	role="group"
 	aria-labelledby={labelledby}
@@ -59,6 +70,7 @@
 >
 	{#each options as option, index (option.value)}
 		{@const checked = values.includes(option.value)}
+		{@const followed = option.followed === true && after !== undefined}
 		<button
 			type="button"
 			role="checkbox"
@@ -67,6 +79,7 @@
 			data-value={option.value}
 			class={cn(
 				'group flex min-h-control-xl w-full flex-row items-center justify-between gap-3 py-2.5 text-start outline-none',
+				followed && 'min-h-control-md pb-0.5',
 				index > 0 && 'border-t border-border'
 			)}
 			onclick={() => {
@@ -97,5 +110,8 @@
 				{/if}
 			</span>
 		</button>
+		{#if followed}
+			{@render after?.(option)}
+		{/if}
 	{/each}
 </div>

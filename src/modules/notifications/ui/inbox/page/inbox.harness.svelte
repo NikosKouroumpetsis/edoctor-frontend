@@ -71,7 +71,11 @@
 		settings: '/profile/account-settings/notifications',
 		filter: (choice) => `/notifications?filter=${choice}`,
 		target: (target) =>
-			target.kind === 'appointment' ? `/appointments/${target.id}` : `/ratings/${target.id}`,
+			!('id' in target)
+				? null
+				: target.kind === 'appointment'
+					? `/appointments/${target.id}`
+					: `/ratings/${target.id}`,
 		open: null
 	};
 

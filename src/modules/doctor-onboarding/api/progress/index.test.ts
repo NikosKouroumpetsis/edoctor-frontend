@@ -240,6 +240,20 @@ describe('doctor-onboarding · api/progress (contract §5.1, §5.2)', () => {
 		expect(readDoctorOnboardingFailure(new Error('lost'))).toBe('unknown');
 	});
 
+	it('🔴 D-W53-108.9: the policy’s end before today or more than ten years on, by the server’s marks (whole words only)', () => {
+		const refusal = (status: number, message: string) =>
+			new ApiError(message, status, '/doctor/onboarding/liability', 'EC422');
+		expect(readDoctorOnboardingFailure(refusal(422, 'DOCTOR_LIABILITY_EXPIRES_IN_PAST'))).toBe(
+			'expiry-past'
+		);
+		expect(readDoctorOnboardingFailure(refusal(422, 'DOCTOR_LIABILITY_EXPIRES_TOO_FAR'))).toBe(
+			'expiry-too-far'
+		);
+		expect(readDoctorOnboardingFailure(refusal(422, 'XDOCTOR_LIABILITY_EXPIRES_IN_PASTX'))).toBe(
+			'invalid'
+		);
+	});
+
 	it('W-4 (w3-b3 codes, parity w3-a5 §1.2): the doctors’ terms alone say so (41); inside a refused `complete` it is «incomplete» (read again, B-9); the office’s `409` is a field', () => {
 		const refusal = (status: number, message: string, code: string) =>
 			new ApiError(message, status, '/doctor/onboarding', code);

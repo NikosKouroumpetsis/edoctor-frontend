@@ -1,6 +1,8 @@
 <script lang="ts" module>
 	export type SelectVariant = 'field' | 'pill';
 	export type SelectSize = 'default' | 'lg';
+	/** Where the chosen words stand in the trigger: at its start (the default) or in its middle. */
+	export type SelectAlign = 'start' | 'center';
 
 	// The application's `Select` trigger (`molecules/select`): the form field, or a content-width pill.
 	const triggerSizes: Record<SelectVariant, Record<SelectSize, string>> = {
@@ -35,6 +37,9 @@
 		size = 'default',
 		searchable = false,
 		searchPlaceholder,
+		align = 'start',
+		indicator = true,
+		label,
 		invalid = false,
 		disabled = false,
 		name,
@@ -56,6 +61,15 @@
 		/** A search field at the top of the list; its placeholder is then required. */
 		searchable?: boolean;
 		searchPlaceholder?: string;
+		/** `center`: the chosen words in the middle of the trigger (the hours' «09:00», `sw.css` `.w-hrrange select`). */
+		align?: SelectAlign;
+		/** `false`: no chevron in the trigger, the value alone in its box; the list and its keys are the same. */
+		indicator?: boolean;
+		/**
+		 * A quiet name INSIDE the box, over the chosen words (`appt.css:435-438` `.r-fld`: 12 muted over 16; screen 91's «Σε
+		 * κάποιο ιατρείο διαφορετικά»); it names the trigger too, unless the caller names it. None by default.
+		 */
+		label?: string;
 		invalid?: boolean;
 		disabled?: boolean;
 		name?: string;
@@ -71,11 +85,25 @@
 	const chosen = $derived(options.find((option) => option.value === value));
 </script>
 
+{#snippet words()}
+	<span
+		class={cn(
+			'min-w-0 truncate',
+			align === 'center' ? 'text-center' : 'text-start',
+			valueSizes[variant][size],
+			chosen ? 'text-foreground' : 'text-muted-foreground'
+		)}
+	>
+		{chosen?.label ?? placeholder}
+	</span>
+{/snippet}
+
 <div data-slot="select" class={cn(variant === 'field' && 'w-full', className)}>
 	<SelectRoot bind:value {disabled} {name} onValueChange={(next) => onChange?.(next)}>
 		<SelectTrigger
 			{id}
-			aria-label={ariaLabel}
+			{indicator}
+			aria-label={ariaLabel ?? (ariaLabelledby ? undefined : label)}
 			aria-labelledby={ariaLabelledby}
 			aria-describedby={ariaDescribedby}
 			aria-invalid={invalid || undefined}
@@ -84,18 +112,20 @@
 			class={cn(
 				'flex-row justify-between gap-2 border bg-card',
 				triggerSizes[variant][size],
+				label && 'py-1.5',
 				invalid ? 'border-danger' : borders[variant]
 			)}
 		>
-			<span
-				class={cn(
-					'min-w-0 truncate text-start',
-					valueSizes[variant][size],
-					chosen ? 'text-foreground' : 'text-muted-foreground'
-				)}
-			>
-				{chosen?.label ?? placeholder}
-			</span>
+			{#if label}
+				<span class="flex min-w-0 flex-1 flex-col text-start">
+					<span data-slot="select-label" class="truncate text-label-md text-muted-foreground"
+						>{label}</span
+					>
+					{@render words()}
+				</span>
+			{:else}
+				{@render words()}
+			{/if}
 		</SelectTrigger>
 		<SelectOptions
 			{options}

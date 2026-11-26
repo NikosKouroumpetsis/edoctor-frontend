@@ -11,6 +11,8 @@
 	locale={screen.locale}
 	appointmentsHref={screen.appointmentsHref}
 	newAppointmentHref={screen.newAppointmentHref}
+	hoursHref={screen.hoursHref}
+	accountHref={screen.accountHref}
 	appointmentHref={screen.appointmentHref}
 	appointmentStepHref={screen.appointmentStepHref}
 />

@@ -840,6 +840,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/consents/required": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the legal documents a context requires and where the session account stands with them (requires session cookies). */
+        get: operations["getRequiredLegalConsents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/consents/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept every legal document a context requires, at its version in force (requires session cookies). */
+        post: operations["acceptLegalConsents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/patient/me": {
         parameters: {
             query?: never;
@@ -1863,6 +1897,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/availability/availabilities/{availabilityId}/schedule/outside-appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** List the upcoming appointments a new week would leave outside its hours (requires a DOCTOR session). */
+        post: operations["listAvailabilityOutsideSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/availability/availabilities/{availabilityId}/overrides": {
         parameters: {
             query?: never;
@@ -1899,6 +1950,110 @@ export interface paths {
         patch: operations["updateAvailabilityOverride"];
         trace?: never;
     };
+    "/availability/availabilities/{availabilityId}/days/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the exceptions of one date of a schedule: closed all day, or other hours (requires a DOCTOR session). */
+        put: operations["replaceAvailabilityDay"];
+        post?: never;
+        /** Delete the exceptions of one date of a schedule (requires a DOCTOR session). */
+        delete: operations["deleteAvailabilityDay"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/availability/availabilities/{availabilityId}/days/{date}/outside-appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** List the upcoming appointments a new day would leave outside its hours (requires a DOCTOR session). */
+        post: operations["listAvailabilityOutsideDay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/availability/vacations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the vacations of the signed-in doctor, each as one group (requires a DOCTOR session). */
+        get: operations["listAvailabilityVacations"];
+        put?: never;
+        /** Close one or more offices of the signed-in doctor for a vacation, in one call (requires a DOCTOR session). */
+        post: operations["createAvailabilityVacation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/availability/vacations/outside-appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** List the upcoming appointments a vacation would fall on (requires a DOCTOR session). */
+        post: operations["listAvailabilityOutsideVacation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/availability/vacations/{vacationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a whole vacation of the signed-in doctor, in one call (requires a DOCTOR session). */
+        delete: operations["deleteAvailabilityVacation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/availability/calendar-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the calendar of the signed-in doctor day by day, in one call (requires a DOCTOR session). */
+        get: operations["listAvailabilityCalendarDays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/calendar-sync/connection": {
         parameters: {
             query?: never;
@@ -1906,12 +2061,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read the calendar connection of the signed-in doctor (requires a DOCTOR session). */
+        /** Read the calendar connections of the signed-in doctor (requires a DOCTOR session). */
         get: operations["getCalendarConnection"];
         put?: never;
         post?: never;
-        /** Disconnect the calendar of the signed-in doctor (requires a DOCTOR session). */
-        delete: operations["disconnectCalendar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/calendar-sync/busy-windows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the busy times of the connected calendars of the signed-in doctor (requires a DOCTOR session). */
+        get: operations["listCalendarBusyWindows"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1985,25 +2156,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/calendar-sync/connection/calendars": {
+    "/calendar-sync/connection/{provider}/calendars": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List the calendars the connected provider exposes (requires a DOCTOR session). */
+        /** List the calendars a connected provider offers (requires a DOCTOR session). */
         get: operations["listCalendarProviderCalendars"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** Replace the selected calendars (requires a DOCTOR session). */
+        /** Replace the selected calendars of a connection (requires a DOCTOR session). */
         patch: operations["updateCalendarSelection"];
         trace?: never;
     };
-    "/calendar-sync/connection/enable": {
+    "/calendar-sync/connection/{provider}/enable": {
         parameters: {
             query?: never;
             header?: never;
@@ -2012,7 +2183,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Enable calendar synchronisation (requires a DOCTOR session). */
+        /** Turn the sync of a connection on (requires a DOCTOR session). */
         post: operations["enableCalendarSync"];
         delete?: never;
         options?: never;
@@ -2020,7 +2191,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/calendar-sync/connection/disable": {
+    "/calendar-sync/connection/{provider}/disable": {
         parameters: {
             query?: never;
             header?: never;
@@ -2029,7 +2200,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Disable calendar synchronisation without disconnecting (requires a DOCTOR session). */
+        /** Pause the sync of a connection without disconnecting it (requires a DOCTOR session). */
         post: operations["disableCalendarSync"];
         delete?: never;
         options?: never;
@@ -2037,7 +2208,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/calendar-sync/connection/sync": {
+    "/calendar-sync/connection/{provider}/sync": {
         parameters: {
             query?: never;
             header?: never;
@@ -2046,9 +2217,26 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Run one synchronisation now (requires a DOCTOR session). */
+        /** Queue one synchronisation of a connection now (requires a DOCTOR session). */
         post: operations["syncCalendarNow"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/calendar-sync/connection/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Disconnect a calendar of the signed-in doctor (requires a DOCTOR session). */
+        delete: operations["disconnectCalendar"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2099,11 +2287,31 @@ export interface paths {
         /** List the offices of a doctor (requires a DOCTOR or backoffice session). */
         get: operations["listDoctorProfileOffices"];
         put?: never;
-        post?: never;
+        /** Add an office of a doctor from its address (requires a DOCTOR or backoffice session). */
+        post: operations["createDoctorProfileOffice"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/doctor/profile/offices/{officeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read one office of a doctor as its page shows it (requires a DOCTOR or backoffice session). */
+        get: operations["getDoctorProfileOffice"];
+        put?: never;
+        post?: never;
+        /** Delete one office of a doctor (requires a DOCTOR or backoffice session). */
+        delete: operations["deleteDoctorProfileOffice"];
+        options?: never;
+        head?: never;
+        /** Change one office of a doctor by the groups of the registration (requires a DOCTOR or backoffice session). */
+        patch: operations["updateDoctorProfileOffice"];
         trace?: never;
     };
     "/doctor/onboarding": {
@@ -2169,6 +2377,23 @@ export interface paths {
         put: operations["setDoctorOnboardingNotificationEmail"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/doctor/onboarding/notification-email/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel the contact email change that waits for its code (requires a DOCTOR session). */
+        delete: operations["cancelDoctorPendingNotificationEmail"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2310,6 +2535,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/doctor/onboarding/payments-interest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save whether the doctor wants eDoctor payments and a payment provider (requires a session; the backoffice names the account). */
+        post: operations["saveDoctorOnboardingPaymentsInterest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/doctor/onboarding/activation-intent": {
         parameters: {
             query?: never;
@@ -2372,6 +2614,76 @@ export interface paths {
         /** Keep the mode the session account opens in next time (requires a session). */
         put: operations["setDoctorDashboardMode"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/doctor/me/licences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the licences of the session doctor (requires a DOCTOR session). */
+        get: operations["listDoctorLicences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/doctor/profile/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the account screen of a doctor: contact email, insurance and its contract, terms (requires a DOCTOR or backoffice session). */
+        get: operations["getDoctorAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/doctor/profile/liability/contract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the contract PDF of the liability insurance (requires a DOCTOR or backoffice session). */
+        get: operations["downloadDoctorLiabilityContract"];
+        /** Upload the contract PDF of the liability insurance, replacing any other (requires a DOCTOR or backoffice session). */
+        put: operations["replaceDoctorLiabilityContract"];
+        post?: never;
+        /** Remove the contract PDF of the liability insurance (requires a DOCTOR or backoffice session). */
+        delete: operations["removeDoctorLiabilityContract"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/doctor/profile/terms/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept the doctor terms at their version in force (requires a DOCTOR session). */
+        post: operations["acceptDoctorTerms"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2483,6 +2795,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/doctor/profile/offices/{officeId}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload one image of an office of a doctor (requires a DOCTOR or backoffice session). */
+        post: operations["createDoctorProfileOfficeImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/doctor/profile/offices/{officeId}/images/{imageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete one image of an office of a doctor (requires a DOCTOR or backoffice session). */
+        delete: operations["deleteDoctorProfileOfficeImage"];
+        options?: never;
+        head?: never;
+        /** Replace the file of one image of an office of a doctor, in place (requires a DOCTOR or backoffice session). */
+        patch: operations["updateDoctorProfileOfficeImage"];
+        trace?: never;
+    };
+    "/doctor/profile/offices/{officeId}/images/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the whole order of the images of an office of a doctor in one write (requires a DOCTOR or backoffice session). */
+        put: operations["reorderDoctorProfileOfficeImages"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/doctor/profile/translations/{language}": {
         parameters: {
             query?: never;
@@ -2528,6 +2892,41 @@ export interface paths {
         get: operations["listDoctorSpecializations"];
         /** Replace the specializations of a doctor with up to three of the list of the specialty (requires a DOCTOR or backoffice session). */
         put: operations["replaceDoctorSpecializations"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/doctor/profile/insurers/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the catalogue of insurers a doctor may pick from (requires a DOCTOR or backoffice session). */
+        get: operations["listDoctorInsurerOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/doctor/profile/insurers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the insurers of a doctor with the offices each holds at (requires a DOCTOR or backoffice session). */
+        get: operations["listDoctorInsurers"];
+        /** Replace the insurers of a doctor, each with the offices it holds at (requires a DOCTOR or backoffice session). */
+        put: operations["replaceDoctorInsurers"];
         post?: never;
         delete?: never;
         options?: never;
@@ -5143,6 +5542,53 @@ export interface components {
             seenAt: string | null;
             dismissedAt: string | null;
         };
+        LegalRequiredResult: {
+            context: components["schemas"]["LegalConsentContext"];
+            required: components["schemas"]["LegalDocumentDefinition"][];
+            missing: components["schemas"]["LegalDocumentDefinition"][];
+            upcoming: components["schemas"]["LegalUpcomingDocument"][];
+            accepted: components["schemas"]["LegalAcceptedDocument"][];
+            satisfied: boolean;
+        };
+        /** @enum {string} */
+        LegalConsentContext: "PATIENT" | "DOCTOR";
+        LegalDocumentDefinition: {
+            documentCode: components["schemas"]["LegalDocumentCode"];
+            version: string;
+            title: string;
+            url: string;
+            required: boolean;
+            scope: components["schemas"]["LegalDocumentScope"];
+        };
+        /** @enum {string} */
+        LegalDocumentScope: "CORE" | "DOCTOR_EXTRA";
+        /** @description A required document whose next version is announced: in force from `effectiveAt`, not yet required (Ε-Β19-4). */
+        LegalUpcomingDocument: {
+            /** Format: date-time */
+            effectiveAt: string;
+            documentCode: components["schemas"]["LegalDocumentCode"];
+            version: string;
+            title: string;
+            url: string;
+            required: boolean;
+            scope: components["schemas"]["LegalDocumentScope"];
+        };
+        /** @description D-W53-106.5: the newest acceptance of one required document by the account — its version and when; nothing else. */
+        LegalAcceptedDocument: {
+            documentCode: string;
+            version: string;
+            /** Format: date-time */
+            acceptedAt: string;
+        };
+        /** @description D-W53-106.5: the answer of `POST /auth/consents/accept`, one line per document accepted. */
+        LegalAcceptanceRecordListView: components["schemas"]["LegalAcceptanceRecordView"][];
+        /** @description D-W53-107.5 (Α.4β): one recorded acceptance as its account reads it back — never the address, the browser or ids. */
+        LegalAcceptanceRecordView: {
+            documentCode: string;
+            version: string;
+            /** Format: date-time */
+            acceptedAt: string;
+        };
         PatientSelfResponseView: components["schemas"]["PatientSelfView"] | null;
         /** @description U-168 / D-W45-10: the patient profile as the signed-in person reads it. The login email, AMKA and AFM never travel whole: `loginEmailMasked` (`e***a@example.gr`), `amkaMasked` (`•••••••2345`) and `afmMasked` (`•••••6789`) are the text a screen prints, `null` when nothing is stored. `firstName`/`lastName`, the login-phone facts (masked, D-47) and `loginEmailMasked` are resolved only by `GET /patient/me`; the other answers of this view omit them. */
         PatientSelfView: {
@@ -5932,6 +6378,7 @@ export interface components {
         RatingReportReason: "NOT_MY_PATIENT" | "OFFENSIVE" | "PERSONAL_DATA" | "NOT_ABOUT_VISIT" | "OTHER";
         /** @enum {string} */
         RatingReportStatus: "OPEN" | "CLOSED";
+        /** @description D-W53-102.7: `reminderOffsetOptionsHours` are the reminder hours this server accepts, ascending; a client offers only these. */
         DoctorNotificationSettingsView: {
             doctorId: string;
             smsPatientConfirmed: boolean;
@@ -5944,10 +6391,12 @@ export interface components {
             reminderOffsetOptionsHours: number[];
             updatedAt: string | null;
         };
+        /** @description D-W53-102.2: `packages` holds every package of the doctor, newest first and at most `SMS_BALANCE_PACKAGES_MAX`. */
         SmsBalanceView: {
             doctorId: string;
             remainingUnits: number;
             activePackages: components["schemas"]["SmsPackageView"][];
+            packages: components["schemas"]["SmsPackageView"][];
             sentThisMonth: number;
             unitsChargedThisMonth: number;
         };
@@ -5966,6 +6415,7 @@ export interface components {
             nextCursor: string | null;
             total: number;
         };
+        /** @description D-W53-102.1 (U-169): the doctor's own ledger line says what was sent, to whom (masked) and how it ended; never why it was not sent, so no provider text reaches the doctor. The reason stays on the stored line, for the team only. */
         SmsLedgerEntryView: {
             id: string;
             packageId: string | null;
@@ -5976,7 +6426,6 @@ export interface components {
             segments: number;
             unitsCharged: number;
             status: components["schemas"]["SmsLedgerStatus"];
-            error: string | null;
             /** Format: date-time */
             sentAt: string;
         };
@@ -6046,7 +6495,7 @@ export interface components {
             target: components["schemas"]["NotificationInboxTargetView"];
         };
         /** @enum {string} */
-        NotificationInboxKind: "APPOINTMENT_REQUESTED" | "APPOINTMENT_CONFIRMED" | "APPOINTMENT_REJECTED" | "APPOINTMENT_EXPIRED" | "APPOINTMENT_RESCHEDULED" | "APPOINTMENT_CANCELED_BY_PATIENT" | "APPOINTMENT_CANCELED_BY_DOCTOR" | "APPOINTMENT_NO_SHOW" | "APPOINTMENT_REMINDER" | "RATING_INVITATION" | "RATING_PUBLISHED" | "RATING_NOT_PUBLISHED" | "RATING_REPLY_PUBLISHED" | "QUESTION_ANSWERED" | "QUESTION_REJECTED" | "APPOINTMENT_OUTCOME_PROMPT" | "RATING_RECEIVED" | "RATING_REPLY_REJECTED" | "CALENDAR_CONFLICT" | "CALENDAR_SYNC_FAILING" | "LICENSE_EXPIRING" | "LICENSE_EXPIRED" | "ARTICLE_PUBLISHED" | "ARTICLE_NOT_PUBLISHED";
+        NotificationInboxKind: "APPOINTMENT_REQUESTED" | "APPOINTMENT_CONFIRMED" | "APPOINTMENT_REJECTED" | "APPOINTMENT_EXPIRED" | "APPOINTMENT_RESCHEDULED" | "APPOINTMENT_CANCELED_BY_PATIENT" | "APPOINTMENT_CANCELED_BY_DOCTOR" | "APPOINTMENT_NO_SHOW" | "APPOINTMENT_REMINDER" | "RATING_INVITATION" | "RATING_PUBLISHED" | "RATING_NOT_PUBLISHED" | "RATING_REPLY_PUBLISHED" | "QUESTION_ANSWERED" | "QUESTION_REJECTED" | "APPOINTMENT_OUTCOME_PROMPT" | "RATING_RECEIVED" | "RATING_REPLY_REJECTED" | "CALENDAR_CONFLICT" | "CALENDAR_SYNC_FAILING" | "LICENSE_EXPIRING" | "LICENSE_EXPIRED" | "ARTICLE_PUBLISHED" | "ARTICLE_NOT_PUBLISHED" | "LIABILITY_INSURANCE_EXPIRING" | "LIABILITY_INSURANCE_EXPIRES_TODAY";
         /** @enum {string} */
         NotificationInboxIcon: "CALENDAR" | "CLOCK" | "STAR" | "QUESTION" | "CALENDAR_CANCELED" | "CHECK" | "SYNC" | "BADGE" | "DOCUMENT";
         NotificationInboxTargetView: {
@@ -6099,7 +6548,10 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        AvailabilityViewExt: {
+        /** @description The availability as the doctor's pages read it: D-W53-70.2 `openEnded` («Από σήμερα, χωρίς λήξη», no end of its own) and D-W53-70.6 `dateChanges` («Αλλαγές σε ημερομηνίες», the vacations aside), so no client compares dates or ranges. */
+        AvailabilityPageView: {
+            openEnded: boolean;
+            dateChanges: components["schemas"]["AvailabilityDateChangeView"][];
             scheduleAvailability?: components["schemas"]["AvailabilityScheduleView"];
             overrides?: components["schemas"]["AvailabilityOverrideView"][];
             id: string;
@@ -6116,6 +6568,22 @@ export interface components {
             cancellationCutoffHours: number | null;
             minBookingNoticeHours: number | null;
             scheduleAvailabilityId: string;
+            switchedOffByDoctorAt: string | null;
+        };
+        /** @description D-W53-70.6: one date of the schedule with exceptions of its own, from today on and not of a vacation, as the slots read it: `CLOSED` when no hour is left that day, else `HOURS` with the hours the day really has. */
+        AvailabilityDateChangeView: {
+            date: string;
+            kind: components["schemas"]["AvailabilityDayKind"];
+            intervals: components["schemas"]["AvailabilityDayInterval"][];
+        };
+        /**
+         * @description D-W53-61: «Κλειστά όλη την ημέρα» (`CLOSED`) or «Άλλες ώρες» instead of the usual ones (`HOURS`).
+         * @enum {string}
+         */
+        AvailabilityDayKind: "CLOSED" | "HOURS";
+        AvailabilityDayInterval: {
+            startMinute: number;
+            endMinute: number;
         };
         AvailabilityScheduleView: {
             monday: components["schemas"]["AvailabilityRangeView"][];
@@ -6131,6 +6599,7 @@ export interface components {
             endMinute: number;
             capacity: number | null;
         };
+        /** @description D-W53-60: `vacationId` is the vacation a CLOSED whole day belongs to; `null` for an exception of one day. */
         AvailabilityOverrideView: {
             id: string;
             availabilityId: string;
@@ -6139,65 +6608,157 @@ export interface components {
             endMinute: number;
             type: components["schemas"]["AvailabilityOverrideType"];
             capacity: number | null;
+            vacationId: string | null;
         };
         /** @enum {string} */
         AvailabilityOverrideType: "OPEN" | "CLOSED";
-        AvailabilityListResponseView: components["schemas"]["AvailabilityViewExt"][];
-        AvailabilityGetResponseView: components["schemas"]["AvailabilityViewExt"] | null;
+        AvailabilityListResponseView: components["schemas"]["AvailabilityPageView"][];
+        AvailabilityGetResponseView: components["schemas"]["AvailabilityPageView"] | null;
+        /** @description D-W53-64: the weekly schedule after a save, and whether that save turned online bookings on by itself. */
+        AvailabilityScheduleReplaceView: {
+            turnedOn: boolean;
+            openEnded: boolean;
+            dateChanges: components["schemas"]["AvailabilityDateChangeView"][];
+            scheduleAvailability?: components["schemas"]["AvailabilityScheduleView"];
+            overrides?: components["schemas"]["AvailabilityOverrideView"][];
+            id: string;
+            doctorId: string;
+            officeId: string;
+            timezone: string;
+            /** Format: date-time */
+            availabilityFrom: string;
+            /** Format: date-time */
+            availabilityUntil: string;
+            isEnabled: boolean;
+            slotStepMinutes: number;
+            confirmationMode: components["schemas"]["AppointmentConfirmationMode"] | null;
+            cancellationCutoffHours: number | null;
+            minBookingNoticeHours: number | null;
+            scheduleAvailabilityId: string;
+            switchedOffByDoctorAt: string | null;
+        };
+        AvailabilityOutsideAppointmentListResponseView: components["schemas"]["AvailabilityOutsideAppointmentView"][];
+        /** @description D-W53-62: an upcoming active appointment a proposal leaves out — outside the new hours or inside the vacation — with only what the list shows: the hour, the office, the name the doctor's list (67) shows and the services. */
+        AvailabilityOutsideAppointmentView: {
+            id: string;
+            /** Format: date-time */
+            startTime: string;
+            /** Format: date-time */
+            endTime: string;
+            officeId: string;
+            patientName: string;
+            serviceTitles: string[];
+        };
         AvailabilityOverrideListResponseView: components["schemas"]["AvailabilityOverrideView"][];
+        AvailabilityVacationListResponseView: components["schemas"]["AvailabilityVacationView"][];
+        /** @description D-W53-60: one vacation as one group: its days, both inside, and the offices it closes. */
+        AvailabilityVacationView: {
+            id: string;
+            firstDay: string;
+            lastDay: string;
+            officeIds: string[];
+        };
+        AvailabilityCalendarDayListResponseView: components["schemas"]["AvailabilityCalendarDayView"][];
+        /** @description D-W53-76 (U-236.1): one day of the doctor's calendar — its appointments by state, the first three not canceled («10:00 Αντωνίου», «+2 ακόμη»), and every office (or the one asked) open with its hours, closed or on vacation. */
+        AvailabilityCalendarDayView: {
+            date: string;
+            appointments: components["schemas"]["AvailabilityCalendarAppointmentCounts"];
+            firstAppointments: components["schemas"]["AvailabilityCalendarVisitView"][];
+            offices: components["schemas"]["AvailabilityCalendarOfficeDayView"][];
+        };
+        /** @description D-W53-76: how many appointments of one day are in each state. */
+        AvailabilityCalendarAppointmentCounts: {
+            confirmed: number;
+            request: number;
+            completed: number;
+            canceled: number;
+        };
+        /** @description D-W53-76: one of the first three appointments of a day that are not canceled — the hour, the surname alone, the state. */
+        AvailabilityCalendarVisitView: {
+            /** Format: date-time */
+            startTime: string;
+            lastName: string | null;
+            /**
+             * @description D-W53-76: the state the calendar shows an appointment in, as the appointment module reads its status.
+             * @enum {string}
+             */
+            state: "confirmed" | "request" | "completed";
+        };
+        /** @description D-W53-76: one office of the doctor on one day; `intervals` are the hours of an `OPEN` day, else none. */
+        AvailabilityCalendarOfficeDayView: {
+            officeId: string;
+            state: components["schemas"]["AvailabilityCalendarOfficeState"];
+            intervals: components["schemas"]["AvailabilityDayInterval"][];
+        };
+        /**
+         * @description D-W53-76: an office on one day — its hours (`OPEN`), closed (`CLOSED`, an office without a schedule too) or a vacation.
+         * @enum {string}
+         */
+        AvailabilityCalendarOfficeState: "OPEN" | "CLOSED" | "VACATION";
+        /** @description D-W53-98.4: the doctor's calendar state. `connections` holds every connection that is not disconnected, Google first; `activeMode` is `EXTERNAL` while any of them syncs. */
         CalendarConnectionStateView: {
             calendarCategory: components["schemas"]["ICalendar"];
-            activeProvider: components["schemas"]["CalendarSyncProvider"] | null;
             activeMode: components["schemas"]["CalendarActiveMode"];
             connections: components["schemas"]["CalendarConnectionView"][];
         };
         /** @enum {string} */
         ICalendar: "NONE" | "GOOGLE" | "DIRECT" | "MICROSOFT";
         /** @enum {string} */
-        CalendarSyncProvider: "GOOGLE" | "MICROSOFT";
-        /** @enum {string} */
         CalendarActiveMode: "NONE" | "DIRECT" | "EXTERNAL";
+        /** @description 🔴 D-W53-97.1 (U-169, U-238.1): a connection as every response carries it. The account email is masked, a label that is an address too; no id of ours or of the provider, no calendar id, no provider text, no token time. */
         CalendarConnectionView: {
-            id: string;
-            doctorId: string;
-            tenantId: string;
             provider: components["schemas"]["CalendarSyncProvider"];
             connectionStatus: components["schemas"]["CalendarConnectionStatus"];
             syncStatus: components["schemas"]["CalendarSyncStatus"];
-            providerAccountId: string | null;
-            providerAccountEmail: string | null;
+            providerAccountEmailMasked: string | null;
             providerAccountLabel: string | null;
-            selectedReadCalendarIds: string[];
-            selectedWriteCalendarId: string | null;
-            accessTokenExpiresAt: string | null;
-            hasPushSubscription: boolean;
-            subscriptionExpiresAt: string | null;
+            readCalendars: components["schemas"]["CalendarSelectedCalendarView"][];
+            writeCalendar: components["schemas"]["CalendarSelectedCalendarView"] | null;
             lastSuccessfulSyncAt: string | null;
-            lastErrorCode: string | null;
-            lastErrorMessage: string | null;
-            lastWarningCode: string | null;
-            lastWarningMessage: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
+            lastErrorCode: components["schemas"]["CalendarConnectionErrorCode"] | null;
+            lastWarningCode: components["schemas"]["CalendarConnectionWarningCode"] | null;
         };
+        /** @enum {string} */
+        CalendarSyncProvider: "GOOGLE" | "MICROSOFT";
         /** @enum {string} */
         CalendarConnectionStatus: "CONNECTED" | "REAUTH_REQUIRED" | "ERROR" | "DISCONNECTED";
         /** @enum {string} */
         CalendarSyncStatus: "ACTIVE" | "INACTIVE" | "DISABLED";
-        CalendarActionResult: {
-            code: string;
-            connection: components["schemas"]["CalendarConnectionView"] | null;
+        /** @description D-W53-98.1: one selected calendar as a response names it — an opaque `ref` the selection sends back, the name the provider gave it (masked when it is an address) and whether it is the account's own primary calendar. */
+        CalendarSelectedCalendarView: {
+            ref: string;
+            name: string | null;
+            isPrimary: boolean;
+        };
+        /** @enum {string} */
+        CalendarConnectionErrorCode: "REAUTH_REQUIRED" | "CALENDAR_SYNC_REPEATED_FAILURE" | "CALENDAR_WRITE_FORBIDDEN";
+        /** @enum {string} */
+        CalendarConnectionWarningCode: "EXTERNAL_APPOINTMENT_CONFLICT" | "MIRROR_EVENT_CHANGED_EXTERNALLY" | "CONFLICTS_THROTTLED" | "CALENDAR_SYNC_FAILING";
+        CalendarDoctorBusyListResponseView: components["schemas"]["CalendarDoctorBusyView"][];
+        /** @description D-W53-75 (U-236.1): one busy time of the doctor's connected calendar, as the calendar screen draws it — when, whether it lasts the whole day, and the provider it comes from. No title, no event id of the provider, no account. */
+        CalendarDoctorBusyView: {
+            /** Format: date-time */
+            startTime: string;
+            /** Format: date-time */
+            endTime: string;
+            isAllDay: boolean;
+            provider: components["schemas"]["CalendarSyncProvider"];
         };
         CalendarConnectInitResult: {
             provider: components["schemas"]["CalendarSyncProvider"];
             authorizationUrl: string;
             state: string;
         };
+        CalendarActionResult: {
+            code: components["schemas"]["CalendarActionResultCode"];
+            connection: components["schemas"]["CalendarConnectionView"] | null;
+        };
+        /** @enum {string} */
+        CalendarActionResultCode: "CONNECTED" | "CONSENT_DENIED" | "STATE_NOT_FOUND" | "CALENDAR_PROVIDER_NOT_CONFIGURED" | "EXCHANGE_FAILED" | "UPDATED" | "ENABLED" | "DISABLED" | "SYNC_ENQUEUED" | "DISCONNECTED" | "DOCTOR_NOT_FOUND" | "CONNECT_REQUIRED" | "CALENDARS_SELECTION_REQUIRED" | "REAUTH_REQUIRED" | "ACTIVE_CONNECTION_NOT_FOUND";
         CalendarProviderCalendarListResponseView: components["schemas"]["CalendarProviderCalendarView"][];
+        /** @description D-W53-98.1: one calendar the provider offers, as the selection screen lists it. `ref` is opaque and is what the selection sends back; the provider's id never leaves the server, and a name that is an address is masked. */
         CalendarProviderCalendarView: {
-            id: string;
+            ref: string;
             name: string;
             isPrimary: boolean;
             canWrite: boolean;
@@ -6340,10 +6901,39 @@ export interface components {
         };
         /** @enum {string} */
         DoctorActivationSuggestionCode: "ADD_PROFILE_IMAGE" | "ADD_BIO" | "ADD_SPECIALIZATIONS" | "ADD_STUDIES" | "ADD_WORK_EXPERIENCE" | "ADD_QUALIFICATIONS" | "ADD_SPEAK_LANGUAGES" | "ADD_SERVICE_DESCRIPTIONS" | "VERIFY_LOGIN_PHONE";
-        DoctorProfileOfficeListResponseView: components["schemas"]["DoctorProfileOfficeView"][];
-        DoctorProfileOfficeView: {
+        DoctorProfileOfficeListResponseView: components["schemas"]["DoctorProfileOfficeListItemView"][];
+        /** @description D-W53-14 (U-231): one office of the list as its card shows it. `isPrimary`: the first one added (U-231.2); `coverImage`: the first image in its order, or `null`; `weeklyHours`: the usual hours in force, the days without hours left out, so an empty list is an office with no hours. The address and the floor are those of `office`. */
+        DoctorProfileOfficeListItemView: {
+            isPrimary: boolean;
+            coverImage: components["schemas"]["OfficeImageView"] | null;
+            weeklyHours: components["schemas"]["DoctorOfficeWeeklyHoursDay"][];
             doctorOffice: components["schemas"]["DoctorOfficeView"];
             office: components["schemas"]["OfficeViewExt"];
+        };
+        OfficeImageView: {
+            id: string;
+            officeId: string;
+            smSizeUrl: string;
+            mediumSizeUrl: string;
+            lgSizeUrl: string;
+            priority: number | null;
+            translations?: components["schemas"]["OfficeImageTranslationView"][];
+        };
+        OfficeImageTranslationView: {
+            id: string;
+            language: components["schemas"]["ILanguage"];
+            alt: string | null;
+            metaDescription: string | null;
+        };
+        DoctorOfficeWeeklyHoursDay: {
+            weekday: components["schemas"]["Weekday"];
+            intervals: components["schemas"]["DoctorOfficeHoursInterval"][];
+        };
+        /** @enum {string} */
+        Weekday: "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
+        DoctorOfficeHoursInterval: {
+            from: string;
+            to: string;
         };
         DoctorOfficeView: {
             id: string;
@@ -6389,25 +6979,21 @@ export interface components {
             description: unknown;
             gettingThere: string | null;
         };
-        OfficeImageView: {
-            id: string;
-            officeId: string;
-            smSizeUrl: string;
-            mediumSizeUrl: string;
-            lgSizeUrl: string;
-            priority: number | null;
-            translations?: components["schemas"]["OfficeImageTranslationView"][];
-        };
-        OfficeImageTranslationView: {
-            id: string;
-            language: components["schemas"]["ILanguage"];
-            alt: string | null;
-            metaDescription: string | null;
-        };
         /** @enum {string} */
         IPaymentOptions: "CASH" | "CARD" | "ONLINE_DOCTOR_PAY" | "ONLINE_OFFICE_PAY" | "IRIS" | "STUDENT_CARD" | "UNEMPLOYMENT_CARD";
         /** @enum {string} */
         OfficePointSource: "DOCTOR" | "GOOGLE" | "CATALOGUE";
+        /** @description D-W53-31 (U-233.1): one office as its page reads it — the item of the list, every field of the page already in `office` (phone, Greek translation with floor and «Πώς θα έρθετε», amenities, payments, images in their order, point), and three facts: `bookable` (phone, whole address, area: the `usableOfficeIds` rule of the readiness; hours are `weeklyHours`), `upcomingAppointments` (not over and from now on, U-232.3) and `activeAppointments` (not over: what refuses a deletion). */
+        DoctorProfileOfficeDetailView: {
+            bookable: boolean;
+            upcomingAppointments: number;
+            activeAppointments: number;
+            isPrimary: boolean;
+            coverImage: components["schemas"]["OfficeImageView"] | null;
+            weeklyHours: components["schemas"]["DoctorOfficeWeeklyHoursDay"][];
+            doctorOffice: components["schemas"]["DoctorOfficeView"];
+            office: components["schemas"]["OfficeViewExt"];
+        };
         /** @description U-112.2 (§5.1, MAJOR 3.6): the saved registration, as `GET /doctor/onboarding` and every step write return it. The names are the names of the write bodies, so a client fills each screen from it 1:1. */
         DoctorOnboardingProgressView: {
             state: components["schemas"]["DoctorOnboardingState"];
@@ -6530,6 +7116,75 @@ export interface components {
             lastName: string | null;
             specialtyName: string | null;
         };
+        /** @description D-W53-106.1: `GET /doctor/me/licences`, the doctor's own licences, newest start first; a rejected one is not listed. */
+        DoctorLicenceHistoryView: {
+            items: components["schemas"]["DoctorLicenceHistoryItemView"][];
+        };
+        /** @description D-W53-106.1 (U-240.2): one licence of the doctor — the category, the window and how it stands; never a cost or a reason. */
+        DoctorLicenceHistoryItemView: {
+            /** @enum {string} */
+            category: "MARKETPLACE" | "PAYMENTS";
+            startsAt: string;
+            endsAt: string;
+            status: components["schemas"]["DoctorLicenceHistoryStatus"];
+        };
+        /** @enum {string} */
+        DoctorLicenceHistoryStatus: "ACTIVE" | "EXPIRED" | "PENDING" | "REVOKED";
+        /** @description D-W53-107.2 (screen 94): `GET /doctor/profile/account`, one read of everything the account screen shows. */
+        DoctorAccountView: {
+            contactEmail: components["schemas"]["DoctorAccountContactEmailView"];
+            liability: components["schemas"]["DoctorAccountLiabilityView"];
+            terms: components["schemas"]["DoctorAccountTermsView"];
+            activationIntent: {
+                wantsMarketplace: boolean;
+                wantsAppointments: boolean;
+                wantsPayments: boolean;
+            } | null;
+        };
+        /** @description D-W53-106.2 (U-169): the contact email of the account screen — masked (whole only for the backoffice), its pending change. */
+        DoctorAccountContactEmailView: {
+            notificationEmailMasked: string | null;
+            verified: boolean;
+            notificationEmail?: string | null;
+            pending: components["schemas"]["DoctorAccountPendingEmailView"] | null;
+        };
+        /** @description D-W53-106.2: the contact email the doctor asked for and has not confirmed yet, masked, and until when it waits. */
+        DoctorAccountPendingEmailView: {
+            notificationEmailMasked: string;
+            expiresAt: string;
+        };
+        /** @description D-W53-106.3 / 106.4: the insurance of the account screen: the answer, who last wrote it and the contract. */
+        DoctorAccountLiabilityView: {
+            liabilityInsurance: boolean | null;
+            liabilityCompany: string | null;
+            liabilityInsuranceExpiresAt: string | null;
+            updatedAt: string | null;
+            updatedBy: components["schemas"]["DoctorLiabilityActor"] | null;
+            contract: components["schemas"]["DoctorLiabilityContractView"] | null;
+        };
+        /** @enum {string} */
+        DoctorLiabilityActor: "DOCTOR" | "TEAM";
+        /** @description D-W53-106.4 (U-240.3): the contract PDF as its doctor reads it: the name, the size, when and by whom it was uploaded. */
+        DoctorLiabilityContractView: {
+            fileName: string;
+            sizeInBytes: number;
+            uploadedAt: string;
+            uploadedBy: components["schemas"]["DoctorLiabilityActor"];
+        };
+        /** @description D-W53-106.5 / D-W53-107.4: the doctor terms of the account screen — the version in force and whether it is accepted, the last version the doctor accepted and when, and a newer version announced with the day it takes effect. */
+        DoctorAccountTermsView: {
+            documentCode: string;
+            version: string | null;
+            accepted: boolean;
+            acceptedVersion: string | null;
+            acceptedAt: string | null;
+            upcoming: {
+                version: string;
+                effectiveAt: string;
+            } | null;
+        };
+        /** @description D-W53-106.4: the answer of `GET /doctor/profile/liability/contract`, the PDF itself and not the JSON envelope. */
+        DoctorLiabilityContractPdf: string;
         /** @description D-W52-17 (U-205): `GET /doctor/me/profile`, the doctor of the session and no other: the public id and slug, the visibility, the six sections and the helpers still open. No email, phone, AMKA or tax number. */
         DoctorMyProfileView: {
             doctorId: string;
@@ -6610,6 +7265,10 @@ export interface components {
         };
         /** @description D-W52-36: one image of a doctor, `null` when the doctor has no image of that id. */
         DoctorProfileImageResponseView: components["schemas"]["DoctorImageViewExt"] | null;
+        /** @description D-W53-33: one image of an office — its three sizes by URL, its position and the `alt` texts the server writes. */
+        DoctorProfileOfficeImageView: components["schemas"]["OfficeImageView"];
+        /** @description D-W53-33: the images of one office in their order, the first the main one. */
+        DoctorProfileOfficeImageListResponseView: components["schemas"]["DoctorProfileOfficeImageView"][];
         /** @description D-W52-47 / D-W52-48: the texts of one language of the public page, as its doctor reads them on «Όνομα και περιγραφή»; `null` when the page has no text in that language. */
         DoctorProfileTranslationResponseView: components["schemas"]["DoctorTranslationView"] | null;
         DoctorTranslationView: {
@@ -6656,6 +7315,30 @@ export interface components {
          * @enum {string}
          */
         DoctorSpecializationStatus: "APPROVED" | "PENDING" | "REJECTED";
+        /** @description `GET /doctor/profile/insurers/options`: the whole catalogue, in its order. */
+        DoctorInsurerOptionListView: components["schemas"]["DoctorInsurerOptionView"][];
+        /** @description D-W53-51 (U-234): one insurer of the catalogue, named in the language of the request. `normalized` is the name in lower case without accents, the text a search inside the word compares with; `description` only where the catalogue has one. */
+        DoctorInsurerOptionView: {
+            id: string;
+            name: string;
+            group: components["schemas"]["InsurerGroup"];
+            description: string | null;
+            normalized: string;
+        };
+        /**
+         * @description D-W53-51 (U-234.1): the two groups of the catalogue, «ΕΟΠΥΥ και ταμεία» and «Ιδιωτικές ασφαλιστικές».
+         * @enum {string}
+         */
+        InsurerGroup: "PUBLIC_FUND" | "PRIVATE";
+        /** @description `GET` and `PUT /doctor/profile/insurers`: the insurers of the doctor, in the order of the catalogue. */
+        DoctorInsurerListView: components["schemas"]["DoctorInsurerView"][];
+        /** @description D-W53-53 (U-234.2): one insurer of the doctor; `officeIds` are the offices it holds at, empty for every office. */
+        DoctorInsurerView: {
+            id: string;
+            name: string;
+            group: components["schemas"]["InsurerGroup"];
+            officeIds: string[];
+        };
         /** @description D-W52-68: the whole catalogue of languages, in the order of its codes. */
         DoctorSpeakLanguageOptionListView: components["schemas"]["DoctorSpeakLanguageCatalogueOptionView"][];
         /** @description D-W52-64: a line of the catalogue of languages as the picker reads it, with the ISO 639 code of the language. */
@@ -10587,6 +11270,71 @@ export interface operations {
             };
         };
     };
+    getRequiredLegalConsents: {
+        parameters: {
+            query: {
+                context: "PATIENT" | "DOCTOR";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W53-106.5: `required` are the documents of the context at their version in force (`PATIENT`: the core terms and privacy policy; `DOCTOR`: those and the doctor terms), `missing` the ones the account has not accepted at that version, `satisfied` whether none is missing. `upcoming` is a newer version already announced, with `effectiveAt` the instant it takes effect (Ε-Β19-4: before then it cannot be accepted; from then it is the version in force). `accepted` is the newest acceptance of each required document, whatever its version, with `acceptedAt`. Nothing locks the account (D-92). An unknown context answers 422. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["LegalRequiredResult"];
+                    };
+                };
+            };
+        };
+    };
+    acceptLegalConsents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    context: "PATIENT" | "DOCTOR";
+                    acceptances: {
+                        documentCode: string;
+                        version: string;
+                        /** @constant */
+                        accepted: true;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description One line per document accepted: `documentCode`, `version` and `acceptedAt` — never the address, the browser or a row id (D-W53-107.5). Every document the context requires must be sent at its version in force, else 400; an announced version that is not in force yet answers 400 (Ε-Β19-4). A document sent again is recorded again with the new time. A doctor accepts the doctor terms alone with `acceptDoctorTerms` instead, which never touches the core documents. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["LegalAcceptanceRecordListView"];
+                    };
+                };
+            };
+        };
+    };
     getPatientMe: {
         parameters: {
             query?: never;
@@ -12526,7 +13274,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Which appointment events the doctor pays an SMS for (D-09), the reminder offsets currently enabled, and `reminderOffsetOptionsHours`: the only offsets an update may contain. A doctor who never saved them reads the defaults with every SMS off. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description Which appointment events the doctor pays an SMS for (D-09), the reminder offsets currently enabled, and `reminderOffsetOptionsHours`: D-W53-102.7, the only offsets an update may contain, read from the server configuration and ascending (3 and 24 hours by default). A client shows exactly these («{n} ώρες πριν») and no other. A doctor who never saved them reads the defaults with every SMS off. Rate limited per account under the `doctor-profile-read` class (429 past it, D-W53-102.3). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12563,7 +13311,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The stored settings. The body is a patch: an absent field keeps its current value. A reminder offset outside `reminderOffsetOptionsHours` is refused with 422 (D-15); the target is always the doctor of the session. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description The stored settings. The body is a patch: an absent field keeps its current value. D-W53-102.4 / 102.7: `smsPatientReminderOffsetsHours` is a choice among `reminderOffsetOptionsHours` of `getMyNotificationSettings` (by default 3, 24, both, or `[]` for no SMS reminder), stored ascending and each hour once; any other hour is refused with 422 and nothing is stored, never dropped silently (D-15). The target is always the doctor of the session. Rate limited per account under the `notification-settings-write` class, one budget with the other write of the switches (`updateMyNotificationSettings` / `updateMyNotificationPreferences`), 429 past it (D-W53-102.3). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12588,7 +13336,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The remaining SMS units across the active packages, the packages themselves, and how many messages were charged this calendar month. Who granted a package is server-side only. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description The remaining SMS units across the active packages (`activePackages`, the ones that count), `packages` (D-W53-102.2: every package of the doctor, active, expired or revoked, newest grant first, at most 100), and how many messages were sent and how many units charged this month, counted from midnight of the 1st in `Europe/Athens` (D-W53-102.8). Who granted or revoked a package and the team's note are server-side only. Rate limited per account under the `doctor-profile-read` class (429 past it, D-W53-102.3). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12616,7 +13364,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description One page ordered by `sentAt desc, id desc`, with the recipient masked. `limit` defaults to the configured page size and is refused past the configured maximum; `cursor` is the opaque `nextCursor` of the previous page; `total` is the whole matched set. `error` names why a line was not sent: besides the delivery reasons, `RECIPIENT_OPTED_OUT` (the patient turned SMS reminders off) and `REMINDER_EXPIRED` (the reminder would have left once the visit began), both with no unit charged. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description One page ordered by `sentAt desc, id desc`, with the recipient masked as stored (`***78`). `limit` defaults to the configured page size and is refused past the configured maximum; `cursor` is the opaque `nextCursor` of the previous page; `total` is the whole matched set; any other query parameter is 422. `status` is `SENT`, `FAILED` or `SKIPPED`, and `unitsCharged` is what the line cost (0 for every `SKIPPED` line). D-W53-102.1 (U-169): a line never says why it was not sent, so no text of the SMS provider reaches the doctor; the team reads the reason in the backoffice. Rate limited per account under the `doctor-profile-read` class (429 past it, D-W53-102.3). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12641,7 +13389,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The centre of the signed-in app account, a doctor included: one `PATIENT` section, and a `DOCTOR` section only for an account that acts as a doctor and holds a doctor profile (a doctor reads its patient side here too). Each category lists its channels: `mode` `ALWAYS` (always sent, `enabled` true), `TOGGLE` (a switch, `enabled` its value) or `SET_BY_DOCTOR` (the SMS a doctor offers for its own appointments, `enabled` null); a channel a category does not list does not exist for it. `scope` names a switch that covers part of its category: `NEW_REQUESTS_ONLY`, `LATE_CANCELLATIONS_ONLY` (the doctor SMS, the same values as `getMyNotificationSettings`) and `WHEN_DOCTOR_OFFERS` (SMS reminders, sent only where the doctor offers them). An account that never saved anything reads the defaults (every switch on, the doctor SMS off) with `updatedAt` null. A switch turned off stops also what is already waiting to leave. Push switches are stored and read; push messages start in a later release. A backoffice account answers 403. Before the licence (U-183.5) the centre of a doctor account has its patient side only, and a cell of the doctor side is refused with 403 «Doctor licence is required before …». */
+            /** @description The centre of the signed-in app account, a doctor included: one `PATIENT` section, and a `DOCTOR` section only for an account that acts as a doctor and holds a doctor profile (a doctor reads its patient side here too). Each category lists its channels: `mode` `ALWAYS` (always sent, `enabled` true), `TOGGLE` (a switch, `enabled` its value) or `SET_BY_DOCTOR` (the SMS a doctor offers for its own appointments, `enabled` null); a channel a category does not list does not exist for it. `scope` names a switch that covers part of its category: `NEW_REQUESTS_ONLY`, `LATE_CANCELLATIONS_ONLY` (the doctor SMS, the same values as `getMyNotificationSettings`) and `WHEN_DOCTOR_OFFERS` (SMS reminders, sent only where the doctor offers them). An account that never saved anything reads the defaults (every switch on, the doctor SMS off) with `updatedAt` null. A switch turned off stops also what is already waiting to leave. Push switches are stored and read; push messages start in a later release. A backoffice account answers 403. Rate limited per account under the `doctor-profile-read` class (429 past it, D-W53-102.3). Before the licence (U-183.5) the centre of a doctor account has its patient side only, and a cell of the doctor side is refused with 403 «Doctor licence is required before …». */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12678,7 +13426,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The centre after the change. `cells` is a patch: each entry names a `TOGGLE` cell by `category` and `channel` once, and the cells it does not name keep their value. An `ALWAYS` or `SET_BY_DOCTOR` cell, a channel the category lacks and a cell named twice answer 422; a cell of the `DOCTOR` side from an account with no doctor profile answers 403 `doctor profile not found for current user.`. The two doctor SMS cells are the same switches as `smsDoctorNewRequest` and `smsDoctorLateCancel` of `getMyNotificationSettings`: one source, written in the same transaction. Before the licence (U-183.5) the centre of a doctor account has its patient side only, and a cell of the doctor side is refused with 403 «Doctor licence is required before …». */
+            /** @description The centre after the change. `cells` is a patch: each entry names a `TOGGLE` cell by `category` and `channel` once, and the cells it does not name keep their value. An `ALWAYS` or `SET_BY_DOCTOR` cell, a channel the category lacks and a cell named twice answer 422; a cell of the `DOCTOR` side from an account with no doctor profile answers 403 `doctor profile not found for current user.`. The two doctor SMS cells are the same switches as `smsDoctorNewRequest` and `smsDoctorLateCancel` of `getMyNotificationSettings`: one source, written in the same transaction. Rate limited per account under the `notification-settings-write` class, one budget with the other write of the switches (`updateMyNotificationSettings` / `updateMyNotificationPreferences`), 429 past it (D-W53-102.3). Before the licence (U-183.5) the centre of a doctor account has its patient side only, and a cell of the doctor side is refused with 403 «Doctor licence is required before …». */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12955,7 +13703,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Every availability the caller may see, with its weekly schedule. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description Every availability the caller may see, with its weekly schedule and (D-W53-63) its date overrides from today (Athens) on. Every schedule it answers carries D-W53-70.2 `openEnded` (`true` for «Από σήμερα, χωρίς λήξη», a schedule with no end of its own; its `availabilityUntil` is then the far open end 9999-12-30T00:00:00.000Z, never a date to show) and D-W53-70.6 `dateChanges`, «Αλλαγές σε ημερομηνίες» as the slots read them: each date from today (Athens) on with exceptions of its own and no vacation, by date, `{ date, kind, intervals }`, `kind: CLOSED` with `intervals: []` when no hour is left that day, else `HOURS` with the intervals it really has (an old partial CLOSED leaves the hours around it, an old OPEN joins the week). The days of a vacation are read from `listAvailabilityVacations`. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12984,13 +13732,13 @@ export interface operations {
                     doctorId: string;
                     officeId: string;
                     /** @enum {string} */
-                    timezone: "Europe/Athens" | "Europe/Nicosia";
+                    timezone?: "Europe/Athens" | "Europe/Nicosia";
                     /** Format: date-time */
                     availabilityFrom: string;
-                    /** Format: date-time */
-                    availabilityUntil: string;
+                    availabilityUntil?: string | null;
                     isEnabled?: boolean;
-                    slotStepMinutes?: number;
+                    /** @enum {integer} */
+                    slotStepMinutes?: 15 | 20 | 30 | 45 | 60;
                     confirmationMode?: ("AUTO" | "MANUAL") | null;
                     cancellationCutoffHours?: number | null;
                     minBookingNoticeHours?: number | null;
@@ -13056,7 +13804,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The created availability with its weekly schedule. The three booking policy fields are per-office overrides: `null` inherits the doctor value. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description The created availability with its weekly schedule. The three booking policy fields are per-office overrides: `null` inherits the doctor value. D-W53-65: without `timezone` the hours are kept in `Europe/Athens` (U-109); `slotStepMinutes` is one of 15, 20, 30, 45 or 60 (30 when absent; a stored row with another step is still read). Every day holds at most 6 intervals (422 past it). D-W53-64: `isEnabled: true` needs an office phone (422 `OFFICE_PHONE_REQUIRED`) and one hour of the week at least (422 `AVAILABILITY_HOURS_REQUIRED`). D-W53-70.2: `availabilityUntil` absent or `null` is «χωρίς λήξη» (`openEnded: true`); a date is the last instant of the schedule (`openEnded: false`). Every schedule it answers carries D-W53-70.2 `openEnded` (`true` for «Από σήμερα, χωρίς λήξη», a schedule with no end of its own; its `availabilityUntil` is then the far open end 9999-12-30T00:00:00.000Z, never a date to show) and D-W53-70.6 `dateChanges`, «Αλλαγές σε ημερομηνίες» as the slots read them: each date from today (Athens) on with exceptions of its own and no vacation, by date, `{ date, kind, intervals }`, `kind: CLOSED` with `intervals: []` when no hour is left that day, else `HOURS` with the intervals it really has (an old partial CLOSED leaves the hours around it, an old OPEN joins the week). The days of a vacation are read from `listAvailabilityVacations`. Rate limited per IP under the `doctor-profile-write` class, one budget with every write of the doctor's profile (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -13066,7 +13814,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["AvailabilityViewExt"];
+                        data: components["schemas"]["AvailabilityPageView"];
                     };
                 };
             };
@@ -13083,7 +13831,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The availability, or `null` when no availability carries that id. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description The availability, or `null` when no availability carries that id. Its `overrides` are those from today (Athens) on (D-W53-63); each carries `vacationId`, the vacation a CLOSED whole day belongs to, else `null`. Every schedule it answers carries D-W53-70.2 `openEnded` (`true` for «Από σήμερα, χωρίς λήξη», a schedule with no end of its own; its `availabilityUntil` is then the far open end 9999-12-30T00:00:00.000Z, never a date to show) and D-W53-70.6 `dateChanges`, «Αλλαγές σε ημερομηνίες» as the slots read them: each date from today (Athens) on with exceptions of its own and no vacation, by date, `{ date, kind, intervals }`, `kind: CLOSED` with `intervals: []` when no hour is left that day, else `HOURS` with the intervals it really has (an old partial CLOSED leaves the hours around it, an old OPEN joins the week). The days of a vacation are read from `listAvailabilityVacations`. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13110,7 +13858,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The deleted availability, as it was before deletion. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description The deleted availability, as it was before deletion. Every schedule it answers carries D-W53-70.2 `openEnded` (`true` for «Από σήμερα, χωρίς λήξη», a schedule with no end of its own; its `availabilityUntil` is then the far open end 9999-12-30T00:00:00.000Z, never a date to show) and D-W53-70.6 `dateChanges`, «Αλλαγές σε ημερομηνίες» as the slots read them: each date from today (Athens) on with exceptions of its own and no vacation, by date, `{ date, kind, intervals }`, `kind: CLOSED` with `intervals: []` when no hour is left that day, else `HOURS` with the intervals it really has (an old partial CLOSED leaves the hours around it, an old OPEN joins the week). The days of a vacation are read from `listAvailabilityVacations`. Rate limited per IP under the `doctor-profile-write` class, one budget with every write of the doctor's profile (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13120,7 +13868,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["AvailabilityViewExt"];
+                        data: components["schemas"]["AvailabilityPageView"];
                     };
                 };
             };
@@ -13144,10 +13892,10 @@ export interface operations {
                     timezone?: "Europe/Athens" | "Europe/Nicosia";
                     /** Format: date-time */
                     availabilityFrom?: string;
-                    /** Format: date-time */
-                    availabilityUntil?: string;
+                    availabilityUntil?: string | null;
                     isEnabled?: boolean;
-                    slotStepMinutes?: number;
+                    /** @enum {integer} */
+                    slotStepMinutes?: 15 | 20 | 30 | 45 | 60;
                     confirmationMode?: ("AUTO" | "MANUAL") | null;
                     cancellationCutoffHours?: number | null;
                     minBookingNoticeHours?: number | null;
@@ -13155,7 +13903,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The updated availability. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description The updated availability. D-W53-65: `slotStepMinutes` is one of 15, 20, 30, 45 or 60, and a zone named is Athens or Nicosia. D-W53-64: turning `isEnabled` on needs an office phone (422 `OFFICE_PHONE_REQUIRED`) and one hour of the week at least (422 `AVAILABILITY_HOURS_REQUIRED`); the doctor turning it off himself is remembered, and then the first hours of a week never turn it back on alone. D-W53-70.2: `availabilityUntil` absent or `null` is «χωρίς λήξη» (`openEnded: true`); a date is the last instant of the schedule (`openEnded: false`). Every schedule it answers carries D-W53-70.2 `openEnded` (`true` for «Από σήμερα, χωρίς λήξη», a schedule with no end of its own; its `availabilityUntil` is then the far open end 9999-12-30T00:00:00.000Z, never a date to show) and D-W53-70.6 `dateChanges`, «Αλλαγές σε ημερομηνίες» as the slots read them: each date from today (Athens) on with exceptions of its own and no vacation, by date, `{ date, kind, intervals }`, `kind: CLOSED` with `intervals: []` when no hour is left that day, else `HOURS` with the intervals it really has (an old partial CLOSED leaves the hours around it, an old OPEN joins the week). The days of a vacation are read from `listAvailabilityVacations`. Rate limited per IP under the `doctor-profile-write` class, one budget with every write of the doctor's profile (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13165,7 +13913,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["AvailabilityViewExt"];
+                        data: components["schemas"]["AvailabilityPageView"];
                     };
                 };
             };
@@ -13243,7 +13991,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The availability with the new schedule. The call replaces every day, it does not merge. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description The availability with the new schedule. The call replaces every day, it does not merge; every day holds at most 6 intervals that do not overlap (422 otherwise). D-W53-64: when the schedule had no hour at all, its online bookings are off, the doctor never turned them off himself and the office has a phone, the first week with an hour turns them on in the same transaction and `turnedOn` is `true` («Δέχεστε πλέον ραντεβού εδώ.»); otherwise `false`. Every schedule it answers carries D-W53-70.2 `openEnded` (`true` for «Από σήμερα, χωρίς λήξη», a schedule with no end of its own; its `availabilityUntil` is then the far open end 9999-12-30T00:00:00.000Z, never a date to show) and D-W53-70.6 `dateChanges`, «Αλλαγές σε ημερομηνίες» as the slots read them: each date from today (Athens) on with exceptions of its own and no vacation, by date, `{ date, kind, intervals }`, `kind: CLOSED` with `intervals: []` when no hour is left that day, else `HOURS` with the intervals it really has (an old partial CLOSED leaves the hours around it, an old OPEN joins the week). The days of a vacation are read from `listAvailabilityVacations`. Rate limited per IP under the `doctor-profile-write` class, one budget with every write of the doctor's profile (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13253,7 +14001,95 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["AvailabilityViewExt"];
+                        data: components["schemas"]["AvailabilityScheduleReplaceView"];
+                    };
+                };
+            };
+        };
+    };
+    listAvailabilityOutsideSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                availabilityId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    monday: {
+                        startMinute: number;
+                        endMinute: number;
+                        /** @enum {integer} */
+                        slot?: 1;
+                        /** @enum {integer} */
+                        capacity?: 1;
+                    }[];
+                    tuesday: {
+                        startMinute: number;
+                        endMinute: number;
+                        /** @enum {integer} */
+                        slot?: 1;
+                        /** @enum {integer} */
+                        capacity?: 1;
+                    }[];
+                    wednesday: {
+                        startMinute: number;
+                        endMinute: number;
+                        /** @enum {integer} */
+                        slot?: 1;
+                        /** @enum {integer} */
+                        capacity?: 1;
+                    }[];
+                    thursday: {
+                        startMinute: number;
+                        endMinute: number;
+                        /** @enum {integer} */
+                        slot?: 1;
+                        /** @enum {integer} */
+                        capacity?: 1;
+                    }[];
+                    friday: {
+                        startMinute: number;
+                        endMinute: number;
+                        /** @enum {integer} */
+                        slot?: 1;
+                        /** @enum {integer} */
+                        capacity?: 1;
+                    }[];
+                    saturday: {
+                        startMinute: number;
+                        endMinute: number;
+                        /** @enum {integer} */
+                        slot?: 1;
+                        /** @enum {integer} */
+                        capacity?: 1;
+                    }[];
+                    sunday: {
+                        startMinute: number;
+                        endMinute: number;
+                        /** @enum {integer} */
+                        slot?: 1;
+                        /** @enum {integer} */
+                        capacity?: 1;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description The body is the week `replaceAvailabilitySchedule` would save, under the same checks (422). D-W53-72: an appointment at the office of the schedule, inside its period, is listed only when the change is what leaves it out: it fits whole inside one interval of the current week on its day and does not fit in the new week, the date overrides its days already hold applied to both (a vacation day closes the whole day). One already outside the current hours (a visit the doctor booked outside them) is not listed. D-W53-62 (U-235.2): read only, nothing is written and the save is never refused for them. The answer lists the upcoming appointments of the doctor that still hold an hour (pending, booked, checked in) and start from now on, earliest first, each as `{ id, startTime, endTime, officeId, patientName, serviceTitles }`: `patientName` is the name the doctor's list of appointments shows (the relative the visit is for, else the account holder) and `serviceTitles` the titles of its active services; nothing to reach the patient by. `[]` when none. Only an account that acts as a doctor (a `DOCTOR` primary or secondary role), on its own schedules: the backoffice and every other account get 403. Rate limited per account under the `doctor-profile-read` class, one budget with the other reads of the profile (429 past it). Never cached (`no-store`). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["AvailabilityOutsideAppointmentListResponseView"];
                     };
                 };
             };
@@ -13270,7 +14106,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Every date override of the availability, or [] when there is none. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description Every date override of the availability from today (Athens) on (D-W53-63), or [] when there is none. Each carries `vacationId`, the vacation a CLOSED whole day belongs to, else `null`. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13309,7 +14145,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The availability with the new override applied. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description The availability with the new override applied. D-W53-63: a date before today answers 422 `AVAILABILITY_DATE_IN_PAST`; a date inside a vacation of the schedule 409 `AVAILABILITY_DAY_IN_VACATION` (`details.vacationId`); the same override twice 409; more than 400 overrides from today on in the schedule 409 `AVAILABILITY_OVERRIDE_LIMIT_REACHED` (`details.limit`). Every schedule it answers carries D-W53-70.2 `openEnded` (`true` for «Από σήμερα, χωρίς λήξη», a schedule with no end of its own; its `availabilityUntil` is then the far open end 9999-12-30T00:00:00.000Z, never a date to show) and D-W53-70.6 `dateChanges`, «Αλλαγές σε ημερομηνίες» as the slots read them: each date from today (Athens) on with exceptions of its own and no vacation, by date, `{ date, kind, intervals }`, `kind: CLOSED` with `intervals: []` when no hour is left that day, else `HOURS` with the intervals it really has (an old partial CLOSED leaves the hours around it, an old OPEN joins the week). The days of a vacation are read from `listAvailabilityVacations`. Rate limited per IP under the `doctor-profile-write` class, one budget with every write of the doctor's profile (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -13319,7 +14155,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["AvailabilityViewExt"];
+                        data: components["schemas"]["AvailabilityPageView"];
                     };
                 };
             };
@@ -13337,7 +14173,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The availability with the override removed. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description The availability with the override removed; a day of a vacation goes only with its vacation (409 `AVAILABILITY_OVERRIDE_IN_VACATION`, `details.vacationId`). Every schedule it answers carries D-W53-70.2 `openEnded` (`true` for «Από σήμερα, χωρίς λήξη», a schedule with no end of its own; its `availabilityUntil` is then the far open end 9999-12-30T00:00:00.000Z, never a date to show) and D-W53-70.6 `dateChanges`, «Αλλαγές σε ημερομηνίες» as the slots read them: each date from today (Athens) on with exceptions of its own and no vacation, by date, `{ date, kind, intervals }`, `kind: CLOSED` with `intervals: []` when no hour is left that day, else `HOURS` with the intervals it really has (an old partial CLOSED leaves the hours around it, an old OPEN joins the week). The days of a vacation are read from `listAvailabilityVacations`. Rate limited per IP under the `doctor-profile-write` class, one budget with every write of the doctor's profile (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13347,7 +14183,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["AvailabilityViewExt"];
+                        data: components["schemas"]["AvailabilityPageView"];
                     };
                 };
             };
@@ -13377,7 +14213,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The availability with the override updated. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description The availability with the override updated, under the rules of `createAvailabilityOverride`; a day of a vacation changes only with its vacation (409 `AVAILABILITY_OVERRIDE_IN_VACATION`, `details.vacationId`). Every schedule it answers carries D-W53-70.2 `openEnded` (`true` for «Από σήμερα, χωρίς λήξη», a schedule with no end of its own; its `availabilityUntil` is then the far open end 9999-12-30T00:00:00.000Z, never a date to show) and D-W53-70.6 `dateChanges`, «Αλλαγές σε ημερομηνίες» as the slots read them: each date from today (Athens) on with exceptions of its own and no vacation, by date, `{ date, kind, intervals }`, `kind: CLOSED` with `intervals: []` when no hour is left that day, else `HOURS` with the intervals it really has (an old partial CLOSED leaves the hours around it, an old OPEN joins the week). The days of a vacation are read from `listAvailabilityVacations`. Rate limited per IP under the `doctor-profile-write` class, one budget with every write of the doctor's profile (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13387,7 +14223,260 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["AvailabilityViewExt"];
+                        data: components["schemas"]["AvailabilityPageView"];
+                    };
+                };
+            };
+        };
+    };
+    replaceAvailabilityDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                availabilityId: string;
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    kind: "CLOSED" | "HOURS";
+                    intervals?: {
+                        startMinute: number;
+                        endMinute: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description D-W53-61: one call, one transaction under the row lock of the schedule, that REPLACES the exceptions of that date. `kind: CLOSED` («Κλειστά όλη την ημέρα», no `intervals`) stores one CLOSED override of the whole day; `kind: HOURS` («Άλλες ώρες») stores the whole day CLOSED and its `intervals` OPEN instead of the usual hours — 1 to 6 intervals, each `startMinute` before its `endMinute` within 0…1440, none overlapping (422 otherwise). `date` is a YYYY-MM-DD day the calendar has, of the platform calendar (Athens); a day before today answers 422 `AVAILABILITY_DATE_IN_PAST`. A date inside a vacation of the schedule answers 409 `AVAILABILITY_DAY_IN_VACATION` (`details.vacationId`): the days of a vacation are never touched from here. More than 400 overrides from today on in the schedule after the save answers 409 `AVAILABILITY_OVERRIDE_LIMIT_REACHED` (`details.limit`). The answer is the availability with its overrides from today on; its `dateChanges` show the date as saved. Every schedule it answers carries D-W53-70.2 `openEnded` (`true` for «Από σήμερα, χωρίς λήξη», a schedule with no end of its own; its `availabilityUntil` is then the far open end 9999-12-30T00:00:00.000Z, never a date to show) and D-W53-70.6 `dateChanges`, «Αλλαγές σε ημερομηνίες» as the slots read them: each date from today (Athens) on with exceptions of its own and no vacation, by date, `{ date, kind, intervals }`, `kind: CLOSED` with `intervals: []` when no hour is left that day, else `HOURS` with the intervals it really has (an old partial CLOSED leaves the hours around it, an old OPEN joins the week). The days of a vacation are read from `listAvailabilityVacations`. Only an account that acts as a doctor (a `DOCTOR` primary or secondary role), on its own schedules: the backoffice and every other account get 403. Rate limited per IP under the `doctor-profile-write` class, one budget with every write of the doctor's profile (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["AvailabilityPageView"];
+                    };
+                };
+            };
+        };
+    };
+    deleteAvailabilityDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                availabilityId: string;
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W53-61 «Διαγραφή»: the exceptions of that date go and its usual hours apply again; the days of a vacation stay (they go with `deleteAvailabilityVacation`). `date` is a YYYY-MM-DD day the calendar has, of the platform calendar (Athens); a day before today answers 422 `AVAILABILITY_DATE_IN_PAST`. A date with no exception of its own answers 404 `AVAILABILITY_DAY_NOT_FOUND`. Every schedule it answers carries D-W53-70.2 `openEnded` (`true` for «Από σήμερα, χωρίς λήξη», a schedule with no end of its own; its `availabilityUntil` is then the far open end 9999-12-30T00:00:00.000Z, never a date to show) and D-W53-70.6 `dateChanges`, «Αλλαγές σε ημερομηνίες» as the slots read them: each date from today (Athens) on with exceptions of its own and no vacation, by date, `{ date, kind, intervals }`, `kind: CLOSED` with `intervals: []` when no hour is left that day, else `HOURS` with the intervals it really has (an old partial CLOSED leaves the hours around it, an old OPEN joins the week). The days of a vacation are read from `listAvailabilityVacations`. Only an account that acts as a doctor (a `DOCTOR` primary or secondary role), on its own schedules: the backoffice and every other account get 403. Rate limited per IP under the `doctor-profile-write` class, one budget with every write of the doctor's profile (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["AvailabilityPageView"];
+                    };
+                };
+            };
+        };
+    };
+    listAvailabilityOutsideDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                availabilityId: string;
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    kind: "CLOSED" | "HOURS";
+                    intervals?: {
+                        startMinute: number;
+                        endMinute: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description The body and the refusals are those of `replaceAvailabilityDay` (422, 409 `AVAILABILITY_DAY_IN_VACATION`). D-W53-72: with `kind: CLOSED` every appointment of that date at the office of the schedule is listed; with `kind: HOURS` only one that fits whole inside the hours the date has now (week and overrides) and does not fit in the new intervals — one already outside them is not listed. D-W53-62 (U-235.2): read only, nothing is written and the save is never refused for them. The answer lists the upcoming appointments of the doctor that still hold an hour (pending, booked, checked in) and start from now on, earliest first, each as `{ id, startTime, endTime, officeId, patientName, serviceTitles }`: `patientName` is the name the doctor's list of appointments shows (the relative the visit is for, else the account holder) and `serviceTitles` the titles of its active services; nothing to reach the patient by. `[]` when none. Only an account that acts as a doctor (a `DOCTOR` primary or secondary role), on its own schedules: the backoffice and every other account get 403. Rate limited per account under the `doctor-profile-read` class, one budget with the other reads of the profile (429 past it). Never cached (`no-store`). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["AvailabilityOutsideAppointmentListResponseView"];
+                    };
+                };
+            };
+        };
+    };
+    listAvailabilityVacations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W53-60: the vacations whose last day is today (Athens) or later, by first day, each `{ id, firstDay, lastDay, officeIds }` — its days, both inside, and the offices it closes in the order of the doctor's offices. `[]` when none. Only an account that acts as a doctor (a `DOCTOR` primary or secondary role), on its own schedules: the backoffice and every other account get 403. Rate limited per account under the `doctor-profile-read` class, one budget with the other reads of the profile (429 past it). Never cached (`no-store`). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["AvailabilityVacationListResponseView"];
+                    };
+                };
+            };
+        };
+    };
+    createAvailabilityVacation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    firstDay: string;
+                    lastDay: string;
+                    officeIds?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description D-W53-60: one transaction under the row locks of the schedules it closes, one CLOSED override of the whole day for every day and schedule, all with the one id the answer gives. `firstDay` and `lastDay` are YYYY-MM-DD days of the platform calendar (Athens), both inside: the first not before today (422 `AVAILABILITY_DATE_IN_PAST`), the last not before the first (422 `AVAILABILITY_VACATION_LAST_BEFORE_FIRST`), at most 60 days (422 `AVAILABILITY_VACATION_TOO_LONG`, `details.maxDays`). `officeIds` (each once, at most 10) names offices of the doctor, each with a schedule; none, or left out, is every office of the doctor with a schedule. An office that is not one of the doctor's, an unknown one included, answers 403 «office is not accessible to this account.»; an office of the doctor without a schedule, or a doctor with none at all, 422 `AVAILABILITY_SCHEDULE_REQUIRED`. More than 400 overrides from today on in a schedule after the save answers 409 `AVAILABILITY_OVERRIDE_LIMIT_REACHED` (`details.limit`) and nothing is written. A day that already holds an exception stays as it is, and the vacation closes it whole while it lasts; the appointments of its days stay booked (see `listAvailabilityOutsideVacation`). Only an account that acts as a doctor (a `DOCTOR` primary or secondary role), on its own schedules: the backoffice and every other account get 403. Rate limited per IP under the `doctor-profile-write` class, one budget with every write of the doctor's profile (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["AvailabilityVacationView"];
+                    };
+                };
+            };
+        };
+    };
+    listAvailabilityOutsideVacation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    firstDay: string;
+                    lastDay: string;
+                    officeIds?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description The body and the refusals are those of `createAvailabilityVacation` (422, 403). An appointment at one of its offices is listed when any minute of it falls on one of its days. D-W53-62 (U-235.2): read only, nothing is written and the save is never refused for them. The answer lists the upcoming appointments of the doctor that still hold an hour (pending, booked, checked in) and start from now on, earliest first, each as `{ id, startTime, endTime, officeId, patientName, serviceTitles }`: `patientName` is the name the doctor's list of appointments shows (the relative the visit is for, else the account holder) and `serviceTitles` the titles of its active services; nothing to reach the patient by. `[]` when none. Only an account that acts as a doctor (a `DOCTOR` primary or secondary role), on its own schedules: the backoffice and every other account get 403. Rate limited per account under the `doctor-profile-read` class, one budget with the other reads of the profile (429 past it). Never cached (`no-store`). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["AvailabilityOutsideAppointmentListResponseView"];
+                    };
+                };
+            };
+        };
+    };
+    deleteAvailabilityVacation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vacationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W53-60: every day of the vacation goes, at every office, in one transaction; the exceptions its days already held apply again. The answer is the vacation as it was. A vacation of another doctor and one that does not exist answer the one 403 «vacation is not accessible to this account.». Only an account that acts as a doctor (a `DOCTOR` primary or secondary role), on its own schedules: the backoffice and every other account get 403. Rate limited per IP under the `doctor-profile-write` class, one budget with every write of the doctor's profile (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["AvailabilityVacationView"];
+                    };
+                };
+            };
+        };
+    };
+    listAvailabilityCalendarDays: {
+        parameters: {
+            query: {
+                firstDay: string;
+                lastDay: string;
+                officeId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W53-76 (U-236.1): every day `firstDay` … `lastDay` (YYYY-MM-DD of the platform calendar, Athens, both inside, past days too) in order, each `{ date, appointments, firstAppointments, offices }`. `appointments` counts the doctor's appointments that start that day by state: `confirmed` (booked, checked in), `request` (pending), `completed`, `canceled` (canceled, rejected, expired, no show, unavailable). `firstAppointments` are the first three that are not canceled, by start, each `{ startTime, lastName, state }` — `lastName` the surname alone of who comes (the relative the visit is for, else the account holder; `null` when none), nothing to reach the person by. `offices` lists every office of the doctor in its order — or only `officeId`, which then narrows the appointments too — each `{ officeId, state, intervals }`: `OPEN` with the hours the slots read that day (the week, its exceptions), `VACATION` on a day of a vacation, `CLOSED` otherwise (no schedule, outside its period, or no hour left) with `intervals: []`; online bookings switched off close no day (D-W53-80.1), the doctor still works and books there. A last day before the first answers 422 `AVAILABILITY_CALENDAR_LAST_BEFORE_FIRST`; more than 62 days 422 `AVAILABILITY_CALENDAR_RANGE_TOO_LONG` with `details.maxDays`; a day the calendar does not have, another parameter or an `officeId` that is not a uuid 422. An office that is not one of the doctor's, an unknown one included, answers 403 «office is not accessible to this account.». Only an account that acts as a doctor (a `DOCTOR` primary or secondary role), on its own schedules: the backoffice and every other account get 403. Rate limited per account under the `doctor-profile-read` class, one budget with the other reads of the profile (429 past it). Never cached (`no-store`). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["AvailabilityCalendarDayListResponseView"];
                     };
                 };
             };
@@ -13402,7 +14491,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The connection with its provider, status and selected calendars, or the disconnected state. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description D-W53-97.1: the calendar category, `activeMode` (`EXTERNAL` while any connection syncs) and every connection that is not disconnected, Google first, each as `CalendarConnectionView`. Rate limited per account under the `doctor-profile-read` class (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13418,16 +14507,19 @@ export interface operations {
             };
         };
     };
-    disconnectCalendar: {
+    listCalendarBusyWindows: {
         parameters: {
-            query?: never;
+            query: {
+                from: string;
+                to: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description The outcome code and the resulting connection state. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description D-W53-75 (U-236.1) + D-W53-97.5: the busy times of every ACTIVE calendar connection of the doctor that overlap `from` … `to` (ISO instants, `from` inside, `to` not), earliest first, each `{ startTime, endTime, isAllDay, provider }` — no title, no event id of the provider, no account. The events eDoctor writes there itself (its appointments) are left out. No active connection answers `[]`. `to` not after `from` answers 422 `CALENDAR_BUSY_RANGE_EMPTY`; a range touching more than 62 days of the platform calendar (Athens) 422 `CALENDAR_BUSY_RANGE_TOO_LONG` with `details.maxDays`; a value that is no instant, a missing one or any other parameter 422. Only an account that acts as a doctor, on its own connections (403 otherwise). Rate limited per account under the `doctor-profile-read` class (429 past it). Never cached (`no-store`). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13437,7 +14529,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["CalendarActionResult"];
+                        data: components["schemas"]["CalendarDoctorBusyListResponseView"];
                     };
                 };
             };
@@ -13458,7 +14550,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The provider authorization URL to open, and the `state` the callback must carry back. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description The provider authorization URL to open, and the `state` the callback must carry back. A refusal answers 200 with `data: null`, `success: false` and the `message` `CALENDAR_PROVIDER_NOT_CONFIGURED`, `DOCTOR_NOT_FOUND` or `FORBIDDEN`. A `redirectUrl` must be a relative path, an http(s) origin of the allow list (the web) or an app deep link; anything else answers 422 (D-87, D-W53-98.5), checked before anything else, the provider configuration included (D-W53-99.5). Rate limited per account under the `calendar-sync-write` class, shared by the connect starts and every write of a connection (429 past it, D-W53-97.2). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13496,7 +14588,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The outcome code and the resulting connection state. The caller is the browser the doctor was sent to, so no session cookie is required. When the connect was started with a `redirectUrl`, the answer is a 302 to it with `?code=<outcome>&provider=<provider>` instead of this body. */
+            /** @description The outcome code and the resulting connection. The caller is the browser the doctor was sent to, so no session cookie is required. When the connect was started with a `redirectUrl`, the answer is a 302 to it with `?code=<CONNECTED | CONSENT_DENIED | CALENDAR_PROVIDER_NOT_CONFIGURED | EXCHANGE_FAILED>&provider=<GOOGLE | MICROSOFT>` instead of this body (a relative `redirectUrl` is built on the web address, D-W53-98.4); `STATE_NOT_FOUND` always answers this JSON. A new consent writes the calendar category (D-W53-97.4) and turns the sync on with the calendars the same account kept, or with the primary one it preselects (D-W53-98.2); a connection the doctor paused stays paused (D-W53-98.2α). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13527,7 +14619,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The provider authorization URL to open, and the `state` the callback must carry back. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description The provider authorization URL to open, and the `state` the callback must carry back. A refusal answers 200 with `data: null`, `success: false` and the `message` `CALENDAR_PROVIDER_NOT_CONFIGURED`, `DOCTOR_NOT_FOUND` or `FORBIDDEN`. A `redirectUrl` must be a relative path, an http(s) origin of the allow list (the web) or an app deep link; anything else answers 422 (D-87, D-W53-98.5), checked before anything else, the provider configuration included (D-W53-99.5). Rate limited per account under the `calendar-sync-write` class, shared by the connect starts and every write of a connection (429 past it, D-W53-97.2). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13565,7 +14657,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The outcome code and the resulting connection state. The caller is the browser the doctor was sent to, so no session cookie is required. When the connect was started with a `redirectUrl`, the answer is a 302 to it with `?code=<outcome>&provider=<provider>` instead of this body. */
+            /** @description The outcome code and the resulting connection. The caller is the browser the doctor was sent to, so no session cookie is required. When the connect was started with a `redirectUrl`, the answer is a 302 to it with `?code=<CONNECTED | CONSENT_DENIED | CALENDAR_PROVIDER_NOT_CONFIGURED | EXCHANGE_FAILED>&provider=<GOOGLE | MICROSOFT>` instead of this body (a relative `redirectUrl` is built on the web address, D-W53-98.4); `STATE_NOT_FOUND` always answers this JSON. A new consent writes the calendar category (D-W53-97.4) and turns the sync on with the calendars the same account kept, or with the primary one it preselects (D-W53-98.2); a connection the doctor paused stays paused (D-W53-98.2α). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13585,12 +14677,14 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                provider: "google" | "microsoft";
+            };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Every calendar of the connected account, flagged with the ones currently selected. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description D-W53-98.1: every calendar of the connected account, live from the provider, each by its opaque `ref` (never the provider's id), its name (masked when it is an address), `isPrimary`, `canWrite` and whether it is selected. A refusal answers 200 with `data: []`, `success: false` and the `message` `CALENDAR_PROVIDER_NOT_CONFIGURED`, `CONNECT_REQUIRED`, `REAUTH_REQUIRED` or `DOCTOR_NOT_FOUND`. D-W53-97.5: `{provider}` is `google` or `microsoft`; any other answers 404, and the doctor's other connection is never touched. Rate limited per account under the `doctor-profile-read` class (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13610,19 +14704,21 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                provider: "google" | "microsoft";
+            };
             cookie?: never;
         };
         requestBody: {
             content: {
                 "application/json": {
-                    readCalendarIds: string[];
-                    writeCalendarId: string;
+                    readCalendarRefs: string[];
+                    writeCalendarRef: string;
                 };
             };
         };
         responses: {
-            /** @description The outcome code and the resulting connection state. The call replaces the selection, it does not merge. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description D-W53-98.1: the calendars to read and the one to write, by the `ref`s of the calendar list; the call replaces the selection, it does not merge. The references are resolved against the provider's calendars now: one it does not offer, a write calendar that is not among the read ones or one the doctor may only read answers 422, as do more than 50 references or a malformed one. The outcome `code` (closed list `CalendarActionResultCode`) and the connection as every response carries it (`CalendarConnectionView`: masked email, calendars as opaque `ref`s, error and warning as codes only, no id). A refusal of the module answers HTTP 200 with `success: false` and its code. D-W53-97.5: `{provider}` is `google` or `microsoft`; any other answers 404, and the doctor's other connection is never touched. Rate limited per account under the `calendar-sync-write` class, shared by the connect starts and every write of a connection (429 past it, D-W53-97.2). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13642,12 +14738,14 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                provider: "google" | "microsoft";
+            };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description The outcome code and the resulting connection state. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description The outcome `code` (closed list `CalendarActionResultCode`) and the connection as every response carries it (`CalendarConnectionView`: masked email, calendars as opaque `ref`s, error and warning as codes only, no id). A refusal of the module answers HTTP 200 with `success: false` and its code. D-W53-97.5: `{provider}` is `google` or `microsoft`; any other answers 404, and the doctor's other connection is never touched. Rate limited per account under the `calendar-sync-write` class, shared by the connect starts and every write of a connection (429 past it, D-W53-97.2). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13667,12 +14765,14 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                provider: "google" | "microsoft";
+            };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description The outcome code and the resulting connection state. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description The outcome `code` (closed list `CalendarActionResultCode`) and the connection as every response carries it (`CalendarConnectionView`: masked email, calendars as opaque `ref`s, error and warning as codes only, no id). A refusal of the module answers HTTP 200 with `success: false` and its code. D-W53-97.5: `{provider}` is `google` or `microsoft`; any other answers 404, and the doctor's other connection is never touched. Rate limited per account under the `calendar-sync-write` class, shared by the connect starts and every write of a connection (429 past it, D-W53-97.2). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13692,12 +14792,41 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                provider: "google" | "microsoft";
+            };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description The outcome code and the resulting connection state after the manual cycle. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description D-W53-98.4: presses in a row queue ONE read. The outcome `code` (closed list `CalendarActionResultCode`) and the connection as every response carries it (`CalendarConnectionView`: masked email, calendars as opaque `ref`s, error and warning as codes only, no id). A refusal of the module answers HTTP 200 with `success: false` and its code. D-W53-97.5: `{provider}` is `google` or `microsoft`; any other answers 404, and the doctor's other connection is never touched. Rate limited per account under the `calendar-sync-write` class, shared by the connect starts and every write of a connection (429 past it, D-W53-97.2). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["CalendarActionResult"];
+                    };
+                };
+            };
+        };
+    };
+    disconnectCalendar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: "google" | "microsoft";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The events eDoctor wrote there are removed by the worker; the calendar category follows (D-W53-97.4: the other connection's provider, else `DIRECT`). The outcome `code` (closed list `CalendarActionResultCode`) and the connection as every response carries it (`CalendarConnectionView`: masked email, calendars as opaque `ref`s, error and warning as codes only, no id). A refusal of the module answers HTTP 200 with `success: false` and its code. D-W53-97.5: `{provider}` is `google` or `microsoft`; any other answers 404, and the doctor's other connection is never touched. Rate limited per account under the `calendar-sync-write` class, shared by the connect starts and every write of a connection (429 past it, D-W53-97.2). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13822,7 +14951,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Every office linked to the doctor, each as the doctor-office link plus the office aggregate with its translations. A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            /** @description Every office linked to the doctor, in the order they were added, each as the doctor-office link plus the office aggregate with its translations and images: the address and the floor of a card are those of the Greek translation of `office`. D-W53-14 (U-231) adds three fields to each item: `isPrimary`, true for the first office added only (U-231.2: no choice of the doctor, the public page opens on it); `coverImage`, the first image of the office in its order with the fields of `office.images`, or `null`; and `weeklyHours`, the usual hours in force as data — from Monday, only the days with hours, each with its intervals `{ from, to }` as `HH:mm` on the clock of the office (Athens), merged, with no dated exception; an availability switched off or ended reads as none, and an empty list is an office with no hours. Rate limited per account under the `doctor-profile-read` class, one budget with the read of one office (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13833,6 +14962,178 @@ export interface operations {
                         status: "success" | "error";
                         message: string;
                         data: components["schemas"]["DoctorProfileOfficeListResponseView"];
+                    };
+                };
+            };
+        };
+    };
+    createDoctorProfileOffice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    address: {
+                        streetLine: string;
+                        postalCode: string;
+                        city: string;
+                        latitude: number;
+                        longitude: number;
+                        externalPlace: {
+                            /** @enum {string} */
+                            provider: "GOOGLE_MAPS";
+                            placeId: string;
+                            pinMoved?: boolean;
+                            pointProof?: string;
+                        } | null;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description D-W53-11 (U-231): a new office from the `address` group of the registration (`saveDoctorOnboardingOffice`), the same schema and the same rules, and nothing else — any other group or field (`details`, `amenities`, `paymentOptions`, …) answers 422; the backoffice names the doctor with `tenantUserId`. The server splits `streetLine` into street and number; the street line and the city are stored as plain text (control, zero-width and bidi characters removed, markup kept as text; nothing visible left answers 422); a point outside Greece answers 422 with `OFFICE_POINT_OUTSIDE_GREECE`. A Google address sends `externalPlace.pointProof` exactly as the address search details answered it: only a valid proof of this account and place keeps the point as Google's, with the time of those details, and the server alone judges a pin moved more than 1 m (D-W3-33); without one the point is the doctor's and the place is kept. The area of the catalogue (region, regional unit, municipality, settlement) is matched in the same transaction. Under the lock of the doctor: D-W53-12, a doctor holds at most 10 offices, the backoffice included, and the next one answers 409 with `DOCTOR_OFFICE_LIMIT_REACHED` in the message and `details.limit`; D-W53-13, an address another office of the same doctor already has — the same Google place, or the same street, number and city once accents, capitals and spaces are set aside — answers 409 with `DOCTOR_OFFICE_ADDRESS_TAKEN`; in both cases nothing is written, and two saves at once never pass the limit. Answers 201 with the new office in the shape of one item of `listDoctorProfileOffices`: `isPrimary` only for the first office of the doctor, `coverImage` `null`, `weeklyHours` empty. Rate limited per IP under the `doctor-profile-write` class, the one budget of every write of the profile (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorProfileOfficeListItemView"];
+                    };
+                };
+            };
+        };
+    };
+    getDoctorProfileOffice: {
+        parameters: {
+            query?: {
+                tenantUserId?: string;
+            };
+            header?: never;
+            path: {
+                officeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W53-31 (U-233.1): the office as one item of `listDoctorProfileOffices` (`isPrimary`, `coverImage`, `weeklyHours`), and in `office` every field of its page: `phone`, the Greek translation with `floor` and `gettingThere`, the amenities, `paymentOptions`, `images` in their order (the first is the main one) and the point. Three facts beside it, no word of a screen: `bookable` — a phone, a whole address and an area of the catalogue, the rule the activation readiness counts usable offices by; the hours are `weeklyHours` —, `upcomingAppointments` — the appointments there that are not over and start from now on, the ones a change of address leaves where they were booked (U-232) — and `activeAppointments` — every appointment there that is not over, what refuses a deletion. An office that is not one of the doctor's, an unknown one included, answers 403 «office is not accessible to this account.», and nothing changes; an id that is not a uuid answers 422. Rate limited per account under the `doctor-profile-read` class, one budget with the list (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorProfileOfficeDetailView"];
+                    };
+                };
+            };
+        };
+    };
+    deleteDoctorProfileOffice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                officeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description D-W53-32 (U-233.2): the doctor-office link that went, with the office, its hours, its images and its operational rows, in one transaction under the booking lock of its doctors (a booking that commits first wins). The only office of the doctor is not deleted: 409 with `DOCTOR_OFFICE_LAST`. An office with appointments that are not over is not deleted: 409 with `DOCTOR_OFFICE_HAS_ACTIVE_APPOINTMENTS` and `details.count`. When the first office goes, the next one in the order becomes the first (`isPrimary`). An office that is not one of the doctor's, an unknown one included, answers 403 «office is not accessible to this account.», and nothing changes; an id that is not a uuid answers 422. Rate limited per IP under the `doctor-profile-write` class (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorOfficeView"];
+                    };
+                };
+            };
+        };
+    };
+    updateDoctorProfileOffice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                officeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    address?: {
+                        streetLine: string;
+                        postalCode: string;
+                        city: string;
+                        latitude: number;
+                        longitude: number;
+                        externalPlace: {
+                            /** @enum {string} */
+                            provider: "GOOGLE_MAPS";
+                            placeId: string;
+                            pinMoved?: boolean;
+                            pointProof?: string;
+                        } | null;
+                    };
+                    details?: {
+                        phone: string | null;
+                        floor: number | null;
+                        gettingThere: string | null;
+                    };
+                    amenities?: {
+                        parking: boolean;
+                        parkingKinds: ("PRIVATE" | "PUBLIC_NEARBY" | "STREET")[];
+                        disabilityAccess: boolean;
+                        accessibleToilet: boolean;
+                        accessibleParking: boolean;
+                        elevator: boolean;
+                        nearPublicTransport: boolean;
+                    };
+                    paymentOptions?: ("CASH" | "CARD" | "IRIS" | "STUDENT_CARD" | "UNEMPLOYMENT_CARD")[];
+                } | unknown | unknown | unknown | unknown;
+            };
+        };
+        responses: {
+            /** @description D-W53-30 (U-233.1): the body is the four groups of the registration (`saveDoctorOnboardingOffice`), the same schemas — `address`, `details`, `amenities`, `paymentOptions` —, each optional and at least one sent; any other field answers 422. Each group replaces only its own fields and is judged on the final state of the office, by the rules of the registration. `address`: the server splits `streetLine`, a point outside Greece answers 422 with `OFFICE_POINT_OUTSIDE_GREECE`, a Google point is kept only with the proof of this account (D-W3-33), the area of the catalogue is matched again when the address changed, and the `alt` texts of the images are written again; an address another office of the same doctor has answers 409 with `DOCTOR_OFFICE_ADDRESS_TAKEN` (the same address of this office passes). `details`: `phone` is `+30` and 10 digits, spaces allowed and stored without them (D-W53-34; anything else 422), or `null` for none; `floor` −1 … 20; `gettingThere` («Πώς θα έρθετε») at most 1000 characters with no NUL, stored as plain text, or `null`. Removing the phone of an office that has an open schedule or appointments that are not over answers 409 with `DOCTOR_OFFICE_PHONE_REQUIRED`. `amenities`: a detail without its parent answers 422 with `OFFICE_AMENITY_PARENT_MISSING`. `paymentOptions`: 1 to 5 of the five a doctor offers. Under the lock of the doctor, in one transaction: a refusal writes nothing. Answers the office as `getDoctorProfileOffice` reads it. An office that is not one of the doctor's, an unknown one included, answers 403 «office is not accessible to this account.», and nothing changes; an id that is not a uuid answers 422. Rate limited per IP under the `doctor-profile-write` class, the one budget of every write of the profile (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorProfileOfficeDetailView"];
                     };
                 };
             };
@@ -13924,7 +15225,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The saved registration after the write, the same `DoctorOnboardingProgressView` the progress read answers (the clients open `missing[0]`). Rate limited per IP under the `onboarding` class, one budget for every registration write (429 past it). A refusal answers 422 with its marker in the message. The names are stored in `language`, else in the language of the stored names, else in the language of the request (`?lang`, then `Accept-Language`), else `el`; the account's `locale` follows it. `DOCTOR_UNDER_MINIMUM_AGE` refuses a date of birth under 18, `DOCTOR_ONBOARDING_NOT_STARTED` a registration that never started. D-W52-44: once the doctor took a first licence the names are locked for the doctor (`nameLocked` of `getDoctorDashboard`): names that differ from the stored ones answer 409 with `DOCTOR_NAME_LOCKED` in the message and `details.field` (`firstName`, `lastName` or `fullName`) and nothing is written; the same names pass, so gender and date of birth still change. The backoffice is never locked. */
+            /** @description The saved registration after the write, the same `DoctorOnboardingProgressView` the progress read answers (the clients open `missing[0]`). Rate limited per IP under the `onboarding` class, one budget for every registration write (429 past it). A refusal answers 422 with its marker in the message. The names are stored in `language`, else in the language of the stored names, else in the language of the request (`?lang`, then `Accept-Language`), else `el`; the account's `locale` follows it. `DOCTOR_UNDER_MINIMUM_AGE` refuses a date of birth under 18, `DOCTOR_ONBOARDING_NOT_STARTED` a registration that never started. D-W52-44: once the doctor took a first licence the names are locked for the doctor (`nameLocked` of `getDoctorDashboard`): names that differ from the stored ones answer 409 with `DOCTOR_NAME_LOCKED` in the message and `details.field` (`firstName`, `lastName` or `fullName`) and nothing is written; the same names pass, so gender and date of birth still change. The backoffice is never locked. D-W53-106.2 / D-W53-107.11: an `email` that is the verified login email of the account is written verified at once; any other over a verified contact email waits for its code (`sendDoctorOnboardingNotificationEmailCode`). A verified contact email replaced by another address is told at the PREVIOUS address (D-W53-107.8 Π1). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13956,7 +15257,32 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The saved registration after the write, the same `DoctorOnboardingProgressView` the progress read answers (the clients open `missing[0]`). Rate limited per IP under the `onboarding` class, one budget for every registration write (429 past it). A refusal answers 422 with its marker in the message. A changed address is unverified until its code is confirmed. */
+            /** @description The saved registration after the write, the same `DoctorOnboardingProgressView` the progress read answers (the clients open `missing[0]`). Rate limited per IP under the `onboarding` class, one budget for every registration write (429 past it). A refusal answers 422 with its marker in the message. A changed address is unverified until its code is confirmed. D-W53-106.2: over a VERIFIED contact email another address only waits for its code, in the server's memory for 10 minutes (never in the database): the answer keeps the verified address, every email keeps going to it, and `getDoctorAccount` shows the waiting one masked in `contactEmail.pending`. A verified login email of the account is written at once, verified. With Redis unavailable the waiting address is not recorded and the call fails. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorOnboardingProgressView"];
+                    };
+                };
+            };
+        };
+    };
+    cancelDoctorPendingNotificationEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The saved registration after the write, the same `DoctorOnboardingProgressView` the progress read answers (the clients open `missing[0]`). Rate limited per IP under the `onboarding` class, one budget for every registration write (429 past it). A refusal answers 422 with its marker in the message. D-W53-107.8 Π3: the «Cancel» of a contact email change — the waiting address and its code go, the verified address stays. Nothing waiting answers the same. Rate limited per IP under `onboarding`. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13987,7 +15313,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Whether the code left. A resend inside the cooldown answers 429; a refused delivery answers 403 (`EC015`) with `DOCTOR_NOTIFICATION_EMAIL_SEND_FAILED` in the message, and the code can be asked again. */
+            /** @description Whether the code left. A resend inside the cooldown answers 429; a refused delivery answers 403 (`EC015`) with `DOCTOR_NOTIFICATION_EMAIL_SEND_FAILED` in the message, and the code can be asked again. D-W53-106.2: with `notificationEmail` over a verified contact email the new address waits for this code (10 minutes, renewed by every resend) and the code goes to it; `{}` («Send again») sends to the waiting address when there is one, else to the stored one. D-W53-107.8 Π2: at most 5 codes an hour per doctor, and 5 per address shared with the other email flows; past either the answer is 429. A Redis outage refuses the call. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -14014,13 +15340,13 @@ export interface operations {
             content: {
                 "application/json": {
                     /** Format: email */
-                    notificationEmail: string;
+                    notificationEmail?: string;
                     code: string;
                 };
             };
         };
         responses: {
-            /** @description The saved registration after the write, the same `DoctorOnboardingProgressView` the progress read answers (the clients open `missing[0]`). Rate limited per IP under the `onboarding` class, one budget for every registration write (429 past it). A refusal answers 422 with its marker in the message. */
+            /** @description The saved registration after the write, the same `DoctorOnboardingProgressView` the progress read answers (the clients open `missing[0]`). Rate limited per IP under the `onboarding` class, one budget for every registration write (429 past it). A refusal answers 422 with its marker in the message. D-W53-106.2 / D-W53-107.12: the code is for the waiting address when one waits, else for the stored one. `notificationEmail` is optional — a client that came back holds only the mask of the waiting address and sends `{ code }` alone; when sent it must be that address, any other is 401 `INVALID_TOKEN`; with no address at all the answer is 422 with `DOCTOR_NOTIFICATION_EMAIL_MISSING`. The registration keeps sending it. A wrong code answers 401 `INVALID_VERIFY_CODE` with the tries left, an expired or missing one 401 `TOKEN_EXPIRED` / `TOKEN_NOT_FOUND`, the third wrong try of a code 401 `MAX_ATTEMPTS_EXCEEDED`, and too many wrong codes for the address 403 `USER_LOCKED` for 5 minutes. On success the address becomes the verified contact email and, when it replaced a verified one, D-W53-107.8 Π1 emails a notice to the PREVIOUS address that never names the new one. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -14265,7 +15591,41 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The saved registration after the write, the same `DoctorOnboardingProgressView` the progress read answers (the clients open `missing[0]`). Rate limited per IP under the `onboarding` class, one budget for every registration write (429 past it). A refusal answers 422 with its marker in the message. The doctor sends `legalAcceptance` with the doctor terms at their version in force, recorded with the time; without it the doctor is refused with `DOCTOR_TERMS_NOT_ACCEPTED`, and the backoffice saving for an account may not send it. A version that is no longer in force answers 400: read the terms page again and send its current version. After the completion (U-183.5) the insurance still changes, `legalAcceptance` is not required, and terms sent then are not recorded again: the accepted terms keep their version and time. */
+            /** @description The saved registration after the write, the same `DoctorOnboardingProgressView` the progress read answers (the clients open `missing[0]`). Rate limited per IP under the `onboarding` class, one budget for every registration write (429 past it). A refusal answers 422 with its marker in the message. The doctor sends `legalAcceptance` with the doctor terms at their version in force, recorded with the time; without it the doctor is refused with `DOCTOR_TERMS_NOT_ACCEPTED`, and the backoffice saving for an account may not send it. A version that is no longer in force answers 400: read the terms page again and send its current version. After the completion (U-183.5) the insurance still changes, `legalAcceptance` is not required, and terms sent then are not recorded again: the accepted terms keep their version and time. D-W53-106.3: with «Ναι» a sent `liabilityInsuranceExpiresAt` on a day (Athens) before today answers 422 with `DOCTOR_LIABILITY_EXPIRES_IN_PAST`, more than ten years ahead 422 with `DOCTOR_LIABILITY_EXPIRES_TOO_FAR` (registration and account alike); «Όχι» clears the company, the end and the contract PDF. Every save records who wrote it (`DOCTOR` or `TEAM` for the backoffice) and when (`getDoctorAccount`). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorOnboardingProgressView"];
+                    };
+                };
+            };
+        };
+    };
+    saveDoctorOnboardingPaymentsInterest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    marketplacePaymentsInterest: boolean;
+                    paymentParochosInterest: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description The saved registration after the write, the same `DoctorOnboardingProgressView` the progress read answers (the clients open `missing[0]`). Rate limited per IP under the `onboarding` class, one budget for every registration write (429 past it). A refusal answers 422 with its marker in the message. D-W53-106.6: both answers are required; a registration without the liability answer answers 400 (`INVALID_INPUT`), an invalid body 422. Rate limited per IP under `onboarding`. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -14404,6 +15764,174 @@ export interface operations {
                         status: "success" | "error";
                         message: string;
                         data: components["schemas"]["DoctorDashboardView"];
+                    };
+                };
+            };
+        };
+    };
+    listDoctorLicences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W53-106.1 (U-240.2): the licences of the session doctor alone, newest start first (the marketplace before the till on the same start), at most 100: `category` (`MARKETPLACE` | `PAYMENTS`), `startsAt`, `endsAt` and `status` from the closed list `ACTIVE` («Ενεργή», a granted licence until its end, one that has not started too — D-W53-107.6), `EXPIRED` («Έληξε»), `PENDING` («Σε έλεγχο») and `REVOKED` («Ανακλήθηκε»). A rejected licence is not listed; a cost, a reason, a comment or who verified it never is. «The next one, for 2027, is in review» is a `PENDING` line of the same category with a later `startsAt`. A query parameter answers 422, another role 403. Rate limited per account under `doctor-profile-read` (429 past it). Never cached (`no-store`). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorLicenceHistoryView"];
+                    };
+                };
+            };
+        };
+    };
+    getDoctorAccount: {
+        parameters: {
+            query?: {
+                tenantUserId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W53-107.2: The account screen, the same `DoctorAccountView` as `getDoctorAccount`: `contactEmail` (masked, U-169; whole as `notificationEmail` only for the backoffice reading another account; `pending` the address that waits for its code, masked, with `expiresAt`), `liability` (the answer, its end, `updatedAt` / `updatedBy` `DOCTOR` or `TEAM`, and `contract` — name, size, `uploadedAt`, `uploadedBy` — never its bytes), `terms` and `activationIntent`. Never cached (`no-store`). `terms` (D-W53-107.4): `version` in force and whether it is `accepted`, the last `acceptedVersion` with `acceptedAt`, and `upcoming` `{ version, effectiveAt }` for a newer version announced and not in force yet — it cannot be accepted before `effectiveAt`; from then it is the version in force and `accepted` is false until `acceptDoctorTerms`. A doctor names no other account; the backoffice names one with `tenantUserId` (another tenant or an unknown account 403). Rate limited per account under `doctor-profile-read` (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorAccountView"];
+                    };
+                };
+            };
+        };
+    };
+    downloadDoctorLiabilityContract: {
+        parameters: {
+            query?: {
+                tenantUserId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W53-106.4: the PDF itself, not the JSON envelope — `Content-Type: application/pdf`, `Content-Disposition: attachment; filename="contract.pdf"; filename*=UTF-8''<the stored name>`, `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`. Only its doctor and the backoffice read it; a doctor without one answers 404. Rate limited per account under `doctor-liability-contract` (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    replaceDoctorLiabilityContract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    file: string;
+                    fileName?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description D-W53-106.4 (U-240.3): `file` is a base64 data URI of a PDF of at most 10 MB, the body up to 15 MB on this route alone; `fileName` (≤ 120) is the name it is shown and downloaded under, kept to one plain line ending in `.pdf`. The bytes must be a PDF (`%PDF-` … `%%EOF`) without active content (JavaScript, launch actions, embedded files, forms), else 422 (`EC422`); bigger answers 422, and a body past 15 MB 413. A doctor whose insurance is not «Ναι» answers 409 with `DOCTOR_LIABILITY_INSURANCE_NOT_DECLARED`. The one contract of the doctor is replaced in one transaction, with who (`DOCTOR` or `TEAM`) and when; it is stored in the database, never at a public address. Rate limited per account under `doctor-liability-contract` (30 an hour with removal and download, 429 past it). The account screen, the same `DoctorAccountView` as `getDoctorAccount`: `contactEmail` (masked, U-169; whole as `notificationEmail` only for the backoffice reading another account; `pending` the address that waits for its code, masked, with `expiresAt`), `liability` (the answer, its end, `updatedAt` / `updatedBy` `DOCTOR` or `TEAM`, and `contract` — name, size, `uploadedAt`, `uploadedBy` — never its bytes), `terms` and `activationIntent`. Never cached (`no-store`). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorAccountView"];
+                    };
+                };
+            };
+        };
+    };
+    removeDoctorLiabilityContract: {
+        parameters: {
+            query?: {
+                tenantUserId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W53-106.4: the «Αφαίρεση» of the contract; nothing to remove answers the same. «Όχι» to the insurance removes it too. Rate limited per account under `doctor-liability-contract` (429 past it). The account screen, the same `DoctorAccountView` as `getDoctorAccount`: `contactEmail` (masked, U-169; whole as `notificationEmail` only for the backoffice reading another account; `pending` the address that waits for its code, masked, with `expiresAt`), `liability` (the answer, its end, `updatedAt` / `updatedBy` `DOCTOR` or `TEAM`, and `contract` — name, size, `uploadedAt`, `uploadedBy` — never its bytes), `terms` and `activationIntent`. Never cached (`no-store`). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorAccountView"];
+                    };
+                };
+            };
+        };
+    };
+    acceptDoctorTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    documentCode: "DOCTOR_MARKETPLACE_TERMS";
+                    version: string;
+                };
+            };
+        };
+        responses: {
+            /** @description D-W53-107.5 (Ε-Β19-4): the «Αποδέχομαι» of the doctor terms, by the doctor alone (the backoffice answers 422), recorded with the time, the address and the browser of the request. `documentCode` is the doctor terms (a core document answers 422) and `version` the one in force; an announced version not in force yet, or an older one, answers 400 — read `getDoctorAccount` again. The core documents are never touched, and a version already accepted keeps its first time. Rate limited per IP under `doctor-profile-write` (429 past it). The account screen, the same `DoctorAccountView` as `getDoctorAccount`: `contactEmail` (masked, U-169; whole as `notificationEmail` only for the backoffice reading another account; `pending` the address that waits for its code, masked, with `expiresAt`), `liability` (the answer, its end, `updatedAt` / `updatedBy` `DOCTOR` or `TEAM`, and `contract` — name, size, `uploadedAt`, `uploadedBy` — never its bytes), `terms` and `activationIntent`. Never cached (`no-store`). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorAccountView"];
                     };
                 };
             };
@@ -14698,6 +16226,153 @@ export interface operations {
             };
         };
     };
+    createDoctorProfileOfficeImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                officeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    image: {
+                        file: string;
+                        fileName?: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description The stored image, placed last in the order. `image.file` is a base64 data URI of a JPG, PNG or WebP, at most 10 MB after decoding and 40 million pixels, its type read from the content too (422 otherwise); the server stores three sizes as WebP with no metadata. An image a doctor uploads is at least 800 pixels wide and 600 high after the EXIF rotation: a smaller one answers 422 with `IMAGE_TOO_SMALL` in the message and `details` `minWidth`, `minHeight`, `width`, `height`. An office holds at most 12 images, as many as its public page shows, the backoffice included: the next one answers 409 with `DOCTOR_OFFICE_IMAGE_LIMIT_REACHED` in the message and `details.limit`, and nothing is stored. An office that is not one of the doctor's answers 403 «office is not accessible to this account.», an image that is not one of this office's 403 «office image is not accessible to this account.», and nothing changes. Rate limited per IP under the `doctor-profile-write` class, one budget for every write of the profile (429 past it). A `DoctorProfileOfficeImageView`: the three sizes by URL (`smSizeUrl`, `mediumSizeUrl`, `lgSizeUrl`, webp), `priority` (its position, 0 for the main image) and `translations`, the `alt` texts the server writes itself: «Ιατρείο {street number}, φωτογραφία {position}» and «Office {street number}, photo {position}», from the Greek address of the office and the position from 1 («Φωτογραφία ιατρείου {position}» / «Office photo {position}» without an address). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorProfileOfficeImageView"];
+                    };
+                };
+            };
+        };
+    };
+    deleteDoctorProfileOfficeImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                officeId: string;
+                imageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The image that was deleted, as it read before. In the same write the images that stay take positions 0 … n−1 and their `alt` texts again, so after the main image goes the next one is the main image; read the office for the new order. The stored files are removed after the write. An office that is not one of the doctor's answers 403 «office is not accessible to this account.», an image that is not one of this office's 403 «office image is not accessible to this account.», and nothing changes. Rate limited per IP under the `doctor-profile-write` class, one budget for every write of the profile (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorProfileOfficeImageView"];
+                    };
+                };
+            };
+        };
+    };
+    updateDoctorProfileOfficeImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                officeId: string;
+                imageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    image: {
+                        file: string;
+                        fileName?: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description «Προσαρμογή» (D-W52-35): the same image — same id, same position, same texts — with three new sizes from `image`; the files it replaces are removed after the write. `image.file` is a base64 data URI of a JPG, PNG or WebP, at most 10 MB after decoding and 40 million pixels, its type read from the content too (422 otherwise); the server stores three sizes as WebP with no metadata. An image a doctor uploads is at least 800 pixels wide and 600 high after the EXIF rotation: a smaller one answers 422 with `IMAGE_TOO_SMALL` in the message and `details` `minWidth`, `minHeight`, `width`, `height`. An office that is not one of the doctor's answers 403 «office is not accessible to this account.», an image that is not one of this office's 403 «office image is not accessible to this account.», and nothing changes. Rate limited per IP under the `doctor-profile-write` class, one budget for every write of the profile (429 past it). A `DoctorProfileOfficeImageView`: the three sizes by URL (`smSizeUrl`, `mediumSizeUrl`, `lgSizeUrl`, webp), `priority` (its position, 0 for the main image) and `translations`, the `alt` texts the server writes itself: «Ιατρείο {street number}, φωτογραφία {position}» and «Office {street number}, photo {position}», from the Greek address of the office and the position from 1 («Φωτογραφία ιατρείου {position}» / «Office photo {position}» without an address). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorProfileOfficeImageView"];
+                    };
+                };
+            };
+        };
+    };
+    reorderDoctorProfileOfficeImages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                officeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    imageIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Every image of the office in the new order. `imageIds` is exactly the images of the office, each once, in the order wanted: the first becomes the main image («Κάντε την κύρια» is this call with that image first). One transaction writes `priority` 0 … n−1 and the `alt` texts of every image. An id of no image of the office answers 403 «office image is not accessible to this account.»; a missing image answers 422 with `DOCTOR_OFFICE_IMAGE_ORDER_MISMATCH` in the message, a repeated id or more than 12 ids 422, and nothing is written. An office that is not one of the doctor's answers 403 «office is not accessible to this account.», an image that is not one of this office's 403 «office image is not accessible to this account.», and nothing changes. Rate limited per IP under the `doctor-profile-write` class, one budget for every write of the profile (429 past it). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorProfileOfficeImageListResponseView"];
+                    };
+                };
+            };
+        };
+    };
     getDoctorProfileTranslation: {
         parameters: {
             query?: {
@@ -14813,6 +16488,100 @@ export interface operations {
                         status: "success" | "error";
                         message: string;
                         data: components["schemas"]["DoctorSpecializationListView"];
+                    };
+                };
+            };
+        };
+    };
+    listDoctorInsurerOptions: {
+        parameters: {
+            query?: {
+                tenantUserId?: string;
+                lang?: "el" | "en";
+                language?: "el" | "en";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W53-50 / D-W53-51 (U-234): the catalogue the team keeps, the same for every doctor, in its order — the 6 public funds first, then the 11 private insurers. Besides the fields of every line, `description` is the long name where the catalogue has one (only EOPYY: «Εθνικός Οργανισμός Παροχής Υπηρεσιών Υγείας»), else `null`, and `normalized` is the name in lower case without accents, the text a search inside the word compares with (the client folds what the doctor types the same way: «allianz» and «πιστη» both find «Allianz Ευρωπαϊκή Πίστη»). Rate limited per account under the `doctor-profile-read` class, one budget with the other reads of the profile (429 past it). Each line is `id` (a stable code of the catalogue in capital Latin letters, `EOPYY`, `NN_ORANGE_CROSS`), `name` in the language of the request (`lang`, then `Accept-Language`, else Greek) and `group`: `PUBLIC_FUND` («ΕΟΠΥΥ και ταμεία») or `PRIVATE` («Ιδιωτικές ασφαλιστικές»). A doctor account reads and writes its own and never names another account; the backoffice names the doctor with `tenantUserId`. Never cached (`no-store`). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorInsurerOptionListView"];
+                    };
+                };
+            };
+        };
+    };
+    listDoctorInsurers: {
+        parameters: {
+            query?: {
+                tenantUserId?: string;
+                lang?: "el" | "en";
+                language?: "el" | "en";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W53-53 (U-234.2): the insurers the doctor picked, in the order of the catalogue, each with `officeIds`: the offices where the doctor accepts it (the office ids of `listDoctorProfileOffices`, in that order), and an empty list for every office of the doctor, an office added later included. A stored id the catalogue no longer holds is not shown. Rate limited per account under the `doctor-profile-read` class, one budget with the other reads of the profile (429 past it). Each line is `id` (a stable code of the catalogue in capital Latin letters, `EOPYY`, `NN_ORANGE_CROSS`), `name` in the language of the request (`lang`, then `Accept-Language`, else Greek) and `group`: `PUBLIC_FUND` («ΕΟΠΥΥ και ταμεία») or `PRIVATE` («Ιδιωτικές ασφαλιστικές»). A doctor account reads and writes its own and never names another account; the backoffice names the doctor with `tenantUserId`. Never cached (`no-store`). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorInsurerListView"];
+                    };
+                };
+            };
+        };
+    };
+    replaceDoctorInsurers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    insurers: {
+                        id: string;
+                        officeIds?: string[];
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description D-W53-54: the insurers after the save, as `listDoctorInsurers` answers them. `insurers` becomes the whole of the doctor's insurers: each `{ id, officeIds? }` once, at most as many as the catalogue holds, and `officeIds` at most 10 office ids, each once; `[]` takes them all away. Another field, too many items, an id out of shape or the same id twice answers 422; an id the catalogue does not hold answers 422 with `DOCTOR_INSURER_NOT_IN_CATALOGUE` in the message; an office that is not one of the doctor's, an unknown one included, answers 403 «office is not accessible to this account.»; in every case nothing is written. `officeIds` left out, empty, or naming every office of the doctor are stored as every office and read back as `[]`. One transaction under the lock of the doctor; the same selection again writes nothing. D-W53-55 (U-234.2): when an office of the doctor is deleted, by the doctor or by the backoffice, it leaves every insurer in the same transaction, and an insurer held only at that office goes with it instead of holding everywhere. Rate limited per IP under the `doctor-profile-write` class, one budget for every write of the profile (429 past it). Each line is `id` (a stable code of the catalogue in capital Latin letters, `EOPYY`, `NN_ORANGE_CROSS`), `name` in the language of the request (`lang`, then `Accept-Language`, else Greek) and `group`: `PUBLIC_FUND` («ΕΟΠΥΥ και ταμεία») or `PRIVATE` («Ιδιωτικές ασφαλιστικές»). A doctor account reads and writes its own and never names another account; the backoffice names the doctor with `tenantUserId`. Never cached (`no-store`). A doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5: until a completed registration holds a marketplace or payments licence, an expired one included, the doctor changes only the fields of the registration); the backoffice is not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorInsurerListView"];
                     };
                 };
             };

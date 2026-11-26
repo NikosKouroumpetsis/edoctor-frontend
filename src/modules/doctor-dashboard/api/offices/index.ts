@@ -82,3 +82,34 @@ export function doctorOfficesQuery() {
 		meta: personalQueryMeta
 	});
 }
+
+export {
+	doctorOfficeCardsQuery,
+	listDoctorOfficeCards,
+	mapDoctorOfficeCards,
+	type DoctorOfficeCardFacts,
+	type DoctorOfficeHoursDay,
+	type DoctorOfficeWeekday
+} from './cards';
+export {
+	createDoctorOffice,
+	readDoctorNewOfficeFailure,
+	type DoctorNewOfficeAddress,
+	type DoctorNewOfficeFailure
+} from './create';
+export {
+	doctorOfficeQuery,
+	getDoctorOffice,
+	mapDoctorOfficeDetail,
+	type DoctorOfficeDetailFacts
+} from './office';
+export {
+	changeDoctorOffice,
+	deleteDoctorOffice,
+	readDoctorOfficeChangeFailure,
+	readDoctorOfficeDeleteFailure,
+	type DoctorOfficeChange,
+	type DoctorOfficeChangeFailure,
+	type DoctorOfficeDeleteFailure
+} from './change';
+export { DOCTOR_OFFICE_PHOTO_LIMIT, doctorOfficePhotoSource } from './images';

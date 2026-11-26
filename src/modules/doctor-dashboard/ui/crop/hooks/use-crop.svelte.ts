@@ -15,12 +15,11 @@ import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import { getSessionOptional } from '$shared/state/session';
 import { getToastsOptional } from '$shared/ui/molecules/toast';
 import {
-	doctorProfileImagesQuery,
+	doctorProfilePhotoSource,
 	readDoctorPhotoFailure,
-	replaceDoctorProfileImage,
+	type DoctorPhotoSource,
 	type DoctorProfileImageFacts
 } from '$modules/doctor-dashboard/api/images';
-import { doctorDashboardQueryKeys } from '$modules/doctor-dashboard/api/keys';
 import {
 	DOCTOR_PHOTO_CROP_RULES,
 	doctorPhotoIssueOf,
@@ -36,11 +35,16 @@ import type { DoctorPhotoCropState } from '../types';
  *   JPEG and sends it in the photo's place (`PATCH`: the same id, the same position).
  * - Done ⇒ the photos and «Το προφίλ μου» are read again, «Αποθηκεύτηκε.», and the page closes. A refusal says the
  *   server's reason in the page's words and the cut STAYS; a `401` ends the session.
+ * - 🔴 D-W53-39 (card w53-w2): the same page for one office's photo — its `source` says where (the doctor's own when
+ *   none is given) and what a write makes old.
  */
 export function useDoctorPhotoCrop(options: {
 	imageId: () => string;
 	locale: () => SupportedLocale;
 	onDone: () => void;
+	source?: () => DoctorPhotoSource | undefined;
+	/** What else a write makes old, outside the module (the screen's own). */
+	onWrite?: () => void;
 	/** The device's own load and cut of a picture (the shared ones; a spec hands in its own). */
 	load?: typeof loadImage;
 	cut?: typeof cutImageToJpeg;
@@ -50,10 +54,14 @@ export function useDoctorPhotoCrop(options: {
 	const toasts = getToastsOptional();
 	const load = options.load ?? loadImage;
 	const cut = options.cut ?? cutImageToJpeg;
-	const key = doctorDashboardQueryKeys.profileImages();
+	const photos = $derived(options.source?.() ?? doctorProfilePhotoSource());
 	const messages = () => ({ locale: options.locale() });
+	const refresh = () => {
+		for (const written of photos.written) void client.invalidateQueries({ queryKey: written });
+		options.onWrite?.();
+	};
 
-	const list = createQuery(() => ({ ...doctorProfileImagesQuery(), enabled: browser }));
+	const list = createQuery(() => ({ ...photos.query(), enabled: browser }));
 	// 🔴 Every field the page needs is READ every time (the library tells a result only what it saw read, 66's gotcha).
 	const answer = $derived({ data: list.data, isError: list.isError, error: list.error });
 	const image = $derived(answer.data?.find((entry) => entry.id === options.imageId()) ?? null);
@@ -122,27 +130,25 @@ export function useDoctorPhotoCrop(options: {
 		mutationFn: async (imageId: string) => {
 			if (!element || !source) throw new Error('The picture is not loaded');
 			const file = cut(element, imageCropRect(source, DOCTOR_PHOTO_CROP_RULES, crop));
-			return replaceDoctorProfileImage(imageId, file);
+			return photos.replace(imageId, file);
 		},
 		onSettled: () => {
 			saving = false;
 		},
 		onSuccess: (saved) => {
 			if (saved) {
-				client.setQueryData<DoctorProfileImageFacts[]>(key, (old) =>
+				client.setQueryData<DoctorProfileImageFacts[]>(photos.key, (old) =>
 					old?.map((entry) => (entry.id === saved.id ? saved : entry))
 				);
 			}
-			void client.invalidateQueries({ queryKey: doctorDashboardQueryKeys.profile() });
+			refresh();
 			toasts?.show({ message: m.doctor_photos_saved({}, messages()) });
 			options.onDone();
 		},
 		onError: (error: unknown) => {
 			const reason = readDoctorPhotoFailure(error);
 			if (reason === 'session') session?.expire({});
-			if (reason === 'gone') {
-				void client.invalidateQueries({ queryKey: doctorDashboardQueryKeys.profile() });
-			}
+			if (reason === 'gone') refresh();
 			failure =
 				doctorPhotoIssueText(doctorPhotoIssueOf(reason), options.locale()) ??
 				m.doctor_photos_crop_failed({}, messages());

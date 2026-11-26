@@ -198,6 +198,8 @@ export type DoctorOnboardingFailure =
 	| 'terms-not-accepted'
 	| 'outside-greece'
 	| 'email-send-failed'
+	| 'expiry-past'
+	| 'expiry-too-far'
 	| 'rate-limited'
 	| 'invalid'
 	| 'refused'

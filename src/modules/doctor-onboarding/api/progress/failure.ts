@@ -12,7 +12,10 @@ const MARKS: [RegExp, DoctorOnboardingFailure][] = [
 	[/\bDOCTOR_ONBOARDING_INCOMPLETE\b/u, 'incomplete'],
 	[/\bDOCTOR_TERMS_NOT_ACCEPTED\b/u, 'terms-not-accepted'],
 	[/\b(OFFICE_POINT_OUTSIDE_GREECE|ADDRESS_OUTSIDE_GREECE)\b/u, 'outside-greece'],
-	[/\bDOCTOR_NOTIFICATION_EMAIL_SEND_FAILED\b/u, 'email-send-failed']
+	[/\bDOCTOR_NOTIFICATION_EMAIL_SEND_FAILED\b/u, 'email-send-failed'],
+	// 🔴 D-W53-108.9 (`w53-b9` §Β.5): the insurance's end before today, or more than ten years after it (41 and 94 alike).
+	[/\bDOCTOR_LIABILITY_EXPIRES_IN_PAST\b/u, 'expiry-past'],
+	[/\bDOCTOR_LIABILITY_EXPIRES_TOO_FAR\b/u, 'expiry-too-far']
 ];
 
 // _source: backend `modules/doctor/application/commands/onboarding/Command.ts:843-847` — the registration lock is a

@@ -232,7 +232,8 @@ describe('37 · «Πού βρίσκεται το ιατρείο σας;» (recor
 		expect(map.options).toMatchObject({ center: [23.7348, 37.9755], zoom: 10.5 });
 		const box = screen.getByTestId('doctor-onboarding-location-map');
 		expect(inert(box.firstElementChild)).toBe(true);
-		expect(box.querySelector('[data-slot="doctor-onboarding-pin"]')).toBeNull();
+		// 🔴 D-W53-03 (card w53-w1): the map is the shared `PinMap` — its pin's slot name only.
+		expect(box.querySelector('[data-slot="pin-map-marker"]')).toBeNull();
 		const pill = screen.getByTestId('doctor-onboarding-location-pill');
 		expect(pill).toHaveAttribute('href', '/doctor/onboarding/location/search');
 		expect(pill).toHaveTextContent('Εισαγάγετε τη διεύθυνση');
@@ -248,7 +249,7 @@ describe('37 · «Πού βρίσκεται το ιατρείο σας;» (recor
 		await ready();
 		const map = await made();
 		expect(map.options).toMatchObject({ center: [23.64, 37.94], zoom: 15 });
-		expect(document.querySelector('[data-slot="doctor-onboarding-pin"]')).not.toBeNull();
+		expect(document.querySelector('[data-slot="pin-map-marker"]')).not.toBeNull();
 		expect(screen.getByTestId('doctor-onboarding-location-pill')).toHaveAccessibleName(
 			'Αλλαγή διεύθυνσης: Καραΐσκου 74, 185 32 Πειραιάς'
 		);
@@ -382,7 +383,8 @@ describe('37 · «Εισαγάγετε τη διεύθυνση του ιατρε
 			new Promise<Response>((resolve) => {
 				release = () => resolve(json({ sessionToken: TOKEN, suggestions: [place(1)] }));
 			}) as unknown as Response;
-		void handle.client.refetchQueries({ queryKey: ['doctor-onboarding', 'address-search'] });
+		// 🔴 D-W53-03 (card w53-w1): the search moved to `$shared/lib/address-search` — its key only.
+		void handle.client.refetchQueries({ queryKey: ['address-search', 'suggestions'] });
 		await waitFor(() => expect(searches()).toHaveLength(2));
 		await user().click(screen.getByTestId('doctor-onboarding-address-ChIJplace1xyz'));
 		await waitFor(() => opened('/doctor/onboarding/location/confirm', 1, true));
@@ -627,7 +629,7 @@ describe('37 · «Είναι η πινέζα στο σωστό σημείο;» (
 		expect(map.options).toMatchObject({ center: [23.64, 37.94], zoom: 17 });
 		const box = screen.getByTestId('doctor-onboarding-pin-map');
 		expect(inert(box.firstElementChild)).toBe(false);
-		expect(box.querySelector('[data-slot="doctor-onboarding-pin"]')).not.toBeNull();
+		expect(box.querySelector('[data-slot="pin-map-marker"]')).not.toBeNull();
 		expect(screen.getByTestId('doctor-onboarding-pin-address')).toHaveTextContent(
 			'Καραΐσκου 74, 185 32 Πειραιάς'
 		);

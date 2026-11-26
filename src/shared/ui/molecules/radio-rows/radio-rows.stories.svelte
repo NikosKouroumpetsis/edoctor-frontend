@@ -26,6 +26,21 @@
 
 <Story name="Framed Below 744 Only" args={{ frame: 'phone' }} />
 
+<!-- Every label 15/600 in a row of 64 (`.w-chkrow`): the choices of a rule in words (screen 91). -->
+<Story
+	name="Strong"
+	args={{
+		label: 'Ακύρωση ή αλλαγή',
+		value: '8',
+		strong: true,
+		options: [
+			{ value: '4', label: 'Έως 4 ώρες πριν' },
+			{ value: '8', label: 'Έως 8 ώρες πριν' },
+			{ value: '12', label: 'Έως 12 ώρες πριν' }
+		]
+	}}
+/>
+
 <Story
 	name="With A Note"
 	args={{

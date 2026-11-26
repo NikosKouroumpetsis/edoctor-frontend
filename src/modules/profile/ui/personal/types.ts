@@ -2,6 +2,7 @@ import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import type {
 	PersonalChallengeFailure,
 	PersonalIdKind,
+	PersonalRowId,
 	PersonalWriteFailure
 } from '$modules/profile/types';
 
@@ -44,4 +45,11 @@ export type PersonalPageProps = {
 	ports: PersonalPorts;
 	/** The browser says there is no network: a read with no answer says so at once. */
 	offline?: boolean;
+	/**
+	 * 🔴 D-W53-92 (screen 91): the row the page opens with — «Κινητό» from the doctor's «Ρυθμίσεις κρατήσεων» (the one flow
+	 * of the mobile, U-169); none by default.
+	 */
+	open?: PersonalRowId | null;
+	/** A row's change was kept and the row closed on it: the page that sent the person here may take them back. */
+	onDone?: (row: PersonalRowId) => void;
 };

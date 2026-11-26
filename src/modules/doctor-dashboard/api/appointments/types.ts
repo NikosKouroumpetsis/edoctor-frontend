@@ -91,6 +91,8 @@ export type DoctorAppointmentFacts = {
 	service: { title: string; durationInMinutes: number | null } | null;
 	/** The office's street and number as booked, and in each language it kept (`lib/` picks the page's). */
 	office: { line: string | null; translated: { language: string; line: string }[] } | null;
+	/** 🔴 D-W53-85.6: the office's id as the server names it (the calendar shows each office with a visit), `null` none. */
+	officeId: string | null;
 	canceledBy: DoctorAppointmentActor | null;
 	/** 🔴 D-W51-29: who refused a `rejected` one («Απορρίφθηκε από εσάς» when it was the doctor). */
 	rejectedBy: DoctorAppointmentActor | null;

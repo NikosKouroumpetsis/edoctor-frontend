@@ -57,6 +57,8 @@ describe('🔴 D-W51-21 · the doctor’s side of a row, as FACTS', () => {
 			patientNote: 'Βήχας εδώ και μία εβδομάδα, χωρίς πυρετό.',
 			service: { title: 'Επίσκεψη', durationInMinutes: 30 },
 			office: { line: 'Κηφισίας 120', translated: [{ language: 'en', line: 'Kifisias 120' }] },
+			// D-W53-85.6 (screen 90): the office's id joined the facts — the calendar's offices with a visit (shape, not decision).
+			officeId: '0193d000-0000-7000-8000-0000000000f1',
 			canceledBy: null,
 			rejectedBy: null,
 			// The shape of `actions`, not a decision: `correction` joined it with step 7 (D-W51-61), card w51-w7.

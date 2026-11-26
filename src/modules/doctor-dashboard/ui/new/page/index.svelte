@@ -24,7 +24,7 @@
 	import { useDoctorNew } from '../hooks';
 	import type { DoctorNewProps } from '../types';
 
-	let { locale, from, patient, links }: DoctorNewProps = $props();
+	let { locale, from, patient, links, date = null }: DoctorNewProps = $props();
 
 	const options = $derived({ locale });
 	const steps = useHistorySteps('doctorAppointment');
@@ -37,6 +37,7 @@
 	const read = useDoctorNew({
 		locale: () => locale,
 		patient: () => patient,
+		date: () => date,
 		onDone: done
 	});
 	const ids = $props.id();

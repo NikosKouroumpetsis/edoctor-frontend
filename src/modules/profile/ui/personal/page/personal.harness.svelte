@@ -14,6 +14,7 @@
 		type SessionStatus
 	} from '$shared/state/session';
 	import { setToasts, Toaster, ToastState } from '$shared/ui/molecules/toast';
+	import type { PersonalRowId } from '$modules/profile/types';
 	import type { PersonalPorts } from '../types';
 	import Personal from './index.svelte';
 
@@ -24,6 +25,8 @@
 		locale = 'el',
 		offline = false,
 		doctor,
+		open = null,
+		onDone,
 		onReady
 	}: {
 		/** Who the session names: the names and the SERVER's masks. */
@@ -46,6 +49,10 @@
 			/** The standing's read got no answer (an outage). */
 			failed?: boolean;
 		};
+		/** 🔴 D-W53-92: the row the page opens with (from the doctor's «Ρυθμίσεις κρατήσεων»). */
+		open?: PersonalRowId | null;
+		/** A row's change kept: the page that sent the person here may take them back. */
+		onDone?: (row: PersonalRowId) => void;
 		onReady?: (handle: {
 			session: Session;
 			status: () => SessionStatus;
@@ -118,7 +125,7 @@
      Like the shell, the page is drawn for a member alone. -->
 <QueryClientProvider {client}>
 	{#if session.isMember}
-		<Personal {locale} {ports} {offline} />
+		<Personal {locale} {ports} {offline} {open} {onDone} />
 	{/if}
 	<Toaster {toasts} />
 </QueryClientProvider>

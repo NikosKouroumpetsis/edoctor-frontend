@@ -108,9 +108,16 @@
 {/snippet}
 
 <!-- Wave 4.5 · screen 58 «Προσωπικά στοιχεία»: the profile module's page with the calls of the modules that own them
-     (the patient's writes, the two challenges), drawn in the shell's section. -->
+     (the patient's writes, the two challenges), drawn in the shell's section; 🔴 D-W53-92 from the doctor's «Ρυθμίσεις
+     κρατήσεων» with its «Κινητό» open and the way back there once verified. -->
 {#snippet personal()}
-	<Personal locale={screen.locale} ports={personalPorts} {offline} />
+	<Personal
+		locale={screen.locale}
+		ports={personalPorts}
+		{offline}
+		open={screen.personalOpen}
+		onDone={(row) => screen.onPersonalDone(row)}
+	/>
 {/snippet}
 
 <!-- Wave 4.5 · screen 59 «Σύνδεση και ασφάλεια»: the auth module's page — every call it makes is the auth module's own

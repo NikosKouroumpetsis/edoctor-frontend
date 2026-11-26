@@ -265,6 +265,16 @@
 	--spacing-cover-max: 260px;
 	--spacing-figure-max: 320px;
 	--spacing-figure-glyph: 40px;
+	--spacing-calendar-page: 1280px;
+	--spacing-calendar-side: 360px;
+	--spacing-calendar-side-top: 88px;
+	--spacing-calendar-cell: 112px;
+	--spacing-calendar-cell-sm: 52px;
+	--spacing-calendar-mark: 28px;
+	--spacing-calendar-rail: 52px;
+	--spacing-calendar-hour: 52px;
+	--spacing-calendar-hour-lg: 84px;
+	--spacing-provider-tile: 44px;
 	--spacing-sheet-sm: 60dvh;
 	--spacing-sheet-md: 70dvh;
 	--spacing-sheet-lg: 85dvh;

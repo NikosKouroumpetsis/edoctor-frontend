@@ -266,16 +266,21 @@ async function readRefusal(response: Response): Promise<Refusal> {
 // the sign-out on a shared computer. Every session call says so itself, whatever the answer's own headers.
 const PERSONAL_CACHE: RequestCache = 'no-store';
 
+/** A session call's method. */
+export type HttpSessionMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
 /**
  * 🔴 U-80.1 Ε6: the ONE way a request of the browser carries the API's cookies (`credentials: 'include'`), only for
  * the session and for what is personal (`httpSessionGet`, `Post`, `Put`, `Delete`, `File`, `Upload`); every public read stays
  * anonymous, on the page's server too (`readEnvelope`, `credentials: 'omit'`). So these calls are made from the browser.
+ * `read` takes what the caller needs from the parsed body (`undefined` for a `204`); a body it cannot read is no JSON.
  */
-async function sessionRequest<T>(
-	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+async function sessionBody<R>(
+	method: HttpSessionMethod,
 	path: string,
-	options: HttpSessionOptions
-): Promise<T> {
+	options: HttpSessionOptions,
+	read: (body: unknown) => R
+): Promise<R> {
 	const url = buildUrl(path, options.params);
 	// A `PUT` or a `DELETE` that names everything in its address sends no body at all (the API refuses one, U-65.6).
 	const sendsBody = method === 'POST' || options.body !== undefined;
@@ -311,13 +316,50 @@ async function sessionRequest<T>(
 	}
 
 	// `204`: done, and nothing to read.
-	if (response.status === 204) return undefined as T;
+	if (response.status === 204) return undefined as R;
 
 	try {
-		return ((await response.json()) as ApiEnvelope<T>).data;
+		return read(await response.json());
 	} catch {
 		throw new ApiError('Response was not valid JSON', response.status, url);
 	}
+}
+
+/** A session call's envelope `data` (`undefined` for a `204`). */
+function sessionRequest<T>(
+	method: HttpSessionMethod,
+	path: string,
+	options: HttpSessionOptions
+): Promise<T> {
+	return sessionBody(method, path, options, (body) => (body as ApiEnvelope<T>).data);
+}
+
+/**
+ * The whole envelope of a session call that answers `200`: its `status` and `message` as words (`null` when they are
+ * none) beside its `data`. For a module that answers a refusal of its own with `200` and names it in `message`
+ * (`calendar-sync`: `status: 'error'`, `message: 'REAUTH_REQUIRED'`, `data: []`), which `data` alone cannot tell from an
+ * empty answer. Its caller reads the words against its own closed list (U-65.6); a refusal of HTTP is an `ApiError`, as
+ * every session call's.
+ */
+export type ApiSessionEnvelope<T> = { status: string | null; message: string | null; data: T };
+
+const word = (value: unknown) => (typeof value === 'string' ? value : null);
+
+export async function httpSessionEnvelope<T>(
+	method: HttpSessionMethod,
+	path: string,
+	options: HttpSessionOptions = {}
+): Promise<ApiSessionEnvelope<T | undefined>> {
+	const envelope = await sessionBody(method, path, options, (body) =>
+		typeof body === 'object' && body !== null && !Array.isArray(body)
+			? (body as Record<string, unknown>)
+			: undefined
+	);
+	return {
+		status: word(envelope?.status),
+		message: word(envelope?.message),
+		data: envelope?.data as T | undefined
+	};
 }
 
 export function httpSessionGet<T>(path: string, options: HttpSessionOptions = {}): Promise<T> {

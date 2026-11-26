@@ -29,7 +29,8 @@
 		{locale}
 		links={{
 			profile: '/doctor/profile',
-			crop: (imageId) => `/doctor/profile/photos/${imageId}/crop`
+			crop: (imageId) => `/doctor/profile/photos/${imageId}/crop`,
+			practiceSettings: '/doctor/practice-settings'
 		}}
 	/>
 </QueryClientProvider>

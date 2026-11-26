@@ -30,13 +30,19 @@ const SCOPE = new RegExp(
 		'screens/(?:appointments|ratings|profile)/',
 		'routes/(?:appointments|ratings|profile)/',
 		'modules/doctor/ui/public-profiles/',
-		'modules/profile/lib/paths/'
+		'modules/profile/lib/paths/',
+		// 🔴 D-W53-03 (card w53-w1): the sign-up's address search, moved with its code to the shared client — path only;
+		// 🔴 D-W53-21: and a new office of the doctor's dashboard, whose address lives in the page's memory alone; 🔴
+		// D-W53-40 (card w53-w2): and one office's page and its pages with «Αποθήκευση», whose values live there alone too;
+		// 🔴 D-W53-58 (card w53-w3): and the choice of the insurers with «Σε ποια ιατρεία;», in the page's memory alone.
+		'shared/lib/address-search/',
+		'modules/doctor-dashboard/ui/(?:practice-settings|offices|new-office|office|office-edit|insurers)/'
 	].join('|')})`,
 	'u'
 );
 /** The files whose reads are the drafts' own: each of their reads wears the sign-out's mark (MINOR-1 δ). */
 const OWN_READS =
-	/^src\/(modules\/(doctor-onboarding|appointments)|modules\/doctor\/ui\/public-profiles|screens\/doctor\/onboarding|screens\/doctors\/\[slug\]\/booking|screens\/(appointments|ratings|profile))\//u;
+	/^src\/(modules\/(doctor-onboarding|appointments)|modules\/doctor\/ui\/public-profiles|shared\/lib\/address-search|screens\/doctor\/onboarding|screens\/doctors\/\[slug\]\/booking|screens\/(appointments|ratings|profile))\//u;
 /**
  * Rewrites «every read of the module's files wears the sign-out's mark» (MINOR-1 δ) for ONE slice: 🔴 D-W51-72 (wave
  * 5.1, card w51-w8 round 2) — the cancel link's page has NO session, its one read is the link holder's, not a person's
@@ -144,14 +150,15 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 		expect(paths).toContain('src/modules/appointments/api/readiness/queries.ts');
 		// Card w3-w4: the sign-up's pages, its reads and its screen.
 		expect(paths).toContain('src/modules/doctor-onboarding/ui/steps/hooks/use-step.svelte.ts');
-		expect(paths).toContain('src/modules/doctor-onboarding/api/address-search/queries.ts');
+		// 🔴 D-W53-03 (card w53-w1): the address search moved to the shared client — path only.
+		expect(paths).toContain('src/shared/lib/address-search/queries.ts');
 		expect(paths).toContain('src/screens/doctor/onboarding/[...step]/hooks/use-screen.svelte.ts');
 		// W-5: every file of the two flows by name — the sign-up's 38–42 and their reads (w3-w5), the booking's change
 		// screens, its 31 and its address (w3-w3), their routes and the history's reader, the profile reading the draft.
 		for (const path of [
 			'src/modules/doctor-onboarding/api/progress/endpoints.ts',
 			'src/modules/doctor-onboarding/api/terms/queries.ts',
-			'src/modules/doctor-onboarding/api/town/queries.ts',
+			'src/shared/lib/address-search/town.ts',
 			'src/modules/doctor-onboarding/api/professions/queries.ts',
 			'src/modules/doctor-onboarding/lib/payload/index.ts',
 			'src/modules/doctor-onboarding/ui/steps/page/office.svelte',
@@ -159,7 +166,7 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 			'src/modules/doctor-onboarding/ui/steps/page/terms.svelte',
 			'src/modules/doctor-onboarding/ui/steps/page/access.svelte',
 			'src/modules/doctor-onboarding/ui/steps/page/done.svelte',
-			'src/modules/doctor-onboarding/ui/steps/hooks/use-address-search.svelte.ts',
+			'src/shared/lib/address-search/use-address-search.svelte.ts',
 			'src/modules/appointments/api/relatives/endpoints.ts',
 			'src/modules/appointments/api/phone/endpoints.ts',
 			'src/modules/appointments/lib/booking/url/index.ts',

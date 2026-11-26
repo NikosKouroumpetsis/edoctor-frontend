@@ -1,4 +1,17 @@
-import type { DoctorOnboardingAddressDetails } from '$modules/doctor-onboarding/api/address-search';
+import {
+	addressDraftOfDetails,
+	addressDraftOfDevice,
+	addressDraftOfManual,
+	toAddressBody,
+	type AddressDetails
+} from '$shared/lib/address-search';
+import {
+	officeAmenitiesAfterChoice,
+	officePaymentOptionsOf,
+	toggleOfficeParkingKind,
+	withOfficeAmenityParents,
+	type OfficeAmenityChoice
+} from '$shared/lib/office-form';
 import type {
 	DoctorOnboardingActivationIntentInput,
 	DoctorOnboardingBasicInfoInput,
@@ -14,8 +27,6 @@ import type {
 import {
 	DOCTOR_ONBOARDING_DEFAULT_DURATION,
 	DOCTOR_ONBOARDING_DURATIONS,
-	DOCTOR_ONBOARDING_PARKING_KINDS,
-	DOCTOR_ONBOARDING_PAYMENT_OPTIONS,
 	DOCTOR_ONBOARDING_TERMS
 } from '$modules/doctor-onboarding/config';
 import type {
@@ -23,11 +34,7 @@ import type {
 	DoctorOnboardingParkingKind,
 	DoctorOnboardingPaymentOption
 } from '$modules/doctor-onboarding/types';
-import {
-	formatPostalCode,
-	isValidPrice,
-	readGettingThere
-} from '$modules/doctor-onboarding/lib/validation';
+import { isValidPrice, readGettingThere } from '$modules/doctor-onboarding/lib/validation';
 import type {
 	DoctorAccessValues,
 	DoctorAddressValues,
@@ -76,42 +83,18 @@ export function toDoctorLicenseInput(
  * 🔴 D-W3-33 · the `address` group of the office (37, §5.2, written on the pin's «Επόμενο»): one street line the server
  * splits (D-W3-04), the point under the pin, and Google's place when the address has one — its id, whether the pin
  * moved, and the server's proof as it came while this page holds it. The server alone judges whether the point stays
- * Google's. A typed address, or the device's point, has no place. `null` while there is no point yet.
+ * Google's. A typed address, or the device's point, has no place. `null` while there is no point yet. 🔴 D-W53-03: the
+ * shared address flow's own body (`toAddressBody`), the one a new office of the dashboard sends.
  */
 export function toDoctorOfficeAddressInput(
 	values: DoctorAddressValues
 ): DoctorOnboardingOfficeAddressInput | null {
-	if (values.latitude === null || values.longitude === null) return null;
-	return {
-		streetLine: values.streetLine.trim(),
-		postalCode: values.postalCode.trim(),
-		city: values.city.trim(),
-		latitude: values.latitude,
-		longitude: values.longitude,
-		externalPlace: values.placeId
-			? {
-					provider: 'GOOGLE_MAPS',
-					placeId: values.placeId,
-					pinMoved: values.pinMoved,
-					...(values.pointProof ? { pointProof: values.pointProof } : {})
-				}
-			: null
-	};
+	return toAddressBody(values);
 }
 
 /** The edits a chosen suggestion leaves (37 confirm): Google's address to correct, its point, its place, its proof. */
-export function addressEditsOfDetails(details: DoctorOnboardingAddressDetails): OfficeEdits {
-	return {
-		streetLine: details.streetLine,
-		postalCode: formatPostalCode(details.postalCode ?? ''),
-		city: details.city ?? '',
-		latitude: details.latitude,
-		longitude: details.longitude,
-		placeId: details.placeId,
-		pointProof: details.pointProof,
-		pinMoved: false,
-		source: 'google'
-	};
+export function addressEditsOfDetails(details: AddressDetails): OfficeEdits {
+	return addressDraftOfDetails(details);
 }
 
 /**
@@ -119,32 +102,12 @@ export function addressEditsOfDetails(details: DoctorOnboardingAddressDetails): 
  * the street, the postal code and the town are typed by hand.
  */
 export function addressEditsOfDevice(point: { latitude: number; longitude: number }): OfficeEdits {
-	return {
-		streetLine: '',
-		postalCode: '',
-		city: '',
-		latitude: point.latitude,
-		longitude: point.longitude,
-		placeId: null,
-		pointProof: null,
-		pinMoved: false,
-		source: 'device'
-	};
+	return addressDraftOfDevice(point);
 }
 
 /** «Μη αυτόματη εισαγωγή»: every field to type, no point yet (the pin starts in the town, B-8). */
 export function addressEditsOfManual(): OfficeEdits {
-	return {
-		streetLine: '',
-		postalCode: '',
-		city: '',
-		latitude: null,
-		longitude: null,
-		placeId: null,
-		pointProof: null,
-		pinMoved: false,
-		source: 'manual'
-	};
+	return addressDraftOfManual();
 }
 
 /** The office's address fields of one draft part, for the draft's `clear` after the pin's write. */
@@ -161,25 +124,7 @@ export const DOCTOR_ADDRESS_FIELDS = [
 ] as const satisfies readonly (keyof DoctorOnboardingDraftFields['office'])[];
 
 /** The cards of «Τι θα βρουν οι ασθενείς», by the field each one sets. */
-export type DoctorAmenityChoice =
-	| 'parking'
-	| 'disabilityAccess'
-	| 'elevator'
-	| 'nearPublicTransport';
-
-/**
- * A detail never stands without its parent (Ε6, the server's rule `OFFICE_AMENITY_PARENT_MISSING`): no parking kind
- * without parking, no accessible toilet or parking space without step-free access, no elevator on the ground floor.
- */
-function withAmenityParents(values: DoctorAmenitiesValues, floor: number): DoctorAmenitiesValues {
-	return {
-		...values,
-		parkingKinds: values.parking ? [...values.parkingKinds] : [],
-		accessibleToilet: values.disabilityAccess && values.accessibleToilet,
-		accessibleParking: values.disabilityAccess && values.accessibleParking,
-		elevator: floor !== 0 && values.elevator
-	};
-}
+export type DoctorAmenityChoice = OfficeAmenityChoice;
 
 /**
  * The office write of «Επόμενο» on 38 (§5.2 `details`): the phone and the directions trimmed — blank goes as `null` —
@@ -212,12 +157,15 @@ export function toDoctorOfficeDetailsInput(
 	};
 }
 
-/** The `amenities` group of 38: every detail with its parent (Ε6), the elevator only off the ground floor. */
+/**
+ * The `amenities` group of 38: every detail with its parent (Ε6, the server's rule `OFFICE_AMENITY_PARENT_MISSING`), the
+ * elevator only off the ground floor. 🔴 D-W53-39: the shared rule of an office's facts (`$shared/lib/office-form`).
+ */
 export function toDoctorAmenitiesInput(
 	values: DoctorAmenitiesValues,
 	floor: number
 ): NonNullable<DoctorOnboardingOfficeInput['amenities']> {
-	return withAmenityParents(values, floor);
+	return withOfficeAmenityParents(values, floor);
 }
 
 /** The amenities after the cards chosen (`chosen`): a parent let go takes its details with it (`doctor.js:291`). */
@@ -226,33 +174,22 @@ export function toDoctorAmenitiesEdits(
 	chosen: readonly string[],
 	floor: number
 ): DoctorAmenitiesValues {
-	const has = (choice: DoctorAmenityChoice) => chosen.includes(choice);
-	return withAmenityParents(
-		{
-			...values,
-			parking: has('parking'),
-			disabilityAccess: has('disabilityAccess'),
-			elevator: has('elevator'),
-			nearPublicTransport: has('nearPublicTransport')
-		},
-		floor
-	);
+	return officeAmenitiesAfterChoice(values, chosen, floor);
 }
 
-/** The parking kinds after one is ticked or let go, always in the server's order. */
+/** The parking kinds after one is ticked or let go, always in the server's order (the shared rule, D-W53-39). */
 export function toggleDoctorParkingKind(
 	kinds: readonly DoctorOnboardingParkingKind[],
 	kind: DoctorOnboardingParkingKind
 ): DoctorOnboardingParkingKind[] {
-	const next = kinds.includes(kind) ? kinds.filter((each) => each !== kind) : [...kinds, kind];
-	return DOCTOR_ONBOARDING_PARKING_KINDS.filter((each) => next.includes(each));
+	return toggleOfficeParkingKind(kinds, kind);
 }
 
 /** 🔴 U-111.2: the `paymentOptions` group of 38 — only the five offered, in their order, never an online one. */
 export function toDoctorPaymentOptionsInput(
 	options: readonly string[]
 ): DoctorOnboardingPaymentOption[] {
-	return DOCTOR_ONBOARDING_PAYMENT_OPTIONS.filter((option) => options.includes(option));
+	return officePaymentOptionsOf(options);
 }
 
 /**

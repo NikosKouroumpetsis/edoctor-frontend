@@ -14,8 +14,8 @@ import Harness from './screen.harness.svelte';
 
 /*
  * Wave 5.1 · screen 75 (D-W51-89 … 92): the `/doctor/notifications` screen — screen 63's page of the DOCTOR's side,
- * inside his frame, with the addresses THIS screen resolves: «←» his «Μενού», no gear, each choice, and the 68 a line
- * opens one step on in the history. The server is a small stub that keeps its own lines; made-up people.
+ * inside his frame, with the addresses THIS screen resolves: «←» his «Μενού», the gear his «Ειδοποιήσεις και SMS»
+ * (D-W53-104.1), each choice, and the 68 a line opens one step on in the history. The server is a small stub that keeps its own lines; made-up people.
  */
 
 type Call = { path: string; method: string; query: Record<string, string> };
@@ -121,12 +121,15 @@ describe('🔴 D-W51-89 · screens/doctor/notifications · the doctor’s list o
 		});
 	});
 
-	it('every address is resolved here, in the page’s language: «←» the doctor’s «Μενού» (`nt-back`), each choice the same page; NO gear (D-W51-02)', async () => {
+	// Rewrites «NO gear (D-W51-02)» by D-W53-104.1 (card w53-w8 §2, U-239.1: «⚙ στη λίστα της 75 ⇒ 93»): the gear of the
+	// doctor's list opens his «Ειδοποιήσεις και SMS» — never the patient's «Ειδοποιήσεις» (D-W45-22); the rest as it was.
+	it('every address is resolved here, in the page’s language: «←» the doctor’s «Μενού» (`nt-back`), each choice the same page; 🔴 D-W53-104.1: the gear his «Ειδοποιήσεις και SMS» (screen 93), never the patient’s settings', async () => {
 		draw('/doctor/notifications?filter=all', ALL);
 		await shown('rows');
 		expect(hrefOf('notifications-back')).toBe('/doctor/menu');
 		expect(screen.getByTestId('notifications-back')).toHaveClass('tablet:hidden');
-		expect(screen.queryByTestId('notifications-settings')).toBeNull();
+		expect(hrefOf('notifications-settings')).toBe('/doctor/practice-settings/notifications');
+		expect(hrefOf('notifications-settings')).not.toMatch(/account-settings/u);
 		expect(
 			(['new', 'previous', 'all'] as const).map((choice) =>
 				hrefOf(`notifications-filter-${choice}`)
@@ -144,6 +147,7 @@ describe('🔴 D-W51-89 · screens/doctor/notifications · the doctor’s list o
 		expect(document.title).toBe('Notifications | eDoctor');
 		expect(hrefOf('notifications-back')).toBe('/en/doctor/menu');
 		expect(hrefOf('notifications-filter-new')).toBe('/en/doctor/notifications?filter=new');
+		expect(hrefOf('notifications-settings')).toBe('/en/doctor/practice-settings/notifications');
 		expect(row(DOCTOR_SAMPLE_IDS.request)).toHaveAttribute(
 			'href',
 			`/en${appointment(DOCTOR_SAMPLE_IDS.requestAppointment)}`
@@ -174,9 +178,13 @@ describe('🔴 D-W51-90 · each line ⇒ where it leads', () => {
 			'href',
 			review(DOCTOR_SAMPLE_IDS.reviewRating)
 		);
-		// Never the patient's screens (51, 54).
+		// Never the patient's screens (51, 54). Widened by D-W53-100.8 (card w53-w7 §2, screen 92): the sync's line now opens
+		// the doctor's «Σύνδεση ημερολογίου»; widened by D-W53-108.8 (card w53-w9 §2, screen 94): the licence's line his
+		// «Λογαριασμός γιατρού» — still the doctor's own pages alone.
 		for (const link of document.querySelectorAll('[data-testid^="notifications-row-"][href]')) {
-			expect(link.getAttribute('href')).toMatch(/^\/doctor\/(appointments\/|reviews\?review=)/u);
+			expect(link.getAttribute('href')).toMatch(
+				/^\/doctor\/(appointments\/|reviews\?review=|practice-settings\/(calendar-sync|account(\/insurance)?)$)/u
+			);
 		}
 	});
 
@@ -273,15 +281,26 @@ describe('🔴 D-W51-90 · each line ⇒ where it leads', () => {
 		]);
 	});
 
-	it('D-W51-90 (negative): the calendar’s sync and the licence open NOTHING on the web in 5.1 — no link, no id of theirs in the page; a new one is only read at the press', async () => {
+	// Rewrites «the calendar’s sync and the licence open NOTHING on the web in 5.1» by D-W53-100.8 (card w53-w7 §2, screen
+	// 92): «Ο συγχρονισμός σταμάτησε» opens the hub of «Σύνδεση ημερολογίου» — still no id of the connection in the page.
+	// Rewrites «the licence still opens nothing» by D-W53-108.8 (card w53-w9 §2, screen 94, U-240.1): the licence's line
+	// opens «Λογαριασμός γιατρού» — never with the doctor's id; a press opens it ONE step on and reads the line.
+	it('D-W51-90 · 🔴 D-W53-100.8 · D-W53-108.8: the calendar’s sync opens «Σύνδεση ημερολογίου» (`/doctor/practice-settings/calendar-sync`); the licence opens «Λογαριασμός γιατρού» (`/doctor/practice-settings/account`) — no id of theirs in the page; a new one is read at the press', async () => {
 		store = store.map((entry) =>
 			entry.id === DOCTOR_SAMPLE_IDS.licence ? { ...entry, read: false } : entry
 		);
 		draw('/doctor/notifications?filter=all', ALL);
 		await shown('rows');
-		expect(row(DOCTOR_SAMPLE_IDS.sync)).not.toHaveAttribute('href');
-		expect(row(DOCTOR_SAMPLE_IDS.sync).tagName).toBe('DIV');
-		expect(row(DOCTOR_SAMPLE_IDS.licence).tagName).toBe('BUTTON');
+		expect(row(DOCTOR_SAMPLE_IDS.sync)).toHaveAttribute(
+			'href',
+			'/doctor/practice-settings/calendar-sync'
+		);
+		expect(row(DOCTOR_SAMPLE_IDS.sync).tagName).toBe('A');
+		expect(row(DOCTOR_SAMPLE_IDS.licence).tagName).toBe('A');
+		expect(row(DOCTOR_SAMPLE_IDS.licence)).toHaveAttribute(
+			'href',
+			'/doctor/practice-settings/account'
+		);
 		expect(document.body.innerHTML).not.toContain(DOCTOR_SAMPLE_IDS.connection);
 		expect(document.body.innerHTML).not.toContain(DOCTOR_SAMPLE_IDS.doctor);
 		await fireEvent.click(row(DOCTOR_SAMPLE_IDS.licence));
@@ -290,10 +309,52 @@ describe('🔴 D-W51-90 · each line ⇒ where it leads', () => {
 			path: `/inbox/me/${DOCTOR_SAMPLE_IDS.licence}/read`,
 			query: {}
 		});
-		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/practice-settings/account', {
+			state: { doctorNotification: { depth: 1 } }
+		});
 		await waitFor(() =>
 			expect(screen.queryByTestId(`notifications-row-${DOCTOR_SAMPLE_IDS.licence}-dot`)).toBeNull()
 		);
+	});
+
+	it('🔴 D-W53-108.8 (screen 94, U-240.3): the two reminders of the insurance (`LIABILITY_INSURANCE_EXPIRING` / `_EXPIRES_TODAY`, `DOCTOR`) open «Ασφάλιση αστικής ευθύνης» (`…/account/insurance`); (negative) a `DOCTOR` line with an id that is not the server’s opens nothing, and no id of the doctor’s is in the page', async () => {
+		store = [
+			...store,
+			{
+				...store[5],
+				id: '018f3c1e-0000-7000-8000-000000000d21',
+				kind: 'LIABILITY_INSURANCE_EXPIRING',
+				title: 'Η ασφάλισή σας λήγει σε 30 ημέρες',
+				target: { kind: 'DOCTOR', id: DOCTOR_SAMPLE_IDS.doctor }
+			},
+			{
+				...store[5],
+				id: '018f3c1e-0000-7000-8000-000000000d22',
+				kind: 'LIABILITY_INSURANCE_EXPIRES_TODAY',
+				title: 'Η ασφάλισή σας λήγει σήμερα',
+				target: { kind: 'DOCTOR', id: DOCTOR_SAMPLE_IDS.doctor }
+			},
+			{
+				...store[5],
+				id: '018f3c1e-0000-7000-8000-000000000d23',
+				kind: 'LIABILITY_INSURANCE_EXPIRING',
+				target: { kind: 'DOCTOR', id: '<img src=x>' } as never
+			}
+		];
+		draw('/doctor/notifications?filter=all', ALL);
+		await shown('rows');
+		for (const id of [
+			'018f3c1e-0000-7000-8000-000000000d21',
+			'018f3c1e-0000-7000-8000-000000000d22'
+		]) {
+			expect(row(id), id).toHaveAttribute('href', '/doctor/practice-settings/account/insurance');
+		}
+		expect(row('018f3c1e-0000-7000-8000-000000000d23')).not.toHaveAttribute('href');
+		expect(row(DOCTOR_SAMPLE_IDS.licence)).toHaveAttribute(
+			'href',
+			'/doctor/practice-settings/account'
+		);
+		expect(document.body.innerHTML).not.toContain(DOCTOR_SAMPLE_IDS.doctor);
 	});
 
 	it('`sw.js:989` `ap-back`: a press opens the 68 ONE step on in the history (so its «‹» comes back to the list) and reads the line — one request', async () => {
@@ -340,7 +401,9 @@ describe('D-W51-90 · the rest as screen 63', () => {
 		);
 	});
 
-	it('D-W51-90 · 88 §75: with no notification at all — «Δεν έχετε ειδοποιήσεις» and the doctor’s own words, no choices', async () => {
+	// Rewrites «… no choices» and «no gear» by D-W53-104.1 (card w53-w8 §2): with no notification the gear stays (screen
+	// 63's way, «NO choices, the gear stays»), the doctor's own; the rest as it was.
+	it('D-W51-90 · 88 §75 · 🔴 D-W53-104.1: with no notification at all — «Δεν έχετε ειδοποιήσεις» and the doctor’s own words, no choices; the gear stays, his «Ειδοποιήσεις και SMS»', async () => {
 		store = [];
 		draw('/doctor/notifications', { address: { filter: null } });
 		await shown('none');
@@ -351,7 +414,7 @@ describe('D-W51-90 · the rest as screen 63', () => {
 			'Εδώ θα βλέπετε ό,τι αλλάζει στα ραντεβού σας: νέα αιτήματα, ακυρώσεις, αλλαγές ώρας, και τις νέες κριτικές.'
 		);
 		expect(screen.queryByTestId('notifications-filter-new')).toBeNull();
-		expect(screen.queryByTestId('notifications-settings')).toBeNull();
+		expect(hrefOf('notifications-settings')).toBe('/doctor/practice-settings/notifications');
 	});
 
 	it('the same in English', async () => {

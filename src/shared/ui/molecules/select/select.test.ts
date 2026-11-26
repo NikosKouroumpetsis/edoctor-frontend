@@ -107,4 +107,88 @@ describe('Select', () => {
 			'truncate'
 		);
 	});
+
+	it('🔴 D-W53-73 (`89-hours/shots/w-day-1440.png`, `sw.css` `.w-hrrange select`): `align="center"` puts the chosen words in the middle and `indicator={false}` draws no chevron; the list, its keys and its name are the same', async () => {
+		const user = userEvent.setup();
+		const onChange = vi.fn();
+		render(Select, {
+			props: {
+				options,
+				value: 'recent',
+				placeholder: 'Από',
+				'aria-label': 'Από',
+				align: 'center',
+				indicator: false,
+				size: 'lg',
+				onChange
+			}
+		});
+		const trigger = screen.getByRole('combobox', { name: 'Από' });
+		expect(trigger.querySelector('[data-icon="chevron-down"]')).toBeNull();
+		expect(trigger).toHaveClass('min-h-control-lg', 'w-full', 'rounded-md', 'border-input');
+		const words = screen.getByText('Πιο πρόσφατες');
+		expect(words).toHaveClass('text-center', 'flex-1');
+		expect(words).not.toHaveClass('text-start');
+		trigger.focus();
+		await user.keyboard('{ArrowDown}');
+		await waitFor(() => expect(screen.getByRole('listbox')).toBeInTheDocument());
+		await user.click(screen.getByRole('option', { name: /Χαμηλότερη βαθμολογία/u }));
+		expect(onChange).toHaveBeenCalledWith('low');
+	});
+
+	it('🔴 D-W53-73 (negative): by default the words stand at the start, with the chevron', () => {
+		render(Select, { props: { options, placeholder: 'Ταξινόμηση', 'aria-label': 'Ταξινόμηση' } });
+		const trigger = screen.getByRole('combobox', { name: 'Ταξινόμηση' });
+		expect(trigger.querySelector('[data-icon="chevron-down"]')).not.toBeNull();
+		expect(screen.getByText('Ταξινόμηση')).toHaveClass('text-start');
+		expect(screen.getByText('Ταξινόμηση')).not.toHaveClass('text-center');
+	});
+
+	it('🔴 D-W53-90 (`91-booking/shots/m-mode.png`, `appt.css` `.r-fld`): `label` stands INSIDE the box over the chosen words, muted, and names the trigger; the list and its keys are the same', async () => {
+		const user = userEvent.setup();
+		const onChange = vi.fn();
+		render(Select, {
+			props: {
+				options,
+				value: 'recent',
+				placeholder: 'Όπως παραπάνω',
+				label: 'Πατησίων 45',
+				indicator: false,
+				size: 'lg',
+				onChange
+			}
+		});
+		const trigger = screen.getByRole('combobox', { name: 'Πατησίων 45' });
+		const label = trigger.querySelector('[data-slot="select-label"]');
+		expect(label).toHaveTextContent('Πατησίων 45');
+		expect(label).toHaveClass('text-label-md', 'text-muted-foreground');
+		expect(label?.nextElementSibling).toHaveTextContent('Πιο πρόσφατες');
+		expect(label?.nextElementSibling).toHaveClass('text-body-lg', 'text-foreground');
+		expect(trigger).toHaveClass('min-h-control-lg', 'py-1.5', 'border-input');
+		expect(trigger.querySelector('[data-icon="chevron-down"]')).toBeNull();
+		trigger.focus();
+		await user.keyboard('{ArrowDown}');
+		await waitFor(() => expect(screen.getByRole('listbox')).toBeInTheDocument());
+		await user.click(screen.getByRole('option', { name: /Χαμηλότερη βαθμολογία/u }));
+		expect(onChange).toHaveBeenCalledWith('low');
+	});
+
+	it('🔴 D-W53-90 (negative): without `label` no name stands in the box, and a name the caller gives wins over it', () => {
+		const { unmount } = render(Select, {
+			props: { options, placeholder: 'Ταξινόμηση', 'aria-label': 'Ταξινόμηση' }
+		});
+		expect(document.querySelector('[data-slot="select-label"]')).toBeNull();
+		unmount();
+		render(Select, {
+			props: {
+				options,
+				placeholder: 'Ταξινόμηση',
+				label: '<b>Ορατό</b>',
+				'aria-label': 'Ταξινόμηση'
+			}
+		});
+		expect(screen.getByRole('combobox', { name: 'Ταξινόμηση' })).toBeInTheDocument();
+		expect(document.querySelector('[data-slot="select-label"] b')).toBeNull();
+		expect(screen.getByText('<b>Ορατό</b>')).toBeInTheDocument();
+	});
 });

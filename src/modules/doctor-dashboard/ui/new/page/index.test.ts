@@ -195,7 +195,13 @@ const LINKS = {
 	appointment: (id: string) => `/doctor/appointments/${id}`
 };
 
-function open(props: { from?: 'list' | 'today'; patient?: { kind: 'record'; id: string } } = {}) {
+function open(
+	props: {
+		from?: 'list' | 'today' | 'calendar';
+		patient?: { kind: 'record'; id: string };
+		date?: string | null;
+	} = {}
+) {
 	const toasts = new ToastState();
 	const memory = new DoctorAppointmentMemory();
 	const client = new QueryClient({
@@ -713,5 +719,32 @@ describe('screen 72 · the write and what the server refuses (D-W51-70)', () => 
 		expect(document.querySelector('img')).toBeNull();
 		expect(screen.getByTestId('doctor-new-patients').querySelector('b')).toBeNull();
 		expect(rows()[0]).toHaveTextContent('<img src=x onerror=alert(1)> <b>x</b>');
+	});
+});
+
+describe('🔴 D-W53-84 · screen 90: «Νέο ραντεβού» of a day of «Ημερολόγιο» (card w53-w5)', () => {
+	it('D-W53-84: from the calendar 72 stands alone in the middle; the free hours start on the calendar’s day and that day is chosen', async () => {
+		serve();
+		open({ from: 'calendar', date: '2026-11-16' });
+		await ready();
+		expect(frame()).toHaveAttribute('data-placement', 'solo');
+		await user().click(service('Επίσκεψη'));
+		await waitFor(() => expect(reads('/appointment/doctor/slots')).toHaveLength(1));
+		expect(reads('/appointment/doctor/slots')[0]?.url.searchParams.get('date')).toBe('2026-11-16');
+		await waitFor(() =>
+			expect(screen.getByTestId('doctor-new-day-2026-11-16')).toHaveAttribute(
+				'aria-pressed',
+				'true'
+			)
+		);
+	});
+
+	it('D-W53-84 (negative): a day before the server’s today is none — the hours start today, as without a day', async () => {
+		serve();
+		open({ from: 'calendar', date: '2026-11-09' });
+		await ready();
+		await user().click(service('Επίσκεψη'));
+		await waitFor(() => expect(reads('/appointment/doctor/slots')).toHaveLength(1));
+		expect(reads('/appointment/doctor/slots')[0]?.url.searchParams.has('date')).toBe(false);
 	});
 });

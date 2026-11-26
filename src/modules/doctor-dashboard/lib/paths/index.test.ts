@@ -1,5 +1,46 @@
 import { describe, expect, it } from 'vitest';
 import {
+	DOCTOR_BOOKING_RULES,
+	doctorBookingPath,
+	doctorBookingReturnSearch,
+	doctorBookingRulePath,
+	isDoctorBookingRulePage,
+	readDoctorBookingReturn,
+	DOCTOR_CALENDAR_SYNC_PAGES,
+	DOCTOR_CALENDAR_SYNC_PROVIDERS,
+	doctorCalendarSyncChoicePath,
+	doctorCalendarSyncPath,
+	isDoctorCalendarSyncChoicePage,
+	readDoctorCalendarSyncReturn,
+	doctorNotificationSettingsPath,
+	doctorSmsHistoryPath,
+	isDoctorSmsHistoryPage,
+	doctorCalendarAppointmentPath,
+	doctorCalendarAppointmentStepPath,
+	doctorCalendarNewPath,
+	doctorCalendarPath,
+	doctorCalendarReturnSearch,
+	doctorCalendarSearch,
+	isDoctorCalendarPushedPage,
+	isDoctorCalendarTab,
+	readDoctorCalendarAddress,
+	readDoctorCalendarReturn,
+	readDoctorCalendarState,
+	doctorInsurersPath,
+	isDoctorInsurersPage,
+	doctorNewOfficePath,
+	doctorNewOfficeStepPath,
+	doctorOfficePagePath,
+	doctorOfficePath,
+	doctorOfficesPath,
+	doctorPracticeSettingsPath,
+	isDoctorNewOfficePage,
+	isDoctorOfficeEditPage,
+	readDoctorPracticeSettingsAddress,
+	doctorHoursOfficePath,
+	doctorHoursPagePath,
+	doctorHoursPath,
+	isDoctorHoursEditPage,
 	doctorArticlePath,
 	doctorArticlesPath,
 	doctorNewArticlePath,
@@ -49,7 +90,11 @@ import {
 	doctorReviewsSearch,
 	doctorReviewStepPath,
 	isDoctorReviewStepPage,
-	readDoctorReviewsAddress
+	readDoctorReviewsAddress,
+	doctorAccountPagePath,
+	doctorAccountPath,
+	doctorTermsUpcomingSearch,
+	isDoctorAccountPage
 } from '.';
 
 const OFFICE = '0193d000-0000-7000-8000-0000000000f2';
@@ -338,11 +383,29 @@ describe('🔴 D-W51-73 · screen 73 «Οι ασθενείς μου» in the add
 		}
 	});
 
-	it('🔴 D-W51-73 · U-81.2: «Μενού» is the current tab on `/doctor/menu` and on `/doctor/patients…`; only a record’s two screens are pushed over the tabs', () => {
-		for (const path of ['/doctor/menu', '/doctor/patients', `/doctor/patients/account/${ID}`]) {
+	// Widened by D-W53-02 · D-W53-21 (wave 5.3, card w53-w1, card §3): «Ρυθμίσεις ιατρείου» and its pages open inside the
+	// tab «Μενού» too (the closed list of `readDoctorPracticeSettingsAddress`); never a look-alike.
+	it('🔴 D-W51-73 · D-W53-02 · D-W53-21 · U-81.2: «Μενού» is the current tab on `/doctor/menu`, on `/doctor/patients…` and on «Ρυθμίσεις ιατρείου»; only a record’s two screens are pushed over the tabs', () => {
+		for (const path of [
+			'/doctor/menu',
+			'/doctor/patients',
+			`/doctor/patients/account/${ID}`,
+			'/doctor/practice-settings',
+			'/doctor/practice-settings/offices',
+			'/doctor/practice-settings/offices/new',
+			'/doctor/practice-settings/offices/new/pin'
+		]) {
 			expect(isDoctorMenuTab(path), path).toBe(true);
 		}
-		for (const path of ['/doctor', '/doctor/patientsx', '/doctor/patient', '/patients']) {
+		for (const path of [
+			'/doctor',
+			'/doctor/patientsx',
+			'/doctor/patient',
+			'/patients',
+			'/doctor/practice-settingsx',
+			'/doctor/practice-settings/x',
+			'/doctor/practice-settings/offices/new/x'
+		]) {
 			expect(isDoctorMenuTab(path), path).toBe(false);
 		}
 		expect(isDoctorPatientStepPage(`/doctor/patients/record/${ID}/edit`)).toBe(true);
@@ -877,5 +940,704 @@ describe('🔴 D-W52-102 / 103 · screen 85 «Τα άρθρα μου» in the ad
 			expect(isDoctorMenuTab(path), path).toBe(false);
 			expect(isDoctorArticlePage(path), path).toBe(false);
 		}
+	});
+});
+
+describe('«Ρυθμίσεις ιατρείου» (wave 5.3 · D-W53-02, D-W53-21)', () => {
+	it('🔴 D-W53-21: the addresses — the settings, «Ιατρεία», and the three steps of «Νέο ιατρείο»', () => {
+		expect(doctorPracticeSettingsPath).toBe('/doctor/practice-settings');
+		expect(doctorOfficesPath).toBe('/doctor/practice-settings/offices');
+		expect(doctorNewOfficePath).toBe('/doctor/practice-settings/offices/new');
+		expect(doctorNewOfficeStepPath('find')).toBe('/doctor/practice-settings/offices/new');
+		expect(doctorNewOfficeStepPath('confirm')).toBe(
+			'/doctor/practice-settings/offices/new/confirm'
+		);
+		expect(doctorNewOfficeStepPath('pin')).toBe('/doctor/practice-settings/offices/new/pin');
+	});
+
+	it('🔴 D-W53-21 · U-65.6: the route reads a closed list — the list, «Ιατρεία», a step; anything else is a 404', () => {
+		expect(readDoctorPracticeSettingsAddress(undefined)).toEqual({ section: null });
+		expect(readDoctorPracticeSettingsAddress('')).toEqual({ section: null });
+		expect(readDoctorPracticeSettingsAddress('offices')).toEqual({
+			section: 'offices',
+			step: null
+		});
+		expect(readDoctorPracticeSettingsAddress('offices/new')).toEqual({
+			section: 'offices',
+			step: 'find'
+		});
+		expect(readDoctorPracticeSettingsAddress('offices/new/confirm')).toEqual({
+			section: 'offices',
+			step: 'confirm'
+		});
+		expect(readDoctorPracticeSettingsAddress('offices/new/pin')).toEqual({
+			section: 'offices',
+			step: 'pin'
+		});
+		// Card w53-w4 (D-W53-68): `hours` is screen 89 now — its addresses are read below.
+		// Rewrites `'booking'` (a section without its screen yet) by D-W53-90: card w53-w6, `booking` is screen 91 now — its
+		// addresses are read below; a section still without its screen stays a 404.
+		for (const rest of [
+			'calendar',
+			'officesx',
+			'Offices',
+			'offices/',
+			'offices/x',
+			'offices/new/',
+			'offices/new/find',
+			'offices/new/Pin',
+			'offices/new/pin/x',
+			// Card w53-w2 (D-W53-40, card §2): an office's id is screen 87's page now — its look-alikes stay 404s.
+			'offices/0193d000-0000-7000-8000-00000000008',
+			'offices/%3Cscript%3E',
+			'../offices'
+		]) {
+			expect(readDoctorPracticeSettingsAddress(rest), rest).toBeUndefined();
+		}
+	});
+
+	it('🔴 D-W53-22 · U-81.2: only the three steps of «Νέο ιατρείο» are pushed over the tabs; the settings and «Ιατρεία» keep the capsule', () => {
+		for (const path of [
+			'/doctor/practice-settings/offices/new',
+			'/doctor/practice-settings/offices/new/confirm',
+			'/doctor/practice-settings/offices/new/pin'
+		]) {
+			expect(isDoctorNewOfficePage(path), path).toBe(true);
+		}
+		for (const path of [
+			'/doctor/practice-settings',
+			'/doctor/practice-settings/offices',
+			'/doctor/practice-settings/offices/new/x',
+			'/doctor/practice-settingsx/offices/new',
+			'/practice-settings/offices/new'
+		]) {
+			expect(isDoctorNewOfficePage(path), path).toBe(false);
+		}
+	});
+
+	const OFFICE = '0193d000-0000-7000-8000-000000000087';
+	const IMAGE = '0193d000-0000-7000-8000-000000000870';
+
+	it('🔴 D-W53-39 · D-W53-40: the addresses of one office and of each of its pages', () => {
+		const office = `/doctor/practice-settings/offices/${OFFICE}`;
+		expect(doctorOfficePath(OFFICE)).toBe(office);
+		expect(doctorOfficePagePath(OFFICE, { view: 'photos', cropId: null })).toBe(`${office}/photos`);
+		expect(doctorOfficePagePath(OFFICE, { view: 'photos', cropId: IMAGE })).toBe(
+			`${office}/photos/${IMAGE}/crop`
+		);
+		expect(doctorOfficePagePath(OFFICE, { view: 'address', step: 'confirm' })).toBe(
+			`${office}/address`
+		);
+		expect(doctorOfficePagePath(OFFICE, { view: 'address', step: 'find' })).toBe(
+			`${office}/address/search`
+		);
+		expect(doctorOfficePagePath(OFFICE, { view: 'address', step: 'pin' })).toBe(
+			`${office}/address/pin`
+		);
+		expect(doctorOfficePagePath(OFFICE, { view: 'reach' })).toBe(`${office}/reach`);
+		expect(doctorOfficePagePath(OFFICE, { view: 'amenities' })).toBe(`${office}/amenities`);
+		expect(doctorOfficePagePath(OFFICE, { view: 'payments' })).toBe(`${office}/payments`);
+	});
+
+	it('🔴 D-W53-40 · U-65.6: an office (a server id) and its pages are a closed list — a look-alike, another id, a slash more is a 404', () => {
+		const office = { section: 'offices', step: null, officeId: OFFICE };
+		expect(readDoctorPracticeSettingsAddress(`offices/${OFFICE}`)).toEqual({
+			...office,
+			page: null
+		});
+		expect(readDoctorPracticeSettingsAddress(`offices/${OFFICE}/photos`)).toEqual({
+			...office,
+			page: { view: 'photos', cropId: null }
+		});
+		expect(readDoctorPracticeSettingsAddress(`offices/${OFFICE}/photos/${IMAGE}/crop`)).toEqual({
+			...office,
+			page: { view: 'photos', cropId: IMAGE }
+		});
+		for (const [rest, step] of [
+			['address', 'confirm'],
+			['address/search', 'find'],
+			['address/pin', 'pin']
+		] as const) {
+			expect(readDoctorPracticeSettingsAddress(`offices/${OFFICE}/${rest}`), rest).toEqual({
+				...office,
+				page: { view: 'address', step }
+			});
+		}
+		for (const view of ['reach', 'amenities', 'payments'] as const) {
+			expect(readDoctorPracticeSettingsAddress(`offices/${OFFICE}/${view}`), view).toEqual({
+				...office,
+				page: { view }
+			});
+		}
+		for (const rest of [
+			`offices/${OFFICE}/`,
+			`offices/${OFFICE}/hours`,
+			`offices/${OFFICE}/Photos`,
+			`offices/${OFFICE}/photos/x/crop`,
+			`offices/${OFFICE}/photos/${IMAGE}`,
+			`offices/${OFFICE}/photos/${IMAGE}/crop/x`,
+			`offices/${OFFICE}/address/confirm`,
+			`offices/${OFFICE}/address/find`,
+			`offices/${OFFICE}/address/pin/x`,
+			`offices/${OFFICE}/reach/x`,
+			`offices/${OFFICE}/payments/new`,
+			`offices/${OFFICE}x`,
+			`offices/${OFFICE}/%3Cscript%3E`,
+			`offices/${OFFICE}/../reach`
+		]) {
+			expect(readDoctorPracticeSettingsAddress(rest), rest).toBeUndefined();
+		}
+	});
+
+	it('🔴 D-W53-39 · U-81.2: an office and its photos keep the capsule; its address, «Πώς θα σας βρουν», «Παροχές», «Πληρωμές» and a photo’s «Προσαρμογή» are pushed over the tabs', () => {
+		const office = `/doctor/practice-settings/offices/${OFFICE}`;
+		for (const path of [
+			`${office}/address`,
+			`${office}/address/search`,
+			`${office}/address/pin`,
+			`${office}/reach`,
+			`${office}/amenities`,
+			`${office}/payments`,
+			`${office}/photos/${IMAGE}/crop`
+		]) {
+			expect(isDoctorOfficeEditPage(path), path).toBe(true);
+			expect(isDoctorMenuTab(path), path).toBe(true);
+		}
+		for (const path of [office, `${office}/photos`]) {
+			expect(isDoctorOfficeEditPage(path), path).toBe(false);
+			expect(isDoctorMenuTab(path), path).toBe(true);
+		}
+		for (const path of [
+			'/doctor/practice-settings/offices',
+			'/doctor/practice-settings/offices/new/pin',
+			`${office}/hours`,
+			`/doctor/practice-settingsx/offices/${OFFICE}/reach`
+		]) {
+			expect(isDoctorOfficeEditPage(path), path).toBe(false);
+		}
+	});
+
+	it('🔴 D-W53-58: the address of «Ασφαλιστικοί φορείς και ΕΟΠΥΥ»', () => {
+		expect(doctorInsurersPath).toBe('/doctor/practice-settings/insurers');
+	});
+
+	it('🔴 D-W53-58 · D-W53-59 · U-65.6: the section alone is an address — «Σε ποια ιατρεία;» is a window over it, never an address; `insurers/<id>/offices`, a look-alike, another word, a slash more is a 404', () => {
+		expect(readDoctorPracticeSettingsAddress('insurers')).toEqual({ section: 'insurers' });
+		for (const rest of [
+			'insurers/EOPYY/offices',
+			'insurers/ALLIANZ_EUROPEAN_RELIANCE/offices',
+			'insurersx',
+			'Insurers',
+			'insurers/',
+			'insurers/EOPYY',
+			'insurers/EOPYY/',
+			'insurers/EOPYY/offices/x',
+			'insurers/eopyy/offices',
+			'insurers/%3Cscript%3E/offices',
+			'insurers/../offices',
+			'insurers//offices',
+			'insurers/offices'
+		]) {
+			expect(readDoctorPracticeSettingsAddress(rest), rest).toBeUndefined();
+		}
+	});
+
+	it('🔴 D-W53-58 · D-W53-59 · U-81.2: «Ασφαλιστικοί φορείς και ΕΟΠΥΥ» opens inside the tab «Μενού» and is pushed over the tabs; the settings’ list, «Ιατρεία» and any address under it are not', () => {
+		expect(isDoctorInsurersPage('/doctor/practice-settings/insurers')).toBe(true);
+		expect(isDoctorMenuTab('/doctor/practice-settings/insurers')).toBe(true);
+		for (const path of [
+			'/doctor/practice-settings',
+			'/doctor/practice-settings/offices',
+			'/doctor/practice-settings/insurersx',
+			'/doctor/practice-settings/insurers/EOPYY/offices',
+			'/doctor/practice-settingsx/insurers',
+			'/practice-settings/insurers'
+		]) {
+			expect(isDoctorInsurersPage(path), path).toBe(false);
+		}
+		expect(isDoctorMenuTab('/doctor/practice-settings/insurers/EOPYY/offices')).toBe(false);
+	});
+
+	// ── Screen 89 · «Ώρες διαθεσιμότητας» (card w53-w4, D-W53-68) ──
+	const HOURS_OFFICE = '0193d000-0000-7000-8000-000000000089';
+	const VACATION = '0199b053-0000-7000-8000-000000000089';
+
+	it('🔴 D-W53-68: the addresses — the hours, one office’s, and each page under them', () => {
+		expect(doctorHoursPath).toBe('/doctor/practice-settings/hours');
+		expect(doctorHoursOfficePath(HOURS_OFFICE)).toBe(
+			`/doctor/practice-settings/hours/${HOURS_OFFICE}`
+		);
+		const pages = [
+			[{ view: 'day', weekday: 'wednesday' }, 'day/wednesday'],
+			[{ view: 'date', date: null }, 'date'],
+			[{ view: 'date', date: '2026-12-31' }, 'date/2026-12-31'],
+			[{ view: 'vacation', vacationId: null }, 'vacation'],
+			[{ view: 'vacation', vacationId: VACATION }, `vacation/${VACATION}`],
+			[{ view: 'step' }, 'step'],
+			[{ view: 'period' }, 'period']
+		] as const;
+		for (const [page, words] of pages) {
+			expect(doctorHoursPagePath(HOURS_OFFICE, page)).toBe(
+				`/doctor/practice-settings/hours/${HOURS_OFFICE}/${words}`
+			);
+			expect(readDoctorPracticeSettingsAddress(`hours/${HOURS_OFFICE}/${words}`)).toEqual({
+				section: 'hours',
+				officeId: HOURS_OFFICE,
+				page
+			});
+		}
+		expect(readDoctorPracticeSettingsAddress('hours')).toEqual({
+			section: 'hours',
+			officeId: null,
+			page: null
+		});
+		expect(readDoctorPracticeSettingsAddress(`hours/${HOURS_OFFICE}`)).toEqual({
+			section: 'hours',
+			officeId: HOURS_OFFICE,
+			page: null
+		});
+	});
+
+	it('🔴 D-W53-68 · U-65.6: the hours are a closed list — a look-alike, a word in an id’s place, a day the week lacks, a day the calendar lacks, a page it does not have, a slash more is a 404', () => {
+		for (const rest of [
+			'hoursx',
+			'hours/',
+			'hours/x',
+			'hours/day/monday',
+			`hours/${HOURS_OFFICE}/`,
+			`hours/${HOURS_OFFICE}/day`,
+			`hours/${HOURS_OFFICE}/day/mon`,
+			`hours/${HOURS_OFFICE}/day/Monday`,
+			`hours/${HOURS_OFFICE}/day/monday/x`,
+			`hours/${HOURS_OFFICE}/date/2026-02-31`,
+			`hours/${HOURS_OFFICE}/date/31-12-2026`,
+			`hours/${HOURS_OFFICE}/date/2026-12-31/x`,
+			`hours/${HOURS_OFFICE}/date/%3Cscript%3E`,
+			`hours/${HOURS_OFFICE}/vacation/x`,
+			`hours/${HOURS_OFFICE}/vacation/${VACATION}/x`,
+			`hours/${HOURS_OFFICE}/step/x`,
+			`hours/${HOURS_OFFICE}/period/x`,
+			`hours/${HOURS_OFFICE}/week`,
+			`hours/${HOURS_OFFICE}/../offices`
+		]) {
+			expect(readDoctorPracticeSettingsAddress(rest), rest).toBeUndefined();
+		}
+	});
+
+	it('🔴 D-W53-68 · U-81.2: the hours open inside the tab «Μενού»; their pages are pushed over the tabs, the hours themselves keep the capsule', () => {
+		for (const path of [
+			'/doctor/practice-settings/hours',
+			`/doctor/practice-settings/hours/${HOURS_OFFICE}`
+		]) {
+			expect(isDoctorMenuTab(path), path).toBe(true);
+			expect(isDoctorHoursEditPage(path), path).toBe(false);
+		}
+		for (const words of ['day/sunday', 'date', 'date/2026-12-31', 'vacation', 'step', 'period']) {
+			const path = `/doctor/practice-settings/hours/${HOURS_OFFICE}/${words}`;
+			expect(isDoctorMenuTab(path), path).toBe(true);
+			expect(isDoctorHoursEditPage(path), path).toBe(true);
+		}
+		for (const path of [
+			'/doctor/practice-settings/hoursx',
+			`/doctor/practice-settings/hours/${HOURS_OFFICE}/week`,
+			'/doctor/practice-settings/offices',
+			'/practice-settings/hours/x/step'
+		]) {
+			expect(isDoctorHoursEditPage(path), path).toBe(false);
+		}
+	});
+});
+
+describe('screen 90 «Ημερολόγιο» (D-W53-82 / 84, card w53-w5)', () => {
+	const ID = '0193d000-0000-7000-8000-000000000090';
+	const OFFICE = '0193d000-0000-7000-8000-0000000000f1';
+	const search = (text = '') => new URLSearchParams(text);
+
+	it('🔴 D-W53-82: `/doctor/calendar` is the calendar — the month, today and every office by default; `?view=`, `?date=`, `?office=` its state', () => {
+		expect(readDoctorCalendarAddress('', search())).toEqual({
+			view: 'calendar',
+			state: { view: 'month', date: null, officeId: null }
+		});
+		expect(
+			readDoctorCalendarAddress(undefined, search(`?view=week&date=2026-11-16&office=${OFFICE}`))
+		).toEqual({
+			view: 'calendar',
+			state: { view: 'week', date: '2026-11-16', officeId: OFFICE }
+		});
+		expect(readDoctorCalendarAddress('', search('?view=day'))?.state.view).toBe('day');
+	});
+
+	it('🔴 D-W53-82 / 84: inside the tab — `new` is 72, `<id>` is 68, `<id>/reject|cancel|time|services|correction` its steps, each with the calendar’s state', () => {
+		const state = { view: 'week', date: '2026-11-16', officeId: null };
+		expect(readDoctorCalendarAddress('new', search('?view=week&date=2026-11-16'))).toEqual({
+			view: 'new',
+			state
+		});
+		expect(readDoctorCalendarAddress(ID, search('?view=week&date=2026-11-16'))).toEqual({
+			view: 'appointment',
+			appointmentId: ID,
+			step: null,
+			state
+		});
+		for (const step of ['reject', 'cancel', 'time', 'services', 'correction']) {
+			expect(readDoctorCalendarAddress(`${ID}/${step}`, search()), step).toMatchObject({
+				view: 'appointment',
+				appointmentId: ID,
+				step
+			});
+		}
+	});
+
+	it('D-W53-82 / U-65.6 (negative): anything else is a 404 — a word, a slash, deeper, an id that is not the server’s; a view, a day or an office out of the lists reads the default', () => {
+		for (const rest of [
+			'x',
+			'NEW',
+			'new/x',
+			'new/',
+			`${ID}/move`,
+			`${ID}/REJECT`,
+			`${ID}/reject/x`,
+			`${ID}/`,
+			'0193d000-0000-7000-8000-00000000009z',
+			'../menu',
+			'<script>',
+			'a'.repeat(4096)
+		]) {
+			expect(readDoctorCalendarAddress(rest, search()), rest.slice(0, 40)).toBeUndefined();
+		}
+		for (const text of [
+			'?view=Month',
+			'?view=year',
+			'?view=%3Cscript%3E',
+			'?date=2026-02-31',
+			'?date=16-11-2026',
+			'?date=2026-11-16T00:00',
+			'?office=1',
+			`?office=${OFFICE}x`,
+			'?office=all'
+		]) {
+			expect(readDoctorCalendarState(search(text)), text).toEqual({
+				view: 'month',
+				date: null,
+				officeId: null
+			});
+		}
+	});
+
+	it('D-W53-82: the search leaves the defaults out; the addresses of 68, its steps and 72', () => {
+		expect(doctorCalendarSearch({ view: 'month', date: null, officeId: null })).toBe('');
+		expect(doctorCalendarSearch({ view: 'day', date: '2026-11-16', officeId: OFFICE })).toBe(
+			`?view=day&date=2026-11-16&office=${OFFICE}`
+		);
+		expect(doctorCalendarPath).toBe('/doctor/calendar');
+		expect(doctorCalendarNewPath).toBe('/doctor/calendar/new');
+		expect(doctorCalendarAppointmentPath(ID)).toBe(`/doctor/calendar/${ID}`);
+		expect(doctorCalendarAppointmentStepPath(ID, 'time')).toBe(`/doctor/calendar/${ID}/time`);
+	});
+
+	it('🔴 D-W53-82 · U-81.2: «Ημερολόγιο» is the current tab on the calendar and inside it; the steps and 72 are pushed over the tabs, the calendar and 68 are not; never a look-alike', () => {
+		for (const path of ['/doctor/calendar', `/doctor/calendar/${ID}`]) {
+			expect(isDoctorCalendarTab(path), path).toBe(true);
+			expect(isDoctorCalendarPushedPage(path), path).toBe(false);
+		}
+		for (const path of ['/doctor/calendar/new', `/doctor/calendar/${ID}/cancel`]) {
+			expect(isDoctorCalendarTab(path), path).toBe(true);
+			expect(isDoctorCalendarPushedPage(path), path).toBe(true);
+		}
+		for (const path of [
+			'/doctor/calendars',
+			'/doctor/calendar/x',
+			`/doctor/calendar/${ID}/move`,
+			`/doctor/appointments/${ID}`,
+			'/calendar'
+		]) {
+			expect(isDoctorCalendarTab(path), path).toBe(false);
+			expect(isDoctorCalendarPushedPage(path), path).toBe(false);
+		}
+		expect(isDoctorTodayTab(`/doctor/calendar/${ID}`)).toBe(false);
+		expect(isDoctorMenuTab('/doctor/calendar')).toBe(false);
+	});
+
+	it('🔴 D-W53-84: 89 opened from the calendar carries `?from=calendar` and the calendar’s state, read back as that state; without it none', () => {
+		const state = { view: 'week' as const, date: '2026-11-16', officeId: OFFICE };
+		const text = doctorCalendarReturnSearch(state);
+		expect(text).toBe(`?from=calendar&view=week&date=2026-11-16&office=${OFFICE}`);
+		expect(readDoctorCalendarReturn(search(text))).toEqual(state);
+		expect(doctorCalendarReturnSearch({ view: 'month', date: null, officeId: null })).toBe(
+			'?from=calendar'
+		);
+		for (const other of ['', '?from=today', '?from=Calendar', '?view=week&date=2026-11-16']) {
+			expect(readDoctorCalendarReturn(search(other)), other).toBeNull();
+		}
+	});
+
+	it('🔴 D-W53-85.9: a page of the hours’ hub keeps the calendar with `&back=hours`, read back as `hub`; U-65.6: any other `back`, or one without `from=calendar`, is none', () => {
+		const state = { view: 'week' as const, date: '2026-11-16', officeId: null };
+		const text = doctorCalendarReturnSearch(state, true);
+		expect(text).toBe('?from=calendar&view=week&date=2026-11-16&back=hours');
+		expect(readDoctorCalendarReturn(search(text))).toEqual({ ...state, hub: true });
+		expect(doctorCalendarReturnSearch({ ...state, hub: true } as typeof state)).toBe(
+			'?from=calendar&view=week&date=2026-11-16'
+		);
+		for (const other of ['&back=Hours', '&back=calendar', '&back=hours%20', '&back=']) {
+			const read = readDoctorCalendarReturn(search(`?from=calendar&date=2026-11-16${other}`));
+			expect(read, other).toEqual({ view: 'month', date: '2026-11-16', officeId: null });
+			expect(read, other).not.toHaveProperty('hub');
+		}
+		expect(readDoctorCalendarReturn(search('?back=hours&date=2026-11-16'))).toBeNull();
+	});
+
+	it('🔴 D-W53-90 (screen 91): «Ρυθμίσεις κρατήσεων» and the page of each of its four rules — a closed list; anything else is a 404', () => {
+		expect(doctorBookingPath).toBe('/doctor/practice-settings/booking');
+		expect(DOCTOR_BOOKING_RULES).toEqual(['mode', 'cancellation', 'notice', 'horizon']);
+		expect(readDoctorPracticeSettingsAddress('booking')).toEqual({
+			section: 'booking',
+			rule: null
+		});
+		for (const rule of DOCTOR_BOOKING_RULES) {
+			expect(doctorBookingRulePath(rule)).toBe(`/doctor/practice-settings/booking/${rule}`);
+			expect(readDoctorPracticeSettingsAddress(`booking/${rule}`)).toEqual({
+				section: 'booking',
+				rule
+			});
+		}
+		for (const rest of [
+			'bookingx',
+			'Booking',
+			'booking/',
+			'booking/x',
+			'booking/Mode',
+			'booking/phone',
+			'booking/mode/',
+			'booking/mode/x',
+			'booking/%3Cscript%3E',
+			'../booking'
+		]) {
+			expect(readDoctorPracticeSettingsAddress(rest), rest).toBeUndefined();
+		}
+	});
+
+	it('🔴 D-W53-90 · U-81.2: the page of a rule is pushed over the tabs below 744; the hub keeps the capsule; «Μενού» is the current tab on both, never on a look-alike', () => {
+		for (const rule of DOCTOR_BOOKING_RULES) {
+			expect(isDoctorBookingRulePage(doctorBookingRulePath(rule))).toBe(true);
+			expect(isDoctorMenuTab(doctorBookingRulePath(rule))).toBe(true);
+		}
+		expect(isDoctorMenuTab(doctorBookingPath)).toBe(true);
+		for (const path of [
+			doctorBookingPath,
+			'/doctor/practice-settings/booking/x',
+			'/doctor/practice-settings/bookingx/mode',
+			'/doctor/booking/mode',
+			'/practice-settings/booking/mode'
+		]) {
+			expect(isDoctorBookingRulePage(path), path).toBe(false);
+		}
+		expect(isDoctorMenuTab('/doctor/practice-settings/booking/x')).toBe(false);
+	});
+
+	it('🔴 D-W53-90: `?from=booking` is the way back of the hours its «λείπει» opened; (negative, U-65.6) any other `from` is none', () => {
+		expect(doctorBookingReturnSearch).toBe('?from=booking');
+		expect(readDoctorBookingReturn(new URLSearchParams('from=booking'))).toBe(true);
+		for (const search of ['', 'from=Booking', 'from=calendar', 'back=booking', 'from=booking2']) {
+			expect(readDoctorBookingReturn(new URLSearchParams(search)), search).toBe(false);
+		}
+	});
+
+	it('🔴 D-W53-100.1 (screen 92): «Σύνδεση ημερολογίου» and the two pages of each connection — a closed list; anything else is a 404', () => {
+		expect(doctorCalendarSyncPath).toBe('/doctor/practice-settings/calendar-sync');
+		expect(DOCTOR_CALENDAR_SYNC_PROVIDERS).toEqual(['google', 'microsoft']);
+		expect(DOCTOR_CALENDAR_SYNC_PAGES).toEqual(['read', 'write']);
+		expect(readDoctorPracticeSettingsAddress('calendar-sync')).toEqual({
+			section: 'calendar-sync',
+			choice: null
+		});
+		for (const provider of DOCTOR_CALENDAR_SYNC_PROVIDERS) {
+			for (const page of DOCTOR_CALENDAR_SYNC_PAGES) {
+				expect(doctorCalendarSyncChoicePath({ provider, page })).toBe(
+					`/doctor/practice-settings/calendar-sync/${provider}/${page}`
+				);
+				expect(readDoctorPracticeSettingsAddress(`calendar-sync/${provider}/${page}`)).toEqual({
+					section: 'calendar-sync',
+					choice: { provider, page }
+				});
+			}
+		}
+		for (const rest of [
+			'calendar',
+			'calendar-syncx',
+			'Calendar-sync',
+			'calendar-sync/',
+			'calendar-sync/google',
+			'calendar-sync/google/',
+			'calendar-sync/apple/read',
+			'calendar-sync/Google/read',
+			'calendar-sync/GOOGLE/read',
+			'calendar-sync/outlook/read',
+			'calendar-sync/google/Read',
+			'calendar-sync/google/both',
+			'calendar-sync/google/read/',
+			'calendar-sync/google/read/x',
+			'calendar-sync/read/google',
+			'calendar-sync/%3Cscript%3E/read',
+			'../calendar-sync'
+		]) {
+			expect(readDoctorPracticeSettingsAddress(rest), rest).toBeUndefined();
+		}
+	});
+
+	it('🔴 D-W53-100.1 · U-81.2: a page of the choice is pushed over the tabs below 744; the hub keeps the capsule; «Μενού» is the current tab on both, never on a look-alike', () => {
+		for (const provider of DOCTOR_CALENDAR_SYNC_PROVIDERS) {
+			for (const page of DOCTOR_CALENDAR_SYNC_PAGES) {
+				const path = doctorCalendarSyncChoicePath({ provider, page });
+				expect(isDoctorCalendarSyncChoicePage(path), path).toBe(true);
+				expect(isDoctorMenuTab(path), path).toBe(true);
+			}
+		}
+		expect(isDoctorMenuTab(doctorCalendarSyncPath)).toBe(true);
+		for (const path of [
+			doctorCalendarSyncPath,
+			'/doctor/practice-settings/calendar-sync/google',
+			'/doctor/practice-settings/calendar-syncx/google/read',
+			'/doctor/calendar-sync/google/read',
+			'/practice-settings/calendar-sync/google/read'
+		]) {
+			expect(isDoctorCalendarSyncChoicePage(path), path).toBe(false);
+		}
+		expect(isDoctorMenuTab('/doctor/practice-settings/calendar-sync/google')).toBe(false);
+	});
+
+	it('🔴 D-W53-100.3 · U-65.6: the return from the provider — ONLY one `code` of the closed list and one `provider` of the two; another word, another case, a word twice say nothing; no word at all is no return', () => {
+		const read = (search: string) => readDoctorCalendarSyncReturn(new URLSearchParams(search));
+		expect(read('code=CONNECTED&provider=GOOGLE')).toEqual({
+			outcome: { code: 'CONNECTED', provider: 'google' }
+		});
+		for (const code of ['CONSENT_DENIED', 'CALENDAR_PROVIDER_NOT_CONFIGURED', 'EXCHANGE_FAILED']) {
+			expect(read(`code=${code}&provider=MICROSOFT`), code).toEqual({
+				outcome: { code, provider: 'microsoft' }
+			});
+		}
+		expect(read('')).toBeNull();
+		expect(read('from=booking')).toBeNull();
+		for (const search of [
+			'code=STATE_NOT_FOUND&provider=GOOGLE',
+			'code=UPDATED&provider=GOOGLE',
+			'code=connected&provider=GOOGLE',
+			'code=CONNECTED&provider=google',
+			'code=CONNECTED&provider=APPLE',
+			'code=CONNECTED&provider=constructor',
+			'code=CONNECTED&provider=__proto__',
+			'code=CONNECTED',
+			'provider=GOOGLE',
+			'code=CONNECTED&code=CONSENT_DENIED&provider=GOOGLE',
+			'code=CONNECTED&provider=GOOGLE&provider=MICROSOFT',
+			'code=%3Cscript%3E&provider=GOOGLE'
+		]) {
+			expect(read(search), search).toEqual({ outcome: null });
+		}
+	});
+
+	it('🔴 D-W53-104.1 (screen 93): «Ειδοποιήσεις και SMS» and its «Ιστορικό SMS» — a closed list; anything else is a 404', () => {
+		expect(doctorNotificationSettingsPath).toBe('/doctor/practice-settings/notifications');
+		expect(doctorSmsHistoryPath).toBe('/doctor/practice-settings/notifications/history');
+		expect(readDoctorPracticeSettingsAddress('notifications')).toEqual({
+			section: 'notifications',
+			page: null
+		});
+		expect(readDoctorPracticeSettingsAddress('notifications/history')).toEqual({
+			section: 'notifications',
+			page: 'history'
+		});
+		for (const rest of [
+			'notification',
+			'notificationsx',
+			'Notifications',
+			'notifications/',
+			'notifications/History',
+			'notifications/history/',
+			'notifications/history/2026-11',
+			'notifications/ledger',
+			'notifications/sms',
+			'notifications/%3Cscript%3E',
+			'sms',
+			'sms/history',
+			'history',
+			'../notifications'
+		]) {
+			expect(readDoctorPracticeSettingsAddress(rest), rest).toBeUndefined();
+		}
+	});
+
+	it('🔴 D-W53-104.1 · U-81.2: «Ιστορικό SMS» is pushed over the tabs below 744; the page keeps the capsule; «Μενού» is the current tab on both, never on a look-alike', () => {
+		expect(isDoctorSmsHistoryPage(doctorSmsHistoryPath)).toBe(true);
+		expect(isDoctorMenuTab(doctorSmsHistoryPath)).toBe(true);
+		expect(isDoctorMenuTab(doctorNotificationSettingsPath)).toBe(true);
+		for (const path of [
+			doctorNotificationSettingsPath,
+			'/doctor/practice-settings/notifications/historyx',
+			'/doctor/practice-settings/notificationsx/history',
+			'/doctor/notifications/history',
+			'/practice-settings/notifications/history'
+		]) {
+			expect(isDoctorSmsHistoryPage(path), path).toBe(false);
+		}
+		expect(isDoctorMenuTab('/doctor/practice-settings/notifications/ledger')).toBe(false);
+		// The doctor's list of notifications (screen 75) is another page: still «Μενού», never the history.
+		expect(isDoctorMenuTab(doctorFramePaths.notifications)).toBe(true);
+		expect(isDoctorSmsHistoryPage(doctorFramePaths.notifications)).toBe(false);
+	});
+
+	it('🔴 D-W53-108.1 (screen 94): «Λογαριασμός γιατρού» and its three pages — a closed list; anything else is a 404', () => {
+		expect(doctorAccountPath).toBe('/doctor/practice-settings/account');
+		expect(doctorAccountPagePath('licences')).toBe('/doctor/practice-settings/account/licences');
+		expect(doctorAccountPagePath('email')).toBe('/doctor/practice-settings/account/email');
+		expect(doctorAccountPagePath('insurance')).toBe('/doctor/practice-settings/account/insurance');
+		expect(doctorTermsUpcomingSearch).toBe('?edition=upcoming');
+		expect(readDoctorPracticeSettingsAddress('account')).toEqual({
+			section: 'account',
+			page: null
+		});
+		for (const page of ['licences', 'email', 'insurance'] as const) {
+			expect(readDoctorPracticeSettingsAddress(`account/${page}`)).toEqual({
+				section: 'account',
+				page
+			});
+		}
+		for (const rest of [
+			'accounts',
+			'Account',
+			'account/',
+			'account/Email',
+			'account/licence',
+			'account/licenses',
+			'account/email/code',
+			'account/insurance/contract',
+			'account/terms',
+			'account/%3Cscript%3E',
+			'account/../email',
+			'licences',
+			'email',
+			'insurance',
+			'../account'
+		]) {
+			expect(readDoctorPracticeSettingsAddress(rest), rest).toBeUndefined();
+		}
+	});
+
+	it('🔴 D-W53-108.1 · U-81.2: the three pages of the account are pushed over the tabs below 744; the hub keeps the capsule; «Μενού» is the current tab on all, never on a look-alike', () => {
+		for (const page of ['licences', 'email', 'insurance'] as const) {
+			expect(isDoctorAccountPage(doctorAccountPagePath(page)), page).toBe(true);
+			expect(isDoctorMenuTab(doctorAccountPagePath(page)), page).toBe(true);
+		}
+		expect(isDoctorMenuTab(doctorAccountPath)).toBe(true);
+		for (const path of [
+			doctorAccountPath,
+			'/doctor/practice-settings/account/emailx',
+			'/doctor/practice-settings/accounts/email',
+			'/doctor/account/email',
+			'/practice-settings/account/email'
+		]) {
+			expect(isDoctorAccountPage(path), path).toBe(false);
+		}
+		expect(isDoctorMenuTab('/doctor/practice-settings/account/terms')).toBe(false);
 	});
 });

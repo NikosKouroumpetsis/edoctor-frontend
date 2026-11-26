@@ -11,7 +11,7 @@ import type { RelativePhoneSplitter } from '$modules/appointments/lib/relatives'
 import type { RelativeMobileParser } from '$modules/appointments/ui/relative-form';
 import type { RelativesAddress, RelativesLinks } from '$modules/appointments/ui/relatives';
 import { parseIdentifier, readDialCode } from '$modules/auth/lib/identifier';
-import { doctorTodayPath } from '$modules/doctor-dashboard/lib/paths';
+import { doctorBookingPath, doctorTodayPath } from '$modules/doctor-dashboard/lib/paths';
 import { DOCTOR_ONBOARDING_PATH } from '$modules/doctor-onboarding/lib/steps';
 import { notificationsPath } from '$modules/notifications/lib/paths';
 import {
@@ -24,7 +24,7 @@ import {
 	settingsSectionPath,
 	type ProfileAddress
 } from '$modules/profile/lib/paths';
-import type { ProfileMenuRowId } from '$modules/profile/types';
+import type { PersonalRowId, ProfileMenuRowId } from '$modules/profile/types';
 import type { PrivacyLinks } from '$modules/profile/ui/privacy';
 import type { SettingsLinks } from '$modules/profile/ui/settings';
 import { legalPath } from '$modules/shell/lib/legal';
@@ -79,9 +79,13 @@ export function useProfileScreen(data: () => ProfileScreenData) {
 		create: href(newRelativePath),
 		relative: (relativeId) => href(relativePath(relativeId))
 	});
+	// 🔴 D-W53-92 (screen 91): «Προσωπικά στοιχεία» opened from the doctor's «Ρυθμίσεις κρατήσεων» — its «Κινητό» open, and
+	// the way back there: its «‹» below 950, and the mobile once verified.
+	const back = $derived(data().back ?? null);
+	const backHref = $derived(back === 'doctor-booking' ? href(doctorBookingPath) : null);
 	const settingsLinks = $derived<SettingsLinks>({
 		profile: href(profilePath),
-		list: href(accountSettingsPath),
+		list: backHref ?? href(accountSettingsPath),
 		section: (section) => href(settingsSectionPath(section)),
 		page: (settingsPage) => href(settingsPagePath(settingsPage))
 	});
@@ -101,6 +105,14 @@ export function useProfileScreen(data: () => ProfileScreenData) {
 		},
 		get address() {
 			return data().address;
+		},
+		/** 🔴 D-W53-92: the row «Προσωπικά στοιχεία» opens with (`phone` from «Ρυθμίσεις κρατήσεων»), `null` none. */
+		get personalOpen(): PersonalRowId | null {
+			return backHref ? 'phone' : null;
+		},
+		/** 🔴 D-W53-92: a row of «Προσωπικά στοιχεία» kept — the mobile verified goes back where it was opened from. */
+		onPersonalDone(row: PersonalRowId) {
+			if (backHref && row === 'phone') void goto(href(doctorBookingPath), { replaceState: true });
 		},
 		/** Screen 55's address, `null` on the «Προφίλ» tab. */
 		get relativesAddress() {

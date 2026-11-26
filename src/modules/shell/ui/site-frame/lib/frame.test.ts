@@ -77,7 +77,8 @@ describe('the frame’s rules per page', () => {
 
 	// Rewrites «P-W3 §3.1 (negative): … `/doctor` keeps the site's frame» by D-W51-16 (wave 5.1, screen 65): `/doctor` is
 	// the doctor's «Σήμερα» now, a page of its own frame (below); the other look-alikes are as they were.
-	it('P-W3 §3.1 (negative): look-alike paths keep the site’s frame — no slug, another word, the plural', () => {
+	// Widened by D-W53-02 · D-W53-21 (wave 5.3, card w53-w1, card §3): the look-alikes of «Ρυθμίσεις ιατρείου».
+	it('P-W3 §3.1 (negative) · D-W53-21: look-alike paths keep the site’s frame — no slug, another word, the plural', () => {
 		for (const path of [
 			'/doctors/booking',
 			'/doctors/dr-athena/bookings',
@@ -150,6 +151,78 @@ describe('the frame’s rules per page', () => {
 			'/doctor/articlesx',
 			'/doctor/article',
 			'/doctor/articles/x/y',
+			// Widened by D-W53-02 · D-W53-21 (wave 5.3, screen 86): `/doctor/practice-settings`, «Ιατρεία» and the steps of
+			// «Νέο ιατρείο» are the doctor's frame now (below); their look-alikes and a section without its screen keep the
+			// site's.
+			'/doctor/practice-settingsx',
+			'/doctor/practice-setting',
+			'/doctor/practice-settings/x',
+			'/doctor/practice-settings/officesx',
+			'/doctor/practice-settings/offices/x',
+			'/doctor/practice-settings/offices/new/x',
+			'/doctor/practice-settings/offices/new/confirm/x',
+			// Widened by D-W53-39 (wave 5.3, screen 87): one office and its pages are the doctor's frame now (below); a
+			// word in an id's place, a page it does not have and a slash more keep the site's.
+			'/doctor/practice-settings/offices/0193d000-0000-7000-8000-000000000087/hours',
+			'/doctor/practice-settings/offices/0193d000-0000-7000-8000-000000000087/photos/x/crop',
+			'/doctor/practice-settings/offices/0193d000-0000-7000-8000-000000000087/reach/x',
+			'/doctor/practice-settings/offices/0193d000-0000-7000-8000-000000000087/address/confirm',
+			// Widened by D-W53-58 (wave 5.3, screen 88): «Ασφαλιστικοί φορείς και ΕΟΠΥΥ» is the doctor's frame now (below); a
+			// look-alike and — 🔴 D-W53-59: «Σε ποια ιατρεία;» is a window, no address — anything under it keep the site's.
+			'/doctor/practice-settings/insurersx',
+			'/doctor/practice-settings/insurers/EOPYY',
+			'/doctor/practice-settings/insurers/EOPYY/offices',
+			// Widened by D-W53-68 (wave 5.3, screen 89): «Ώρες διαθεσιμότητας» and its pages are the doctor's frame now
+			// (below; `…/hours` left this list, it was «a section without its screen»); a look-alike, a word in an id's
+			// place, a day the week lacks, a date not of the calendar's shape, a page it does not have and a slash more keep
+			// the site's.
+			'/doctor/practice-settings/hoursx',
+			'/doctor/practice-settings/hours/x',
+			'/doctor/practice-settings/hours/0193d000-0000-7000-8000-000000000089/day',
+			'/doctor/practice-settings/hours/0193d000-0000-7000-8000-000000000089/day/mon',
+			'/doctor/practice-settings/hours/0193d000-0000-7000-8000-000000000089/date/31-12-2026',
+			'/doctor/practice-settings/hours/0193d000-0000-7000-8000-000000000089/vacation/x',
+			'/doctor/practice-settings/hours/0193d000-0000-7000-8000-000000000089/week',
+			'/doctor/practice-settings/hours/0193d000-0000-7000-8000-000000000089/step/x',
+			'/doctor/practice-settings/insurers/EOPYY/offices/x',
+			// Widened by D-W53-90 (wave 5.3, screen 91): «Ρυθμίσεις κρατήσεων» and the pages of its rules are the doctor's
+			// frame now (below); a look-alike, a rule it does not have, another case and a level more keep the site's.
+			'/doctor/practice-settings/bookingx',
+			'/doctor/practice-settings/booking/x',
+			'/doctor/practice-settings/booking/Mode',
+			'/doctor/practice-settings/booking/mode/x',
+			'/doctor/booking',
+			// Widened by D-W53-100.1 (wave 5.3, screen 92): «Σύνδεση ημερολογίου» and the two pages of each connection are the
+			// doctor's frame now (below); a look-alike, a provider alone, one out of the list, another case and a level more
+			// keep the site's.
+			'/doctor/practice-settings/calendar-syncx',
+			'/doctor/practice-settings/calendar-sync/google',
+			'/doctor/practice-settings/calendar-sync/apple/read',
+			'/doctor/practice-settings/calendar-sync/Google/read',
+			'/doctor/practice-settings/calendar-sync/google/read/x',
+			'/doctor/calendar-sync',
+			// Widened by D-W53-104.1 (wave 5.3, screen 93): «Ειδοποιήσεις και SMS» and its «Ιστορικό SMS» are the doctor's
+			// frame now (below); a look-alike, a page it does not have, another case and a level more keep the site's.
+			'/doctor/practice-settings/notificationsx',
+			'/doctor/practice-settings/notifications/ledger',
+			'/doctor/practice-settings/notifications/History',
+			'/doctor/practice-settings/notifications/history/x',
+			'/doctor/notifications/history',
+			// Widened by D-W53-108.1 (wave 5.3, screen 94): «Λογαριασμός γιατρού» and its three pages are the doctor's frame
+			// now (below); a look-alike, a page it does not have, another case and a level more keep the site's.
+			'/doctor/practice-settings/accountx',
+			'/doctor/practice-settings/account/terms',
+			'/doctor/practice-settings/account/Email',
+			'/doctor/practice-settings/account/email/code',
+			'/doctor/account',
+			// Widened by D-W53-82 (wave 5.3, screen 90): `/doctor/calendar` and what it opens are the doctor's frame now
+			// (above); a look-alike, a word in an id's place, a step it does not have and a slash more keep the site's.
+			'/doctor/calendarx',
+			'/doctor/calendars',
+			'/doctor/calendar/x',
+			'/doctor/calendar/new/x',
+			'/doctor/calendar/0193d000-0000-7000-8000-000000000090/move',
+			'/doctor/calendar/0193d000-0000-7000-8000-000000000090/time/x',
 			'/plans'
 		]) {
 			expect(frameHeaderOf(path), path).toBe('site');
@@ -686,7 +759,9 @@ describe('the frame’s rules per page', () => {
 		// Widened by D-W51-85 (step 10, screen 74): the doctor's messages and what is under them too.
 		// Widened by D-W51-89 (step 11, screen 75): the doctor's notifications too (else two bars, as `/doctor/patients` live).
 		// Widened by D-W52-22 / D-W52-26 (wave 5.2, screen 77): «Το προφίλ μου» and «Δείτε πώς σας βλέπουν» too.
-		it('D-W51-16 · D-W51-31 · D-W51-73 · D-W51-85 · D-W51-89 · 🔴 D-W52-22: `/doctor`, `/doctor/menu`, `/doctor/appointments…`, `/doctor/patients…`, `/doctor/messages…`, `/doctor/notifications`, `/doctor/profile` and `/doctor/profile/preview` are the doctor’s frame — no bar, capsule or footer of the patient’s; 🔴 U-61.1 / U-61.2: an error page there is inside the site’s whole frame', () => {
+		// Widened by D-W53-02 · D-W53-21 (wave 5.3, card w53-w1, card §3): «Ρυθμίσεις ιατρείου», «Ιατρεία» and the steps
+		// of «Νέο ιατρείο» too.
+		it('D-W51-16 · D-W51-31 · D-W51-73 · D-W51-85 · D-W51-89 · 🔴 D-W52-22 · D-W53-21: `/doctor`, `/doctor/menu`, `/doctor/appointments…`, `/doctor/patients…`, `/doctor/messages…`, `/doctor/notifications`, `/doctor/profile` and `/doctor/profile/preview` are the doctor’s frame — no bar, capsule or footer of the patient’s; 🔴 U-61.1 / U-61.2: an error page there is inside the site’s whole frame', () => {
 			for (const path of [
 				'/doctor',
 				'/doctor/',
@@ -699,6 +774,12 @@ describe('the frame’s rules per page', () => {
 				'/doctor/patients/record/0193d000-0000-7000-8000-000000000002/edit',
 				'/doctor/messages',
 				'/doctor/messages/0193d000-0000-7000-8000-000000000003',
+				// Widened by D-W53-82 (wave 5.3, screen 90): «Ημερολόγιο», its 72, one appointment it opened and its steps.
+				'/doctor/calendar',
+				'/doctor/calendar/new',
+				'/doctor/calendar/0193d000-0000-7000-8000-000000000090',
+				'/doctor/calendar/0193d000-0000-7000-8000-000000000090/reject',
+				'/doctor/calendar/0193d000-0000-7000-8000-000000000090/correction',
 				'/doctor/messages/archive',
 				'/doctor/messages/new',
 				'/doctor/notifications',
@@ -745,7 +826,57 @@ describe('the frame’s rules per page', () => {
 				'/doctor/articles',
 				'/doctor/articles/',
 				'/doctor/articles/new',
-				'/doctor/articles/0193d000-0000-7000-8000-000000000085/'
+				'/doctor/articles/0193d000-0000-7000-8000-000000000085/',
+				// Widened by D-W53-02 · D-W53-21 (wave 5.3, screen 86): «Ρυθμίσεις ιατρείου», «Ιατρεία», «Νέο ιατρείο».
+				'/doctor/practice-settings',
+				'/doctor/practice-settings/',
+				'/doctor/practice-settings/offices',
+				'/doctor/practice-settings/offices/new',
+				'/doctor/practice-settings/offices/new/confirm',
+				'/doctor/practice-settings/offices/new/pin/',
+				// Widened by D-W53-39 (wave 5.3, screen 87): one office and its pages.
+				'/doctor/practice-settings/offices/0193d000-0000-7000-8000-000000000087',
+				'/doctor/practice-settings/offices/0193d000-0000-7000-8000-000000000087/photos',
+				'/doctor/practice-settings/offices/0193d000-0000-7000-8000-000000000087/photos/0193d000-0000-7000-8000-000000000870/crop',
+				'/doctor/practice-settings/offices/0193d000-0000-7000-8000-000000000087/address',
+				'/doctor/practice-settings/offices/0193d000-0000-7000-8000-000000000087/address/search',
+				'/doctor/practice-settings/offices/0193d000-0000-7000-8000-000000000087/address/pin/',
+				'/doctor/practice-settings/offices/0193d000-0000-7000-8000-000000000087/reach',
+				'/doctor/practice-settings/offices/0193d000-0000-7000-8000-000000000087/amenities',
+				'/doctor/practice-settings/offices/0193d000-0000-7000-8000-000000000087/payments',
+				// Widened by D-W53-58 (wave 5.3, screen 88): «Ασφαλιστικοί φορείς και ΕΟΠΥΥ» (D-W53-59: nothing under it).
+				'/doctor/practice-settings/insurers',
+				'/doctor/practice-settings/insurers/',
+				// Widened by D-W53-68 (wave 5.3, screen 89): «Ώρες διαθεσιμότητας», one office's and the pages under them.
+				'/doctor/practice-settings/hours',
+				'/doctor/practice-settings/hours/0193d000-0000-7000-8000-000000000089',
+				'/doctor/practice-settings/hours/0193d000-0000-7000-8000-000000000089/day/wednesday',
+				'/doctor/practice-settings/hours/0193d000-0000-7000-8000-000000000089/date',
+				'/doctor/practice-settings/hours/0193d000-0000-7000-8000-000000000089/date/2026-12-31',
+				'/doctor/practice-settings/hours/0193d000-0000-7000-8000-000000000089/vacation',
+				'/doctor/practice-settings/hours/0193d000-0000-7000-8000-000000000089/vacation/0199b053-0000-7000-8000-000000000089',
+				'/doctor/practice-settings/hours/0193d000-0000-7000-8000-000000000089/step',
+				'/doctor/practice-settings/hours/0193d000-0000-7000-8000-000000000089/period/',
+				// Widened by D-W53-90 (wave 5.3, screen 91): «Ρυθμίσεις κρατήσεων» and the page of each rule.
+				'/doctor/practice-settings/booking',
+				'/doctor/practice-settings/booking/mode',
+				'/doctor/practice-settings/booking/cancellation',
+				'/doctor/practice-settings/booking/notice',
+				'/doctor/practice-settings/booking/horizon/',
+				// Widened by D-W53-100.1 (wave 5.3, screen 92): «Σύνδεση ημερολογίου» and the two pages of each connection.
+				'/doctor/practice-settings/calendar-sync',
+				'/doctor/practice-settings/calendar-sync/google/read',
+				'/doctor/practice-settings/calendar-sync/google/write',
+				'/doctor/practice-settings/calendar-sync/microsoft/read',
+				'/doctor/practice-settings/calendar-sync/microsoft/write/',
+				// Widened by D-W53-104.1 (wave 5.3, screen 93): «Ειδοποιήσεις και SMS» and its «Ιστορικό SMS».
+				'/doctor/practice-settings/notifications',
+				'/doctor/practice-settings/notifications/history/',
+				// Widened by D-W53-108.1 (wave 5.3, screen 94): «Λογαριασμός γιατρού» and its three pages.
+				'/doctor/practice-settings/account',
+				'/doctor/practice-settings/account/licences',
+				'/doctor/practice-settings/account/email',
+				'/doctor/practice-settings/account/insurance/'
 			]) {
 				expect(frameHeaderOf(path), path).toBe('none');
 				expect(showsBottomNav(path), path).toBe(false);

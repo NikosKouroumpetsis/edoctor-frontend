@@ -14,8 +14,16 @@ export type NotificationInboxFilter = 'new' | 'previous' | 'all';
 export type NotificationInboxIcon = NotificationInboxItemView['icon'];
 export type NotificationInboxTargetKind = NotificationInboxItemView['target']['kind'];
 
-/** What a line is about (D-W45-45): a kind and an id, never an address — the page opens its own screen. */
-export type NotificationInboxTargetFacts = { kind: NotificationInboxTargetKind; id: string };
+/**
+ * What a line is about (D-W45-45): a kind and an id, never an address — the page opens its own screen. 🔴 D-W53-108.8: a
+ * line about the doctor's account (`DOCTOR`) that is about his insurance (`LIABILITY_INSURANCE_*`, its kind) says so
+ * (`topic`), so it opens «Ασφάλιση αστικής ευθύνης» rather than the account's hub; the line's kind itself is not kept.
+ */
+export type NotificationInboxTargetFacts = {
+	kind: NotificationInboxTargetKind;
+	id: string;
+	topic?: 'insurance';
+};
 
 /**
  * One line of the list as the pages read it. Its words (`title`, `body`) are the SERVER's, already in the language of

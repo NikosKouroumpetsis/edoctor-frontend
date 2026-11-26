@@ -87,8 +87,9 @@
 		class: className
 	}: {
 		preset?: ActionBarPreset;
-		primaryLabel: string;
-		onPrimaryClick: () => void;
+		/** `null`: the bar holds its secondary alone, at its start (a step whose way on is in its content). */
+		primaryLabel: string | null;
+		onPrimaryClick?: () => void;
 		/** A fuller name than the visible label (the application's `primaryAccessibilityLabel`). */
 		primaryAriaLabel?: string;
 		primaryAppearance?: ActionBarPrimaryAppearance;
@@ -184,45 +185,47 @@
 			</span>
 		</button>
 
-		<button
-			type="button"
-			data-slot="action-bar-primary"
-			data-testid={primaryTestId}
-			aria-label={primaryAriaLabel}
-			aria-busy={primaryLoading || undefined}
-			disabled={isPrimaryBlocked}
-			class={cn(
-				'ml-auto inline-flex min-h-control-md min-w-touch flex-row items-center justify-center gap-2.5 border shadow-soft',
-				primaryToneClasses[primaryTone],
-				primaryShapeClasses[primaryShape],
-				primaryLook.pressable,
-				singleLine && 'shrink-0 tablet:px-6',
-				focusRing,
-				// U-28.4: with a pointer, the fill a shade lighter on hover (as the kit's `Button`), never while blocked.
-				isPrimaryBlocked
-					? 'opacity-50'
-					: hover &&
-							cn(
-								'transition-colors duration-standard ease-standard',
-								primaryHoverClasses[primaryTone]
-							)
-			)}
-			onclick={() => onPrimaryClick()}
-		>
-			{#if primaryLoading}
-				<Spinner size="sm" tone="secondary-foreground" />
-			{:else if primaryIcon}
-				<Ionicon name={primaryIcon} class="icon-md text-secondary-foreground" />
-			{/if}
-			<span
+		{#if primaryLabel !== null}
+			<button
+				type="button"
+				data-slot="action-bar-primary"
+				data-testid={primaryTestId}
+				aria-label={primaryAriaLabel}
+				aria-busy={primaryLoading || undefined}
+				disabled={isPrimaryBlocked}
 				class={cn(
-					primaryLook.label,
-					'shrink font-semibold text-secondary-foreground',
-					singleLine && 'whitespace-nowrap'
+					'ml-auto inline-flex min-h-control-md min-w-touch flex-row items-center justify-center gap-2.5 border shadow-soft',
+					primaryToneClasses[primaryTone],
+					primaryShapeClasses[primaryShape],
+					primaryLook.pressable,
+					singleLine && 'shrink-0 tablet:px-6',
+					focusRing,
+					// U-28.4: with a pointer, the fill a shade lighter on hover (as the kit's `Button`), never while blocked.
+					isPrimaryBlocked
+						? 'opacity-50'
+						: hover &&
+								cn(
+									'transition-colors duration-standard ease-standard',
+									primaryHoverClasses[primaryTone]
+								)
 				)}
+				onclick={() => onPrimaryClick?.()}
 			>
-				{primaryLabel}
-			</span>
-		</button>
+				{#if primaryLoading}
+					<Spinner size="sm" tone="secondary-foreground" />
+				{:else if primaryIcon}
+					<Ionicon name={primaryIcon} class="icon-md text-secondary-foreground" />
+				{/if}
+				<span
+					class={cn(
+						primaryLook.label,
+						'shrink font-semibold text-secondary-foreground',
+						singleLine && 'whitespace-nowrap'
+					)}
+				>
+					{primaryLabel}
+				</span>
+			</button>
+		{/if}
 	</div>
 </div>

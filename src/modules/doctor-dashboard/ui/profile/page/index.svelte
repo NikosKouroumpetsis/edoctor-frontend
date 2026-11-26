@@ -9,12 +9,14 @@
 	import { Ionicon } from '$shared/ui/icons/ionicon';
 	import { InlineNotice } from '$shared/ui/molecules/inline-notice';
 	import { NoticeCard } from '$shared/ui/molecules/notice-card';
+	import { InlineLinkText } from '$shared/ui/primitives/inline-link-text';
 	import { Button } from '$shared/ui/primitives/button';
 	import { IconButton } from '$shared/ui/primitives/icon-button';
 	import { Skeleton } from '$shared/ui/primitives/skeleton';
 	import { SplitView, SplitViewFoldButton } from '$shared/ui/templates/split-view';
 	import {
 		doctorMenuPath,
+		doctorPracticeSettingsPath,
 		doctorProfileCvItemPath,
 		doctorProfileCvPath,
 		doctorProfileLanguagesPath,
@@ -35,7 +37,7 @@
 	import {
 		doctorProfileSectionLabel,
 		doctorProfileSections,
-		emphasizeDoctorOfficeSettings
+		splitDoctorOfficeSettings
 	} from '$modules/doctor-dashboard/lib/profile';
 	import DoctorAbout from '$modules/doctor-dashboard/ui/about';
 	import DoctorCredential from '$modules/doctor-dashboard/ui/credential';
@@ -100,10 +102,9 @@
 	const cvHref = $derived(href(doctorProfileCvPath));
 	const languagesHref = $derived(href(doctorProfileLanguagesPath));
 	const servicesHref = $derived(href(doctorProfileServicesPath));
-	// «Ρυθμίσεις ιατρείου» in bold, words alone (D-W52-27: the web has no such page yet).
-	const foot = $derived(
-		emphasizeDoctorOfficeSettings(m.doctor_my_profile_foot({}, options), locale)
-	);
+	// «Ρυθμίσεις ιατρείου» in bold — 🔴 D-W53-21: a link to its page now (the application's, D-W52-27's words).
+	const practiceSettingsHref = $derived(href(doctorPracticeSettingsPath));
+	const foot = $derived(splitDoctorOfficeSettings(m.doctor_my_profile_foot({}, options), locale));
 	const dotOf = (id: string) => profile.rows.some((row) => row.id === id && row.missing !== null);
 </script>
 
@@ -116,7 +117,7 @@
      first row of the doctor's «Μενού» opens. «‹» to «Μενού» below 950 (none from 950: U-217), the title, the status (green:
      the search shows the doctor · orange: it does not, with the reason), «Δείτε πώς σας βλέπουν», the six sections one
      under the other (U-112) with what each holds and what it lacks, and at the end where the offices, the hours and the
-     funds are — plain words on the web, which has no «Ρυθμίσεις ιατρείου» yet (D-W52-27, D-W45-02). -->
+     funds are — 🔴 D-W53-21: «Ρυθμίσεις ιατρείου» a link to its page (D-W52-27's words, the application's link). -->
 {#snippet menu()}
 	<div
 		data-testid="doctor-profile"
@@ -201,14 +202,25 @@
 						/>
 					{/each}
 				</ul>
-				<p
-					data-testid="doctor-profile-foot"
-					class="mt-4 border-t border-line pt-4 text-body-sm text-muted-foreground"
-				>
-					{#each foot as run, index (index)}{#if run.strong}<strong class="font-semibold"
-								>{run.text}</strong
-							>{:else}{run.text}{/if}{/each}
-				</p>
+				{#if foot}
+					<!-- 🔴 D-W53-21: the sentence ends with its link to «Ρυθμίσεις ιατρείου» (the application's InlineLinkText). -->
+					<InlineLinkText
+						text={foot.text}
+						linkLabel={foot.link}
+						tail={foot.tail}
+						href={practiceSettingsHref}
+						linkTestId="doctor-profile-practice-settings"
+						data-testid="doctor-profile-foot"
+						class="mt-4 border-t border-line pt-4"
+					/>
+				{:else}
+					<p
+						data-testid="doctor-profile-foot"
+						class="mt-4 border-t border-line pt-4 text-body-sm text-muted-foreground"
+					>
+						{m.doctor_my_profile_foot({}, options)}
+					</p>
+				{/if}
 			{/if}
 		</div>
 	</div>
@@ -284,7 +296,8 @@
 					{locale}
 					links={{
 						profile: href(doctorProfilePath),
-						crop: (imageId) => href(doctorProfilePhotoCropPath(imageId))
+						crop: (imageId) => href(doctorProfilePhotoCropPath(imageId)),
+						practiceSettings: practiceSettingsHref
 					}}
 				/>
 			{/if}

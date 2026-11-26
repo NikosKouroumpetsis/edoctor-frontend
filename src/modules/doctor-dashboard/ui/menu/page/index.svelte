@@ -14,7 +14,8 @@
 		doctorPatientsPath,
 		doctorProfilePath,
 		doctorReviewsPath,
-		doctorArticlesPath
+		doctorArticlesPath,
+		doctorPracticeSettingsPath
 	} from '$modules/doctor-dashboard/lib/paths';
 	import type { DoctorMenuProps } from '../types';
 
@@ -37,6 +38,7 @@
 		patients: doctorPatientsPath,
 		reviews: doctorReviewsPath,
 		articles: doctorArticlesPath,
+		'practice-settings': doctorPracticeSettingsPath,
 		'account-settings': doctorFramePaths.accountSettings,
 		help: doctorFramePaths.help,
 		terms: doctorFramePaths.terms

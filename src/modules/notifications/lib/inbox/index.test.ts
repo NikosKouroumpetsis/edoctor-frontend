@@ -227,11 +227,23 @@ describe('modules/notifications/lib/inbox · what a press opens (D-W45-45, D-W45
 		});
 	});
 
-	it('🔴 D-W51-90 (screen 75): the calendar’s connection and the doctor (a licence) open NOTHING on the web in 5.1 — no «Σύνδεση ημερολογίου», no «Λογαριασμός γιατρού» (D-W51-04): the press only reads the line', () => {
+	// Rewrites «the calendar’s connection … open NOTHING on the web in 5.1» by D-W53-100.8 (card w53-w7 §2, screen 92):
+	// `CALENDAR_CONNECTION` opens the hub of «Σύνδεση ημερολογίου» — without the connection's id. Rewrites «the doctor (a
+	// licence) still opens nothing» by D-W53-108.8 (card w53-w9 §2, screen 94, U-240.1): `DOCTOR` opens «Λογαριασμός
+	// γιατρού», and a line about the insurance its «Ασφάλιση αστικής ευθύνης» — never with the doctor's id.
+	it('🔴 D-W51-90 · D-W53-100.8 · D-W53-108.8 (screens 75, 92, 94): the calendar’s connection opens «Σύνδεση ημερολογίου», the doctor (a licence) «Λογαριασμός γιατρού», a line about the insurance «Ασφάλιση αστικής ευθύνης» — never with an id', () => {
 		expect(
 			notificationTargetOf({ kind: 'CALENDAR_CONNECTION', id: SAMPLE_IDS.appointment })
-		).toBeNull();
-		expect(notificationTargetOf({ kind: 'DOCTOR', id: SAMPLE_IDS.appointment })).toBeNull();
+		).toEqual({ kind: 'calendar-sync' });
+		expect(notificationTargetOf({ kind: 'DOCTOR', id: SAMPLE_IDS.appointment })).toEqual({
+			kind: 'doctor-account'
+		});
+		expect(
+			notificationTargetOf({ kind: 'DOCTOR', id: SAMPLE_IDS.appointment, topic: 'insurance' })
+		).toEqual({ kind: 'doctor-insurance' });
+		// (negative) `QUESTION` — no «οι ερωτήσεις μου» on the site — and no target open nothing.
+		expect(notificationTargetOf({ kind: 'QUESTION', id: SAMPLE_IDS.appointment })).toBeNull();
+		expect(notificationTargetOf(null)).toBeNull();
 	});
 });
 

@@ -84,8 +84,8 @@
      column with the pills under the title; below 744 the application's pushed page, «←» to the «Προφίλ». The gear leads
      to the notifications' settings (screen 60). 🔴 U-174 (Ε2 Β): a line is read when it is PRESSED, and «Σήμανση όλων ως
      διαβασμένων» reads them all. Every word of a line is the server's, drawn as text (U-65.6). 🔴 Screen 75 (D-W51-89 …
-     91): the same page for the doctor's side, inside his frame — «←» to his «Μενού», no gear (D-W51-02), his empty
-     words, and a line opens his 68 one step on (`links.open`). -->
+     91): the same page for the doctor's side, inside his frame — «←» to his «Μενού», the gear to his «Ειδοποιήσεις και
+     SMS» (D-W53-104.1; none in 5.1, D-W51-02), his empty words, and a line opens his 68 one step on (`links.open`). -->
 <SplitView list={menu} widths="menu" centred open solo={plain} data-testid="notifications-split">
 	<div
 		data-testid="notifications-page"

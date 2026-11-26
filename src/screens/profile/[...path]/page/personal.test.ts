@@ -411,6 +411,39 @@ describe('screens/profile/[...path] · wave 4.5, screen 58 «Προσωπικά 
 		await waitFor(() => expect(row('phone')).toHaveTextContent('+30 *** *** 4321'));
 	});
 
+	it('🔴 D-W53-92 (screen 91): opened from the doctor’s «Ρυθμίσεις κρατήσεων» (`back: doctor-booking`) — «Κινητό» open, the section’s «‹» back there, and the verified mobile leads back there in place of this page', async () => {
+		vi.mocked(goto).mockClear();
+		draw({ ...PERSONAL, back: 'doctor-booking' });
+		await waitFor(() => expect(row('phone')).toHaveAttribute('data-state', 'open'));
+		expect(screen.getByTestId('settings-section-back')).toHaveAttribute(
+			'href',
+			'/doctor/practice-settings/booking'
+		);
+		await user().type(input('personal-phone-input'), '697 765 4321');
+		await user().click(screen.getByTestId('personal-phone-continue'));
+		await user().type(await screen.findByTestId('personal-code-input'), '123456');
+		await user().click(screen.getByTestId('personal-code-verify'));
+		await waitFor(() =>
+			expect(goto).toHaveBeenCalledWith('/doctor/practice-settings/booking', { replaceState: true })
+		);
+	});
+
+	it('🔴 D-W53-92 (negative): without it «Κινητό» opens closed, the «‹» is the shell’s, and a verified mobile stays on the page', async () => {
+		vi.mocked(goto).mockClear();
+		draw();
+		await open('phone');
+		expect(screen.getByTestId('settings-section-back')).toHaveAttribute(
+			'href',
+			'/profile/account-settings'
+		);
+		await user().type(input('personal-phone-input'), '697 765 4321');
+		await user().click(screen.getByTestId('personal-phone-continue'));
+		await user().type(await screen.findByTestId('personal-code-input'), '123456');
+		await user().click(screen.getByTestId('personal-code-verify'));
+		expect(await screen.findByText('Το κινητό σας επαληθεύτηκε.')).toBeInTheDocument();
+		expect(goto).not.toHaveBeenCalledWith('/doctor/practice-settings/booking', expect.anything());
+	});
+
 	it('«Φύλο» and a patient’s «Ημερομηνία γέννησης»: `PUT /user/me` with `gender` alone; the date through the patient’s own write', async () => {
 		draw();
 		await open('gender');

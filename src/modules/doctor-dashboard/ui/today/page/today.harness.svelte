@@ -18,6 +18,8 @@
 		locale = 'el',
 		appointmentsHref = '/doctor/appointments',
 		newAppointmentHref = '/doctor/appointments/new?from=today',
+		hoursHref = '/doctor/practice-settings/hours',
+		accountHref = '/doctor/practice-settings/account',
 		appointmentHref = (id: string, tab: string) =>
 			`/doctor/appointments/${id}${tab === 'upcoming' ? '' : `?tab=${tab}`}`,
 		appointmentStepHref = (id: string, step: string, tab: string) =>
@@ -30,6 +32,8 @@
 		locale?: 'el' | 'en';
 		appointmentsHref?: string;
 		newAppointmentHref?: string;
+		hoursHref?: string;
+		accountHref?: string;
 		appointmentHref?: (id: string, tab: DoctorAppointmentsTab) => string;
 		appointmentStepHref?: (
 			id: string,
@@ -51,6 +55,8 @@
 		{locale}
 		{appointmentsHref}
 		{newAppointmentHref}
+		{hoursHref}
+		{accountHref}
 		{appointmentHref}
 		{appointmentStepHref}
 	/>

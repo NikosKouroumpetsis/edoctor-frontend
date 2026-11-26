@@ -22,7 +22,9 @@
 			invalid: { control: 'boolean' },
 			searchable: { control: 'boolean' },
 			placeholder: { control: 'text' },
-			variant: { control: 'radio', options: ['field', 'pill'] }
+			variant: { control: 'radio', options: ['field', 'pill'] },
+			align: { control: 'radio', options: ['start', 'center'] },
+			indicator: { control: 'boolean' }
 		}
 	});
 </script>
@@ -38,6 +40,8 @@
 	let inField = $state<string | undefined>(undefined);
 	let invalid = $state<string | undefined>(undefined);
 	let disabled = $state<string | undefined>(undefined);
+	let centred = $state<string | undefined>('patras');
+	let labelled = $state<string | undefined>(undefined);
 </script>
 
 <Story name="Playground">
@@ -119,5 +123,22 @@
 <Story name="Disabled" args={{ disabled: true }}>
 	{#snippet template(args)}
 		<div class="w-full max-w-form"><Select {...args} bind:value={disabled} /></div>
+	{/snippet}
+</Story>
+
+<!-- The value alone in the middle of its box, no chevron: a pair of «Από» – «Έως» (the doctor's hours, screen 89). -->
+<Story name="Centred Without Chevron" args={{ size: 'lg', align: 'center', indicator: false }}>
+	{#snippet template(args)}
+		<div class="w-full max-w-narrow"><Select {...args} bind:value={centred} /></div>
+	{/snippet}
+</Story>
+
+<!-- A name inside the box over the chosen words, no chevron (`.r-fld`): an office's own value of a rule (screen 91). -->
+<Story
+	name="Labelled Inside"
+	args={{ size: 'lg', indicator: false, label: 'Πατησίων 45', placeholder: 'Όπως παραπάνω' }}
+>
+	{#snippet template(args)}
+		<div class="w-full max-w-form"><Select {...args} bind:value={labelled} /></div>
 	{/snippet}
 </Story>

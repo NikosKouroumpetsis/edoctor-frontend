@@ -1,3 +1,4 @@
+import { untrack } from 'svelte';
 import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 import { browser } from '$app/environment';
 import { getDoctorStandingOptional } from '$shared/state/doctor-standing';
@@ -38,7 +39,8 @@ export function usePersonal(props: () => PersonalPageProps) {
 		enabled: browser && session?.isMember === true
 	}));
 
-	let openRow = $state<PersonalRowId | null>(null);
+	// 🔴 D-W53-92: a page opened for one row («Κινητό» from the doctor's «Ρυθμίσεις κρατήσεων») opens with it.
+	let openRow = $state<PersonalRowId | null>(untrack(() => props().open ?? null));
 
 	const person = $derived.by((): PersonalPerson | null => {
 		const member = session?.member;
@@ -124,6 +126,7 @@ export function usePersonal(props: () => PersonalPageProps) {
 			]);
 			if (openRow === row) openRow = null;
 			toasts?.show({ message });
+			props().onDone?.(row);
 		},
 		async saveName(patch: { firstName: string; lastName: string }) {
 			const failure = await write(

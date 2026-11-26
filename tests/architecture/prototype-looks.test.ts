@@ -38,7 +38,9 @@ const RULES: Rule[] = [
 		must: [/<DateOfBirthField\s+(?:[^>]*\s)?variant="single"/u]
 	})),
 	{
-		path: 'src/modules/doctor-onboarding/ui/steps/components/amenity-details.svelte',
+		// Card w53-w2 (D-W53-39): the sign-up's details under a card moved to the shared `CheckboxList` (the sign-up and
+		// «Παροχές» of screen 87 draw it) — path only, the same look.
+		path: 'src/shared/ui/molecules/checkbox-list/checkbox-list.svelte',
 		why: '5 · 39: ticked dark (`.d-box`, `--fg`)',
 		must: [/<CheckboxRow[^>]*tone="foreground"/u]
 	},

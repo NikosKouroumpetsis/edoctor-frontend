@@ -3,9 +3,15 @@ import {
 	mapNotificationPreferences,
 	type NotificationPreferencesFacts
 } from '$modules/notifications/api/preferences';
-import { samplePreferencesView } from '$modules/notifications/api/preferences/preferences.sample';
-import { notificationGroups } from '$modules/notifications/config/groups';
-import { applyNotificationChanges, buildNotificationGroups } from '.';
+import {
+	sampleDoctorCentreView,
+	samplePreferencesView
+} from '$modules/notifications/api/preferences/preferences.sample';
+import {
+	doctorNotificationCategories,
+	notificationGroups
+} from '$modules/notifications/config/groups';
+import { applyNotificationChanges, buildDoctorNotificationRows, buildNotificationGroups } from '.';
 
 const el = { locale: 'el' } as const;
 const en = { locale: 'en' } as const;
@@ -426,5 +432,121 @@ describe('modules/notifications/lib/preferences · a switch in its new place bef
 				{ category: 'DOCTOR_MESSAGES', channel: 'EMAIL', enabled: false }
 			])
 		).toEqual(before);
+	});
+});
+
+/* Wave 5.3 · screen 93 «Ειδοποιήσεις και SMS» (D-W53-104.2; card w53-w8): the doctor's OWN side as the 59's rows. */
+describe('modules/notifications/lib/preferences · «Οι ειδοποιήσεις σας» of the doctor (screen 93)', () => {
+	const doctorFacts = (set?: Record<string, boolean>) =>
+		mapNotificationPreferences(sampleDoctorCentreView(set));
+
+	it('🔴 D-W53-104.2 (`sw.js:828-835` `NTC`, `93-sms/shots/w-hub-1440.png`): the six kinds in the page’s order, each with its title and «Ενεργό: …» / «Πάντα: …»; «Αλλαγή» only where a switch is', () => {
+		const rows = buildDoctorNotificationRows(doctorFacts(), el);
+		expect(doctorNotificationCategories).toEqual([
+			'DOCTOR_NEW_APPOINTMENTS',
+			'DOCTOR_PATIENT_CHANGES',
+			'DOCTOR_RATINGS',
+			'DOCTOR_MESSAGES',
+			'DOCTOR_ACCOUNT',
+			'DOCTOR_OPERATIONS'
+		]);
+		expect(rows.map((row) => [row.title, row.summary, row.canChange])).toEqual([
+			['Νέα ραντεβού και αιτήματα', 'Ενεργό: Email, Ειδοποιήσεις εφαρμογής', true],
+			['Αλλαγές από ασθενείς', 'Ενεργό: Email, Ειδοποιήσεις εφαρμογής', true],
+			['Κριτικές', 'Ενεργό: Email, Ειδοποιήσεις εφαρμογής', true],
+			['Μηνύματα από ασθενείς', 'Ενεργό: Email, Ειδοποιήσεις εφαρμογής', true],
+			['Λογαριασμός και άδεια', 'Πάντα: Email, Ειδοποιήσεις εφαρμογής', false],
+			['Ημερολόγιο και αιτήματα που λήγουν', 'Πάντα: Email', false]
+		]);
+		expect(rows.map((row) => row.line)).toEqual([
+			'Όταν κλείνεται ραντεβού ή φτάνει αίτημα.',
+			'Όταν ένας ασθενής ακυρώνει ή αλλάζει ώρα.',
+			'Όταν ένας ασθενής γράφει κριτική.',
+			'Όταν ένας ασθενής σάς γράφει. Ισχύει και για τα μηνύματα που παίρνετε ως ασθενής.',
+			null,
+			null
+		]);
+	});
+
+	it('🔴 D-W53-104.2 (`m-sheet.png`): the SMS to the doctor is a cell of «Νέα ραντεβού» / «Αλλαγές» — «SMS σε εσάς» with the prototype’s note in the window, «SMS» in the row once it is on', () => {
+		const rows = buildDoctorNotificationRows(
+			doctorFacts({ 'DOCTOR_NEW_APPOINTMENTS:SMS': true }),
+			el
+		);
+		const [fresh, changes] = rows;
+		expect(fresh.cells.map((cell) => [cell.label, cell.note, cell.control, cell.on])).toEqual([
+			['Email', null, 'always', true],
+			['Ειδοποιήσεις εφαρμογής', null, 'switch', true],
+			['SMS σε εσάς', 'Χρεώνεται στο πακέτο σας', 'switch', true]
+		]);
+		expect(fresh.summary).toBe('Ενεργό: Email, Ειδοποιήσεις εφαρμογής, SMS');
+		expect(changes.cells[2]).toMatchObject({
+			label: 'SMS σε εσάς',
+			note: 'Μόνο για ακύρωση μετά το όριο · χρεώνεται στο πακέτο σας',
+			on: false
+		});
+		expect(changes.summary).toBe('Ενεργό: Email, Ειδοποιήσεις εφαρμογής');
+		const english = buildDoctorNotificationRows(doctorFacts(), en);
+		expect(english[0].title).toBe('New appointments and requests');
+		expect(english[0].cells[2].label).toBe('SMS to you');
+	});
+
+	it('D-W53-104.2: «Ανενεργό» with every switch off; a press in flight moves the doctor’s cell as the 59’s (D-W45-24)', () => {
+		const off = buildDoctorNotificationRows(
+			doctorFacts({ 'DOCTOR_RATINGS:EMAIL': false, 'DOCTOR_RATINGS:PUSH': false }),
+			el
+		);
+		expect(off[2].summary).toBe('Ανενεργό');
+		const moved = applyNotificationChanges(doctorFacts(), [
+			{ category: 'DOCTOR_MESSAGES', channel: 'PUSH', enabled: false }
+		]);
+		expect(buildDoctorNotificationRows(moved, el)[3].summary).toBe('Ενεργό: Email');
+	});
+
+	it('🔴 D-W53-104.2 · U-164.1 · U-65.6 (negative): ONLY the doctor’s side and ONLY its six kinds — a patient’s kind, a kind sent twice, one the page cannot name, one with no channel, a cell «the doctor decides» and the patient’s side are no row', () => {
+		const hostile = mapNotificationPreferences({
+			sections: [
+				samplePreferencesView().sections[0],
+				{
+					side: 'DOCTOR',
+					categories: [
+						{
+							category: 'MESSAGES',
+							cells: [{ channel: 'EMAIL', mode: 'TOGGLE', enabled: true, scope: null }]
+						},
+						{
+							category: 'DOCTOR_RATINGS',
+							cells: [
+								{ channel: 'EMAIL', mode: 'TOGGLE', enabled: false, scope: null },
+								{ channel: 'SMS', mode: 'SET_BY_DOCTOR', enabled: null, scope: null }
+							]
+						},
+						{
+							category: 'DOCTOR_RATINGS',
+							cells: [{ channel: 'EMAIL', mode: 'TOGGLE', enabled: true, scope: null }]
+						},
+						{ category: 'DOCTOR_ACCOUNT', cells: [] },
+						{
+							category: 'DOCTOR_OPERATIONS',
+							cells: [{ channel: 'EMAIL', mode: 'SET_BY_DOCTOR', enabled: null, scope: null }]
+						},
+						{
+							category: '<img src=x onerror=alert(1)>',
+							cells: [{ channel: 'EMAIL', mode: 'TOGGLE', enabled: true, scope: null }]
+						}
+					]
+				}
+			]
+		});
+		const rows = buildDoctorNotificationRows(hostile, el);
+		expect(rows.map((row) => row.category)).toEqual(['DOCTOR_RATINGS']);
+		// The first the answer names, and never the cell the doctor «decides».
+		expect(rows[0].summary).toBe('Ανενεργό');
+		expect(rows[0].cells.map((cell) => cell.channel)).toEqual(['EMAIL']);
+		// The patient's side alone, or no answer at all, is no row of the doctor's.
+		expect(buildDoctorNotificationRows(facts({ withDoctor: false }), el)).toEqual([]);
+		expect(buildDoctorNotificationRows(mapNotificationPreferences(null), el)).toEqual([]);
+		// The patient's groups of the same answer stay the patient's (D-W45-22).
+		expect(JSON.stringify(buildNotificationGroups(doctorFacts(), el))).not.toMatch(/DOCTOR_/u);
 	});
 });

@@ -35,7 +35,8 @@
 		disabled = false,
 		allowFuture = false,
 		typed = $bindable(false),
-		variant = 'segments'
+		variant = 'segments',
+		min
 	}: {
 		label?: string;
 		/** ISO date string `YYYY-MM-DD`. */
@@ -59,6 +60,8 @@
 		typed?: boolean;
 		/** The boxes (default) or one date field (`single`), each screen as its own prototype draws it. */
 		variant?: DateOfBirthFieldVariant;
+		/** `single`: the first day the browser's calendar offers (`YYYY-MM-DD`), e.g. today for a day ahead. */
+		min?: string;
 	} = $props();
 
 	let day = $state('');
@@ -221,6 +224,7 @@
 				id={inputId}
 				type="date"
 				value={iso}
+				{min}
 				{disabled}
 				aria-invalid={currentError ? 'true' : undefined}
 				aria-describedby={currentError || helperText ? messageId : undefined}

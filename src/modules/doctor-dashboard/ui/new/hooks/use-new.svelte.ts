@@ -9,6 +9,8 @@ import { browser } from '$app/environment';
 import { m } from '$paraglide/messages.js';
 import { useDebouncedValue } from '$shared/lib/debounce';
 import { createForm } from '$shared/lib/form';
+import { PLATFORM_TIME_ZONE } from '$shared/config/time-zone';
+import { zonedDay } from '$shared/lib/format';
 import { readServerNow } from '$shared/lib/server-clock';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import { getSessionOptional } from '$shared/state/session';
@@ -69,6 +71,8 @@ import type { DoctorNewPatientStep, DoctorNewReadState, DoctorNewState } from '.
 export function useDoctorNew(options: {
 	locale: () => SupportedLocale;
 	patient: () => DoctorNewAppointmentPatientKey | null;
+	/** 🔴 D-W53-84: the day the calendar chose — the hours start there, that day chosen (none before today). */
+	date?: () => string | null;
 	/** The new appointment's 68, once the server took it. */
 	onDone: (appointmentId: string) => void;
 }) {
@@ -107,7 +111,12 @@ export function useDoctorNew(options: {
 	let missing = $state(false);
 	let chosenOffice = $state<string | null>(null);
 	let chosenService = $state<string | null>(null);
-	let chosenDay = $state<string | null>(null);
+	// 🔴 D-W53-84: the calendar's day, from the server's today on (a day gone is none: the hours start today).
+	const startDay = untrack(() => {
+		const day = options.date?.() ?? null;
+		return day && day >= zonedDay(now, PLATFORM_TIME_ZONE) ? day : null;
+	});
+	let chosenDay = $state<string | null>(startDay);
 	let slot = $state<string | null>(null);
 	let gone = $state<string[]>([]);
 	let failure = $state<string | null>(null);
@@ -183,7 +192,7 @@ export function useDoctorNew(options: {
 	);
 
 	const slots = createInfiniteQuery(() => ({
-		...doctorNewSlotsQuery(office?.value ?? '', service ? [service.id] : []),
+		...doctorNewSlotsQuery(office?.value ?? '', service ? [service.id] : [], startDay),
 		enabled: browser && office !== null && service !== null && !sent
 	}));
 	const slotsRead = $derived({
@@ -431,13 +440,13 @@ export function useDoctorNew(options: {
 			if (id === office?.value) return;
 			chosenOffice = id;
 			slot = null;
-			chosenDay = null;
+			chosenDay = startDay;
 		},
 		chooseService(id: string) {
 			if (id === chosenService) return;
 			chosenService = id;
 			slot = null;
-			chosenDay = null;
+			chosenDay = startDay;
 		},
 		/** Another day: the hour chosen on the last one goes (`sw.js:1000`). */
 		chooseDay(date: string) {

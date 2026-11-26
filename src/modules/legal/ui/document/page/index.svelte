@@ -19,7 +19,8 @@
 		internalHref,
 		onAnchor,
 		canonicalUrl,
-		alternateUrls
+		alternateUrls,
+		after
 	}: LegalDocumentProps = $props();
 
 	const options = $derived({ locale });
@@ -106,4 +107,5 @@
 		lang={textLang}
 		testId="legal-body"
 	/>
+	{@render after?.()}
 </DocumentPage>

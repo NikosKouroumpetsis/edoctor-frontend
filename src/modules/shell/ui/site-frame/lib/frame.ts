@@ -348,11 +348,25 @@ const ONBOARDING_PAGES = /^\/doctor\/onboarding(?:\/.+)?$/u;
  * (`/doctor/profile/services`), one service (`…/services/<id>`), «Νέα υπηρεσία» (`…/services/new`) and a new one
  * (`…/services/new/<id>`); 🔴 screen 84 (D-W52-91 / 92): «Κριτικές» (`/doctor/reviews`) and the reply to one review and
  * its report (`…/reviews/<id>/reply|report`); 🔴 screen 85 (D-W52-102 / 103): «Τα άρθρα μου» (`/doctor/articles`),
- * «Νέο άρθρο» (`…/articles/new`) and one article (`…/articles/<id>`) — a closed list, each section's page joins it with
- * its card.
+ * «Νέο άρθρο» (`…/articles/new`) and one article (`…/articles/<id>`); 🔴 Wave 5.3 · screen 86 (D-W53-02, D-W53-21):
+ * «Ρυθμίσεις ιατρείου» (`/doctor/practice-settings`), «Ιατρεία» (`…/practice-settings/offices`) and the three steps of
+ * «Νέο ιατρείο» (`…/offices/new`, `…/offices/new/confirm|pin`); 🔴 screen 87 (D-W53-39): one office
+ * (`…/offices/<id>`) and its pages (`…/<id>/photos`, `…/<id>/photos/<imageId>/crop`, `…/<id>/address`,
+ * `…/<id>/address/search|pin`, `…/<id>/reach|amenities|payments`); 🔴 screen 88 (D-W53-58 / 59): «Ασφαλιστικοί φορείς
+ * και ΕΟΠΥΥ» (`…/practice-settings/insurers`, nothing under it); 🔴 screen 89 (D-W53-68): «Ώρες διαθεσιμότητας»
+ * (`…/practice-settings/hours`, `…/hours/<officeId>` and its pages `…/day/<weekday>`, `…/date[/<YYYY-MM-DD>]`,
+ * `…/vacation[/<id>]`, `…/step`, `…/period`); 🔴 screen 91 (D-W53-90): «Ρυθμίσεις κρατήσεων» (`…/practice-settings/booking`)
+ * and the page of each rule (`…/booking/mode|cancellation|notice|horizon`); 🔴 screen 92 (D-W53-100.1): «Σύνδεση
+ * ημερολογίου» (`…/practice-settings/calendar-sync`) and the two pages of each connection
+ * (`…/calendar-sync/google|microsoft/read|write`); 🔴 screen 93 (D-W53-104.1): «Ειδοποιήσεις και SMS»
+ * (`…/practice-settings/notifications`) and its «Ιστορικό SMS» (`…/notifications/history`); 🔴 screen 94 (D-W53-108.1):
+ * «Λογαριασμός γιατρού» (`…/practice-settings/account`) and its pages (`…/account/licences|email|insurance`); 🔴 screen 90 (D-W53-82):
+ * «Ημερολόγιο» (`/doctor/calendar`), «Νέο ραντεβού»
+ * of it (`…/calendar/new`), one appointment it opened (`…/calendar/<id>`) and its steps
+ * (`…/<id>/reject|cancel|time|services|correction`) — a closed list, each section's page joins it with its card.
  */
 const DOCTOR_DASHBOARD_PAGES =
-	/^\/doctor(?:\/menu|\/notifications|\/profile(?:\/preview|\/about|\/specialty(?:\/specializations)?|\/cv(?:\/(?:studies|experience|conferences)\/[^/]+)?|\/languages(?:\/(?:spoken|networks))?|\/services(?:\/new(?:\/[^/]+)?|\/[^/]+)?|\/photos(?:\/[^/]+\/crop)?)?|\/reviews(?:\/[^/]+\/(?:reply|report))?|\/articles(?:\/[^/]+)?|\/(?:appointments|patients|messages)(?:\/.+)?)?$/u;
+	/^\/doctor(?:\/menu|\/notifications|\/practice-settings(?:\/offices(?:\/new(?:\/(?:confirm|pin))?|\/[\dA-Fa-f-]{36}(?:\/photos(?:\/[\dA-Fa-f-]{36}\/crop)?|\/address(?:\/(?:search|pin))?|\/reach|\/amenities|\/payments)?)?|\/insurers|\/hours(?:\/[\dA-Fa-f-]{36}(?:\/day\/(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\/date(?:\/\d{4}-\d{2}-\d{2})?|\/vacation(?:\/[\dA-Fa-f-]{36})?|\/step|\/period)?)?|\/booking(?:\/(?:mode|cancellation|notice|horizon))?|\/calendar-sync(?:\/(?:google|microsoft)\/(?:read|write))?|\/notifications(?:\/history)?|\/account(?:\/(?:licences|email|insurance))?)?|\/profile(?:\/preview|\/about|\/specialty(?:\/specializations)?|\/cv(?:\/(?:studies|experience|conferences)\/[^/]+)?|\/languages(?:\/(?:spoken|networks))?|\/services(?:\/new(?:\/[^/]+)?|\/[^/]+)?|\/photos(?:\/[^/]+\/crop)?)?|\/reviews(?:\/[^/]+\/(?:reply|report))?|\/articles(?:\/[^/]+)?|\/calendar(?:\/new|\/[\dA-Fa-f-]{36}(?:\/(?:reject|cancel|time|services|correction))?)?|\/(?:appointments|patients|messages)(?:\/.+)?)?$/u;
 
 /**
  * 🔴 Wave 5.1 · D-W51-72 (U-198.1): the cancel link's page (`/a/<token>`), screen 53 for a patient without an account —

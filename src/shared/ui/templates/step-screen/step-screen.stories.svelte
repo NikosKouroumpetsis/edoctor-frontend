@@ -95,3 +95,18 @@
 		</StepScreen>
 	{/snippet}
 </Story>
+
+<Story name="A Step Of Three, Its Way On In The Content">
+	{#snippet template(args)}
+		<StepScreen
+			{...args}
+			eyebrow="Νέο ιατρείο · 1 από 3"
+			title="Πού είναι το νέο ιατρείο;"
+			subtitle="Γράψτε τη διεύθυνση και διαλέξτε την από τις προτάσεις."
+			cancelLabel="Άκυρο"
+			saveLabel={null}
+		>
+			<p class="text-body-md text-muted-foreground">Μια λίστα: η επιλογή μιας γραμμής προχωρά.</p>
+		</StepScreen>
+	{/snippet}
+</Story>

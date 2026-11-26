@@ -6,9 +6,13 @@ import { useHistorySteps } from '$shared/lib/navigation';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import { getPageLocale } from '$shared/preferences/i18n/page-locale';
 import {
+	doctorAccountPagePath,
+	doctorAccountPath,
 	doctorAppointmentPath,
 	doctorArticlePath,
+	doctorCalendarSyncPath,
 	doctorMenuPath,
+	doctorNotificationSettingsPath,
 	doctorReviewsPath,
 	doctorReviewsSearch
 } from '$modules/doctor-dashboard/lib/paths';
@@ -19,11 +23,15 @@ import type { DoctorNotificationsScreenData } from '../types';
 /**
  * Wave 5.1 · screen 75 (D-W51-89, D-W51-90): the doctor's notifications — the choice the route names, the page's
  * language, and every address the list leads to, resolved here (a module knows no route, and never another module's).
- * «←» goes to the doctor's «Μενού» (`sw.js` `nt-back`); no gear (D-W51-02: his settings are no screen of the web in
- * 5.1); a line about an appointment opens his 68 ONE step on in the history (`sw.js:989` `ap-back`: its «‹» comes back
- * to the list); 🔴 D-W52-91 a line about a review («Νέα κριτική», «Η απάντησή σας δεν δημοσιεύτηκε») opens «Κριτικές»
+ * «←» goes to the doctor's «Μενού» (`sw.js` `nt-back`); 🔴 D-W53-104.1 (screen 93, U-239.1) the gear opens his
+ * «Ειδοποιήσεις και SMS» (`/doctor/practice-settings/notifications`; in 5.1 there was none, D-W51-02); a line about an
+ * appointment opens his 68 ONE step on in the history (`sw.js:989` `ap-back`: its «‹» comes back to the list);
+ * 🔴 D-W52-91 a line about a review («Νέα κριτική», «Η απάντησή σας δεν δημοσιεύτηκε») opens «Κριτικές»
  * at that review (`?review=<id>`, screen 84); 🔴 D-W52-102 a line about an article («Το άρθρο σας δημοσιεύτηκε / δεν
- * δημοσιεύτηκε») opens that article (screen 85); the calendar's connection and the licence open nothing on the web.
+ * δημοσιεύτηκε») opens that article (screen 85); 🔴 D-W53-100.8 a line about the calendar's connection («Ο συγχρονισμός
+ * σταμάτησε») opens the hub of «Σύνδεση ημερολογίου» (screen 92), which shows how each connection stands; 🔴 D-W53-108.8
+ * a line about the licence opens «Λογαριασμός γιατρού» (screen 94), and one about the insurance its «Ασφάλιση αστικής
+ * ευθύνης».
  */
 export function useDoctorNotificationsScreen(data: () => DoctorNotificationsScreenData) {
 	const locale = $derived<SupportedLocale>(getPageLocale(page.url));
@@ -31,16 +39,26 @@ export function useDoctorNotificationsScreen(data: () => DoctorNotificationsScre
 	const steps = useHistorySteps('doctorNotification');
 	const links = $derived<NotificationInboxLinks>({
 		back: href(doctorMenuPath),
-		settings: null,
+		settings: href(doctorNotificationSettingsPath),
 		filter: (filter) => `${href(doctorNotificationsPath)}${notificationsSearch(filter)}`,
-		target: (target) =>
-			target.kind === 'appointment'
-				? href(doctorAppointmentPath(target.id))
-				: target.kind === 'review'
-					? `${href(doctorReviewsPath)}${doctorReviewsSearch({ reviewId: target.id })}`
-					: target.kind === 'article'
-						? href(doctorArticlePath(target.id))
-						: null,
+		target: (target) => {
+			switch (target.kind) {
+				case 'appointment':
+					return href(doctorAppointmentPath(target.id));
+				case 'review':
+					return `${href(doctorReviewsPath)}${doctorReviewsSearch({ reviewId: target.id })}`;
+				case 'article':
+					return href(doctorArticlePath(target.id));
+				case 'calendar-sync':
+					return href(doctorCalendarSyncPath);
+				case 'doctor-account':
+					return href(doctorAccountPath);
+				case 'doctor-insurance':
+					return href(doctorAccountPagePath('insurance'));
+				default:
+					return null;
+			}
+		},
 		open: (to) => steps.open(to, 1)
 	});
 

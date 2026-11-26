@@ -22,6 +22,7 @@
 		onChange,
 		frame = 'phone',
 		notePlace = 'after',
+		strong = false,
 		testId
 	}: {
 		/** The heading that names the group (one of the two names). */
@@ -42,6 +43,11 @@
 		 * `.w-arkind`: the label as it is, the note 13/18 muted on its own line, 2 apart).
 		 */
 		notePlace?: RadioRowsNotePlace;
+		/**
+		 * Every label 15/600 in a row of 64, with a detail or without (`sw.css:214-216` `.w-chkrow`: screen 91's choices in
+		 * words, «Έως 8 ώρες πριν»); by default a row without a detail is 56 with its label 14/500.
+		 */
+		strong?: boolean;
 		testId?: string;
 	} = $props();
 
@@ -87,7 +93,7 @@
 			tabindex={tabStop === option.value ? 0 : -1}
 			class={cn(
 				'group flex min-h-row w-full flex-row items-center justify-between gap-3 text-start text-body-sm font-medium text-foreground outline-none',
-				option.detail && 'min-h-control-xl',
+				(option.detail || strong) && 'min-h-control-xl',
 				index > 0 && 'border-t border-border'
 			)}
 			onclick={() => onChange(option.value)}
@@ -116,7 +122,7 @@
 					>
 				</span>
 			{:else}
-				<span>{option.label}</span>
+				<span class={cn(strong && 'text-body-md font-semibold')}>{option.label}</span>
 			{/if}
 			<span
 				aria-hidden="true"

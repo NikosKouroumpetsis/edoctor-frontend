@@ -45,7 +45,9 @@ describe('«Μενού» of the doctor as 5.1 ships it on the web (D-W51-04, scr
 	// Rewritten by D-W52-22 (wave 5.2, card w52-w1; task doc §6): «Το προφίλ μου» is the first row, a link to screen 77.
 	// Widened by D-W52-91 (wave 5.2, card w52-w8; task doc §1.3): «Κριτικές», a link to screen 84, after «Οι ασθενείς μου».
 	// Widened by D-W52-102 (wave 5.2, card w52-w9): «Τα άρθρα μου», a link to screen 85, after «Κριτικές».
-	it('D-W51-04 · round 2 · 🔴 D-W52-22 · D-W52-91 · D-W52-102: the rows — Το προφίλ μου · Οι ασθενείς μου · Κριτικές · Τα άρθρα μου · Ρυθμίσεις λογαριασμού · Βρείτε βοήθεια · Όροι γιατρών · Αποσύνδεση; U-186.2 (negative): no «Οι συγγενείς μου», no «Ρυθμίσεις ιατρείου», no row «Ειδοποιήσεις»', () => {
+	// Rewritten by D-W53-02 · D-W53-21 (wave 5.3, card w53-w1, card §3): «Ρυθμίσεις ιατρείου», a link to its page, the
+	// first row of the settings' group, with the house with a cross; «Ταμείο» stays out (wave 6).
+	it('D-W53-02 · D-W53-21: the rows — Το προφίλ μου · Οι ασθενείς μου · Κριτικές · Τα άρθρα μου · Ρυθμίσεις ιατρείου · Ρυθμίσεις λογαριασμού · Βρείτε βοήθεια · Όροι γιατρών · Αποσύνδεση; U-186.2 (negative): no «Οι συγγενείς μου», no «Ταμείο», no row «Ειδοποιήσεις»', () => {
 		drawMenu();
 		const page = screen.getByTestId('doctor-menu');
 		expect(
@@ -59,12 +61,16 @@ describe('«Μενού» of the doctor as 5.1 ships it on the web (D-W51-04, scr
 			['Οι ασθενείς μου', '/doctor/patients'],
 			['Κριτικές', '/doctor/reviews'],
 			['Τα άρθρα μου', '/doctor/articles'],
+			['Ρυθμίσεις ιατρείου', '/doctor/practice-settings'],
 			['Ρυθμίσεις λογαριασμού', '/profile/account-settings'],
 			['Βρείτε βοήθεια', '/help'],
 			['Όροι γιατρών', '/legal/doctor-marketplace-terms'],
 			['Αποσύνδεση', null]
 		]);
-		expect(page).not.toHaveTextContent(/συγγενείς|Ρυθμίσεις ιατρείου|Ταμείο/u);
+		expect(page).not.toHaveTextContent(/συγγενείς|Ταμείο/u);
+		expect(
+			screen.getByTestId('doctor-menu-practice-settings').querySelector('[data-slot="house-cross"]')
+		).not.toBeNull();
 		// U-186.2: the one row with the word — its first group's first row; the name card above it is never pressed.
 		const first = within(screen.getByTestId('doctor-menu-group-0')).getAllByRole('link')[0];
 		expect(first).toHaveAttribute('data-testid', 'doctor-menu-profile');

@@ -17,7 +17,8 @@
 		links,
 		session = null,
 		memory = null,
-		locale = 'el'
+		locale = 'el',
+		solo = false
 	}: {
 		toasts: ToastState;
 		client: QueryClient;
@@ -27,6 +28,8 @@
 		/** The screen's memory of what screen 70 just saved (D-W51-51 / 52). */
 		memory?: DoctorAppointmentMemory | null;
 		locale?: 'el' | 'en';
+		/** 🔴 D-W53-82: opened from the calendar, alone in the middle. */
+		solo?: boolean;
 	} = $props();
 
 	untrack(() => {
@@ -38,5 +41,5 @@
 
 <!-- Tests only: «Το ραντεβού» under the site frame's toast and the page tree's query client. -->
 <QueryClientProvider {client}>
-	<DoctorAppointment {locale} {appointmentId} {links} />
+	<DoctorAppointment {locale} {appointmentId} {links} {solo} />
 </QueryClientProvider>

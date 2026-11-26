@@ -21,7 +21,7 @@ const ENDINGS: Record<string, string> = {
 	'image/png': 'png',
 	'image/webp': 'webp'
 };
-function fileNameOf(dataUri: string): string | undefined {
+export function photoFileNameOf(dataUri: string): string | undefined {
 	const type = /^data:([a-z0-9.+/-]+);base64,/iu.exec(dataUri)?.[1]?.toLowerCase();
 	const ending = type ? ENDINGS[type] : undefined;
 	return ending ? `photo.${ending}` : undefined;
@@ -50,7 +50,7 @@ export async function uploadDoctorProfileImage(
 ): Promise<DoctorProfileImageFacts | null> {
 	return mapDoctorProfileImage(
 		await httpSessionUpload<DoctorProfileImageView>('POST', IMAGES_PATH, {
-			body: { image: { file, fileName: fileNameOf(file) } },
+			body: { image: { file, fileName: photoFileNameOf(file) } },
 			...options
 		})
 	);
@@ -64,7 +64,7 @@ export async function replaceDoctorProfileImage(
 ): Promise<DoctorProfileImageFacts | null> {
 	return mapDoctorProfileImage(
 		await httpSessionUpload<DoctorProfileImageView>('PATCH', imagePath(imageId), {
-			body: { image: { file, fileName: fileNameOf(file) } },
+			body: { image: { file, fileName: photoFileNameOf(file) } },
 			...options
 		})
 	);

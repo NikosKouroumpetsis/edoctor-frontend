@@ -72,3 +72,30 @@ export function readProfileAddress(rest: string | undefined): ProfileAddress | u
 	if (segment === 'new') return { view: 'relative-new' };
 	return isUuid(segment) ? { view: 'relative-edit', relativeId: segment } : undefined;
 }
+
+/**
+ * 🔴 D-W53-92 (wave 5.3 · screen 91, U-169): where «Προσωπικά στοιχεία» was opened from with its «Κινητό» open — the
+ * doctor's «Ρυθμίσεις κρατήσεων» (`doctor-booking`): one flow of the mobile with a code by SMS, no second one; the way back
+ * there once the mobile is verified, and its «‹». A closed list (U-65.6).
+ */
+export type ProfileReturn = 'doctor-booking';
+const PROFILE_RETURNS: readonly ProfileReturn[] = ['doctor-booking'];
+const RETURN_WORD = 'back';
+
+/** `?back=doctor-booking`: the search of «Προσωπικά στοιχεία» opened from a return of the closed list. */
+export function profileReturnSearch(back: ProfileReturn): string {
+	return `?${RETURN_WORD}=${back}`;
+}
+
+/**
+ * 🔴 D-W53-92 · U-65.6: the return the search names — only on «Προσωπικά στοιχεία» itself (never a page under a section,
+ * never another section), only a word of the closed list; anything else is none.
+ */
+export function readProfileReturn(
+	address: ProfileAddress,
+	search: URLSearchParams
+): ProfileReturn | null {
+	if (address.view !== 'settings' || address.section !== 'personal' || address.page) return null;
+	const back = search.get(RETURN_WORD);
+	return PROFILE_RETURNS.find((entry) => entry === back) ?? null;
+}

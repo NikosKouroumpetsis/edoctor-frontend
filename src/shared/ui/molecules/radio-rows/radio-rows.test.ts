@@ -161,4 +161,27 @@ describe('RadioRows (U-112: one choice as rows, never tiles; shared since D-W51-
 		expect(screen.getByRole('radio').querySelector('img')).toBeNull();
 		expect(screen.getByRole('radio')).toHaveTextContent('<img src=x onerror=alert(1)>');
 	});
+
+	it('🔴 D-W53-90 (`sw.css:214-216` `.w-chkrow`, `91-booking/shots/m-cancel.png`): `strong` makes every label 15/600 in a row of 64, without a detail too; by default a plain row stays 56 with its label 14/500', () => {
+		const rows = [
+			{ value: '1', label: 'Έως 1 ώρα πριν' },
+			{ value: '8', label: 'Έως 8 ώρες πριν' }
+		];
+		const { unmount } = render(RadioRows, {
+			props: { label: 'Ακύρωση', value: '8', options: rows, strong: true, onChange: () => {} }
+		});
+		for (const row of screen.getAllByRole('radio')) {
+			expect(row).toHaveClass('min-h-control-xl');
+			expect(row.querySelector('span')).toHaveClass('text-body-md', 'font-semibold');
+		}
+		unmount();
+		render(RadioRows, {
+			props: { label: 'Ακύρωση', value: '8', options: rows, onChange: () => {} }
+		});
+		for (const row of screen.getAllByRole('radio')) {
+			expect(row).not.toHaveClass('min-h-control-xl');
+			expect(row).toHaveClass('min-h-row', 'text-body-sm', 'font-medium');
+			expect(row.querySelector('span')).not.toHaveClass('font-semibold');
+		}
+	});
 });

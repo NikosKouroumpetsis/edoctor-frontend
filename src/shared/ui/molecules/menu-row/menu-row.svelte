@@ -1,5 +1,16 @@
+<script lang="ts" module>
+	import type { IoniconName } from '$shared/ui/icons/ionicon';
+
+	/**
+	 * A row's glyph: one of the font's, or `house-cross` — the house with a cross no icon set has (U-129.1), as the
+	 * application's `MenuRowIconName` (D-W53-02: the row of a practice's settings).
+	 */
+	export type MenuRowIcon = IoniconName | 'house-cross';
+</script>
+
 <script lang="ts">
-	import { Ionicon, type IoniconName } from '$shared/ui/icons/ionicon';
+	import { HouseCross } from '$shared/ui/icons/house-cross';
+	import { Ionicon } from '$shared/ui/icons/ionicon';
 
 	let {
 		icon,
@@ -12,7 +23,7 @@
 		name,
 		testId
 	}: {
-		icon: IoniconName;
+		icon: MenuRowIcon;
 		label: string;
 		/** A page; without one the row is a button. */
 		href?: string | null;
@@ -38,7 +49,11 @@
      No colour under the pointer (U-100). -->
 {#snippet content()}
 	<span class="grid size-6 shrink-0 place-items-center">
-		<Ionicon name={icon} class="icon-lg" />
+		{#if icon === 'house-cross'}
+			<HouseCross class="icon-lg" />
+		{:else}
+			<Ionicon name={icon} class="icon-lg" />
+		{/if}
 	</span>
 	<span class="min-w-0 flex-1">{label}</span>
 	{#if dot}

@@ -12,6 +12,8 @@ import {
 	isValidLicenseNumber,
 	isValidPhone,
 	isValidPolicyExpiry,
+	policyExpiryProblem,
+	policyExpiryToday,
 	isValidPostalCode,
 	isValidPrice,
 	isValidStreetLine,
@@ -133,5 +135,21 @@ describe('doctor-onboarding · lib/validation (U-65.6, the application’s rules
 		expect(isValidPolicyExpiry('2020-01-01')).toBe(true);
 		expect(isValidPolicyExpiry('2027-02-30')).toBe(false);
 		expect(isValidPolicyExpiry('31/12/2030')).toBe(false);
+	});
+});
+
+describe('🔴 D-W53-108.9 · the policy’s end (`DoctorLiabilityPolicy.expiryProblemOf`, D-W53-107.8 Π4)', () => {
+	// D-W53-08: Saturday 14/11/2026 12:40, Athens.
+	const NOW = Date.parse('2026-11-14T10:40:00.000Z');
+
+	it('today (Athens) is the least; up to ten years on is fine; before today «past», after ten years «too-far»; no whole day none', () => {
+		expect(policyExpiryToday(NOW)).toBe('2026-11-14');
+		expect(policyExpiryToday(Date.parse('2026-11-13T23:30:00.000Z'))).toBe('2026-11-14');
+		expect(policyExpiryProblem('2026-11-14', NOW)).toBeNull();
+		expect(policyExpiryProblem('2036-11-14', NOW)).toBeNull();
+		expect(policyExpiryProblem('2026-11-13', NOW)).toBe('past');
+		expect(policyExpiryProblem('2036-11-15', NOW)).toBe('too-far');
+		expect(policyExpiryProblem('', NOW)).toBeNull();
+		expect(policyExpiryProblem('2027-02-30', NOW)).toBeNull();
 	});
 });

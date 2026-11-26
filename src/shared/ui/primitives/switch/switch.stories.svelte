@@ -12,13 +12,15 @@
 			disabled: false,
 			showCheck: true,
 			size: 'md',
+			tone: 'primary',
 			'aria-label': 'Ειδοποιήσεις'
 		},
 		argTypes: {
 			checked: { control: 'boolean' },
 			disabled: { control: 'boolean' },
 			showCheck: { control: 'boolean' },
-			size: { control: 'select', options: ['sm', 'md', 'lg'] }
+			size: { control: 'select', options: ['sm', 'md', 'lg'] },
+			tone: { control: 'select', options: ['primary', 'contrast'] }
 		}
 	});
 </script>
@@ -60,6 +62,16 @@
 		<div class="flex flex-row items-center gap-4">
 			<Switch {...args} checked showCheck />
 			<Switch {...args} checked showCheck={false} />
+		</div>
+	{/snippet}
+</Story>
+
+<!-- The track when on: the kit's primary, or the page's ink (`contrast`, the doctor's hours of screen 89). -->
+<Story name="Tones">
+	{#snippet template(args)}
+		<div class="flex flex-row items-center gap-4">
+			<Switch {...args} checked tone="primary" showCheck={false} />
+			<Switch {...args} checked tone="contrast" showCheck={false} />
 		</div>
 	{/snippet}
 </Story>

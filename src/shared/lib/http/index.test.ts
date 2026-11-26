@@ -6,6 +6,7 @@ import {
 	httpPublicPost,
 	httpPublicPut,
 	httpSessionDelete,
+	httpSessionEnvelope,
 	httpSessionFile,
 	httpSessionGet,
 	httpSessionPatch,
@@ -163,6 +164,74 @@ describe('the writes that name everything in their address (U-85)', () => {
 		expect(error).toBeInstanceOf(ApiError);
 		expect((error as ApiError).status).toBe(409);
 		expect((error as ApiError).errorCode).toBe('FAVORITES_LIMIT_REACHED');
+	});
+});
+
+describe('🔴 D-W53-100.9: the whole envelope of a session call (wave 5.3, screen 92)', () => {
+	it('D-W53-100.9 · U-80.1 Ε6: a module’s own refusal answered with `200` keeps its words beside its `data` — with the cookies, `no-store`, the method and the body asked', async () => {
+		const spy = stubFetch(answer(200, { status: 'error', message: 'REAUTH_REQUIRED', data: [] }));
+		await expect(
+			httpSessionEnvelope('GET', '/calendar-sync/connection/google/calendars')
+		).resolves.toEqual({ status: 'error', message: 'REAUTH_REQUIRED', data: [] });
+		const read = (spy.mock.calls[0] as unknown as [string, RequestInit])[1];
+		expect(read).toMatchObject({ method: 'GET', credentials: 'include', cache: 'no-store' });
+		expect(read.body).toBeUndefined();
+		const write = stubFetch(
+			answer(200, { status: 'success', message: 'UPDATED', data: { code: 'UPDATED' } })
+		);
+		await expect(
+			httpSessionEnvelope('PATCH', '/calendar-sync/connection/google/calendars', {
+				body: { readCalendarRefs: ['a'], writeCalendarRef: 'a' }
+			})
+		).resolves.toEqual({ status: 'success', message: 'UPDATED', data: { code: 'UPDATED' } });
+		expect((write.mock.calls[0] as unknown as [string, RequestInit])[1]).toMatchObject({
+			method: 'PATCH',
+			credentials: 'include',
+			body: JSON.stringify({ readCalendarRefs: ['a'], writeCalendarRef: 'a' })
+		});
+	});
+
+	it('U-65.6 (negative): words that are no words are `null`; a body that is no envelope has none of the three; a `204` reads nothing', async () => {
+		stubFetch(answer(200, { status: 1, message: { code: 'X' }, data: null }));
+		await expect(httpSessionEnvelope('POST', '/x')).resolves.toEqual({
+			status: null,
+			message: null,
+			data: null
+		});
+		for (const body of [[1, 2], 'text', 7]) {
+			stubFetch(answer(200, body));
+			await expect(httpSessionEnvelope('GET', '/x'), JSON.stringify(body)).resolves.toEqual({
+				status: null,
+				message: null,
+				data: undefined
+			});
+		}
+		stubFetch(new Response(null, { status: 204 }));
+		await expect(httpSessionEnvelope('DELETE', '/x')).resolves.toEqual({
+			status: null,
+			message: null,
+			data: undefined
+		});
+	});
+
+	it('(negative) a refusal of HTTP is an `ApiError` as every session call’s — its status and code; an answer that is no JSON and no network too', async () => {
+		stubFetch(answer(429, { errorCode: 'TOO_MANY_REQUESTS', errorMessage: 'slow down' }));
+		await expect(httpSessionEnvelope('POST', '/x')).rejects.toMatchObject({
+			status: 429,
+			errorCode: 'TOO_MANY_REQUESTS'
+		});
+		stubFetch(new Response('<html>', { status: 200 }));
+		await expect(httpSessionEnvelope('GET', '/x')).rejects.toMatchObject({ status: 200 });
+		stubFetch(new TypeError('offline'));
+		await expect(httpSessionEnvelope('GET', '/x')).rejects.toMatchObject({ status: 0 });
+	});
+
+	it('(negative) the `data` of the other session calls is as it was — a body `null` is no JSON', async () => {
+		stubFetch(answer(200, null));
+		await expect(httpSessionGet('/patient/me')).rejects.toMatchObject({
+			status: 200,
+			message: 'Response was not valid JSON'
+		});
 	});
 });
 

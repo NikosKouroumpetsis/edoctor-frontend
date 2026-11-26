@@ -2,13 +2,13 @@
 	import MapPinIcon from '~icons/lucide/map-pin';
 	import SearchIcon from '~icons/lucide/search';
 	import { m } from '$paraglide/messages.js';
-	import { DOCTOR_ONBOARDING_MAP } from '$modules/doctor-onboarding/config';
+	import { ADDRESS_MAP } from '$shared/lib/address-search';
+	import { PinMap } from '$shared/ui/organisms/pin-map';
 	import {
 		formatDoctorAddress,
 		readDoctorAddressValues
 	} from '$modules/doctor-onboarding/lib/values';
 	import Frame from '../components/frame.svelte';
-	import MapBox from '../components/map-box.svelte';
 	import { useDoctorOnboardingStep } from '../hooks/use-step.svelte';
 	import type { DoctorOnboardingContext } from '../types';
 
@@ -71,9 +71,9 @@
 	testId="doctor-onboarding-location"
 >
 	{#key point ? `${point.latitude},${point.longitude}` : 'athens'}
-		<MapBox
-			center={point ?? DOCTOR_ONBOARDING_MAP.athens}
-			zoom={point ? DOCTOR_ONBOARDING_MAP.addressZoom : DOCTOR_ONBOARDING_MAP.cityZoom}
+		<PinMap
+			center={point ?? ADDRESS_MAP.athens}
+			zoom={point ? ADDRESS_MAP.addressZoom : ADDRESS_MAP.cityZoom}
 			marker={point !== null && address !== null}
 			label={m.doctor_onboarding_pin_map_label({}, options)}
 			attributionLabel={m.doctor_onboarding_pin_attribution_toggle({}, options)}

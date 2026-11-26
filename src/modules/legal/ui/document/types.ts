@@ -1,3 +1,4 @@
+import type { Snippet } from 'svelte';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import type { LinkRow } from '$shared/ui/molecules/link-rows';
 import type { LegalDocumentEdition, LegalDocumentFacts } from '$modules/legal/api/page';
@@ -22,4 +23,9 @@ export type LegalDocumentProps = {
 	onAnchor?: (id: string) => void;
 	canonicalUrl: string;
 	alternateUrls: Record<SupportedLocale, string>;
+	/**
+	 * 🔴 D-W53-108.7: what stands at the end of the text, composed by the screen from another module (the doctors' terms:
+	 * «Αποδέχομαι» of the doctor whose version in force is not accepted yet); none by default.
+	 */
+	after?: Snippet;
 };

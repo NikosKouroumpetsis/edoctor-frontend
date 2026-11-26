@@ -6,6 +6,7 @@
 	import { NoticeCard } from '$shared/ui/molecules/notice-card';
 	import { PillTabs } from '$shared/ui/molecules/pill-tabs';
 	import { StateGlyph } from '$shared/ui/molecules/state-glyph';
+	import { Button } from '$shared/ui/primitives/button';
 	import { IconButton } from '$shared/ui/primitives/icon-button';
 	import { buildLicenceNotice } from '$modules/doctor-dashboard/lib/notice';
 	import {
@@ -26,6 +27,8 @@
 		locale,
 		appointmentsHref,
 		newAppointmentHref,
+		hoursHref,
+		accountHref,
 		appointmentHref,
 		appointmentStepHref
 	}: DoctorTodayProps = $props();
@@ -122,8 +125,8 @@
      `w51-66-clients-common.md`): one column in the middle (720 from 744, `.t-page`; below 744 the application's page, its
      capsule under it, U-81.2). On top the two pills, held under the bar while the page scrolls (Airbnb's), the day, the
      licence's notice of step 1; then the groups, each appointment once (D-W51-22), and «Όλα τα ραντεβού» (67, step 3);
-     each card opens screen 68 (D-W51-36, step 4); «+» at the right of the pills opens screen 72 (D-W51-69, step 8). Until
-     its screen exists on the web (D-W51-02 / D-W51-25: no button to a void) there is no «Ορίστε τις ώρες σας» (5.3). -->
+     each card opens screen 68 (D-W51-36, step 4); «+» at the right of the pills opens screen 72 (D-W51-69, step 8).
+     🔴 D-W53-69: «Ορίστε τις ώρες σας» opens screen 89 (5.3), the hours' screen now on the web. -->
 <main
 	data-testid="doctor-today"
 	data-view={today.view}
@@ -164,10 +167,21 @@
 		{dateLabel}
 	</p>
 	{#if notice}
+		<!-- 🔴 D-W53-108.8 (`64-switch/sw.js:1633`): the notice's way on — «Λογαριασμός γιατρού», screen 94. -->
+		{#snippet toAccount()}
+			<Button
+				tone="outline"
+				hover={false}
+				label={m.doctor_practice_settings_account({}, options)}
+				href={accountHref}
+				data-testid="doctor-licence-notice-account"
+			/>
+		{/snippet}
 		<NoticeCard
 			tone="warm"
 			title={notice.title}
 			lines={notice.lines}
+			action={toAccount}
 			testId="doctor-licence-notice"
 			class="mt-4"
 		/>
@@ -188,14 +202,17 @@
 	{:else if today.view === 'loading'}
 		<DoctorCardsSkeleton label={m.doctor_dashboard_today({}, options)} />
 	{:else if today.view === 'notready'}
-		<!-- D-W51-22 (4) · D-W51-25: the words stay; «Ορίστε τις ώρες σας» comes with the hours' screen (5.3). -->
+		<!-- D-W51-22 (4) · D-W51-25: the words stay; 🔴 D-W53-69: «Ορίστε τις ώρες σας» opens the hours (screen 89). -->
 		<EmptyState
 			titleAs="h2"
 			title={m.doctor_today_notready_title({}, options)}
 			description={m.doctor_today_notready_body({}, options)}
 			icon={calendarGlyph}
+			actionLabel={m.doctor_today_notready_action({}, options)}
+			actionHref={hoursHref}
 			class="pt-section-lg"
 			testId="doctor-today-notready"
+			actionTestId="doctor-today-notready-hours"
 		/>
 	{:else if pill === 'upcoming'}
 		{#if days.length === 0}

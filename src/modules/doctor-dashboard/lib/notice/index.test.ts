@@ -33,7 +33,9 @@ describe('the licence notice above «Σήμερα» (U-185.2)', () => {
 		).toBe('Η άδειά σας λήγει στις 15 Δεκεμβρίου 2026');
 	});
 
-	it('D-W51-18 (negative): no notice, or a day that is none — nothing is drawn, never «Λογαριασμός γιατρού»', () => {
+	// Rewrites «never «Λογαριασμός γιατρού»» by D-W53-108.8 (card w53-w9 §2, screen 94): the notice's words still never
+	// name it — its way on is the page's button (`ui/today`); the rest of the guard is as it was.
+	it('D-W51-18 · D-W53-108.8 (negative): no notice, or a day that is none — nothing is drawn; the words never name «Λογαριασμός γιατρού» (the page’s button does)', () => {
 		expect(buildLicenceNotice(null, 'el')).toBeNull();
 		expect(buildLicenceNotice({ kind: 'EXPIRED', endsAt: 'soon' }, 'el')).toBeNull();
 		const notice = buildLicenceNotice(

@@ -23,11 +23,15 @@ export type DoctorAppointmentLinks = {
 	review: (ratingId: string) => string;
 };
 
-/** Screen 68 «Το ραντεβού» (D-W51-36 … 39): the page's language, the appointment the address names, where it leads. */
+/**
+ * Screen 68 «Το ραντεβού» (D-W51-36 … 39): the page's language, the appointment the address names, where it leads. 🔴
+ * D-W53-82: `solo` — opened from the calendar, a page alone in the middle (no list beside it), «‹» at every width.
+ */
 export type DoctorAppointmentProps = {
 	locale: SupportedLocale;
 	appointmentId: string;
 	links: DoctorAppointmentLinks;
+	solo?: boolean;
 };
 
 /** What the page draws: its wait, the appointment, one not found (another doctor's too, D-W51-06), a read that failed. */

@@ -151,4 +151,31 @@ describe('routes/profile/[...path] load (D-W4-20, D-W4-51)', () => {
 			status: 404
 		});
 	});
+
+	it('🔴 D-W53-92 (screen 91): «Προσωπικά στοιχεία» with `?back=doctor-booking` keeps the way back to the doctor’s «Ρυθμίσεις κρατήσεων»; (negative, U-65.6) any other word, section or page names none', () => {
+		const withUrl = (path: string, search: string) =>
+			load({
+				params: { path },
+				url: new URL(`http://localhost/profile/${path}${search}`)
+			} as never);
+		expect(withUrl('account-settings/personal', '?back=doctor-booking')).toEqual({
+			address: { view: 'settings', section: 'personal' },
+			back: 'doctor-booking'
+		});
+		for (const search of [
+			'',
+			'?back=Doctor-Booking',
+			'?back=/doctor',
+			'?back=https://x.example',
+			'?from=doctor-booking'
+		]) {
+			expect(withUrl('account-settings/personal', search), search).toEqual({
+				address: { view: 'settings', section: 'personal' }
+			});
+		}
+		expect(withUrl('account-settings/security', '?back=doctor-booking')).toEqual({
+			address: { view: 'settings', section: 'security' }
+		});
+		expect(withUrl('', '?back=doctor-booking')).toEqual({ address: { view: 'tab' } });
+	});
 });

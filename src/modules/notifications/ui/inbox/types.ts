@@ -14,8 +14,8 @@ export type NotificationInboxLinks = {
 	/** «←» below 744: the «Προφίλ» tab (screen 63), the doctor's «Μενού» (screen 75, `nt-back`). */
 	back: string;
 	/**
-	 * The gear: «Ειδοποιήσεις» of the account's settings; `null` for none — the doctor's list (D-W51-02: his «Ειδοποιήσεις
-	 * και SMS» is no screen of the web in 5.1, and the patient's centre is not his, D-W45-22).
+	 * The gear: «Ειδοποιήσεις» of the account's settings (screen 63); 🔴 D-W53-104.1 on the doctor's list (screen 75) his
+	 * «Ειδοποιήσεις και SMS» (screen 93; the patient's centre is not his, D-W45-22); `null` for none.
 	 */
 	settings: string | null;
 	filter: (filter: NotificationInboxFilter) => string;

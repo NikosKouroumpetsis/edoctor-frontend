@@ -205,4 +205,26 @@ describe('StepScreen (U-102: a step is a screen of its own, never a modal; share
 		expect(screen.getByRole('heading').querySelector('b')).toBeNull();
 		expect(screen.getByTestId('save').className).not.toMatch(/(?:^|\s)hover:/u);
 	});
+
+	it('D-W53-22: an eyebrow over the title («Νέο ιατρείο · 1 από 3»), muted, as text; none without one', () => {
+		const view = render(Harness, { props: { ...base, eyebrow: 'Βήμα · 1 από 3 <b>x</b>' } });
+		const eyebrow = frame().querySelector('[data-slot="step-screen-eyebrow"]') as HTMLElement;
+		expect(eyebrow.textContent?.trim()).toBe('Βήμα · 1 από 3 <b>x</b>');
+		expect(eyebrow.querySelector('b')).toBeNull();
+		expect(eyebrow).toHaveClass('text-label-lg', 'font-semibold', 'text-muted-foreground');
+		const title = screen.getByRole('heading');
+		expect(eyebrow.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		view.unmount();
+		render(Harness, { props: base });
+		expect(frame().querySelector('[data-slot="step-screen-eyebrow"]')).toBeNull();
+	});
+
+	it('D-W53-22: no action (`saveLabel: null`) — «Άκυρο» alone in the bar (the way on is in the content)', async () => {
+		const onCancel = vi.fn();
+		render(Harness, { props: { ...base, saveLabel: null, onSave: undefined, onCancel } });
+		expect(screen.queryByTestId('save')).toBeNull();
+		expect(bar().querySelectorAll('button')).toHaveLength(1);
+		await userEvent.click(screen.getByTestId('keep'));
+		expect(onCancel).toHaveBeenCalledTimes(1);
+	});
 });

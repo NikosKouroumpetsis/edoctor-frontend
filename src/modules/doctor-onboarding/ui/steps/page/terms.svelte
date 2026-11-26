@@ -3,10 +3,14 @@
 	import ShieldXIcon from '~icons/lucide/shield-x';
 	import { m } from '$paraglide/messages.js';
 	import { ApiError } from '$shared/lib/http';
+	import { readServerNow } from '$shared/lib/server-clock';
 	import { DateOfBirthField } from '$shared/ui/molecules/date-of-birth-field';
 	import { SelectableCards } from '$shared/ui/molecules/selectable-cards';
 	import { TextField } from '$shared/ui/molecules/text-field';
-	import type { DoctorOnboardingProgress } from '$modules/doctor-onboarding/api/progress';
+	import {
+		readDoctorOnboardingFailure,
+		type DoctorOnboardingProgress
+	} from '$modules/doctor-onboarding/api/progress';
 	import { doctorTermsVersionQuery } from '$modules/doctor-onboarding/api/terms';
 	import {
 		DOCTOR_ONBOARDING_LIABILITY_COMPANY_MAX_LENGTH,
@@ -18,7 +22,9 @@
 	} from '$modules/doctor-onboarding/lib/payload';
 	import {
 		isValidLiabilityCompany,
-		isValidPolicyExpiry
+		isValidPolicyExpiry,
+		policyExpiryProblem,
+		policyExpiryToday
 	} from '$modules/doctor-onboarding/lib/validation';
 	import { readDoctorLiabilityValues } from '$modules/doctor-onboarding/lib/values';
 	import Frame from '../components/frame.svelte';
@@ -41,6 +47,38 @@
 	// «Αποθήκευση και έξοδος» stays locked through all of it, the gap between the two writes included (w3-w6 R1 NIT-1).
 	let committing = $state(false);
 	const expiryHalf = $derived(insured && expiryTyped && values.liabilityInsuranceExpiresAt === '');
+	// 🔴 D-W53-108.9: the end not before today (the calendar opens there) nor past ten years from it — the server's rule,
+	// said under the field before a write, and its two 422s in the same words after one (a clock that differs).
+	const today = $derived(policyExpiryToday(readServerNow()));
+	let refusedExpiry = $state<{ day: string; problem: 'past' | 'too-far' } | null>(null);
+	const expiryProblem = $derived(
+		insured
+			? (policyExpiryProblem(values.liabilityInsuranceExpiresAt, readServerNow()) ??
+					(refusedExpiry?.day === values.liabilityInsuranceExpiresAt
+						? refusedExpiry.problem
+						: null))
+			: null
+	);
+	const expiryError = $derived(
+		expiryProblem === 'past'
+			? m.doctor_liability_expiry_past({}, options)
+			: expiryProblem === 'too-far'
+				? m.doctor_liability_expiry_too_far({}, options)
+				: expiryUnfinished && expiryHalf
+					? m.date_of_birth_field_error_invalid({}, options)
+					: undefined
+	);
+
+	/** 🔴 D-W53-108.9: a 422 of the end is the field's to say, never the frame's. */
+	function expiryRefused(error: unknown): boolean {
+		const reason = readDoctorOnboardingFailure(error);
+		if (reason !== 'expiry-past' && reason !== 'expiry-too-far') return false;
+		refusedExpiry = {
+			day: values.liabilityInsuranceExpiresAt,
+			problem: reason === 'expiry-past' ? 'past' : 'too-far'
+		};
+		return true;
+	}
 	// 🔴 U-183.5 · D-W51-12: an «Επεξεργασία» of a completed registration changes the insurance alone — the doctors' terms
 	// accepted then are not asked, shown or written again.
 	const editing = $derived(controller.editing);
@@ -49,7 +87,8 @@
 			(editing || values.termsAccepted) &&
 			(!insured ||
 				(isValidLiabilityCompany(values.liabilityCompany) &&
-					isValidPolicyExpiry(values.liabilityInsuranceExpiresAt)))
+					isValidPolicyExpiry(values.liabilityInsuranceExpiresAt) &&
+					expiryProblem === null))
 	);
 	const insuranceHeading = $props.id();
 	const termsHref = $derived(props.href(`/legal/${DOCTOR_ONBOARDING_TERMS.slug}`));
@@ -71,6 +110,7 @@
 		}
 		let stale = false;
 		const answer = await controller.save([{ kind: 'liability', input }], (error) => {
+			if (expiryRefused(error)) return true;
 			stale = !refresh && error instanceof ApiError && error.status === 400;
 			return stale;
 		});
@@ -92,7 +132,7 @@
 			if (editing) {
 				const insurance = toDoctorInsuranceInput(values);
 				const saved = insurance
-					? await controller.save([{ kind: 'insurance', input: insurance }])
+					? await controller.save([{ kind: 'insurance', input: insurance }], expiryRefused)
 					: null;
 				if (saved) draft.clear('liability');
 				return Boolean(saved);
@@ -120,7 +160,8 @@
 <!-- 41 · «Ασφάλιση και όροι» (record §6.4, Ε2, U-102): «Ναι» / «Όχι» as two cards one under the other (U-110.2), the
      company and the expiry only with «Ναι» (both optional), then the doctors' terms — the only ones asked (D-W3-01) —
      whose link opens their page. «Επόμενο» opens for an answer and the accepted terms («Όχι» is allowed). 🔴 U-65.6:
-     the company stops at the server's 120 and shows back as text; a day left half says so and locks. -->
+     the company stops at the server's 120 and shows back as text; a day left half says so and locks; 🔴 D-W53-108.9 an end
+     before today or past ten years from it says so under the field (the server's two 422s too) and locks. -->
 <Frame
 	{controller}
 	context={props}
@@ -172,10 +213,9 @@
 					label={m.doctor_onboarding_terms_policy_expiry({}, options)}
 					size="lg"
 					allowFuture
+					min={today}
 					bind:typed={expiryTyped}
-					error={expiryUnfinished && expiryHalf
-						? m.date_of_birth_field_error_invalid({}, options)
-						: undefined}
+					error={expiryError}
 					bind:value={
 						() => values.liabilityInsuranceExpiresAt,
 						(liabilityInsuranceExpiresAt: string) =>

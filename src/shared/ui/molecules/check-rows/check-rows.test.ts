@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import Harness from './check-rows.harness.svelte';
 import CheckRows from './check-rows.svelte';
 
 const options = [
@@ -72,6 +73,49 @@ describe('CheckRows (many choices; shared since D-W51-52)', () => {
 		await userEvent.click(chosen);
 		await userEvent.click(free);
 		expect(onToggle.mock.calls).toEqual([['visit'], ['echo']]);
+	});
+
+	it('🔴 D-W53-58 (screen 88): a `followed` row ends closer (48, 2 at its bottom) and the caller’s `after` stands under it inside the frame — a link of its own, never inside the row’s button; the next row keeps its line above it', () => {
+		render(Harness, {
+			props: {
+				options: [
+					{ value: 'a', label: 'Α', followed: true },
+					{ value: 'b', label: 'Β', followed: false },
+					{ value: 'c', label: 'Γ' }
+				],
+				values: ['a']
+			}
+		});
+		const group = screen.getByTestId('rows');
+		const [first, second, third] = screen.getAllByRole('checkbox');
+		expect(first.className).toContain('min-h-control-md');
+		expect(first.className).toContain('pb-0.5');
+		expect(second.className).not.toContain('min-h-control-md');
+		expect(third.className).not.toContain('pb-0.5');
+		const link = screen.getByTestId('after-a');
+		expect(link).toHaveAttribute('href', '#a');
+		expect(group).toContainElement(link);
+		expect(first).not.toContainElement(link);
+		// It stands right under its row, above the next row and its line.
+		expect(first.nextElementSibling).toBe(link);
+		expect(link.nextElementSibling).toBe(second);
+		expect(second.className).toContain('border-t');
+		expect(screen.queryByTestId('after-b')).toBeNull();
+		expect(screen.queryByTestId('after-c')).toBeNull();
+	});
+
+	it('(negative) a `followed` row without an `after` is a row as any other', () => {
+		render(CheckRows, {
+			props: {
+				label: 'x',
+				options: [{ value: 'a', label: 'A', followed: true }],
+				values: [],
+				onToggle: () => {}
+			}
+		});
+		const box = screen.getByRole('checkbox');
+		expect(box.className).not.toContain('min-h-control-md');
+		expect(box.nextElementSibling).toBeNull();
 	});
 
 	it('(negative) U-65.6: a word with markup is text; U-100: no colour under the pointer', () => {

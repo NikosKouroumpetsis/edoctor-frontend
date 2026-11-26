@@ -33,6 +33,15 @@ const TARGETS = {
 	ARTICLE: true
 } as const satisfies Record<NotificationInboxTargetKind, true>;
 
+/**
+ * 🔴 D-W53-108.8 (`w53-b9` §Β.5): the kinds of a line about the doctor's account that are about his insurance — the two
+ * reminders of its end; any other kind of such a line is about the account (the licence).
+ */
+const INSURANCE_KINDS = new Set([
+	'LIABILITY_INSURANCE_EXPIRING',
+	'LIABILITY_INSURANCE_EXPIRES_TODAY'
+]);
+
 /** The most lines one page may bring (the server's own cap, D-W45-46) and the longest cursor it accepts back. */
 const PAGE_CAP = 50;
 const CURSOR_CAP = 512;
@@ -47,10 +56,13 @@ const recordOf = (value: unknown): Record<string, unknown> =>
 		? (value as Record<string, unknown>)
 		: {};
 
-function mapTarget(view: unknown): NotificationInboxTargetFacts | null {
+function mapTarget(view: unknown, lineKind: unknown): NotificationInboxTargetFacts | null {
 	const entry = recordOf(view);
 	const kind = wordOf(TARGETS, entry.kind);
-	return kind && typeof entry.id === 'string' && isUuid(entry.id) ? { kind, id: entry.id } : null;
+	if (!kind || typeof entry.id !== 'string' || !isUuid(entry.id)) return null;
+	return kind === 'DOCTOR' && typeof lineKind === 'string' && INSURANCE_KINDS.has(lineKind)
+		? { kind, id: entry.id, topic: 'insurance' }
+		: { kind, id: entry.id };
 }
 
 function mapInstant(value: unknown): number | null {
@@ -73,7 +85,7 @@ function mapItem(view: unknown): NotificationInboxItemFacts | null {
 		occurredAt: mapInstant(entry.occurredAt),
 		// Only the server's `true` is «read»: a line it does not vouch for stays new.
 		read: entry.read === true,
-		target: mapTarget(entry.target)
+		target: mapTarget(entry.target, entry.kind)
 	};
 }
 

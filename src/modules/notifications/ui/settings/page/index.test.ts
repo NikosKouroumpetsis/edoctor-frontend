@@ -5,7 +5,10 @@ import type { Component } from 'svelte';
 import type { QueryClient } from '@tanstack/svelte-query';
 import QueryHarness from '$shared/query/query.harness.svelte';
 import type { Session, SessionStatus } from '$shared/state/session';
-import { samplePreferencesView } from '$modules/notifications/api/preferences/preferences.sample';
+import {
+	sampleDoctorCentreView,
+	samplePreferencesView
+} from '$modules/notifications/api/preferences/preferences.sample';
 import Harness from './settings.harness.svelte';
 
 /*
@@ -79,7 +82,14 @@ afterEach(() => {
 
 type Handle = { session: Session; client: QueryClient; answer: (status: SessionStatus) => void };
 
-function draw(props: { start?: SessionStatus; locale?: 'el' | 'en'; offline?: boolean } = {}) {
+function draw(
+	props: {
+		start?: SessionStatus;
+		locale?: 'el' | 'en';
+		offline?: boolean;
+		side?: 'patient' | 'doctor';
+	} = {}
+) {
 	let handle: Handle | undefined;
 	const view = render(QueryHarness, {
 		props: {
@@ -573,5 +583,133 @@ describe('notifications/ui/settings · its states (the 55’s way)', () => {
 		await waitFor(() => expect(screen.queryByTestId('notification-row-REMINDERS')).toBeNull());
 		await waitFor(() => expect(screen.queryByTestId('notification-dialog')).toBeNull());
 		expect(view.handle().client.getQueryData(['notification-preferences'])).toBeUndefined();
+	});
+});
+
+/* Wave 5.3 · screen 93 «Ειδοποιήσεις και SMS» (D-W53-104.2; card w53-w8): the doctor's OWN side as the same rows and
+ * window, composed by the doctor's screen (`side="doctor"`) — the same read, the same one-cell writes, the same cache. */
+describe('notifications/ui/settings · «Οι ειδοποιήσεις σας» of the doctor (screen 93)', () => {
+	const doctorReady = () => screen.findByTestId('notification-row-DOCTOR_OPERATIONS');
+
+	it('🔴 D-W53-104.2 (`93-sms/shots/w-hub-1440.png`): the doctor’s six rows — no group, no kind of the patient’s side; «Αλλαγή» on the four with a switch; the last row without its line', async () => {
+		server = sampleDoctorCentreView();
+		draw({ side: 'doctor' });
+		await doctorReady();
+		expect(page()).toHaveAttribute('data-side', 'doctor');
+		expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
+		const rows = within(screen.getByTestId('notification-rows-doctor')).getAllByRole('listitem');
+		expect(
+			rows.map((entry) => [
+				entry.querySelector('h4')?.textContent,
+				entry.querySelector('[data-slot="notification-row-summary"]')?.textContent?.trim(),
+				entry.hasAttribute('data-change')
+			])
+		).toEqual([
+			['Νέα ραντεβού και αιτήματα', 'Ενεργό: Email, Ειδοποιήσεις εφαρμογής', true],
+			['Αλλαγές από ασθενείς', 'Ενεργό: Email, Ειδοποιήσεις εφαρμογής', true],
+			['Κριτικές', 'Ενεργό: Email, Ειδοποιήσεις εφαρμογής', true],
+			['Μηνύματα από ασθενείς', 'Ενεργό: Email, Ειδοποιήσεις εφαρμογής', true],
+			['Λογαριασμός και άδεια', 'Πάντα: Email, Ειδοποιήσεις εφαρμογής', false],
+			['Ημερολόγιο και αιτήματα που λήγουν', 'Πάντα: Email', false]
+		]);
+		expect(screen.getByTestId('notification-rows-doctor')).toHaveClass(
+			'[&>li:last-child]:border-b-0'
+		);
+		// 🔴 U-164.1: none of the patient's kinds on the doctor's page.
+		expect(screen.queryByTestId('notification-row-REMINDERS')).toBeNull();
+		expect(document.body.textContent).not.toMatch(/Υπενθυμίσεις ραντεβού|Ερωτήσεις σε γιατρούς/u);
+	});
+
+	it('🔴 D-W53-104.2 (`m-sheet.png`, `w-sheet-1440.png`): «Αλλαγή» of «Νέα ραντεβού και αιτήματα» — the window with its line, «Email» «Πάντα», the push switch, «SMS σε εσάς» with «Χρεώνεται στο πακέτο σας», and «Εντάξει» that closes it', async () => {
+		server = sampleDoctorCentreView();
+		draw({ side: 'doctor' });
+		await doctorReady();
+		await user().click(change('DOCTOR_NEW_APPOINTMENTS'));
+		const window = await screen.findByTestId('notification-dialog');
+		expect(within(window).getByRole('heading', { level: 2 })).toHaveTextContent(
+			'Νέα ραντεβού και αιτήματα'
+		);
+		expect(window).toHaveTextContent('Όταν κλείνεται ραντεβού ή φτάνει αίτημα.');
+		expect(channel('EMAIL')).toHaveAttribute('data-control', 'always');
+		expect(channel('EMAIL')).toHaveTextContent('Πάντα');
+		expect(toggle('PUSH')).toHaveAttribute('aria-checked', 'true');
+		expect(channel('SMS')).toHaveTextContent('SMS σε εσάς');
+		expect(channel('SMS')).toHaveTextContent('Χρεώνεται στο πακέτο σας');
+		expect(toggle('SMS')).toHaveAttribute('aria-checked', 'false');
+		await user().click(screen.getByTestId('notification-dialog-done'));
+		await waitFor(() => expect(screen.queryByTestId('notification-dialog')).toBeNull());
+		expect(puts()).toHaveLength(0);
+	});
+
+	it('🔴 D-W53-104.2 · D-W45-24: each press is ONE write of that one cell of the doctor’s side, at once, with «Αποθηκεύτηκε.»; the row says «SMS» once it is on', async () => {
+		server = sampleDoctorCentreView();
+		draw({ side: 'doctor' });
+		await doctorReady();
+		await user().click(change('DOCTOR_PATIENT_CHANGES'));
+		await screen.findByTestId('notification-dialog');
+		expect(channel('SMS')).toHaveTextContent(
+			'Μόνο για ακύρωση μετά το όριο · χρεώνεται στο πακέτο σας'
+		);
+		await user().click(toggle('SMS'));
+		expect(toggle('SMS')).toHaveAttribute('aria-checked', 'true');
+		expect(await screen.findByText('Αποθηκεύτηκε.')).toBeInTheDocument();
+		expect(puts()).toHaveLength(1);
+		expect(puts()[0].body).toEqual({
+			cells: [{ category: 'DOCTOR_PATIENT_CHANGES', channel: 'SMS', enabled: true }]
+		});
+		await waitFor(() =>
+			expect(summary('DOCTOR_PATIENT_CHANGES')).toHaveTextContent(
+				'Ενεργό: Email, Ειδοποιήσεις εφαρμογής, SMS'
+			)
+		);
+		expect(screen.getByTestId('notification-dialog')).toBeInTheDocument();
+	});
+
+	it('D-W53-104.2 (negative): a refused press goes back with the 59’s words and no «Αποθηκεύτηκε.»', async () => {
+		server = sampleDoctorCentreView();
+		written = () => refusal(429);
+		draw({ side: 'doctor' });
+		await doctorReady();
+		await user().click(change('DOCTOR_MESSAGES'));
+		await screen.findByTestId('notification-dialog');
+		await user().click(toggle('EMAIL'));
+		expect(
+			await screen.findByText('Η αλλαγή δεν αποθηκεύτηκε. Δοκιμάστε ξανά.')
+		).toBeInTheDocument();
+		await waitFor(() => expect(toggle('EMAIL')).toHaveAttribute('aria-checked', 'true'));
+		expect(screen.queryByText('Αποθηκεύτηκε.')).toBeNull();
+	});
+
+	it('🔴 D-W53-104.2: the patient’s side (59) stays as it was — no «Αποθηκεύτηκε.», no «Εντάξει», the three groups', async () => {
+		server = sampleDoctorCentreView();
+		draw();
+		await ready();
+		expect(page()).toHaveAttribute('data-side', 'patient');
+		expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(3);
+		expect(screen.queryByTestId('notification-row-DOCTOR_NEW_APPOINTMENTS')).toBeNull();
+		await user().click(change('RATINGS'));
+		await screen.findByTestId('notification-dialog');
+		expect(screen.queryByTestId('notification-dialog-done')).toBeNull();
+		await user().click(toggle('PUSH'));
+		await waitFor(() => expect(puts()).toHaveLength(1));
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(screen.queryByText('Αποθηκεύτηκε.')).toBeNull();
+	});
+
+	it('(negative) a centre with the patient’s side alone (a doctor before the licence, U-183.5) is the failure on the doctor’s page — never an empty one', async () => {
+		draw({ side: 'doctor' });
+		expect(await screen.findByTestId('notification-settings-error')).toBeInTheDocument();
+		expect(within(page()).queryAllByRole('listitem')).toHaveLength(0);
+	});
+
+	it('in English: the doctor’s kinds and «SMS to you»', async () => {
+		server = sampleDoctorCentreView();
+		draw({ side: 'doctor', locale: 'en' });
+		await doctorReady();
+		expect(row('DOCTOR_NEW_APPOINTMENTS')).toHaveTextContent('New appointments and requests');
+		await user().click(change('DOCTOR_NEW_APPOINTMENTS'));
+		await screen.findByTestId('notification-dialog');
+		expect(channel('SMS')).toHaveTextContent('SMS to you');
+		expect(screen.getByTestId('notification-dialog-done')).toHaveTextContent('OK');
 	});
 });

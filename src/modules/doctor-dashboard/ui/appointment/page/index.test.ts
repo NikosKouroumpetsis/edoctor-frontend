@@ -978,3 +978,26 @@ describe('🔴 U-220.1 · D-W52-89 / 91 · screen 68 and the patient’s review 
 		}
 	});
 });
+
+describe('🔴 D-W53-82 · screen 90: 68 opened from «Ημερολόγιο» (card w53-w5)', () => {
+	it('D-W53-82: alone in the middle of the calendar’s tab — «‹» back to the calendar at every width (no `laptop:hidden`)', async () => {
+		serve({ read: doctorAppointmentDetailRow() });
+		const toasts = new ToastState();
+		const client = new QueryClient({
+			defaultOptions: { queries: { retry: false, gcTime: Infinity } }
+		});
+		render(Harness, {
+			props: {
+				toasts,
+				client,
+				appointmentId: ID,
+				links: { ...links, back: '/doctor/calendar?date=2026-11-16' },
+				solo: true
+			}
+		});
+		await ready();
+		const back = screen.getByTestId('doctor-appointment-back');
+		expect(back).toHaveAttribute('href', '/doctor/calendar?date=2026-11-16');
+		expect(back.className).not.toContain('laptop:hidden');
+	});
+});

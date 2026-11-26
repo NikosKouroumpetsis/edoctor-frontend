@@ -1,4 +1,8 @@
 import { isUuid } from '$shared/lib/ids';
+import type {
+	DoctorCalendarReturnCode,
+	DoctorCalendarSyncProvider
+} from '$modules/doctor-dashboard/api/calendar-sync';
 import type { DoctorCredentialKind } from '$modules/doctor-dashboard/api/credentials';
 
 /**
@@ -132,9 +136,10 @@ export type DoctorNewAppointmentPatientKey = {
 /**
  * 🔴 D-W51-69 · D-W51-73: where screen 72 opens from — «Ραντεβού» (`list`, by default), «Σήμερα» (`today`, `?from=today`)
  * or a patient's card of screen 73 (`patient`, `?from=patient` with the patient's `?kind=&id=`): from the last two it is
- * a page alone in the middle, and its «‹» leads back where it came from.
+ * a page alone in the middle, and its «‹» leads back where it came from. 🔴 D-W53-84: and «Ημερολόγιο» (`calendar`, its
+ * own address `/doctor/calendar/new`), alone in the middle too, with the day chosen.
  */
-export type DoctorNewAppointmentOrigin = 'list' | 'today' | 'patient';
+export type DoctorNewAppointmentOrigin = 'list' | 'today' | 'patient' | 'calendar';
 
 const PATIENT_KINDS: readonly DoctorNewAppointmentPatientKey['kind'][] = [
 	'account',
@@ -597,6 +602,491 @@ export function isDoctorArticlePage(basePath: string): boolean {
 	return articlesAddressOf(basePath) !== undefined;
 }
 
+/**
+ * 🔴 D-W53-02 · D-W53-21 (wave 5.3, the application's «Ρυθμίσεις ιατρείου» inside the tab «Μενού»): the page of the
+ * practice's settings — a row of the doctor's «Μενού» and of the ☰, and the target of the footnotes of 77 and 78. Its
+ * sections join it one screen at a time (D-W45-02): since screen 86 «Ιατρεία» (`/doctor/practice-settings/offices`)
+ * and the three steps of «Νέο ιατρείο» (`…/offices/new`, `…/offices/new/confirm`, `…/offices/new/pin`), each a page of
+ * its own (U-102: never a window); since screen 88 «Ασφαλιστικοί φορείς και ΕΟΠΥΥ» (`…/insurers`).
+ */
+export const doctorPracticeSettingsPath = '/doctor/practice-settings';
+const OFFICES_WORD = 'offices';
+const NEW_OFFICE_WORD = 'new';
+export const doctorOfficesPath = `${doctorPracticeSettingsPath}/${OFFICES_WORD}`;
+export const doctorNewOfficePath = `${doctorOfficesPath}/${NEW_OFFICE_WORD}`;
+
+/** 🔴 D-W53-22: the three steps of «Νέο ιατρείο» — the address, its confirmation, the pin (the registration's, U-109). */
+export type DoctorNewOfficeStep = 'find' | 'confirm' | 'pin';
+const NEW_OFFICE_STEP_WORDS: Record<Exclude<DoctorNewOfficeStep, 'find'>, string> = {
+	confirm: 'confirm',
+	pin: 'pin'
+};
+
+/** `/doctor/practice-settings/offices/new[/confirm|/pin]`: one step of «Νέο ιατρείο». */
+export function doctorNewOfficeStepPath(step: DoctorNewOfficeStep): string {
+	return step === 'find'
+		? doctorNewOfficePath
+		: `${doctorNewOfficePath}/${NEW_OFFICE_STEP_WORDS[step]}`;
+}
+
+/**
+ * 🔴 D-W53-39 · D-W53-40 (screen 87, «Το ιατρείο»): the pages under ONE office, each a page of its own (U-102) —
+ * «Φωτογραφίες» (`photos`, with the photo whose «Προσαρμογή» is open: `cropId`), the three steps of «Διεύθυνση» (`address`:
+ * the confirmation first, `search` «Αναζήτηση άλλης διεύθυνσης», `pin`), «Πώς θα σας βρουν» (`reach`), «Παροχές»
+ * (`amenities`) and «Πληρωμές» (`payments`).
+ */
+export type DoctorOfficePage =
+	| { view: 'photos'; cropId: string | null }
+	| { view: 'address'; step: DoctorOfficeAddressStep }
+	| { view: 'reach' }
+	| { view: 'amenities' }
+	| { view: 'payments' };
+
+/** The three steps of the address of an office: the confirmation (where it opens), the search, the pin. */
+export type DoctorOfficeAddressStep = 'confirm' | 'find' | 'pin';
+
+const OFFICE_PAGE_WORDS = {
+	photos: 'photos',
+	address: 'address',
+	reach: 'reach',
+	amenities: 'amenities',
+	payments: 'payments'
+} as const;
+const OFFICE_ADDRESS_STEP_WORDS: Record<Exclude<DoctorOfficeAddressStep, 'confirm'>, string> = {
+	find: 'search',
+	pin: 'pin'
+};
+
+/** 🔴 D-W53-40: `/doctor/practice-settings/offices/<id>` — one office of the doctor's, its server id. */
+export function doctorOfficePath(officeId: string): string {
+	return `${doctorOfficesPath}/${encodeURIComponent(officeId)}`;
+}
+
+/** 🔴 D-W53-39: a page under one office — `…/offices/<id>/photos|address|reach|amenities|payments` and their own. */
+export function doctorOfficePagePath(officeId: string, page: DoctorOfficePage): string {
+	const office = doctorOfficePath(officeId);
+	const word = OFFICE_PAGE_WORDS[page.view];
+	if (page.view === 'photos' && page.cropId !== null) {
+		return `${office}/${word}/${encodeURIComponent(page.cropId)}/${CROP_WORD}`;
+	}
+	if (page.view === 'address' && page.step !== 'confirm') {
+		return `${office}/${word}/${OFFICE_ADDRESS_STEP_WORDS[page.step]}`;
+	}
+	return `${office}/${word}`;
+}
+
+/**
+ * 🔴 D-W53-57 / 58 (screen 88, U-234): «Ασφαλιστικοί φορείς και ΕΟΠΥΥ», the section's own page — nothing under it:
+ * 🔴 D-W53-59 «Σε ποια ιατρεία;» is the prototype's sheet / window over it, never an address.
+ */
+const INSURERS_WORD = 'insurers';
+export const doctorInsurersPath = `${doctorPracticeSettingsPath}/${INSURERS_WORD}`;
+
+/**
+ * 🔴 D-W53-67 / 68 (screen 89, U-235): «Ώρες διαθεσιμότητας», the FIRST section — `…/hours` (the main office's hours) and
+ * `…/hours/<officeId>` (one office's: the prototype's «Ιατρείο» box changes it), and under an office the pages with «Άκυρο ·
+ * Αποθήκευση» (U-102: each a page of its own): a day of the week (`day/<monday…sunday>`), «Μία ημέρα» (`date`, and one
+ * date that has a change, `date/<YYYY-MM-DD>`), «Διακοπές» (`vacation`, and one vacation, `vacation/<id>`), «Κάθε πότε
+ * ξεκινά ένα ραντεβού» (`step`) and «Περίοδος» (`period`). The office, the appointments left out are windows over them.
+ */
+const HOURS_WORD = 'hours';
+export const doctorHoursPath = `${doctorPracticeSettingsPath}/${HOURS_WORD}`;
+const HOURS_WEEKDAYS = [
+	'monday',
+	'tuesday',
+	'wednesday',
+	'thursday',
+	'friday',
+	'saturday',
+	'sunday'
+] as const;
+export type DoctorHoursWeekday = (typeof HOURS_WEEKDAYS)[number];
+export type DoctorHoursPage =
+	| { view: 'day'; weekday: DoctorHoursWeekday }
+	| { view: 'date'; date: string | null }
+	| { view: 'vacation'; vacationId: string | null }
+	| { view: 'step' }
+	| { view: 'period' };
+const HOURS_PAGE_WORDS = {
+	day: 'day',
+	date: 'date',
+	vacation: 'vacation',
+	step: 'step',
+	period: 'period'
+} as const;
+const CALENDAR_DAY = /^(\d{4})-(\d{2})-(\d{2})$/u;
+
+/** A real day of the calendar `YYYY-MM-DD` (`2026-02-31` is none). */
+function isCalendarDay(word: string): boolean {
+	const match = CALENDAR_DAY.exec(word);
+	if (!match) return false;
+	const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+	return date.toISOString().slice(0, 10) === word;
+}
+
+/** 🔴 D-W53-68: `/doctor/practice-settings/hours/<officeId>` — one office's hours. */
+export function doctorHoursOfficePath(officeId: string): string {
+	return `${doctorHoursPath}/${encodeURIComponent(officeId)}`;
+}
+
+/** 🔴 D-W53-68: a page under one office's hours. */
+export function doctorHoursPagePath(officeId: string, page: DoctorHoursPage): string {
+	const office = doctorHoursOfficePath(officeId);
+	const word = HOURS_PAGE_WORDS[page.view];
+	switch (page.view) {
+		case 'day':
+			return `${office}/${word}/${page.weekday}`;
+		case 'date':
+			return page.date ? `${office}/${word}/${page.date}` : `${office}/${word}`;
+		case 'vacation':
+			return page.vacationId
+				? `${office}/${word}/${encodeURIComponent(page.vacationId)}`
+				: `${office}/${word}`;
+		default:
+			return `${office}/${word}`;
+	}
+}
+
+/**
+ * 🔴 D-W53-90 (screen 91, U-237): «Ρυθμίσεις κρατήσεων», the THIRD section (`sw.js` `DSET`) — `…/booking` (the hub: the
+ * switch, what is missing, the four rules, the mobile) and under it the page of each rule with «Άκυρο · Αποθήκευση»
+ * (U-102): «Πώς κλείνονται τα ραντεβού» (`mode`), «Ακύρωση ή αλλαγή από τον ασθενή» (`cancellation`), «Πόσο νωρίτερα
+ * κλείνουν» (`notice`), «Πόσο μπροστά κλείνουν» (`horizon`).
+ */
+const BOOKING_WORD = 'booking';
+export const doctorBookingPath = `${doctorPracticeSettingsPath}/${BOOKING_WORD}`;
+export const DOCTOR_BOOKING_RULES = ['mode', 'cancellation', 'notice', 'horizon'] as const;
+export type DoctorBookingRule = (typeof DOCTOR_BOOKING_RULES)[number];
+
+/** 🔴 D-W53-90: `/doctor/practice-settings/booking/<rule>` — the page of one rule. */
+export function doctorBookingRulePath(rule: DoctorBookingRule): string {
+	return `${doctorBookingPath}/${rule}`;
+}
+
+/**
+ * 🔴 D-W53-90 (`sw.js` `bk-hours`): «Ώρες διαθεσιμότητας» opened from «Ρυθμίσεις κρατήσεων» (its «λείπει» of the hours) —
+ * `?from=booking`: the hours' «‹» below 950 leads back to it, and every page of the hours' hub keeps the way (the lesson of
+ * D-W53-85.9). U-65.6: any other `from` is none.
+ */
+const BOOKING_RETURN = 'booking';
+export function readDoctorBookingReturn(search: URLSearchParams): boolean {
+	return search.get('from') === BOOKING_RETURN;
+}
+export const doctorBookingReturnSearch = `?from=${BOOKING_RETURN}`;
+
+/**
+ * 🔴 D-W53-100.1 (screen 92, U-238): «Σύνδεση ημερολογίου», the FOURTH section (`sw.js` `DSET`) — `…/calendar-sync` (the
+ * hub: a card for Google Calendar and one for Microsoft Outlook) and under it the two pages of a connection with «Άκυρο ·
+ * Αποθήκευση» (U-102): «Ποια ημερολόγια ελέγχουμε» (`<provider>/read`) and «Πού γράφουμε τα ραντεβού» (`<provider>/write`).
+ */
+const CALENDAR_SYNC_WORD = 'calendar-sync';
+export const doctorCalendarSyncPath = `${doctorPracticeSettingsPath}/${CALENDAR_SYNC_WORD}`;
+export const DOCTOR_CALENDAR_SYNC_PROVIDERS: readonly DoctorCalendarSyncProvider[] = [
+	'google',
+	'microsoft'
+];
+export const DOCTOR_CALENDAR_SYNC_PAGES = ['read', 'write'] as const;
+export type DoctorCalendarSyncPage = (typeof DOCTOR_CALENDAR_SYNC_PAGES)[number];
+/** 🔴 D-W53-100.6: a page of the choice — whose connection, and which of its two pages. */
+export type DoctorCalendarSyncChoice = {
+	provider: DoctorCalendarSyncProvider;
+	page: DoctorCalendarSyncPage;
+};
+
+/** 🔴 D-W53-100.1: `/doctor/practice-settings/calendar-sync/<google|microsoft>/<read|write>` — one page of the choice. */
+export function doctorCalendarSyncChoicePath(choice: DoctorCalendarSyncChoice): string {
+	return `${doctorCalendarSyncPath}/${choice.provider}/${choice.page}`;
+}
+
+/** 🔴 D-W53-100.3: a return from the provider's consent page — what it says, and whose. */
+export type DoctorCalendarSyncOutcome = {
+	code: DoctorCalendarReturnCode;
+	provider: DoctorCalendarSyncProvider;
+};
+const CALENDAR_SYNC_RETURN_CODES: readonly DoctorCalendarReturnCode[] = [
+	'CONNECTED',
+	'CONSENT_DENIED',
+	'CALENDAR_PROVIDER_NOT_CONFIGURED',
+	'EXCHANGE_FAILED'
+];
+const CALENDAR_SYNC_RETURN_PROVIDERS: Record<string, DoctorCalendarSyncProvider> = {
+	GOOGLE: 'google',
+	MICROSOFT: 'microsoft'
+};
+
+/**
+ * 🔴 D-W53-100.3 · U-65.6 (D-W53-97.3: the server's `302` to the hub with `?code=<outcome>&provider=GOOGLE|MICROSOFT`):
+ * `null` when the address carries neither word; else what it says — ONLY one `code` of the closed list and one `provider`
+ * of the two, anything else (another word, another case, a word twice) an `outcome` of `null`, which shows nothing. The
+ * page then takes the words out of the address.
+ */
+export function readDoctorCalendarSyncReturn(
+	search: URLSearchParams
+): { outcome: DoctorCalendarSyncOutcome | null } | null {
+	const codes = search.getAll('code');
+	const providers = search.getAll('provider');
+	if (codes.length === 0 && providers.length === 0) return null;
+	const code =
+		codes.length === 1 ? CALENDAR_SYNC_RETURN_CODES.find((word) => word === codes[0]) : undefined;
+	const provider =
+		providers.length === 1 && Object.hasOwn(CALENDAR_SYNC_RETURN_PROVIDERS, providers[0])
+			? CALENDAR_SYNC_RETURN_PROVIDERS[providers[0]]
+			: undefined;
+	return { outcome: code && provider ? { code, provider } : null };
+}
+
+/**
+ * 🔴 D-W53-104.1 (screen 93, U-239): «Ειδοποιήσεις και SMS», the SIXTH section (`sw.js` `DSET`) — `…/notifications` (the
+ * page: the doctor's own notifications and the SMS to the patients) and under it «Ιστορικό SMS» (`…/notifications/history`,
+ * U-102: a page of its own).
+ */
+const NOTIFICATIONS_WORD = 'notifications';
+const SMS_HISTORY_WORD = 'history';
+export const doctorNotificationSettingsPath = `${doctorPracticeSettingsPath}/${NOTIFICATIONS_WORD}`;
+export const doctorSmsHistoryPath = `${doctorNotificationSettingsPath}/${SMS_HISTORY_WORD}`;
+/** 🔴 D-W53-104.1: the page of «Ειδοποιήσεις και SMS» its address names — the history, or `null` the page itself. */
+export type DoctorNotificationSettingsPage = 'history' | null;
+/**
+ * 🔴 D-W53-104.3: «γράψτε μας» of the packages leads to the Help Centre's contact — its section `#help-contact`
+ * (`modules/help/ui/center/page/index.svelte`: «Δεν βρήκατε απάντηση; · Γράψτε μας…»), after `doctorFramePaths.help`.
+ */
+export const doctorHelpContactHash = '#help-contact';
+
+/**
+ * 🔴 D-W53-108.1 (screen 94, U-240): «Λογαριασμός γιατρού», the SEVENTH and last section (`sw.js` `DSET`) — `…/account` (the
+ * hub: the licence, «Υπηρεσίες eDoctor», «Στοιχεία») and under it its three pages (U-102: each a page of its own): «Οι
+ * άδειές σας» (`licences`), «Email επικοινωνίας» with its step «Επιβεβαίωση email» (`email`), «Ασφάλιση αστικής ευθύνης»
+ * (`insurance`).
+ */
+const ACCOUNT_WORD = 'account';
+export const doctorAccountPath = `${doctorPracticeSettingsPath}/${ACCOUNT_WORD}`;
+export const DOCTOR_ACCOUNT_PAGES = ['licences', 'email', 'insurance'] as const;
+export type DoctorAccountPage = (typeof DOCTOR_ACCOUNT_PAGES)[number];
+
+/** 🔴 D-W53-108.1: `/doctor/practice-settings/account/<licences|email|insurance>` — one page of the account. */
+export function doctorAccountPagePath(page: DoctorAccountPage): string {
+	return `${doctorAccountPath}/${page}`;
+}
+
+/**
+ * 🔴 D-W53-108.7: the announced edition of the doctors' terms (`doctorFramePaths.terms` + this search, the legal page's own
+ * `?edition=upcoming`) — the text of a new version before the day it is in force, with no «Αποδέχομαι».
+ */
+export const doctorTermsUpcomingSearch = '?edition=upcoming';
+
+/** The page under an office's hours its words name, `null` the hours themselves, `undefined` for any other. */
+function readHoursPage(words: readonly string[]): DoctorHoursPage | null | undefined {
+	const [page, second, ...deeper] = words;
+	if (page === undefined) return null;
+	if (deeper.length > 0) return undefined;
+	if (page === HOURS_PAGE_WORDS.day) {
+		const weekday = HOURS_WEEKDAYS.find((name) => name === second);
+		return weekday ? { view: 'day', weekday } : undefined;
+	}
+	if (page === HOURS_PAGE_WORDS.date) {
+		if (second === undefined) return { view: 'date', date: null };
+		return isCalendarDay(second) ? { view: 'date', date: second } : undefined;
+	}
+	if (page === HOURS_PAGE_WORDS.vacation) {
+		if (second === undefined) return { view: 'vacation', vacationId: null };
+		return isUuid(second) ? { view: 'vacation', vacationId: second } : undefined;
+	}
+	if (second !== undefined) return undefined;
+	if (page === HOURS_PAGE_WORDS.step) return { view: 'step' };
+	return page === HOURS_PAGE_WORDS.period ? { view: 'period' } : undefined;
+}
+
+/**
+ * What `/doctor/practice-settings/[...path]` shows: the list of its sections (from 950 with its first section beside
+ * it), or «Ιατρεία» (`step: null`) or one step of «Νέο ιατρείο», or 🔴 (screen 87) one office (`officeId`) with the page
+ * under it that is open (`page`, `null` the office itself), or 🔴 (screen 88) «Ασφαλιστικοί φορείς και ΕΟΠΥΥ», or 🔴
+ * (screen 89) «Ώρες διαθεσιμότητας» of the main office (`officeId: null`) or of one office, with the page under it, or 🔴
+ * (screen 91) «Ρυθμίσεις κρατήσεων» (`rule: null`) or the page of one rule, or 🔴 (screen 92) «Σύνδεση ημερολογίου»
+ * (`choice: null`) or a page of the choice of one connection, or 🔴 (screen 93) «Ειδοποιήσεις και SMS» (`page: null`) or
+ * its «Ιστορικό SMS», or 🔴 (screen 94) «Λογαριασμός γιατρού» (`page: null`) or one of its three pages.
+ */
+export type DoctorPracticeSettingsAddress =
+	| { section: null }
+	| { section: 'offices'; step: DoctorNewOfficeStep | null }
+	| { section: 'offices'; step: null; officeId: string; page: DoctorOfficePage | null }
+	| { section: 'insurers' }
+	| { section: 'hours'; officeId: null; page: null }
+	| { section: 'hours'; officeId: string; page: DoctorHoursPage | null }
+	| { section: 'booking'; rule: DoctorBookingRule | null }
+	| { section: 'calendar-sync'; choice: DoctorCalendarSyncChoice | null }
+	| { section: 'notifications'; page: DoctorNotificationSettingsPage }
+	| { section: 'account'; page: DoctorAccountPage | null };
+
+/** The page under an office its words name (`photos`, `photos/<id>/crop`, `address/search` …), `undefined` for any other. */
+function readOfficePage(words: readonly string[]): DoctorOfficePage | null | undefined {
+	const [page, second, third, ...deeper] = words;
+	if (page === undefined) return null;
+	if (deeper.length > 0) return undefined;
+	if (page === OFFICE_PAGE_WORDS.photos) {
+		if (second === undefined) return { view: 'photos', cropId: null };
+		return third === CROP_WORD && isUuid(second) ? { view: 'photos', cropId: second } : undefined;
+	}
+	if (page === OFFICE_PAGE_WORDS.address) {
+		if (third !== undefined) return undefined;
+		if (second === undefined) return { view: 'address', step: 'confirm' };
+		if (second === OFFICE_ADDRESS_STEP_WORDS.find) return { view: 'address', step: 'find' };
+		return second === OFFICE_ADDRESS_STEP_WORDS.pin ? { view: 'address', step: 'pin' } : undefined;
+	}
+	if (second !== undefined) return undefined;
+	if (page === OFFICE_PAGE_WORDS.reach) return { view: 'reach' };
+	if (page === OFFICE_PAGE_WORDS.amenities) return { view: 'amenities' };
+	return page === OFFICE_PAGE_WORDS.payments ? { view: 'payments' } : undefined;
+}
+
+/**
+ * 🔴 D-W53-21 · D-W53-39 · U-65.6: the route's rest read against a closed list — `''` the list, `offices` «Ιατρεία»,
+ * `offices/new` and `offices/new/confirm|pin` the steps of «Νέο ιατρείο», 🔴 (screen 87) `offices/<id>` one office (a
+ * server id) and its pages (`photos`, `photos/<imageId>/crop`, `address`, `address/search`, `address/pin`, `reach`,
+ * `amenities`, `payments`), 🔴 (screen 88, D-W53-58 / 59) `insurers` alone, 🔴 (screen 89, D-W53-68) `hours`,
+ * `hours/<officeId>` and its pages (`day/<weekday>`, `date`, `date/<YYYY-MM-DD>`, `vacation`, `vacation/<id>`, `step`,
+ * `period`), 🔴 (screen 91, D-W53-90) `booking` and `booking/mode|cancellation|notice|horizon`, 🔴 (screen 92,
+ * D-W53-100.1) `calendar-sync` and `calendar-sync/google|microsoft/read|write`, 🔴 (screen 93, D-W53-104.1)
+ * `notifications` and `notifications/history`, 🔴 (screen 94, D-W53-108.1) `account` and `account/licences|email|insurance`;
+ * anything else (a section without its screen yet, a look-alike, a slash more, an id that is not the server's, a day the
+ * calendar lacks, a provider alone) is `undefined`, a 404.
+ */
+export function readDoctorPracticeSettingsAddress(
+	rest: string | undefined
+): DoctorPracticeSettingsAddress | undefined {
+	if (!rest) return { section: null };
+	const [section, page, step, ...deeper] = rest.split('/');
+	if (section === INSURERS_WORD) return page === undefined ? { section: 'insurers' } : undefined;
+	if (section === ACCOUNT_WORD) {
+		if (page === undefined) return { section: 'account', page: null };
+		const view = DOCTOR_ACCOUNT_PAGES.find((word) => word === page);
+		return view && step === undefined ? { section: 'account', page: view } : undefined;
+	}
+	if (section === NOTIFICATIONS_WORD) {
+		if (page === undefined) return { section: 'notifications', page: null };
+		return page === SMS_HISTORY_WORD && step === undefined
+			? { section: 'notifications', page: 'history' }
+			: undefined;
+	}
+	if (section === CALENDAR_SYNC_WORD) {
+		if (page === undefined) return { section: 'calendar-sync', choice: null };
+		const provider = DOCTOR_CALENDAR_SYNC_PROVIDERS.find((word) => word === page);
+		const view = DOCTOR_CALENDAR_SYNC_PAGES.find((word) => word === step);
+		return provider && view && deeper.length === 0
+			? { section: 'calendar-sync', choice: { provider, page: view } }
+			: undefined;
+	}
+	if (section === BOOKING_WORD) {
+		if (page === undefined) return { section: 'booking', rule: null };
+		const rule = DOCTOR_BOOKING_RULES.find((word) => word === page);
+		return rule && step === undefined ? { section: 'booking', rule } : undefined;
+	}
+	if (section === HOURS_WORD) {
+		if (page === undefined) return { section: 'hours', officeId: null, page: null };
+		if (!isUuid(page)) return undefined;
+		const hoursPage = readHoursPage(rest.split('/').slice(2));
+		return hoursPage === undefined
+			? undefined
+			: { section: 'hours', officeId: page, page: hoursPage };
+	}
+	if (section !== OFFICES_WORD) return undefined;
+	if (page === undefined) return { section: 'offices', step: null };
+	if (isUuid(page)) {
+		const officePage = readOfficePage(rest.split('/').slice(2));
+		return officePage === undefined
+			? undefined
+			: { section: 'offices', step: null, officeId: page, page: officePage };
+	}
+	if (page !== NEW_OFFICE_WORD || deeper.length > 0) return undefined;
+	if (step === undefined) return { section: 'offices', step: 'find' };
+	if (step === NEW_OFFICE_STEP_WORDS.confirm) return { section: 'offices', step: 'confirm' };
+	return step === NEW_OFFICE_STEP_WORDS.pin ? { section: 'offices', step: 'pin' } : undefined;
+}
+
+/** The address of «Ρυθμίσεις ιατρείου» a path under `/doctor/practice-settings/` names, `undefined` for any other. */
+function practiceSettingsAddressOf(basePath: string): DoctorPracticeSettingsAddress | undefined {
+	return basePath.startsWith(`${doctorPracticeSettingsPath}/`)
+		? readDoctorPracticeSettingsAddress(basePath.slice(doctorPracticeSettingsPath.length + 1))
+		: undefined;
+}
+
+/**
+ * 🔴 D-W53-22 · U-81.2: the three steps of «Νέο ιατρείο» are pushed over the tabs below 744 (`86-offices/shots/m-find.png`,
+ * `m-confirm.png`, `m-pin.png`: no capsule, their own «Άκυρο / Πίσω · Συνέχεια» at the bottom); «Ιατρεία» and the list of
+ * the settings keep the capsule (`m-full.png`, `m-dset.png`).
+ */
+export function isDoctorNewOfficePage(basePath: string): boolean {
+	const address = practiceSettingsAddressOf(basePath);
+	return address?.section === 'offices' && address.step !== null;
+}
+
+/**
+ * 🔴 D-W53-39 · U-81.2 (`87-office/shots/m-reach.png`, `m-amen.png`, `m-addr.png`): the pages of one office with their
+ * own «Άκυρο · Αποθήκευση» at the bottom — the three steps of its address, «Πώς θα σας βρουν», «Παροχές», «Πληρωμές» and
+ * a photo's «Προσαρμογή» — are pushed over the tabs below 744; the office itself and its photos keep the capsule
+ * (`m-hub.png`, `m-photos.png`, as screen 78's grid).
+ */
+export function isDoctorOfficeEditPage(basePath: string): boolean {
+	const address = practiceSettingsAddressOf(basePath);
+	if (!address || !('officeId' in address) || address.page === null) return false;
+	return address.page.view !== 'photos' || address.page.cropId !== null;
+}
+
+/**
+ * 🔴 D-W53-58 · U-81.2 (`88-insurers/shots/m-full.png`: no capsule): «Ασφαλιστικοί φορείς και ΕΟΠΥΥ» is pushed over the
+ * tabs below 744 — its own «Άκυρο · Αποθήκευση» at the bottom; the list of the settings keeps the capsule.
+ */
+export function isDoctorInsurersPage(basePath: string): boolean {
+	return practiceSettingsAddressOf(basePath)?.section === 'insurers';
+}
+
+/**
+ * 🔴 D-W53-68 · U-81.2 (`89-hours/shots/m-day.png`, `m-ex.png`, `m-vac.png`, `m-step.png`, `m-period.png`: no capsule): the
+ * pages under an office's hours — a day, «Μία ημέρα», «Διακοπές», the step, the period — are pushed over the tabs below
+ * 744, their own «Άκυρο · Αποθήκευση» at the bottom; «Ώρες διαθεσιμότητας» itself keeps the capsule (`m-hub.png`).
+ */
+export function isDoctorHoursEditPage(basePath: string): boolean {
+	const address = practiceSettingsAddressOf(basePath);
+	return address?.section === 'hours' && address.page !== null;
+}
+
+/**
+ * 🔴 D-W53-90 · U-81.2 (`91-booking/shots/m-mode.png`, `m-cancel.png`, `m-horizon.png`: no capsule): the page of a rule of
+ * «Ρυθμίσεις κρατήσεων» is pushed over the tabs below 744, its own «Άκυρο · Αποθήκευση» at the bottom; the hub keeps the
+ * capsule (`m-hub.png`).
+ */
+export function isDoctorBookingRulePage(basePath: string): boolean {
+	const address = practiceSettingsAddressOf(basePath);
+	return address?.section === 'booking' && address.rule !== null;
+}
+
+/**
+ * 🔴 D-W53-100.1 · U-81.2 (`92-calsync/shots/m-write.png`: no capsule): a page of the choice of «Σύνδεση ημερολογίου» is
+ * pushed over the tabs below 744, its own «Άκυρο · Αποθήκευση» at the bottom; the hub keeps the capsule (`m-none.png`).
+ */
+export function isDoctorCalendarSyncChoicePage(basePath: string): boolean {
+	const address = practiceSettingsAddressOf(basePath);
+	return address?.section === 'calendar-sync' && address.choice !== null;
+}
+
+/**
+ * 🔴 D-W53-104.1 · U-81.2 (`93-sms/shots/m-ledger.png`: no capsule; `sw.js` `S.ds === 'sms' && ntLedger`): «Ιστορικό SMS» is
+ * pushed over the tabs below 744; «Ειδοποιήσεις και SMS» itself keeps the capsule (`m-hub.png`).
+ */
+export function isDoctorSmsHistoryPage(basePath: string): boolean {
+	const address = practiceSettingsAddressOf(basePath);
+	return address?.section === 'notifications' && address.page !== null;
+}
+
+/**
+ * 🔴 D-W53-108.1 · U-81.2 (`94-account/shots/m-lic.png`, `m-email.png`, `m-code.png`, `m-ins.png`: no capsule): the three pages
+ * of «Λογαριασμός γιατρού» are pushed over the tabs below 744 — the email and the insurance with their own «Άκυρο · …» at
+ * the bottom; «Λογαριασμός γιατρού» itself keeps the capsule (`m-hub.png`).
+ */
+export function isDoctorAccountPage(basePath: string): boolean {
+	const address = practiceSettingsAddressOf(basePath);
+	return address?.section === 'account' && address.page !== null;
+}
+
 /** The address of «Το προφίλ μου» a path under `/doctor/profile/` names, `undefined` for any other path. */
 function profileAddressOf(basePath: string): DoctorProfileAddress | undefined {
 	return basePath.startsWith(`${doctorProfilePath}/`)
@@ -611,7 +1101,8 @@ function profileAddressOf(basePath: string): DoctorProfileAddress | undefined {
  * προφίλ μου» and its preview; 🔴 D-W52-41: and on the pages of its sections (the closed list of
  * `readDoctorProfileAddress`, never a look-alike). 🔴 D-W52-91: and on «Κριτικές» and its two pages (the closed list of
  * `readDoctorReviewsAddress`). 🔴 D-W52-102: and on «Τα άρθρα μου» and its pages (the closed list of
- * `readDoctorArticlesAddress`).
+ * `readDoctorArticlesAddress`). 🔴 D-W53-02 · D-W53-21: and on «Ρυθμίσεις ιατρείου» and its pages (the closed list of
+ * `readDoctorPracticeSettingsAddress`, never a look-alike).
  */
 export function isDoctorMenuTab(basePath: string): boolean {
 	return (
@@ -624,6 +1115,8 @@ export function isDoctorMenuTab(basePath: string): boolean {
 		reviewsAddressOf(basePath) !== undefined ||
 		basePath === doctorArticlesPath ||
 		articlesAddressOf(basePath) !== undefined ||
+		basePath === doctorPracticeSettingsPath ||
+		practiceSettingsAddressOf(basePath) !== undefined ||
 		basePath === doctorPatientsPath ||
 		basePath.startsWith(`${doctorPatientsPath}/`)
 	);
@@ -713,4 +1206,156 @@ export function isDoctorMessagesTab(basePath: string): boolean {
  */
 export function isDoctorMessagesPushedPage(basePath: string): boolean {
 	return basePath.startsWith(`${doctorFramePaths.messages}/`);
+}
+
+/**
+ * 🔴 D-W53-82 (screen 90, U-186.2 · U-236.1): «Ημερολόγιο», the doctor's second tab — `/doctor/calendar` with its view
+ * (`?view=week|day`, the month by default), the day chosen (`?date=YYYY-MM-DD`, the server's today without one) and the
+ * office (`?office=<id>`, every office without one); and inside the tab what the calendar opens (D-W53-84): one
+ * appointment (`/<id>`, screen 68) and its step screens (`/<id>/reject|cancel|time|services|correction`, 69 / 70 / 71),
+ * and «Νέο ραντεβού» (`/new`, screen 72) for the day chosen.
+ */
+export const doctorCalendarPath = '/doctor/calendar';
+const CALENDAR_NEW_WORD = 'new';
+export const doctorCalendarNewPath = `${doctorCalendarPath}/${CALENDAR_NEW_WORD}`;
+
+/** The calendar's three views (`sw.js` `calPage`): «Μήνας» first, «Εβδομάδα», «Ημέρα». */
+export type DoctorCalendarView = 'month' | 'week' | 'day';
+export const DOCTOR_CALENDAR_VIEWS: readonly DoctorCalendarView[] = ['month', 'week', 'day'];
+
+/** What the calendar shows: its view, the day chosen (`null` the server's today) and the office (`null` every one). */
+export type DoctorCalendarState = {
+	view: DoctorCalendarView;
+	date: string | null;
+	officeId: string | null;
+};
+
+/** What `/doctor/calendar/[...path]` shows: the calendar, one appointment it opened (and a step of it), or 72. */
+export type DoctorCalendarAddress =
+	| { view: 'calendar'; state: DoctorCalendarState }
+	| {
+			view: 'appointment';
+			appointmentId: string;
+			step: DoctorAppointmentStep | null;
+			state: DoctorCalendarState;
+	  }
+	| { view: 'new'; state: DoctorCalendarState };
+
+/**
+ * 🔴 U-65.6: the calendar's search read against closed lists — a view of the three (any other reads the month), a day the
+ * calendar has (anything else reads today), an office that is a server id (anything else every office).
+ */
+export function readDoctorCalendarState(search: URLSearchParams): DoctorCalendarState {
+	const view = DOCTOR_CALENDAR_VIEWS.find((candidate) => candidate === search.get('view'));
+	const date = search.get('date');
+	const office = search.get('office');
+	return {
+		view: view ?? 'month',
+		date: date && isCalendarDay(date) ? date : null,
+		officeId: office && isUuid(office) ? office : null
+	};
+}
+
+/**
+ * 🔴 D-W53-82 / 84 · U-65.6: the route's rest read against a closed list — `''` the calendar, `new` screen 72, `<id>` (a
+ * server id) one appointment and `<id>/reject|cancel|time|services|correction` its step screens; anything else (another
+ * word, a slash, one level deeper, an id that is not the server's) is `undefined`, a 404.
+ */
+export function readDoctorCalendarAddress(
+	rest: string | undefined,
+	search: URLSearchParams
+): DoctorCalendarAddress | undefined {
+	const state = readDoctorCalendarState(search);
+	if (!rest) return { view: 'calendar', state };
+	if (rest === CALENDAR_NEW_WORD) return { view: 'new', state };
+	const [appointmentId = '', step, ...deeper] = rest.split('/');
+	if (!isUuid(appointmentId) || deeper.length > 0) return undefined;
+	if (step === undefined) return { view: 'appointment', appointmentId, step: null, state };
+	const known = STEPS.find((candidate) => candidate === step);
+	return known ? { view: 'appointment', appointmentId, step: known, state } : undefined;
+}
+
+/** The calendar's search (`?view=…&date=…&office=…`): the month, today and every office leave the address bare. */
+export function doctorCalendarSearch(state: DoctorCalendarState): string {
+	const search = new URLSearchParams();
+	if (state.view !== 'month') search.set('view', state.view);
+	if (state.date) search.set('date', state.date);
+	if (state.officeId) search.set('office', state.officeId);
+	const query = search.toString();
+	return query ? `?${query}` : '';
+}
+
+/** 🔴 D-W53-82: `/doctor/calendar/<id>` — screen 68 inside the tab «Ημερολόγιο». */
+export function doctorCalendarAppointmentPath(appointmentId: string): string {
+	return `${doctorCalendarPath}/${encodeURIComponent(appointmentId)}`;
+}
+
+/** 🔴 D-W53-82: `/doctor/calendar/<id>/<step>` — screens 69, 70, 71 of an appointment the calendar opened. */
+export function doctorCalendarAppointmentStepPath(
+	appointmentId: string,
+	step: DoctorAppointmentStep
+): string {
+	return `${doctorCalendarAppointmentPath(appointmentId)}/${step}`;
+}
+
+/** The address of the calendar a path under `/doctor/calendar/` names, `undefined` for any other. */
+function calendarAddressOf(basePath: string): DoctorCalendarAddress | undefined {
+	if (basePath === doctorCalendarPath) return readDoctorCalendarAddress('', new URLSearchParams());
+	return basePath.startsWith(`${doctorCalendarPath}/`)
+		? readDoctorCalendarAddress(
+				basePath.slice(doctorCalendarPath.length + 1),
+				new URLSearchParams()
+			)
+		: undefined;
+}
+
+/**
+ * 🔴 D-W53-82 · U-81.2: «Ημερολόγιο» of the bar and of the capsule is the current tab on the calendar and on what it opens
+ * (the closed list of `readDoctorCalendarAddress`, never a look-alike).
+ */
+export function isDoctorCalendarTab(basePath: string): boolean {
+	return calendarAddressOf(basePath) !== undefined;
+}
+
+/**
+ * 🔴 D-W53-82 · U-81.2: the step screens of an appointment and «Νέο ραντεβού» opened from the calendar are pushed over the
+ * tabs below 744 (their own bar at the bottom), as under «Ραντεβού»; the calendar and the appointment keep the capsule.
+ */
+export function isDoctorCalendarPushedPage(basePath: string): boolean {
+	const address = calendarAddressOf(basePath);
+	return address?.view === 'new' || (address?.view === 'appointment' && address.step !== null);
+}
+
+const CALENDAR_HUB_WORD = 'hours';
+
+/**
+ * The calendar an address of 89 was opened from: its state, and 🔴 D-W53-85.9 `hub` for a page opened from the hours'
+ * hub the calendar opened (`&back=hours`) — back to that hub, the calendar kept —, none for the day «Αλλαγή» opened.
+ */
+export type DoctorCalendarReturn = DoctorCalendarState & { hub?: true };
+
+/**
+ * 🔴 D-W53-84: «Ώρες» and «Αλλαγή» of the calendar open screen 89 with the way back to it — `?from=calendar` and the
+ * calendar's own search (its view, its day, its office): the hours' «‹» below 950, and «Αποθήκευση» / «Άκυρο» of the day
+ * «Αλλαγή» opened, lead to the calendar on that same day. 🔴 D-W53-85.9: a page of the hub keeps it with `&back=hours`
+ * (its «Αποθήκευση» / «Άκυρο» / «‹» lead to the hub, whose «‹» leads to the calendar); U-65.6: any other `back` is none.
+ * `null` without `from=calendar` (the hours' own way).
+ */
+export function readDoctorCalendarReturn(search: URLSearchParams): DoctorCalendarReturn | null {
+	if (search.get('from') !== 'calendar') return null;
+	const state = readDoctorCalendarState(search);
+	return search.get('back') === CALENDAR_HUB_WORD ? { ...state, hub: true } : state;
+}
+
+/**
+ * The search of an address of 89 opened from the calendar: `?from=calendar` and the calendar's state; 🔴 D-W53-85.9
+ * `hub` for a page of the hours' hub (`&back=hours`).
+ */
+export function doctorCalendarReturnSearch(state: DoctorCalendarState, hub = false): string {
+	const search = new URLSearchParams({ from: 'calendar' });
+	if (state.view !== 'month') search.set('view', state.view);
+	if (state.date) search.set('date', state.date);
+	if (state.officeId) search.set('office', state.officeId);
+	if (hub) search.set('back', CALENDAR_HUB_WORD);
+	return `?${search.toString()}`;
 }

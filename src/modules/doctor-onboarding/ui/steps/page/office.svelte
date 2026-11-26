@@ -1,13 +1,7 @@
 <script lang="ts">
 	import { m } from '$paraglide/messages.js';
-	import { officeFloorValue } from '$shared/lib/office';
-	import { Stepper } from '$shared/ui/molecules/stepper';
-	import { TextField } from '$shared/ui/molecules/text-field';
-	import {
-		DOCTOR_ONBOARDING_FLOOR,
-		DOCTOR_ONBOARDING_GETTING_THERE_MAX_LENGTH,
-		DOCTOR_ONBOARDING_PHONE_MAX_LENGTH
-	} from '$modules/doctor-onboarding/config';
+	import { officeDetailsWords } from '$shared/lib/office-form';
+	import { PlaceDetails } from '$shared/ui/organisms/place-details';
 	import { isDoctorOnboardingPhoneRefusal } from '$modules/doctor-onboarding/api/progress';
 	import {
 		DOCTOR_OFFICE_DETAILS_FIELDS,
@@ -15,7 +9,6 @@
 	} from '$modules/doctor-onboarding/lib/payload';
 	import { isValidPhone, readGettingThere } from '$modules/doctor-onboarding/lib/validation';
 	import { readDoctorOfficeDetailsValues } from '$modules/doctor-onboarding/lib/values';
-	import DirectionsField from '../components/directions-field.svelte';
 	import Frame from '../components/frame.svelte';
 	import { useDoctorOnboardingStep } from '../hooks/use-step.svelte';
 	import type { DoctorOnboardingContext } from '../types';
@@ -35,18 +28,8 @@
 	// The server refused this number (W8-Σ1): its field says so until it changes.
 	let phoneRefused = $state(false);
 
-	/**
-	 * The floor in the profile's words, by the ONE rule of the site (review w4-w0 R1 MINOR-2, the application's
-	 * `floorValue` of its office step): «Υπόγειο», «Ισόγειο», «3ος».
-	 */
-	function floorWords(floor: number): string {
-		return officeFloorValue(floor, props.locale) ?? '';
-	}
-
 	/** A new floor; the ground floor lets the elevator go, which means nothing there (`doctor.js`, record §6.8). */
-	function setFloor(typed: string) {
-		const floor = Number(typed);
-		if (!Number.isInteger(floor)) return;
+	function setFloor(floor: number) {
 		draft.update('office', floor === 0 ? { floor, elevator: false } : { floor });
 	}
 
@@ -95,47 +78,24 @@
 	commit={complete ? commit : undefined}
 	testId="doctor-onboarding-office"
 >
-	<div class="flex flex-col gap-5">
-		<TextField
-			label={m.appointments_detail_office_phone({}, options)}
-			value={values.phone}
-			type="tel"
-			size="lg"
-			inputmode="tel"
-			autocomplete="tel"
-			maxlength={DOCTOR_ONBOARDING_PHONE_MAX_LENGTH}
-			error={phoneRefused || (phoneLeft && values.phone.trim() !== '' && !complete)
-				? m.doctor_onboarding_office_phone_error({}, options)
-				: undefined}
-			onChangeText={(phone) => {
-				phoneRefused = false;
-				draft.update('office', { phone });
-			}}
-			onblur={() => (phoneLeft = true)}
-			data-testid="doctor-onboarding-office-phone"
-		/>
-		<Stepper
-			label={m.doctor_detail_office_floor({}, options)}
-			bind:value={() => String(values.floor), setFloor}
-			min={DOCTOR_ONBOARDING_FLOOR.min}
-			max={DOCTOR_ONBOARDING_FLOOR.max}
-			decreaseLabel={m.doctor_onboarding_office_floor_down({}, options)}
-			increaseLabel={m.doctor_onboarding_office_floor_up({}, options)}
-			emptyValueLabel={floorWords(DOCTOR_ONBOARDING_FLOOR.start)}
-			valueLabel={floorWords}
-			hover={false}
-			variant="counter"
-		/>
-		<DirectionsField
-			label={m.doctor_onboarding_office_getting_there({}, options)}
-			placeholder={m.doctor_onboarding_office_getting_there_placeholder({}, options)}
-			value={values.gettingThere}
-			counter={m.doctor_onboarding_office_getting_there_counter(
-				{ count: values.gettingThere.length, max: DOCTOR_ONBOARDING_GETTING_THERE_MAX_LENGTH },
-				options
-			)}
-			onInput={(gettingThere) =>
-				draft.update('office', { gettingThere: readGettingThere(gettingThere) })}
-		/>
-	</div>
+	<!-- 🔴 D-W53-39 (card w53-w2): the shared fields of a place — the same ones «Το ιατρείο» of the dashboard writes. -->
+	<PlaceDetails
+		labels={officeDetailsWords(props.locale)}
+		phone={values.phone}
+		phoneError={phoneRefused || (phoneLeft && values.phone.trim() !== '' && !complete)
+			? m.doctor_onboarding_office_phone_error({}, options)
+			: undefined}
+		floor={values.floor}
+		directions={values.gettingThere}
+		onPhone={(phone) => {
+			phoneRefused = false;
+			draft.update('office', { phone });
+		}}
+		onPhoneBlur={() => (phoneLeft = true)}
+		onFloor={setFloor}
+		onDirections={(gettingThere) =>
+			draft.update('office', { gettingThere: readGettingThere(gettingThere) })}
+		phoneTestId="doctor-onboarding-office-phone"
+		directionsTestId="doctor-onboarding-getting-there"
+	/>
 </Frame>

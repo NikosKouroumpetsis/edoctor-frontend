@@ -28,10 +28,21 @@
 		doctorProfilePath,
 		doctorReviewsPath,
 		doctorArticlesPath,
+		doctorCalendarPath,
+		doctorPracticeSettingsPath,
+		isDoctorAccountPage,
 		isDoctorAppointmentStepPage,
 		isDoctorArticlePage,
+		isDoctorBookingRulePage,
+		isDoctorCalendarPushedPage,
+		isDoctorCalendarSyncChoicePage,
+		isDoctorCalendarTab,
 		isDoctorCredentialPage,
+		isDoctorHoursEditPage,
+		isDoctorInsurersPage,
 		isDoctorLanguagesStepPage,
+		isDoctorNewOfficePage,
+		isDoctorOfficeEditPage,
 		isDoctorServicePage,
 		isDoctorMenuTab,
 		isDoctorMessagesPushedPage,
@@ -40,6 +51,7 @@
 		isDoctorPhotoCropPage,
 		isDoctorProfilePreviewPage,
 		isDoctorReviewStepPage,
+		isDoctorSmsHistoryPage,
 		isDoctorSpecializationsPickPage,
 		isDoctorTodayTab
 	} from '$modules/doctor-dashboard/lib/paths';
@@ -117,6 +129,16 @@
 	// 🔴 D-W52-81 / 82: and the pages under screen 83 — one service, «Νέα υπηρεσία», a new one (the same bar).
 	// 🔴 D-W52-92: and the reply to a review of screen 84 and its report (their own «Άκυρο · Αποστολή» at the bottom).
 	// 🔴 D-W52-103: and «Νέο άρθρο» and one article of screen 85 (their own «Άκυρο · Αποστολή για έλεγχο»).
+	// 🔴 D-W53-22: and the three steps of «Νέο ιατρείο» of screen 86 (their own «Άκυρο / Πίσω · Συνέχεια»).
+	// 🔴 D-W53-39: and the pages of one office of screen 87 with their own «Άκυρο · Αποθήκευση» (its address, «Πώς θα σας
+	// βρουν», «Παροχές», «Πληρωμές», a photo's «Προσαρμογή»).
+	// 🔴 D-W53-58: and «Ασφαλιστικοί φορείς και ΕΟΠΥΥ» of screen 88 with «Σε ποια ιατρεία;» (their own bar at the bottom).
+	// 🔴 D-W53-68: and the pages under an office's hours of screen 89 (a day, «Μία ημέρα», «Διακοπές», the step, the period).
+	// 🔴 D-W53-82: and the step screens of an appointment and «Νέο ραντεβού» opened from «Ημερολόγιο» (screen 90).
+	// 🔴 D-W53-90: and the page of a rule of «Ρυθμίσεις κρατήσεων» of screen 91 (its own «Άκυρο · Αποθήκευση»).
+	// 🔴 D-W53-100.1: and a page of the choice of «Σύνδεση ημερολογίου» of screen 92 (the same bar).
+	// 🔴 D-W53-104.1: and «Ιστορικό SMS» of screen 93 (`m-ledger.png`: no capsule).
+	// 🔴 D-W53-108.1: and the three pages of «Λογαριασμός γιατρού» of screen 94 (`m-lic.png`, `m-email.png`, `m-ins.png`).
 	const pushed = $derived(
 		isDoctorAppointmentStepPage(basePath) ||
 			isDoctorPatientStepPage(basePath) ||
@@ -128,8 +150,19 @@
 			isDoctorLanguagesStepPage(basePath) ||
 			isDoctorServicePage(basePath) ||
 			isDoctorReviewStepPage(basePath) ||
-			isDoctorArticlePage(basePath)
+			isDoctorArticlePage(basePath) ||
+			isDoctorNewOfficePage(basePath) ||
+			isDoctorOfficeEditPage(basePath) ||
+			isDoctorInsurersPage(basePath) ||
+			isDoctorHoursEditPage(basePath) ||
+			isDoctorBookingRulePage(basePath) ||
+			isDoctorCalendarSyncChoicePage(basePath) ||
+			isDoctorSmsHistoryPage(basePath) ||
+			isDoctorAccountPage(basePath) ||
+			isDoctorCalendarPushedPage(basePath)
 	);
+	// 🔴 D-W53-82 (U-186.2): «Ημερολόγιο» is the current tab on the calendar and on what it opens inside the tab.
+	const calendarCurrent = $derived(isDoctorCalendarTab(basePath));
 	// 🔴 D-W51-85: «Μηνύματα» is the current tab on the doctor's messages and under them.
 	const messagesCurrent = $derived(isDoctorMessagesTab(basePath));
 	// 🔴 D-W51-73: «Μενού» stays the current tab on «Οι ασθενείς μου» and what is under it (it opens inside the tab).
@@ -144,6 +177,12 @@
 			current: todayCurrent
 		},
 		{
+			key: 'calendar',
+			label: m.doctor_calendar_title({}, options),
+			href: href(doctorCalendarPath),
+			current: calendarCurrent
+		},
+		{
 			key: 'messages',
 			label: m.tab_messages({}, options),
 			href: href(doctorFramePaths.messages),
@@ -151,7 +190,8 @@
 		}
 	]);
 
-	// 🔴 U-81.2 (below 744): the doctor's capsule — Σήμερα · Μηνύματα · Μενού, the messages' count as the patient's tab.
+	// 🔴 U-81.2 (below 744): the doctor's capsule — Σήμερα · Ημερολόγιο (D-W53-82) · Μηνύματα · Μενού, the messages' count
+	// as the patient's tab.
 	const tabs = $derived<BottomNavItem[]>([
 		{
 			key: 'today',
@@ -160,6 +200,14 @@
 			activeIcon: 'bookmark',
 			href: href(doctorTodayPath),
 			current: todayCurrent
+		},
+		{
+			key: 'calendar',
+			label: m.doctor_calendar_title({}, options),
+			icon: 'calendar-outline',
+			activeIcon: 'calendar',
+			href: href(doctorCalendarPath),
+			current: calendarCurrent
 		},
 		{
 			key: 'messages',
@@ -192,6 +240,7 @@
 		patients: doctorPatientsPath,
 		reviews: doctorReviewsPath,
 		articles: doctorArticlesPath,
+		'practice-settings': doctorPracticeSettingsPath,
 		'account-settings': doctorFramePaths.accountSettings,
 		help: doctorFramePaths.help,
 		terms: doctorFramePaths.terms
@@ -207,10 +256,11 @@
 </script>
 
 <!-- 🔴 Wave 5.1 · screen 65 (D-W51-16, U-186.2; `64-switch/sw.js:872-877, 904-913`, `65-nav`): the doctor's own frame —
-     the patient's draws none here. From 744 the bar: the mark · Σήμερα · Μηνύματα in the middle · «Λειτουργία ασθενή»
-     (from 1128) and the ☰ with the initial. Below 744 no bar on top (U-81.2) and the capsule Σήμερα · Μηνύματα · Μενού.
-     Never a tab «Προφίλ», never «Οι συγγενείς μου», «Ημερολόγιο» (5.3) or «Ταμείο» (the web has none); «Το προφίλ μου»
-     (D-W52-22) is a row of the ☰ and of the page «Μενού» only.
+     the patient's draws none here. From 744 the bar: the mark · Σήμερα · Ημερολόγιο · Μηνύματα in the middle · «Λειτουργία
+     ασθενή» (from 1128) and the ☰ with the initial. Below 744 no bar on top (U-81.2) and the capsule Σήμερα · Ημερολόγιο ·
+     Μηνύματα · Μενού. 🔴 D-W53-82: «Ημερολόγιο» (screen 90) since 5.3. Never a tab «Προφίλ», never «Οι συγγενείς μου» or
+     «Ταμείο» (wave 6); «Το προφίλ μου» (D-W52-22) and «Ρυθμίσεις ιατρείου» (D-W53-02) are rows of the ☰ and of the page
+     «Μενού» only.
      🔴 U-215.3, D-W52-12 (`64-switch/sw.css:15-21`): on EVERY page the bar is the page's frame (`frame="page"`: 24 from
      the edges, 48 from 1128, 1920 at most), its tabs in the exact middle — every side column starts under the mark. -->
 <div data-testid="doctor-frame" data-gate={gate} class="flex min-h-dvh flex-col bg-card">

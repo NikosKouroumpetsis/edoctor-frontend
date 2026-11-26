@@ -29,6 +29,7 @@ export {
 } from './map';
 export {
 	doctorAppointmentQuery,
+	doctorCalendarAppointmentsQuery,
 	doctorDayQuery,
 	doctorHistoryQuery,
 	doctorNewSlotsQuery,

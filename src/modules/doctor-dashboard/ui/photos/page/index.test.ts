@@ -128,7 +128,9 @@ describe('«Φωτογραφίες» of the doctor (wave 5.2 · screen 78)', () 
 		expect(handle(B)).toHaveAccessibleName('Ελένη Παππά, φωτογραφία 2');
 	});
 
-	it('🔴 D-W52-42 · D-W52-39: under the grid how the order changes — a drag from 744, the application’s long press below it — the limits, and where the office’s photos go: plain words, no link', async () => {
+	// Rewritten by D-W53-21 (wave 5.3, card w53-w1, card §3): «Ρυθμίσεις ιατρείου» at the end is the link to its page now
+	// (the application's); D-W52-42's words stay.
+	it('🔴 D-W52-39 · D-W53-21: under the grid how the order changes — a drag from 744, the application’s long press below it — the limits, and where the office’s photos go: «Ρυθμίσεις ιατρείου», the link to its page', async () => {
 		serve();
 		open();
 		await settled();
@@ -145,13 +147,15 @@ describe('«Φωτογραφίες» of the doctor (wave 5.2 · screen 78)', () 
 		expect(foot).toHaveTextContent(
 			'Οι φωτογραφίες του ιατρείου μπαίνουν στο κάθε ιατρείο, στις Ρυθμίσεις ιατρείου.'
 		);
-		expect(foot.querySelector('a, button')).toBeNull();
-		// 🔴 D-W52-42 (U-179, `78-photos/shots/w-full-1440.png`): «Ρυθμίσεις ιατρείου» in bold — the weight alone, the
-		// footnote's own colour and size, words and no link.
-		const strong = foot.querySelectorAll('strong');
-		expect(strong).toHaveLength(1);
-		expect(strong[0].textContent).toBe('Ρυθμίσεις ιατρείου');
-		expect(strong[0].className).toBe('font-semibold');
+		// 🔴 D-W52-42 (U-179, `78-photos/shots/w-full-1440.png`) · D-W53-21: «Ρυθμίσεις ιατρείου» in bold and the text's
+		// colour, underlined — the ONE link of the footnote, to its page; no button.
+		expect(foot.querySelector('button')).toBeNull();
+		const links = foot.querySelectorAll('a');
+		expect(links).toHaveLength(1);
+		expect(links[0]).toHaveTextContent('Ρυθμίσεις ιατρείου');
+		expect(links[0]).toHaveAttribute('href', '/doctor/practice-settings');
+		expect(links[0]).toHaveAttribute('data-testid', 'doctor-photos-practice-settings');
+		expect(links[0]).toHaveClass('font-semibold', 'text-foreground', 'underline');
 		expect(foot.textContent?.trim()).toBe(
 			'Οι φωτογραφίες του ιατρείου μπαίνουν στο κάθε ιατρείο, στις Ρυθμίσεις ιατρείου.'
 		);

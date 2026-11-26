@@ -6,13 +6,19 @@
 	let {
 		allowFuture = false,
 		variant = 'segments',
-		initial = ''
-	}: { allowFuture?: boolean; variant?: DateOfBirthFieldVariant; initial?: string } = $props();
+		initial = '',
+		min
+	}: {
+		allowFuture?: boolean;
+		variant?: DateOfBirthFieldVariant;
+		initial?: string;
+		min?: string;
+	} = $props();
 	let value = $state(untrack(() => initial));
 	let typed = $state(false);
 </script>
 
-<DateOfBirthField bind:value bind:typed label="Date of birth" {allowFuture} {variant} />
+<DateOfBirthField bind:value bind:typed label="Date of birth" {allowFuture} {variant} {min} />
 <button type="button" class="size-touch" data-testid="dob-clear" onclick={() => (value = '')}
 	>clear</button
 >

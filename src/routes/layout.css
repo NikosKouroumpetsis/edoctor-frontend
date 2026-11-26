@@ -685,6 +685,57 @@
 }
 
 /*
+ * Wave 5.3 · screen 90 «Ημερολόγιο» (U-236.1, `64-switch/sw.css:863`, `:876-881`): from 950 the month and its day
+ * beside it (360, 32 apart); the week's seven columns and the day's one, each after the hours down the side (52).
+ */
+@utility grid-calendar-split {
+	grid-template-columns: minmax(0, 1fr) var(--spacing-calendar-side);
+	column-gap: var(--spacing-section);
+}
+
+@utility grid-calendar-week {
+	grid-template-columns: var(--spacing-calendar-rail) repeat(7, minmax(0, 1fr));
+}
+
+@utility grid-calendar-day {
+	grid-template-columns: var(--spacing-calendar-rail) minmax(0, 1fr);
+}
+
+/*
+ * 🔴 D-W53-85.1: a column of the week (an hour 52) and of the day (an hour 84), as many hours high as the grid draws
+ * (`--calendar-hours`, its own number). A utility, so the theme writes the hour: Tailwind v4 writes a theme variable
+ * only where CSS reads it, never for a `style` alone (`tests/architecture/theme-vars.test.ts`).
+ */
+@utility h-calendar-week {
+	height: calc(var(--spacing-calendar-hour) * var(--calendar-hours));
+}
+
+@utility h-calendar-day {
+	height: calc(var(--spacing-calendar-hour-lg) * var(--calendar-hours));
+}
+
+/*
+ * 🔴 D-W53-81 (`sw.css:831`, `:839`, `:856`, `:884`): what the doctor is not open for, hatched — thin lines of the chip's
+ * colour at 135°; a busy time of the connected calendar the same lines over the page's colour.
+ */
+@utility bg-hatch {
+	background-image: repeating-linear-gradient(
+		135deg,
+		transparent 0 --spacing(1.5),
+		var(--color-chip) --spacing(1.5) --spacing(2)
+	);
+}
+
+@utility bg-hatch-busy {
+	background-color: var(--color-card);
+	background-image: repeating-linear-gradient(
+		135deg,
+		var(--color-card) 0 --spacing(1.5),
+		var(--color-chip) --spacing(1.5) --spacing(2)
+	);
+}
+
+/*
  * Wave 3 · screen 30 (record §3.4): from 950 Airbnb's two columns — the panel (the first-visit question, the note, the
  * button) and the card beside it: 384 + 332, 64 apart; 440 + 368, 80 apart from 1128; 524 + 372 from 1440.
  */

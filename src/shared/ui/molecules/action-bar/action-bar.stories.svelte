@@ -107,3 +107,8 @@
 		secondaryLabel: 'Εκκαθάριση όλων των φίλτρων'
 	}}
 />
+
+<Story
+	name="Secondary Alone"
+	args={{ primaryLabel: null, secondaryLabel: 'Άκυρο', preset: 'plain' }}
+/>

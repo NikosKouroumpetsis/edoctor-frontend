@@ -440,6 +440,56 @@ describe('41 · «Ασφάλιση και όροι» (record §6.4, 🔴 Ε2, D-
 	});
 });
 
+describe('41 · the policy’s end (D-W53-108.9, D-W53-106.3 / 107.8 Π4)', () => {
+	const expiry = () =>
+		within(screen.getByTestId('doctor-onboarding-insurance-details')).getByLabelText(
+			'Λήξη συμβολαίου (προαιρετικό)'
+		) as HTMLInputElement;
+
+	it('🔴 D-W53-108.9: the calendar opens today (`min`); an end in the past or more than ten years on says so under the field, locks «Επόμενο» and writes nothing', async () => {
+		draw('terms');
+		await ready();
+		await user().click(screen.getByTestId('doctor-onboarding-insurance-yes'));
+		await user().click(screen.getByTestId('doctor-onboarding-terms-accept'));
+		expect(expiry().getAttribute('min')).toMatch(/^\d{4}-\d{2}-\d{2}$/u);
+		await user().type(expiry(), '2020-01-01');
+		expect(await screen.findByText('Η λήξη δεν μπορεί να είναι στο παρελθόν.')).toBeInTheDocument();
+		expect(next()).toBeDisabled();
+		await user().clear(expiry());
+		await user().type(expiry(), '2099-01-01');
+		expect(
+			await screen.findByText('Η λήξη δεν μπορεί να απέχει πάνω από 10 χρόνια.')
+		).toBeInTheDocument();
+		expect(next()).toBeDisabled();
+		expect(writes()).toEqual([]);
+		await user().clear(expiry());
+		await user().type(expiry(), '2030-05-12');
+		await waitFor(() => expect(next()).not.toBeDisabled());
+	});
+
+	it('🔴 D-W53-108.9: the server’s two 422s of the end (`DOCTOR_LIABILITY_EXPIRES_IN_PAST` / `…_TOO_FAR`) in the same words under the field — never the frame’s', async () => {
+		answers['POST /doctor/onboarding/liability'] = () =>
+			refusal(422, 'DOCTOR_LIABILITY_EXPIRES_IN_PAST', 'EC422');
+		draw('terms');
+		await ready();
+		await user().click(screen.getByTestId('doctor-onboarding-insurance-yes'));
+		await user().click(screen.getByTestId('doctor-onboarding-terms-accept'));
+		await user().type(expiry(), '2030-05-12');
+		await user().click(next());
+		expect(await screen.findByText('Η λήξη δεν μπορεί να είναι στο παρελθόν.')).toBeInTheDocument();
+		expect(screen.queryByTestId('doctor-onboarding-save-error')).toBeNull();
+		answers['POST /doctor/onboarding/liability'] = () =>
+			refusal(422, 'DOCTOR_LIABILITY_EXPIRES_TOO_FAR', 'EC422');
+		await user().clear(expiry());
+		await user().type(expiry(), '2031-05-12');
+		await user().click(next());
+		expect(
+			await screen.findByText('Η λήξη δεν μπορεί να απέχει πάνω από 10 χρόνια.')
+		).toBeInTheDocument();
+		expect(writes()).toHaveLength(2);
+	});
+});
+
 describe('42 · «Πρόσβαση» and «Ολοκλήρωση εγγραφής» (record §6.4, review §3.6)', () => {
 	beforeEach(() => {
 		server = answeredUpTo(['ACTIVATION_INTENT']);

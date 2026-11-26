@@ -7,8 +7,10 @@
 	/**
 	 * `outline` the results' filters (U-24.3, the prototype): the chosen pill dark-ringed 2 on the band, no fill.
 	 * `contrast` (wave 4.0, D-W4-28, screen 50's `.a-chip.on`): the chosen pill filled dark, its words light.
+	 * `ring` (wave 5.3, D-W53-73, screen 89's `.b-pill`): the chosen pill ringed 2 in the words' colour, NO fill, its words
+	 * bold.
 	 */
-	export type ChipVariant = 'filled' | 'tinted' | 'outline' | 'contrast';
+	export type ChipVariant = 'filled' | 'tinted' | 'outline' | 'contrast' | 'ring';
 	/** How a chip draws its count (`text` by default). */
 	export type ChipCountLook = 'text' | 'bubble';
 
@@ -31,6 +33,10 @@
 		contrast: {
 			idle: 'border-border bg-card transition-colors duration-standard ease-standard',
 			active: 'border-foreground bg-foreground'
+		},
+		ring: {
+			idle: 'border-line-2 bg-card transition-colors duration-standard ease-standard',
+			active: 'border-foreground bg-card ring-1 ring-foreground ring-inset'
 		}
 	};
 	// The active words and glyph per variant (the idle ones are always the foreground).
@@ -38,13 +44,15 @@
 		filled: 'text-primary-foreground',
 		tinted: 'text-primary-text',
 		outline: 'text-foreground',
-		contrast: 'text-card'
+		contrast: 'text-card',
+		ring: 'text-foreground font-semibold'
 	};
 	const activeIconClasses: Record<ChipVariant, string> = {
 		filled: 'text-primary',
 		tinted: 'text-primary',
 		outline: 'text-foreground',
-		contrast: 'text-card'
+		contrast: 'text-card',
+		ring: 'text-foreground'
 	};
 	// 🔴 U-58.1 (`phoneVariant`): the chosen look per width zone, written whole for the theme's scanner — below 744 one
 	// variant (the application's outline on the mobile web), from 744 another (the web's tint). The idle look is one.
@@ -69,6 +77,11 @@
 			pill: 'max-tablet:border-foreground max-tablet:bg-foreground',
 			text: 'max-tablet:text-card',
 			icon: 'max-tablet:text-card'
+		},
+		ring: {
+			pill: 'max-tablet:border-foreground max-tablet:bg-card max-tablet:ring-1 max-tablet:ring-foreground max-tablet:ring-inset',
+			text: 'max-tablet:text-foreground max-tablet:font-semibold',
+			icon: 'max-tablet:text-foreground'
 		}
 	};
 	const tabletActive: Record<ChipVariant, ZonedLook> = {
@@ -91,6 +104,11 @@
 			pill: 'tablet:border-foreground tablet:bg-foreground',
 			text: 'tablet:text-card',
 			icon: 'tablet:text-card'
+		},
+		ring: {
+			pill: 'tablet:border-foreground tablet:bg-card tablet:ring-1 tablet:ring-foreground tablet:ring-inset',
+			text: 'tablet:text-foreground tablet:font-semibold',
+			icon: 'tablet:text-foreground'
 		}
 	};
 
@@ -126,7 +144,7 @@
 		onRemove?: () => void;
 		/**
 		 * `filled` solid primary when active, `tinted` the primary tint, `outline` the 2 dark ring (U-24.3), `contrast` the
-		 * dark fill (D-W4-28).
+		 * dark fill (D-W4-28), `ring` the 2 ring of the words' colour with no fill and bold words (D-W53-73).
 		 */
 		variant?: ChipVariant;
 		/** Below 744 the chosen look of another variant (U-58.1: the application's outline); `variant` from 744. */
@@ -206,9 +224,9 @@
 			? cn(phoneActive[phoneVariant].icon, tabletActive[variant].icon)
 			: activeIconClasses[variant]
 	);
-	// The outline's count stays muted when chosen (the prototype's `.fchip small`), the fills' take the label's colour.
+	// The outline's (and the ring's) count stays muted when chosen (the prototype's `.fchip small`), the fills' take the label's colour.
 	const countTone = $derived(
-		active && variant !== 'outline' ? activeText : 'text-muted-foreground'
+		active && variant !== 'outline' && variant !== 'ring' ? activeText : 'text-muted-foreground'
 	);
 	// The bubble (`.l-n`): 20 round, 12/600, the chip's grey when idle and the page's own fill on a chosen dark chip.
 	const countClasses = $derived(

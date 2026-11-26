@@ -14,6 +14,10 @@ export type DoctorTodayProps = {
 	appointmentsHref: string;
 	/** 🔴 D-W51-69: «+», screen 72 alone in the middle (`/doctor/appointments/new?from=today`). */
 	newAppointmentHref: string;
+	/** 🔴 D-W53-69: «Ορίστε τις ώρες σας» of «Δεν δέχεστε ακόμη ραντεβού», screen 89. */
+	hoursHref: string;
+	/** 🔴 D-W53-108.8: «Λογαριασμός γιατρού» of the licence's notice, screen 94. */
+	accountHref: string;
 	appointmentHref: (appointmentId: string, tab: DoctorAppointmentsTab) => string;
 	appointmentStepHref: (
 		appointmentId: string,

@@ -98,6 +98,12 @@ const EXCEPTIONS: TouchException[] = [
 		marker: 'data-slot="doctor-card-fee-action"',
 		reason:
 			'U-29.2 (the owner, 29/10), U-27.4 f1b: words of the card’s line, the target grown 4 on every side by a pseudo-element — WCAG 2.2 SC 2.5.8 AA (≥ 24 × 24, or inline in a line of text); measured 181 × 26 (list, pin card), inline on the home; the application’s line + hitSlop 4; our 48 is a stricter rule of our own'
+	},
+	{
+		path: 'src/modules/doctor-dashboard/ui/calendar/components/time-grid.svelte',
+		marker: 'data-slot="calendar-block"',
+		reason:
+			'U-29.2 · D-W53-85.2 (wave 5.3, screen 90): an appointment of the week’s and the day’s grid is as high as its length, 24 at least (`sw.js` `clGrid`) — WCAG 2.2 SC 2.5.8 AA (≥ 24 × 24), the owner’s «κανένα πρόβλημα» of U-29.2; at 48 a short visit would cover the next one. The same appointment is a 48 row in the day’s list (month, the phone’s week); our 48 is a stricter rule of our own'
 	}
 ];
 

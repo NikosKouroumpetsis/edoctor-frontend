@@ -16,7 +16,7 @@ import type { NotificationsScreenData } from '../types';
  * a line opens is THIS screen's to say — an appointment its own page (screen 51), a review's invitation the visit's
  * review (screen 54); a choice is the address's `?filter=`, a fixed word and nothing of a person (U-65.6). 🔴 D-W52-91:
  * a review the DOCTOR received is never the patient's to open (his side's line only): nothing here; 🔴 D-W52-102 nor an
- * article of the doctor.
+ * article of the doctor; 🔴 D-W53-100.8 nor his calendar's connection.
  */
 export function useNotificationsScreen(data: () => NotificationsScreenData) {
 	const locale = $derived<SupportedLocale>(getPageLocale(page.url));
@@ -25,10 +25,11 @@ export function useNotificationsScreen(data: () => NotificationsScreenData) {
 		back: href(profilePath),
 		settings: href(settingsSectionPath('notifications')),
 		filter: (filter) => `${href(notificationsPath)}${notificationsSearch(filter)}`,
-		target: (target) =>
-			target.kind === 'review' || target.kind === 'article'
-				? null
-				: href(target.kind === 'appointment' ? appointmentPath(target.id) : ratingPath(target.id)),
+		target: (target) => {
+			if (target.kind === 'appointment') return href(appointmentPath(target.id));
+			if (target.kind === 'rating') return href(ratingPath(target.id));
+			return null;
+		},
 		open: null
 	});
 

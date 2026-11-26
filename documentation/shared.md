@@ -374,7 +374,9 @@ caller's):
   the dark box with its tick on the right (the checkbox primitive's `foreground` tone), `role="checkbox"` rows in a
   `group`; a press names the row's value, the caller keeps what is chosen. An option's `disabled` (D-W52-59: a limit
   the caller keeps is reached, screen 80's three) holds its row back: dimmed, `aria-disabled` — never the `disabled`
-  attribute, so it keeps its place in the keyboard's order — and its press names nothing.
+  attribute, so it keeps its place in the keyboard's order — and its press names nothing. An option's `followed`
+  (D-W53-58, screen 88) ends the row closer and draws the caller's `after` snippet under it, inside the frame and above
+  the next row's line — a line with a press of its own (a link or a button), never inside the row's button.
 - `molecules/amount-field` (`AmountField`): an amount with its sign (the caller's «€»), `inputmode="decimal"`, the
   caller's `maxLength`, its own `error` under it (`role="alert"`, the field red); the caller reads the text.
 - `molecules/action-offer` (`ActionOffer`, moved from `modules/appointments/ui/cancel/components/offer`): «Θέλετε
@@ -484,6 +486,98 @@ the page):
   1128, where the navigation stands in the exact middle (out of the row, as `compact`). `split-page` takes that frame
   from 950 only on a page that stands on a `SplitView` — the `split-page:` variant of `layout.css`
   (`body:has([data-slot='split-view']) &`), CSS alone: right in the server's HTML, one source, and with `solo` too.
+
+Wave 5.3 · screen 86 «Ιατρεία» (card w53-w1; 🔴 D-W53-03, D-W53-21 — the sign-up's address flow, ONE code for the
+sign-up and a new office of the doctor's dashboard; a module never imports another, so it moved here, the sign-up's
+tests unchanged in meaning):
+
+- `lib/address-search`: the client of the address search our server proxies to Google Places (moved from
+  `modules/doctor-onboarding/api/{address-search,town}` and `ui/steps/hooks/use-address-search.svelte.ts`) —
+  `searchAddressSuggestions` / `pickAddressDetails` (the details' mapper inside the endpoint), `readAddressSearchFailure`,
+  `addressSuggestionsQuery` (never retried, never asked again for the same words, gone with the screen: Σ17), the
+  hook `useAddressSearch` (the session token in its closure alone, D-W3-02), a typed town's centre
+  (`townPointQuery`, our own catalogue, no Google), the keys `addressSearchQueryKeys` (`['address-search', …]`, every
+  read with the sign-out's mark), the limits `ADDRESS_*` and the maps `ADDRESS_MAP`, the fields' rules
+  (`isValidStreetLine`, `isValidPostalCode`, `keepPostalCodeInput`, `formatPostalCode`, `isCompleteAddress`,
+  `formatAddressLine`; the sign-up's `lib/validation` re-exports them by the same names) and the draft of an address on
+  its way (`AddressDraft`, `addressDraftOf{Details,Device,Manual}`, `toAddressBody`: the `address` body of the server's
+  office writes, D-W3-33).
+- `molecules/address-row` (`AddressRow`, moved from the sign-up's `components/address-row`): the 48 tile with its glyph
+  and the words beside it, busy with a spinner.
+- `molecules/address-fields` (`AddressFields`): the joined fields of an address — the country read only, the street
+  line, the postal code (digits and a space alone, «5 ψηφία» until it has them), the town; every word the caller's,
+  test ids by a prefix.
+- `organisms/address-search` (`AddressSearch`): the field and what shows under it — the device's position below two
+  letters, the suggestions with the manual row and the credit, none / a failure, a notice; every word the caller's.
+- `organisms/pin-map` (`PinMap`, moved from the sign-up's `components/map-box`): the map with a pin of an address,
+  still (`inert`) or live (the pin fixed in the middle, «+» / «−», the hint until the first move); the map library only
+  through `MapView`'s `import()` (U-24.4). `data-slot="pin-map"`, its pin `pin-map-marker`.
+- `molecules/action-bar`: `primaryLabel: null` — the secondary alone at the row's start; `templates/step-screen`:
+  `saveLabel: null` (the bar with «Άκυρο» alone: a step whose way on is a row of its content) and `eyebrow` (a muted
+  line over the title, «Νέο ιατρείο · 1 από 3»).
+- `molecules/menu-row`: `icon` takes `house-cross` too (`MenuRowIcon`, the application's `MenuRowIconName`) — the row
+  «Ρυθμίσεις ιατρείου» of the doctor's «Μενού».
+
+Wave 5.3 · screen 87 «Το ιατρείο» (card w53-w2; 🔴 D-W53-39 — the sign-up's own pieces of an office, ONE code for the
+sign-up's screen 38 and the pages of «Το ιατρείο»; a module never imports another, so they moved here, the sign-up's
+tests unchanged):
+
+- `lib/office-form`: the rules of an office's facts — `OFFICE_PHONE_MAX_LENGTH` (16), `OFFICE_GETTING_THERE_MAX_LENGTH`
+  (1000), `OFFICE_FLOOR` (−1 … 20, the ground floor first), `OFFICE_PARKING_KINDS`, `OFFICE_PAYMENT_OPTIONS` (the five,
+  U-111.2), `isValidOfficePhone`, `keepGettingThere`, `officeFloorOf`, the amenities with their parents
+  (`withOfficeAmenityParents`, `officeAmenitiesAfterChoice`, `officeAmenityChoicesOf`, `toggleOfficeParkingKind`; Ε6),
+  `officePaymentOptionsOf`, and the words of the three pieces (`officeAmenityWords`, `officePaymentWords`,
+  `officeDetailsWords`: the registration's keys). The sign-up's `lib/validation` / `lib/payload` / `lib/office` call them
+  by their old names; its `config` keeps only the contact phone's 16.
+- `molecules/textarea-field` (`TextareaField`, from the sign-up's `components/directions-field`): an optional text under
+  its name, «49/1000» under it, cut at its bound in the box too; the counter `${testId}-counter`.
+- `molecules/checkbox-list` (`CheckboxList`, from the sign-up's `components/amenity-details`): a small heading and its
+  checkbox rows, ticked dark (U-129.1), each row `${testId}-${id}`.
+- `organisms/place-details` (`PlaceDetails`): the phone (its error and help the caller's), the floor as Airbnb's counter
+  and the directions — the sign-up's «Πώς θα σας βρουν οι ασθενείς;» and «Πώς θα σας βρουν» of screen 87.
+- `organisms/amenity-picker` (`AmenityPicker`): the four cards one under the other with the details under Parking and
+  the access, the elevator only off the ground floor; every change sent with its parents.
+- `organisms/payment-picker` (`PaymentPicker`): the five ways as cards, only the five ever sent, in their order.
+
+Wave 5.3 · screen 89 «Ώρες διαθεσιμότητας» (card w53-w4; 🔴 D-W53-67 — the prototype's own looks, generic):
+
+- `primitives/switch` (`Switch`): `tone` — `primary` (the kit's, the default) or `contrast`, the track on in the page's
+  ink (`sw.css` `.w-hrsw`: the hours' «Δέχεστε ραντεβού online εδώ», «Ανοιχτά», «Με ημερομηνία λήξης»); the off track,
+  the sizes and `hover` as they were.
+- `molecules/date-of-birth-field` (`DateOfBirthField`): `min` of the `single` variant — the first day the browser's
+  calendar offers (`YYYY-MM-DD`, today for a day ahead: «Μία ημέρα», «Διακοπές», «Περίοδος»); none without it.
+- `molecules/select` (`Select`, round 2, D-W53-73): `align` (`start`, the default, or `center`) and `indicator`
+  (`true`, the default; `false` draws no chevron — `primitives/select` `SelectTrigger`'s `indicator`): a value alone in
+  the middle of its box (`sw.css` `.w-hrrange select`, the hours' «Από» – «Έως»); the list, its keys and its name as
+  they were.
+- `primitives/chip` (`Chip`, round 2, D-W53-73): `variant="ring"` — the chosen pill ringed 2 in the words' colour
+  (border and inset ring, no reflow), NO fill, its words bold; idle the thin `line-2` border (`sw.css` `.w-hr .b-pill`,
+  the step of 89). `outline` (its band fill) stays as it is for the filters and the sign-up.
+
+Wave 5.3 · screen 91 «Ρυθμίσεις κρατήσεων» (card w53-w6; 🔴 D-W53-90 — the prototype's own looks, generic):
+
+- `molecules/switch-card` (`SwitchCard`, new — 89's `ToggleCard` promoted with its second consumer): a switch of a page
+  in its framed card (`sw.css` `.w-hrcard`) — the title 16/600 over a muted 14 line, the `contrast` `Switch` on the right
+  without a check; it shows what the caller holds (`checked`) and asks for the other value (`onChange`), `disabled`
+  holds it. 89's «Δέχεστε ραντεβού online εδώ», «Ανοιχτά», «Με ημερομηνία λήξης» and 91's «Δέχεστε ραντεβού online».
+  🔴 D-W53-104.3 (wave 5.3, screen 93, card w53-w8): `look="row"` — no frame, one row of a list of switches (`sw.css`
+  `.w-ntsw`: 72 high, a line under it, the title 15/600 over a muted 13 line); `card` by default, every other consumer as
+  it was. 93's four SMS to the patient.
+- `molecules/select` (`Select`): `label` — a quiet name INSIDE the box over the chosen words (`appt.css` `.r-fld`: 12 muted
+  over 16; 91's «Σε κάποιο ιατρείο διαφορετικά», a field per office); it names the trigger unless the caller does. None by
+  default: every other consumer as it was.
+- `molecules/radio-rows` (`RadioRows`): `strong` — every label 15/600 in a row of 64, without a detail too (`sw.css`
+  `.w-chkrow`: 91's choices in words, «Έως 8 ώρες πριν»); by default a plain row stays 56 with its label 14/500.
+
+Wave 5.3 · screen 92 «Σύνδεση ημερολογίου» (card w53-w7; 🔴 D-W53-100.9):
+
+- `lib/http` `httpSessionEnvelope(method, path, options)` (new, generic): a session call (the cookies, `no-store`, the
+  page's language, a refusal of HTTP an `ApiError` as every session call's) that answers the WHOLE envelope —
+  `{ status, message, data }`, each word `null` when it is none — for a module that answers a refusal of its own with
+  `200` and names it in `message` (`calendar-sync`: `status: 'error'`, `message: 'REAUTH_REQUIRED'`, `data: []`). The
+  caller reads the words against its own closed list (U-65.6). `httpSessionGet` / `Post` / `Put` / `Patch` / `Delete`
+  answer the `data` as they did.
+- `design/tokens` (web names): `provider-tile` 44 — the tile of a provider's mark on its card (`sw.css` `.w-ckic`).
 
 ## Provider access
 

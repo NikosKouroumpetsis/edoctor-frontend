@@ -5,33 +5,23 @@ import { localizeHref } from '$paraglide/runtime';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import { getPageLocale } from '$shared/preferences/i18n/page-locale';
 import { readOtpFailure } from '$modules/auth/lib/failures';
-import { DEFAULT_PHONE_DIAL_CODE } from '$shared/ui/molecules/phone-field/countries';
-import { parseIdentifier, readDialCode } from '$modules/auth/lib/identifier';
+import { phoneNumberOf, phoneNumberShown } from '$modules/auth/lib/identifier';
 import { profilePath } from '$modules/profile/lib/paths';
 import type { DoctorOnboardingContext } from '$modules/doctor-onboarding/ui/steps';
 import type { DoctorOnboardingScreenData } from '../types';
 
 /**
  * 🔴 W8-Σ1 · the sign-in's own rule for a number (the auth module's `parseIdentifier`, as the booking's `toMobilePhone`):
- * the office's phone is composed into E.164 as the account holder's own number — a national one takes +30.
+ * the office's phone is composed into E.164 as the account holder's own number — a national one takes +30. 🔴 D-W53-39:
+ * the auth module's own (`phoneNumberOf`), shared with «Το ιατρείο» of the dashboard.
  */
-export const toPhoneNumber = (typed: string): string | null => {
-	const identifier = parseIdentifier(typed);
-	return identifier && 'mobilePhone' in identifier ? identifier.mobilePhone : null;
-};
+export const toPhoneNumber = phoneNumberOf;
 
 /**
  * 🔴 W8 Delta 3 (N1) · a kept number as the sign-in's field shows one (`step-entry.svelte`: a typed prefix goes to the
- * country chip, the field keeps the national digits): the default country's (+30) national digits; another country's
- * prefix, a space, then its digits. `toPhoneNumber` reads each back to the same E.164, so an unchanged save sends it again.
+ * country chip, the field keeps the national digits). `toPhoneNumber` reads each back to the same E.164.
  */
-export const showPhoneNumber = (stored: string): string => {
-	const split = readDialCode(stored);
-	if (!split) return stored;
-	return split.dialCode === DEFAULT_PHONE_DIAL_CODE
-		? split.national
-		: `${split.dialCode} ${split.national}`;
-};
+export const showPhoneNumber = phoneNumberShown;
 
 /**
  * The doctor's sign-up (wave 3 · screens 33–42, P-W3 §3.1, D-W3-28): the page the route names, and what its pages need

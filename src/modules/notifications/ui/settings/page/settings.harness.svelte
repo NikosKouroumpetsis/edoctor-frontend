@@ -5,17 +5,20 @@
 	import { removePersonalQueries } from '$shared/query';
 	import { Session, setSession, type SessionStatus } from '$shared/state/session';
 	import { setToasts, Toaster, ToastState } from '$shared/ui/molecules/toast';
+	import type { NotificationSettingsSide } from '../types';
 	import NotificationSettings from './index.svelte';
 
 	let {
 		start = 'member',
 		locale = 'el',
 		offline = false,
+		side = 'patient',
 		onReady
 	}: {
 		start?: SessionStatus;
 		locale?: SupportedLocale;
 		offline?: boolean;
+		side?: NotificationSettingsSide;
 		onReady?: (handle: {
 			session: Session;
 			client: QueryClient;
@@ -43,5 +46,5 @@
 </script>
 
 <!-- Tests only: screen 60 under a session and the frame's toast, as the site's root composes them. -->
-<NotificationSettings {locale} {offline} />
+<NotificationSettings {locale} {offline} {side} />
 <Toaster {toasts} />

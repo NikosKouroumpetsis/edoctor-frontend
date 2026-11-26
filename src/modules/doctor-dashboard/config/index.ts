@@ -169,3 +169,93 @@ export const DOCTOR_ARTICLE_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 export const DOCTOR_ARTICLE_COVER_LEAST_ACROSS = 800;
 export const DOCTOR_ARTICLE_COVER_LEAST_DOWN = 600;
 export const DOCTOR_ARTICLE_IMAGE_LEAST_PIXELS = 200;
+
+/**
+ * 🔴 U-231.1 · D-W53-12 (screen 86): a doctor holds at most ten offices — the server's own `DOCTOR_OFFICE_LIMIT`, which
+ * refuses the eleventh with `DOCTOR_OFFICE_LIMIT_REACHED`; at ten «Νέο ιατρείο» is out and the page says why.
+ */
+export const DOCTOR_OFFICE_LIMIT = 10;
+
+/**
+ * 🔴 U-234 · D-W53-51 / 54 (screen 88): the insurers of the doctor — every catalogue id has the server's shape
+ * (`INSURER_ID_PATTERN`: capital Latin letters, digits, `_`), a doctor picks at most the whole catalogue (the server's
+ * `DOCTOR_INSURER_LIMIT`, its 17), each at most at every office (`DOCTOR_OFFICE_LIMIT`), and the search takes a few words
+ * at most (the prototype's 60); guarded by `tests/architecture/insurer-rules.test.ts`.
+ */
+export const DOCTOR_INSURER_ID_PATTERN = /^[A-Z][A-Z0-9_]{1,39}$/u;
+export const DOCTOR_INSURER_LIMIT = 17;
+export const DOCTOR_INSURER_SEARCH_MAX_LENGTH = 60;
+
+/**
+ * 🔴 U-235.1 · D-W53-63 / 65 (screen 89): the hours are the server's own rules — at most six ranges a day (week and one
+ * day, `maxItems: 6`), a vacation of at most 60 days (`AVAILABILITY_VACATION_TOO_LONG`), a new step only 15 / 20 / 30 / 45
+ * / 60 minutes (30 the server's own default); the hours are picked every 5 minutes on the 24-hour clock (D-W53-00), from 00:00 to 24:00.
+ */
+export const DOCTOR_HOURS_RANGE_LIMIT = 6;
+export const DOCTOR_VACATION_MAX_DAYS = 60;
+export const DOCTOR_SLOT_STEPS = [15, 20, 30, 45, 60] as const;
+export const DOCTOR_SLOT_STEP_DEFAULT = 30;
+export const DOCTOR_HOURS_PICK_MINUTES = 5;
+export const DOCTOR_DAY_MINUTES = 1440;
+
+/**
+ * 🔴 U-237.1 · D-W53-88.2 / 91 (screen 91): the doctor's booking rules — the server's own bounds (`appointment/index.ts:58-61`:
+ * the cancellation 1–48 hours, the notice 0–72 hours, the horizon 7–180 days; the server never narrows to the page's
+ * lists), and the page's choices inside them (`sw.js` `BK_OPT`). A value of the server outside a list is shown as its own
+ * row, chosen.
+ */
+export const DOCTOR_CANCELLATION_HOURS_RANGE = { min: 1, max: 48 } as const;
+export const DOCTOR_NOTICE_HOURS_RANGE = { min: 0, max: 72 } as const;
+export const DOCTOR_HORIZON_DAYS_RANGE = { min: 7, max: 180 } as const;
+export const DOCTOR_CANCELLATION_HOURS = [1, 2, 4, 8, 12, 24, 48] as const;
+export const DOCTOR_NOTICE_HOURS = [0, 1, 2, 4, 12, 24, 48, 72] as const;
+export const DOCTOR_HORIZON_DAYS = [7, 14, 30, 60, 90, 180] as const;
+
+/**
+ * 🔴 U-238.1 · D-W53-100 (screen 92): the calendar connection — the server's own bounds (`calendar-sync.schema.ts`: a
+ * selection reads 1–50 calendars, each an opaque `ref` of 32 hex), the provider pages a «Σύνδεση» may leave for (the
+ * whole page goes there, D-W53-100.3: only `https` and only the provider's own consent host, else nothing leaves), and
+ * the few seconds after «Συγχρονισμός τώρα» (`SYNC_ENQUEUED`: queued, not done) before the state is read again.
+ */
+export const DOCTOR_CALENDAR_READ_LIMIT = 50;
+export const DOCTOR_CALENDAR_REF_PATTERN = /^[a-f0-9]{32}$/u;
+export const DOCTOR_CALENDAR_CONSENT_HOSTS = {
+	google: 'accounts.google.com',
+	microsoft: 'login.microsoftonline.com'
+} as const;
+export const DOCTOR_CALENDAR_SYNC_READ_AGAIN_MS = 5000;
+/**
+ * 🔴 D-W53-100.3 / 100.4 (`sw.js` `CK_NAME`): the providers' own names, the same in every language — the product on its
+ * card and in its toasts («Google Calendar», «Microsoft Outlook»), the company in «στο {Π}» («Google», «Microsoft»), and the
+ * name of the calendar an event is moved in («Google», «Outlook»: «Τι ακριβώς»).
+ */
+export const DOCTOR_CALENDAR_PROVIDER_NAMES = {
+	google: { product: 'Google Calendar', company: 'Google', calendar: 'Google' },
+	microsoft: { product: 'Microsoft Outlook', company: 'Microsoft', calendar: 'Outlook' }
+} as const;
+
+/**
+ * 🔴 D-W53-104.4 (screen 93, «Ιστορικό SMS»): one page of the history — the server's own default page (`listPageSizeDefault`
+ * 20; its largest is 100), «Εμφάνιση παλαιότερων» reads the next.
+ */
+export const DOCTOR_SMS_LEDGER_LIMIT = 20;
+
+/**
+ * 🔴 D-W53-108.6 (screen 94, U-240.3 · U-65.6): the insurance's own bounds, the server's — the company as long as the
+ * sign-up's (120), an end no further than ten whole years from today (`DoctorLiabilityPolicy`, D-W53-107.8 Π4), the
+ * contract only a PDF of at most 10 MB (`DEFAULT_SECURE_DOCUMENT_MAX_BYTES`), shown and downloaded under a name of at
+ * most 120 characters ending in `.pdf`.
+ */
+export const DOCTOR_LIABILITY_COMPANY_MAX_LENGTH = 120;
+export const DOCTOR_LIABILITY_EXPIRY_MAX_YEARS = 10;
+export const DOCTOR_LIABILITY_CONTRACT_TYPE = 'application/pdf';
+export const DOCTOR_LIABILITY_CONTRACT_MAX_BYTES = 10 * 1024 * 1024;
+export const DOCTOR_LIABILITY_CONTRACT_NAME_MAX_LENGTH = 120;
+
+/**
+ * 🔴 D-W53-108.5 (screen 94, U-169): the contact email — as long as the server takes one (254), its code six digits, and
+ * «Αποστολή ξανά» no sooner than the server's own 30″ between two codes (`w53-b9` §Β.5).
+ */
+export const DOCTOR_CONTACT_EMAIL_MAX_LENGTH = 254;
+export const DOCTOR_CONTACT_EMAIL_CODE_LENGTH = 6;
+export const DOCTOR_CONTACT_EMAIL_RESEND_SECONDS = 30;

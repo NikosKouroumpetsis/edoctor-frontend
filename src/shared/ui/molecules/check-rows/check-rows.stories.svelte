@@ -56,6 +56,31 @@
 	{/snippet}
 </Story>
 
+<!-- A chosen row followed by a line of the caller's, inside the frame — a link of its own under it (where the choice
+     holds, with «Αλλαγή»). -->
+<Story name="Followed">
+	{#snippet template(args)}
+		<div class="w-full max-w-form">
+			<CheckRows
+				{...args}
+				options={options.map((option) => ({ ...option, followed: chosen.includes(option.value) }))}
+				values={chosen}
+				onToggle={toggle}
+			>
+				{#snippet after(option)}
+					<a
+						href={`#${option.value}`}
+						class="flex min-h-touch w-full items-center gap-2 text-body-sm text-foreground"
+					>
+						<span class="flex-1">Σε όλα τα σημεία</span>
+						<span class="font-semibold underline">Αλλαγή</span>
+					</a>
+				{/snippet}
+			</CheckRows>
+		</div>
+	{/snippet}
+</Story>
+
 <!-- Rows without a muted line. -->
 <Story
 	name="Words Only"

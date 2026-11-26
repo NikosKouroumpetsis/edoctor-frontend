@@ -13,14 +13,16 @@
 	import { useDoctorPhotoCrop } from '../hooks';
 	import type { DoctorPhotoCropProps } from '../types';
 
-	let { locale, imageId, photosHref, onClose }: DoctorPhotoCropProps = $props();
+	let { locale, imageId, photosHref, onClose, source, onWrite }: DoctorPhotoCropProps = $props();
 
 	const options = $derived({ locale });
 	const leadId = useId(undefined, 'doctor-photo-crop-lead');
 	const cropper = useDoctorPhotoCrop({
 		imageId: () => imageId,
 		locale: () => locale,
-		onDone: () => onClose()
+		onDone: () => onClose(),
+		source: () => source,
+		onWrite: () => onWrite?.()
 	});
 
 	const frame = $derived({

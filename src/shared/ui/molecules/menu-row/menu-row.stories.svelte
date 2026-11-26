@@ -19,6 +19,7 @@
 <Story name="A menu">
 	{#snippet template()}
 		<div class="flex w-full max-w-form flex-col">
+			<MenuRow icon="house-cross" label="Ρυθμίσεις χώρου" href="#space" />
 			<MenuRow icon="notifications-outline" label="Ειδοποιήσεις" href="#notifications" />
 			<MenuRow icon="help-circle-outline" label="Κέντρο βοήθειας" href="#help" />
 			<MenuRow icon="log-out-outline" label="Αποσύνδεση" chevron={false} onclick={() => {}} />

@@ -191,4 +191,16 @@ describe('ActionBar', () => {
 			'can-hover:hover:bg-foreground/5'
 		]);
 	});
+
+	it('D-W53-22: no primary (`null`) — the secondary alone at the row’s start, its press as ever', async () => {
+		const onSecondaryClick = vi.fn();
+		render(ActionBar, {
+			props: { ...base, primaryLabel: null, onPrimaryClick: undefined, onSecondaryClick }
+		});
+		expect(document.querySelector('[data-slot="action-bar-primary"]')).toBeNull();
+		const secondary = screen.getByRole('button', { name: 'Εκκαθάριση όλων' });
+		expect(screen.getAllByRole('button')).toEqual([secondary]);
+		await userEvent.click(secondary);
+		expect(onSecondaryClick).toHaveBeenCalledTimes(1);
+	});
 });

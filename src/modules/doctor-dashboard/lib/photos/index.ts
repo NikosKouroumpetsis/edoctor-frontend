@@ -84,11 +84,50 @@ export function doctorPhotoIssueText(issue: DoctorPhotoIssue, locale: Locale): s
 }
 
 /**
- * 🔴 D-W52-29: how many more photos fit — 20 less the stored ones and less those already on their way (a failed one
- * still holds its place until it is sent again or taken away); never under zero.
+ * 🔴 D-W52-29: how many more photos fit — 20 (🔴 D-W53-33: an office's 12, its source's `limit`) less the stored ones and
+ * less those already on their way (a failed one still holds its place until it is sent again or taken away); never
+ * under zero.
  */
-export function doctorPhotoRoom(stored: number, pending: number): number {
-	return Math.max(0, DOCTOR_PHOTO_LIMIT - Math.max(0, stored) - Math.max(0, pending));
+export function doctorPhotoRoom(
+	stored: number,
+	pending: number,
+	limit: number = DOCTOR_PHOTO_LIMIT
+): number {
+	return Math.max(0, limit - Math.max(0, stored) - Math.max(0, pending));
+}
+
+/** Whose photos a page of the flow shows (D-W53-39): the doctor's own (screen 78) or one office's (screen 87). */
+export type DoctorPhotoKind = 'profile' | 'office';
+
+/** The words of the photos' page that differ by whose photos they are. */
+export type DoctorPhotoWords = {
+	lead: string;
+	emptyTitle: string;
+	emptyBody: string;
+	/** «Έως 20 φωτογραφίες · JPG, PNG ή WebP · έως 10 MB η καθεμία.» */
+	limits: string;
+	/** «Έως 20 φωτογραφίες.» — more were picked than fit. */
+	full: string;
+};
+
+/** 🔴 U-140: screen 78's words, or 🔴 D-W53-40 an office's (`87-office.html` «Νέα κείμενα», `sw.js` `ooPhotos`). */
+export function doctorPhotoWords(kind: DoctorPhotoKind, locale: Locale): DoctorPhotoWords {
+	const options = { locale };
+	return kind === 'office'
+		? {
+				lead: m.doctor_office_photos_lead({}, options),
+				emptyTitle: m.doctor_office_photos_empty_title({}, options),
+				emptyBody: m.doctor_office_photos_empty_body({}, options),
+				limits: m.doctor_office_photos_limits({}, options),
+				full: m.doctor_office_photos_limit({}, options)
+			}
+		: {
+				lead: m.doctor_photos_lead({}, options),
+				emptyTitle: m.doctor_photos_empty_title({}, options),
+				emptyBody: m.doctor_photos_empty_body({}, options),
+				limits: m.doctor_photos_hint_limits({}, options),
+				full: m.doctor_photos_error_limit({}, options)
+			};
 }
 
 /** The server's words for a photo in the page's language (D-W52-33), else «Φωτογραφία N από M». */

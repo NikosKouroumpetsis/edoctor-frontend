@@ -224,7 +224,23 @@ export const platform = {
 		// text at most 320, and the 40 glyph of a picture that is not there (`sw.js:681` `sv(AR_PIC, 40, 1.4)`).
 		'cover-max': 260,
 		'figure-max': 320,
-		'figure-glyph': 40
+		'figure-glyph': 40,
+		// Wave 5.3 · screen 90 «Ημερολόγιο» (U-236.1, D-W53-81; `64-switch/sw.css:809-899` `.w-cl*`): the page from 950
+		// (1280, the month beside its day), the day's column beside the month (360) and where it holds while the month
+		// scrolls (the bar 64 + 24); a month's cell (112 from 950, 52 below) and its day's mark from 950 (28); the
+		// grid's hours down the side (52) and an hour's height in the week (52) and in the day (84).
+		'calendar-page': 1280,
+		'calendar-side': 360,
+		'calendar-side-top': 88,
+		'calendar-cell': 112,
+		'calendar-cell-sm': 52,
+		'calendar-mark': 28,
+		'calendar-rail': 52,
+		'calendar-hour': 52,
+		'calendar-hour-lg': 84,
+		// Wave 5.3 · screen 92 «Σύνδεση ημερολογίου» (U-238.1, D-W53-100.4; `64-switch/sw.css:923` `.w-ckic`): the 44 tile of a
+		// provider's mark on its card.
+		'provider-tile': 44
 	},
 	// 🔴 D-W4-65 (the approved prototype's `.a-tabs.web button`, `54-rating/appt.css:66`): the ONE text role the web has
 	// outside the shared scale — the capsule's words when FIVE tabs share a capsule narrower than its 384, 11/600. The shared

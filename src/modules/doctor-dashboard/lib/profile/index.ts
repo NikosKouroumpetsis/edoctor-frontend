@@ -303,8 +303,8 @@ export type DoctorProfileTextRun = { text: string; strong: boolean };
 /**
  * 🔴 D-W52-27 · D-W52-42 (`77-profile/shots/w-*-1440.png`, `78-photos/shots/w-full-1440.png`): a footnote of «Το προφίλ
  * μου» with «Ρυθμίσεις ιατρείου» in bold — the sentence's own words, unchanged, cut around the name as the catalog
- * writes it (the account deletion's `emphasizeNames` way). Words alone: the web has no such page yet, so it is no link.
- * A sentence that does not hold the name stays whole.
+ * writes it (the account deletion's `emphasizeNames` way). 🔴 D-W53-21: the page draws the name as the link to «Ρυθμίσεις
+ * ιατρείου» (the application's). A sentence that does not hold the name stays whole.
  */
 export function emphasizeDoctorOfficeSettings(
 	sentence: string,
@@ -318,4 +318,27 @@ export function emphasizeDoctorOfficeSettings(
 		{ text: name, strong: true },
 		{ text: sentence.slice(at + name.length), strong: false }
 	].filter((run) => run.text !== '');
+}
+
+/** The footnote cut around its link: the words before it, the name of the page, the words after (its full stop). */
+export type DoctorOfficeSettingsFoot = { text: string; link: string; tail: string };
+
+/**
+ * 🔴 D-W53-21 (the application's `InlineLinkText`): a footnote of 77 / 78 as one sentence that ends with its link to
+ * «Ρυθμίσεις ιατρείου» — the runs of `emphasizeDoctorOfficeSettings`, the name the link. `null` for a sentence that does
+ * not hold the name: it stays whole, no link.
+ */
+export function splitDoctorOfficeSettings(
+	sentence: string,
+	locale: Locale
+): DoctorOfficeSettingsFoot | null {
+	const runs = emphasizeDoctorOfficeSettings(sentence, locale);
+	const at = runs.findIndex((run) => run.strong);
+	if (at < 0) return null;
+	const join = (part: DoctorProfileTextRun[]) => part.map((run) => run.text).join('');
+	return {
+		text: join(runs.slice(0, at)).trimEnd(),
+		link: runs[at].text,
+		tail: join(runs.slice(at + 1))
+	};
 }

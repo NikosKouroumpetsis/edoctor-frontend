@@ -74,7 +74,12 @@ beforeEach(() => visit('/doctor'));
 afterEach(() => visit('/'));
 
 describe('the doctor’s frame (wave 5.1 · screen 65, D-W51-16)', () => {
-	it('U-186.2: πλαίσιο γιατρού χωρίς Προφίλ / Συγγενείς — the bar «Σήμερα · Μηνύματα», the capsule «Σήμερα · Μηνύματα · Μενού»; no «Ημερολόγιο» (5.3), no «Ταμείο» on the web', async () => {
+	// Rewritten by D-W53-02 · D-W53-21 (wave 5.3, card w53-w1, card §3): «Ρυθμίσεις ιατρείου» is a row of the ☰ now (its
+	// page since screen 86) — never a tab; «Ταμείο» (wave 6) stays away.
+	// Rewrites «… the bar «Σήμερα · Μηνύματα», the capsule «Σήμερα · Μηνύματα · Μενού»; no «Ημερολόγιο» (90) …» by
+	// D-W53-82 (screen 90, card w53-w5): «Ημερολόγιο» is the doctor's second tab (U-186.2), in the bar and the capsule; it
+	// is never a row of the ☰.
+	it('D-W53-82: U-186.2 · D-W53-02 · D-W53-21: πλαίσιο γιατρού χωρίς Προφίλ / Συγγενείς — the bar «Σήμερα · Ημερολόγιο · Μηνύματα», the capsule «Σήμερα · Ημερολόγιο · Μηνύματα · Μενού»; no «Ταμείο» on the web; «Ρυθμίσεις ιατρείου» only a row of the ☰', async () => {
 		const user = userEvent.setup();
 		drawFrame();
 		const tabs = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
@@ -83,20 +88,29 @@ describe('the doctor’s frame (wave 5.1 · screen 65, D-W51-16)', () => {
 			within(bar)
 				.getAllByRole('link')
 				.map((link) => link.textContent?.trim())
-		).toEqual(['Σήμερα', 'Μηνύματα']);
+		).toEqual(['Σήμερα', 'Ημερολόγιο', 'Μηνύματα']);
+		expect(within(bar).getByRole('link', { name: 'Ημερολόγιο' })).toHaveAttribute(
+			'href',
+			'/doctor/calendar'
+		);
 		expect(
 			within(bottom)
 				.getAllByRole('link')
 				.map((link) => [link.textContent?.replace(/\s+/gu, ' ').trim(), link.getAttribute('href')])
 		).toEqual([
 			['Σήμερα', '/doctor'],
+			['Ημερολόγιο', '/doctor/calendar'],
 			['Μηνύματα', '/doctor/messages'],
 			['Μενού', '/doctor/menu']
 		]);
 		await user.click(screen.getByTestId('doctor-account-menu'));
 		const menu = await screen.findByTestId('doctor-account-menu-content');
 		const words = `${document.body.textContent} ${menu.textContent}`;
-		expect(words).not.toMatch(/Προφίλ|συγγενείς|Ημερολόγιο|Ταμείο|Ρυθμίσεις ιατρείου/u);
+		expect(words).not.toMatch(/Προφίλ|συγγενείς|Ταμείο/u);
+		expect(menu.textContent).not.toMatch(/Ημερολόγιο/u);
+		expect(within(bar).queryByText(/Ρυθμίσεις ιατρείου/u)).toBeNull();
+		expect(within(bottom).queryByText(/Ρυθμίσεις ιατρείου/u)).toBeNull();
+		expect(within(menu).getAllByRole('menuitem', { name: 'Ρυθμίσεις ιατρείου' })).toHaveLength(1);
 	});
 
 	// Rewrites «… «Μηνύματα» leads to the messages of today until step 10» → D-W51-85: the doctor's own messages.
@@ -109,6 +123,62 @@ describe('the doctor’s frame (wave 5.1 · screen 65, D-W51-16)', () => {
 		expect(screen.getByTestId('doctor-nav-messages-dot')).toHaveAccessibleName('Νέα μηνύματα');
 		const messages = within(capsule()).getByRole('link', { name: /Μηνύματα/u });
 		expect(messages.querySelector('[data-slot="bottom-nav-badge"]')).toHaveTextContent('2');
+	});
+
+	it('🔴 D-W53-82: «Ημερολόγιο» is the current tab on the calendar and on what it opens (68 and its steps, 72) — in the bar and the capsule; the steps and 72 are pushed over the tabs, the calendar and 68 keep the capsule; a look-alike is no page of it', () => {
+		const ID = '0193d000-0000-7000-8000-000000000090';
+		const draw = () =>
+			render(Harness, {
+				props: {
+					session: sessionOf('member'),
+					standing: standingOf('doctor').standing,
+					inbox: new InboxBadge({ count: () => 0 }),
+					notifications: new NotificationBadge({ count: () => 0 }),
+					children
+				}
+			});
+		for (const [path, capsuleShown] of [
+			['/doctor/calendar', true],
+			['/doctor/calendar?view=week&date=2026-11-16', true],
+			[`/doctor/calendar/${ID}`, true],
+			[`/doctor/calendar/${ID}/reject`, false],
+			[`/doctor/calendar/${ID}/time`, false],
+			['/doctor/calendar/new', false]
+		] as const) {
+			visit(path);
+			const view = draw();
+			expect(screen.getByTestId('doctor-nav-calendar'), path).toHaveAttribute(
+				'aria-current',
+				'page'
+			);
+			expect(screen.getByTestId('doctor-nav-today'), path).not.toHaveAttribute('aria-current');
+			const tabs = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
+			expect(tabs, path).toHaveLength(capsuleShown ? 2 : 1);
+			if (capsuleShown) {
+				expect(within(tabs[1]).getByRole('link', { name: /Ημερολόγιο/u }), path).toHaveAttribute(
+					'aria-current',
+					'page'
+				);
+			}
+			view.unmount();
+		}
+		for (const path of [
+			'/doctor/calendars',
+			'/doctor/calendar/x',
+			`/doctor/calendar/${ID}/move`,
+			'/doctor/calendar/new/x',
+			'/doctor/calendarx'
+		]) {
+			visit(path);
+			const view = draw();
+			expect(screen.getByTestId('doctor-nav-calendar'), path).not.toHaveAttribute('aria-current');
+			view.unmount();
+		}
+		// The external link of an appointment still opens it inside «Σήμερα» (D-W51-35).
+		visit(`/doctor/appointments/${ID}`);
+		draw();
+		expect(screen.getByTestId('doctor-nav-today')).toHaveAttribute('aria-current', 'page');
+		expect(screen.getByTestId('doctor-nav-calendar')).not.toHaveAttribute('aria-current');
 	});
 
 	it('🔴 D-W51-31: «Ραντεβού» opens inside the tab «Σήμερα» — on `/doctor/appointments` and under it «Σήμερα» of the bar and of the capsule stays current', () => {
@@ -250,7 +320,9 @@ describe('the doctor’s frame (wave 5.1 · screen 65, D-W51-16)', () => {
 		}
 	});
 
-	it('🔴 U-186.2 · D-W52-22 · D-W52-26: «Το προφίλ μου» is no tab — it opens inside the tab «Μενού» (the capsule keeps «Σήμερα · Μηνύματα · Μενού», «Μενού» current, no bar link current); «Δείτε πώς σας βλέπουν» is pushed over the tabs (no capsule); a look-alike path is no page of it', () => {
+	// Rewrites «… the capsule keeps «Σήμερα · Μηνύματα · Μενού» …» by D-W53-82 (screen 90, card w53-w5): the capsule and
+	// the bar carry «Ημερολόγιο» after «Σήμερα»; «Το προφίλ μου» is still no tab, «Μενού» still current.
+	it('D-W53-82: 🔴 U-186.2 · D-W52-22 · D-W52-26: «Το προφίλ μου» is no tab — it opens inside the tab «Μενού» (the capsule keeps «Σήμερα · Ημερολόγιο · Μηνύματα · Μενού», «Μενού» current, no bar link current); «Δείτε πώς σας βλέπουν» is pushed over the tabs (no capsule); a look-alike path is no page of it', () => {
 		const draw = () =>
 			render(Harness, {
 				props: {
@@ -268,13 +340,13 @@ describe('the doctor’s frame (wave 5.1 · screen 65, D-W51-16)', () => {
 			within(bar)
 				.getAllByRole('link')
 				.map((link) => link.textContent?.trim())
-		).toEqual(['Σήμερα', 'Μηνύματα']);
+		).toEqual(['Σήμερα', 'Ημερολόγιο', 'Μηνύματα']);
 		expect(within(bar).queryByRole('link', { current: 'page' })).toBeNull();
 		expect(
 			within(bottom)
 				.getAllByRole('link')
 				.map((link) => link.textContent?.replace(/\s+/gu, ' ').trim())
-		).toEqual(['Σήμερα', 'Μηνύματα', 'Μενού']);
+		).toEqual(['Σήμερα', 'Ημερολόγιο', 'Μηνύματα', 'Μενού']);
 		expect(within(bottom).getByRole('link', { name: /Μενού/u })).toHaveAttribute(
 			'aria-current',
 			'page'
@@ -551,6 +623,280 @@ describe('the doctor’s frame (wave 5.1 · screen 65, D-W51-16)', () => {
 		}
 	});
 
+	it('🔴 D-W53-02 · D-W53-21 · D-W53-22 · U-81.2: «Ρυθμίσεις ιατρείου» and «Ιατρεία» open inside the tab «Μενού» and keep the capsule below 744 (`86-offices/shots/m-dset.png`, `m-full.png`); the three steps of «Νέο ιατρείο» are pushed over the tabs — no capsule, their own bar at the bottom (`m-find.png`, `m-confirm.png`, `m-pin.png`); a look-alike path is no page of them', () => {
+		const draw = () =>
+			render(Harness, {
+				props: {
+					session: sessionOf('member'),
+					standing: standingOf('doctor').standing,
+					inbox: new InboxBadge({ count: () => 0 }),
+					notifications: new NotificationBadge({ count: () => 0 }),
+					children
+				}
+			});
+		for (const path of ['/doctor/practice-settings', '/doctor/practice-settings/offices']) {
+			visit(path);
+			const view = draw();
+			const [bar, bottom] = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
+			expect(within(bar).queryByRole('link', { current: 'page' }), path).toBeNull();
+			expect(within(bottom).getByRole('link', { name: /Μενού/u }), path).toHaveAttribute(
+				'aria-current',
+				'page'
+			);
+			view.unmount();
+		}
+		for (const path of [
+			'/doctor/practice-settings/offices/new',
+			'/doctor/practice-settings/offices/new/confirm',
+			'/doctor/practice-settings/offices/new/pin'
+		]) {
+			visit(path);
+			const view = draw();
+			expect(screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' }), path).toHaveLength(1);
+			view.unmount();
+		}
+		for (const path of ['/doctor/practice-settingsx', '/doctor/practice-settings/offices/new/x']) {
+			visit(path);
+			const view = draw();
+			const [, bottom] = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
+			expect(within(bottom).getByRole('link', { name: /Μενού/u }), path).not.toHaveAttribute(
+				'aria-current'
+			);
+			view.unmount();
+		}
+	});
+
+	it('🔴 D-W53-39 · D-W53-40 · U-81.2: one office and its photos open inside the tab «Μενού» with the capsule (`87-office/shots/m-hub.png`, `m-photos.png`); its address, «Πώς θα σας βρουν», «Παροχές», «Πληρωμές» and a photo’s «Προσαρμογή» are pushed over the tabs (`m-addr.png`, `m-reach.png`, `m-amen.png`)', () => {
+		const office = '/doctor/practice-settings/offices/0193d000-0000-7000-8000-000000000087';
+		const draw = () =>
+			render(Harness, {
+				props: {
+					session: sessionOf('member'),
+					standing: standingOf('doctor').standing,
+					inbox: new InboxBadge({ count: () => 0 }),
+					notifications: new NotificationBadge({ count: () => 0 }),
+					children
+				}
+			});
+		for (const path of [office, `${office}/photos`]) {
+			visit(path);
+			const view = draw();
+			const [, bottom] = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
+			expect(within(bottom).getByRole('link', { name: /Μενού/u }), path).toHaveAttribute(
+				'aria-current',
+				'page'
+			);
+			view.unmount();
+		}
+		for (const path of [
+			`${office}/address`,
+			`${office}/address/search`,
+			`${office}/address/pin`,
+			`${office}/reach`,
+			`${office}/amenities`,
+			`${office}/payments`,
+			`${office}/photos/0193d000-0000-7000-8000-000000000870/crop`
+		]) {
+			visit(path);
+			const view = draw();
+			expect(screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' }), path).toHaveLength(1);
+			view.unmount();
+		}
+	});
+
+	it('🔴 D-W53-58 · D-W53-59 · U-81.2: «Ασφαλιστικοί φορείς και ΕΟΠΥΥ» opens inside the tab «Μενού» and is pushed over the tabs below 744 — no capsule, its own bar at the bottom (`88-insurers/shots/m-full.png`); a look-alike path, or one under it, is no page of it', () => {
+		const draw = () =>
+			render(Harness, {
+				props: {
+					session: sessionOf('member'),
+					standing: standingOf('doctor').standing,
+					inbox: new InboxBadge({ count: () => 0 }),
+					notifications: new NotificationBadge({ count: () => 0 }),
+					children
+				}
+			});
+		for (const path of ['/doctor/practice-settings/insurers']) {
+			visit(path);
+			const view = draw();
+			const navigations = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
+			expect(navigations, path).toHaveLength(1);
+			view.unmount();
+		}
+		for (const path of [
+			'/doctor/practice-settings/insurersx',
+			'/doctor/practice-settings/insurers/EOPYY/offices',
+			'/doctor/practice-settings/insurers/EOPYY'
+		]) {
+			visit(path);
+			const view = draw();
+			const [, bottom] = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
+			expect(within(bottom).getByRole('link', { name: /Μενού/u }), path).not.toHaveAttribute(
+				'aria-current'
+			);
+			view.unmount();
+		}
+	});
+
+	it('🔴 D-W53-90 · U-81.2: «Ρυθμίσεις κρατήσεων» opens inside the tab «Μενού» and keeps the capsule (`91-booking/shots/m-hub.png`); the page of each rule is pushed over the tabs — no capsule, its own «Άκυρο · Αποθήκευση» (`m-mode.png`, `m-horizon.png`); a look-alike is no page of it', () => {
+		const draw = () =>
+			render(Harness, {
+				props: {
+					session: sessionOf('member'),
+					standing: standingOf('doctor').standing,
+					inbox: new InboxBadge({ count: () => 0 }),
+					notifications: new NotificationBadge({ count: () => 0 }),
+					children
+				}
+			});
+		visit('/doctor/practice-settings/booking');
+		const hub = draw();
+		const [, bottom] = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
+		expect(within(bottom).getByRole('link', { name: /Μενού/u })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
+		hub.unmount();
+		for (const rule of ['mode', 'cancellation', 'notice', 'horizon']) {
+			const path = `/doctor/practice-settings/booking/${rule}`;
+			visit(path);
+			const view = draw();
+			expect(screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' }), path).toHaveLength(1);
+			view.unmount();
+		}
+		for (const path of [
+			'/doctor/practice-settings/bookingx',
+			'/doctor/practice-settings/booking/x'
+		]) {
+			visit(path);
+			const view = draw();
+			const [, capsule] = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
+			expect(within(capsule).getByRole('link', { name: /Μενού/u }), path).not.toHaveAttribute(
+				'aria-current'
+			);
+			view.unmount();
+		}
+	});
+
+	it('🔴 D-W53-100.1 · U-81.2: «Σύνδεση ημερολογίου» opens inside the tab «Μενού» and keeps the capsule (`92-calsync/shots/m-none.png`); each page of a connection is pushed over the tabs — no capsule, its own «Άκυρο · Αποθήκευση» (`m-write.png`); a look-alike is no page of it', () => {
+		const draw = () =>
+			render(Harness, {
+				props: {
+					session: sessionOf('member'),
+					standing: standingOf('doctor').standing,
+					inbox: new InboxBadge({ count: () => 0 }),
+					notifications: new NotificationBadge({ count: () => 0 }),
+					children
+				}
+			});
+		visit('/doctor/practice-settings/calendar-sync');
+		const hub = draw();
+		const [, bottom] = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
+		expect(within(bottom).getByRole('link', { name: /Μενού/u })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
+		hub.unmount();
+		for (const path of [
+			'/doctor/practice-settings/calendar-sync/google/read',
+			'/doctor/practice-settings/calendar-sync/google/write',
+			'/doctor/practice-settings/calendar-sync/microsoft/read',
+			'/doctor/practice-settings/calendar-sync/microsoft/write'
+		]) {
+			visit(path);
+			const view = draw();
+			expect(screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' }), path).toHaveLength(1);
+			view.unmount();
+		}
+		for (const path of [
+			'/doctor/practice-settings/calendar-syncx',
+			'/doctor/practice-settings/calendar-sync/google'
+		]) {
+			visit(path);
+			const view = draw();
+			const [, capsule] = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
+			expect(within(capsule).getByRole('link', { name: /Μενού/u }), path).not.toHaveAttribute(
+				'aria-current'
+			);
+			view.unmount();
+		}
+	});
+
+	it('🔴 D-W53-104.1 · U-81.2: «Ειδοποιήσεις και SMS» opens inside the tab «Μενού» and keeps the capsule (`93-sms/shots/m-hub.png`); «Ιστορικό SMS» is pushed over the tabs — no capsule (`m-ledger.png`); a look-alike is no page of it', () => {
+		const draw = () =>
+			render(Harness, {
+				props: {
+					session: sessionOf('member'),
+					standing: standingOf('doctor').standing,
+					inbox: new InboxBadge({ count: () => 0 }),
+					notifications: new NotificationBadge({ count: () => 0 }),
+					children
+				}
+			});
+		visit('/doctor/practice-settings/notifications');
+		const hub = draw();
+		const [, bottom] = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
+		expect(within(bottom).getByRole('link', { name: /Μενού/u })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
+		hub.unmount();
+		visit('/doctor/practice-settings/notifications/history');
+		const history = draw();
+		expect(screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' })).toHaveLength(1);
+		history.unmount();
+		for (const path of [
+			'/doctor/practice-settings/notificationsx',
+			'/doctor/practice-settings/notifications/ledger'
+		]) {
+			visit(path);
+			const view = draw();
+			const [, capsule] = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
+			expect(within(capsule).getByRole('link', { name: /Μενού/u }), path).not.toHaveAttribute(
+				'aria-current'
+			);
+			view.unmount();
+		}
+	});
+
+	it('🔴 D-W53-108.1 · U-81.2 (`94-account/shots/m-hub.png`, `m-lic.png`, `m-email.png`): «Λογαριασμός γιατρού» keeps the capsule, «Μενού» its current tab; its three pages are pushed over the tabs; a look-alike is no page of it', () => {
+		const draw = () =>
+			render(Harness, {
+				props: {
+					session: sessionOf('member'),
+					standing: standingOf('doctor').standing,
+					inbox: new InboxBadge({ count: () => 0 }),
+					notifications: new NotificationBadge({ count: () => 0 }),
+					children
+				}
+			});
+		visit('/doctor/practice-settings/account');
+		const hub = draw();
+		const [, bottom] = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
+		expect(within(bottom).getByRole('link', { name: /Μενού/u })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
+		hub.unmount();
+		for (const page of ['licences', 'email', 'insurance']) {
+			visit(`/doctor/practice-settings/account/${page}`);
+			const view = draw();
+			expect(screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' }), page).toHaveLength(1);
+			view.unmount();
+		}
+		for (const path of [
+			'/doctor/practice-settings/accountx',
+			'/doctor/practice-settings/account/terms'
+		]) {
+			visit(path);
+			const view = draw();
+			const [, capsule] = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
+			expect(within(capsule).getByRole('link', { name: /Μενού/u }), path).not.toHaveAttribute(
+				'aria-current'
+			);
+			view.unmount();
+		}
+	});
+
 	it('🔴 D-W51-85 · U-81.2: the doctor’s messages are the tab «Μηνύματα» — current in the bar and the capsule on the list and under it; a conversation, one the doctor starts and the archive are pushed over the tabs (no capsule, `m-thread.png`); a look-alike path is no page of it', () => {
 		const ID = '0193d000-0000-7000-8000-000000000001';
 		const draw = () =>
@@ -613,7 +959,9 @@ describe('the doctor’s frame (wave 5.1 · screen 65, D-W51-16)', () => {
 	// Rewritten by D-W52-22 (wave 5.2, card w52-w1; task doc §6): «Το προφίλ μου» before «Οι ασθενείς μου».
 	// Widened by D-W52-91 (wave 5.2, card w52-w8; task doc §1.3): «Κριτικές» after «Οι ασθενείς μου».
 	// Widened by D-W52-102 (wave 5.2, card w52-w9): «Τα άρθρα μου» after «Κριτικές».
-	it('screen 76 (5.1) · 🔴 D-W52-22 · D-W52-91 · D-W52-102: the ☰ — Ειδοποιήσεις (its dot) · Το προφίλ μου · Οι ασθενείς μου · Κριτικές · Τα άρθρα μου · Ρυθμίσεις λογαριασμού · Κέντρο βοήθειας · Όροι γιατρών · Λειτουργία ασθενή (744–1127) · Αποσύνδεση', async () => {
+	// Rewritten by D-W53-02 · D-W53-21 (wave 5.3, card w53-w1, card §3): «Ρυθμίσεις ιατρείου» before «Ρυθμίσεις
+	// λογαριασμού», a link to its page.
+	it('screen 76 (5.1) · D-W53-02 · D-W53-21: the ☰ — Ειδοποιήσεις (its dot) · Το προφίλ μου · Οι ασθενείς μου · Κριτικές · Τα άρθρα μου · Ρυθμίσεις ιατρείου · Ρυθμίσεις λογαριασμού · Κέντρο βοήθειας · Όροι γιατρών · Λειτουργία ασθενή (744–1127) · Αποσύνδεση', async () => {
 		const user = userEvent.setup();
 		drawFrame({ fresh: 1 });
 		expect(screen.getByTestId('doctor-account-dot')).toBeInTheDocument();
@@ -632,6 +980,7 @@ describe('the doctor’s frame (wave 5.1 · screen 65, D-W51-16)', () => {
 			['Οι ασθενείς μου', '/doctor/patients'],
 			['Κριτικές', '/doctor/reviews'],
 			['Τα άρθρα μου', '/doctor/articles'],
+			['Ρυθμίσεις ιατρείου', '/doctor/practice-settings'],
 			['Ρυθμίσεις λογαριασμού', '/profile/account-settings'],
 			['Κέντρο βοήθειας', '/help'],
 			['Όροι γιατρών', '/legal/doctor-marketplace-terms'],

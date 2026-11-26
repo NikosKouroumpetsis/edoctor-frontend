@@ -6,9 +6,10 @@
 	import { InlineNotice } from '$shared/ui/molecules/inline-notice';
 	import { Button } from '$shared/ui/primitives/button';
 	import { IconButton } from '$shared/ui/primitives/icon-button';
+	import { InlineLinkText } from '$shared/ui/primitives/inline-link-text';
 	import { Skeleton } from '$shared/ui/primitives/skeleton';
-	import { DOCTOR_PHOTO_ACCEPT } from '$modules/doctor-dashboard/lib/photos';
-	import { emphasizeDoctorOfficeSettings } from '$modules/doctor-dashboard/lib/profile';
+	import { DOCTOR_PHOTO_ACCEPT, doctorPhotoWords } from '$modules/doctor-dashboard/lib/photos';
+	import { splitDoctorOfficeSettings } from '$modules/doctor-dashboard/lib/profile';
 	import DeleteDialog from '../components/delete-dialog.svelte';
 	import MenuSheet from '../components/menu-sheet.svelte';
 	import Tile from '../components/tile.svelte';
@@ -16,13 +17,18 @@
 	import { useDoctorPhotoDrag, useDoctorPhotos } from '../hooks';
 	import type { DoctorPhotosProps } from '../types';
 
-	let { locale, links }: DoctorPhotosProps = $props();
+	let { locale, links, source, kind = 'profile', eyebrow, onWrite }: DoctorPhotosProps = $props();
 
 	const options = $derived({ locale });
 	const title = $derived(m.doctor_my_profile_section_photos({}, options));
+	const words = $derived(doctorPhotoWords(kind, locale));
 	const titleId = useId(undefined, 'doctor-photos-title');
 	const hintId = useId(undefined, 'doctor-photos-hint');
-	const photos = useDoctorPhotos({ locale: () => locale });
+	const photos = useDoctorPhotos({
+		locale: () => locale,
+		source: () => source,
+		onWrite: () => onWrite?.()
+	});
 	const drag = useDoctorPhotoDrag({
 		ids: () => photos.images.map((image) => image.id),
 		onDrop: (ids, movedId) => photos.order(ids, movedId)
@@ -36,8 +42,9 @@
 	});
 	const empty = $derived(photos.images.length === 0 && photos.uploads.length === 0);
 	const WAIT_TILES = [0, 1, 2];
-	// «Ρυθμίσεις ιατρείου» in bold, words alone (D-W52-42: the web has no such page yet).
-	const foot = $derived(emphasizeDoctorOfficeSettings(m.doctor_photos_foot({}, options), locale));
+	// «Ρυθμίσεις ιατρείου» in bold — 🔴 D-W53-21: a link to its page now (the application's, D-W52-42's words). 🔴
+	// D-W53-40: an office's photos have no footnote.
+	const foot = $derived(splitDoctorOfficeSettings(m.doctor_photos_foot({}, options), locale));
 
 	let input = $state<HTMLInputElement | null>(null);
 	let grid = $state<HTMLUListElement | null>(null);
@@ -107,6 +114,15 @@
 			data-testid="doctor-photos-back"
 			class="mb-2 split:hidden"
 		/>
+		{#if eyebrow}
+			<!-- 🔴 D-W53-40 (`sw.js` `ooHead`): an office's photos say whose they are over the title — its street. -->
+			<p
+				data-testid="doctor-photos-eyebrow"
+				class="text-label-lg font-semibold text-muted-foreground split:mb-1"
+			>
+				{eyebrow}
+			</p>
+		{/if}
 		<h2
 			id={titleId}
 			class="flex min-h-touch items-center text-heading-lg font-semibold text-foreground split:min-h-0 split:text-heading-md"
@@ -149,10 +165,10 @@
 				>
 					<Ionicon name="camera-outline" class="icon-xl text-muted-foreground" />
 					<p class="text-title-xs font-semibold text-foreground">
-						{m.doctor_photos_empty_title({}, options)}
+						{words.emptyTitle}
 					</p>
 					<p class="mb-2 max-w-text text-body-sm text-muted-foreground">
-						{m.doctor_photos_empty_body({}, options)}
+						{words.emptyBody}
 					</p>
 					<Button
 						tone="contrast"
@@ -166,7 +182,7 @@
 				</div>
 			{:else}
 				<p data-testid="doctor-photos-lead" class="text-body-md text-muted-foreground">
-					{m.doctor_photos_lead({}, options)}
+					{words.lead}
 				</p>
 				<ul
 					bind:this={grid}
@@ -227,11 +243,7 @@
 						</p>
 					{/each}
 					{#if photos.full}
-						<InlineNotice
-							variant="danger"
-							message={m.doctor_photos_error_limit({}, options)}
-							testId="doctor-photos-full"
-						/>
+						<InlineNotice variant="danger" message={words.full} testId="doctor-photos-full" />
 					{/if}
 					{#if photos.orderFailure}
 						<InlineNotice
@@ -253,17 +265,28 @@
 					<span class="tablet:hidden">{m.doctor_photos_hint_hold({}, options)}</span>
 					<span class="hidden tablet:inline">{m.doctor_photos_hint_drag({}, options)}</span>
 				{/if}
-				{m.doctor_photos_hint_limits({}, options)}
+				{words.limits}
 			</p>
-			{#if !empty}
-				<p
-					data-testid="doctor-photos-foot"
-					class="mt-4 border-t border-line pt-4 text-body-sm text-muted-foreground"
-				>
-					{#each foot as run, index (index)}{#if run.strong}<strong class="font-semibold"
-								>{run.text}</strong
-							>{:else}{run.text}{/if}{/each}
-				</p>
+			{#if !empty && links.practiceSettings !== null}
+				{#if foot}
+					<!-- 🔴 D-W53-21: the sentence ends with its link to «Ρυθμίσεις ιατρείου» (the application's InlineLinkText). -->
+					<InlineLinkText
+						text={foot.text}
+						linkLabel={foot.link}
+						tail={foot.tail}
+						href={links.practiceSettings}
+						linkTestId="doctor-photos-practice-settings"
+						data-testid="doctor-photos-foot"
+						class="mt-4 border-t border-line pt-4"
+					/>
+				{:else}
+					<p
+						data-testid="doctor-photos-foot"
+						class="mt-4 border-t border-line pt-4 text-body-sm text-muted-foreground"
+					>
+						{m.doctor_photos_foot({}, options)}
+					</p>
+				{/if}
 			{/if}
 		{/if}
 
@@ -299,5 +322,6 @@
 	{locale}
 	imageId={askedId}
 	promotesNext={askedIndex === 0 && photos.images.length > 1}
+	remove={photos.remove}
 	onDeleted={(id) => photos.removed(id)}
 />

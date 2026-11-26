@@ -34,7 +34,7 @@
 	import { useDoctorAppointment } from '../hooks';
 	import type { DoctorAppointmentProps } from '../types';
 
-	let { locale, appointmentId, links }: DoctorAppointmentProps = $props();
+	let { locale, appointmentId, links, solo = false }: DoctorAppointmentProps = $props();
 
 	const options = $derived({ locale });
 	const read = useDoctorAppointment({
@@ -281,7 +281,8 @@
      from 1128 beside the list of 67, in the middle of its column (U-167), no «‹». The head, what asks for an answer first
      (since step 7 the outcome's blocks and «Διόρθωση» to screen 71, D-W51-61), the patient's box WHOLE (U-182.7) with its
      «Αλλαγή» to screen 70 (D-W51-51 / 52: «Ημέρα και ώρα», «Υπηρεσίες», «Κόστος», only with the server's `actions`), «Οι
-     όροι σας», «Χρονολόγιο», «Ακύρωση ραντεβού» at the end (D-W51-49). U-65.6: every word a text node. -->
+     όροι σας», «Χρονολόγιο», «Ακύρωση ραντεβού» at the end (D-W51-49). U-65.6: every word a text node. 🔴 D-W53-82:
+     opened from «Ημερολόγιο» (`solo`) it stands alone in the middle of the calendar's tab, its «‹» at every width. -->
 <article
 	data-testid="doctor-appointment"
 	data-state={read.state}
@@ -299,7 +300,7 @@
 		onclick={back}
 		data-testid="doctor-appointment-back"
 		data-from={backFrom ?? undefined}
-		class={backToList ? 'mb-3 flex' : 'mb-3 flex laptop:hidden'}
+		class={backToList || solo ? 'mb-3 flex' : 'mb-3 flex laptop:hidden'}
 	/>
 
 	{#if read.state === 'ready' && appointment && head && patient}
