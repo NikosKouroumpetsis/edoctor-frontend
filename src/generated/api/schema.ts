@@ -4142,11 +4142,14 @@ export interface paths {
         /** Read the provider (Πάροχος) account settings of the doctor (requires a DOCTOR or backoffice session). */
         get: operations["getErpEspSettings"];
         put?: never;
-        post?: never;
-        delete?: never;
+        /** Connect the provider: prove the credentials live, then store them (requires a DOCTOR or backoffice session). */
+        post: operations["createErpEspSettings"];
+        /** Disconnect the provider (requires a DOCTOR or backoffice session). */
+        delete: operations["deleteErpEspSettings"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Change the provider credentials: prove the new pair live, then store it (requires a DOCTOR or backoffice session). */
+        patch: operations["updateErpEspSettings"];
         trace?: never;
     };
     "/erp-financial-settings/doctor/esp-settings/verify": {
@@ -4166,6 +4169,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/erp-financial-settings/doctor/gsis-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the tax registry (ΑΑΔΕ) credentials of the doctor, as presence only (requires a DOCTOR or backoffice session). */
+        get: operations["getErpGsisSettings"];
+        put?: never;
+        /** Store the tax registry credentials after one live registry lookup accepted them (requires a DOCTOR or backoffice session). */
+        post: operations["createErpGsisSettings"];
+        /** Remove the tax registry credentials (requires a DOCTOR or backoffice session). */
+        delete: operations["deleteErpGsisSettings"];
+        options?: never;
+        head?: never;
+        /** Change the tax registry credentials after one live registry lookup accepted the new pair (requires a DOCTOR or backoffice session). */
+        patch: operations["updateErpGsisSettings"];
+        trace?: never;
+    };
     "/erp-item/items": {
         parameters: {
             query?: never;
@@ -4173,10 +4196,96 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the catalogue items of the doctor (requires a DOCTOR or backoffice session). */
+        /** List the catalogue items of the doctor, active or archived (requires a DOCTOR or backoffice session). */
         get: operations["listErpItems"];
         put?: never;
+        /** Create one catalogue item, «Νέο είδος» (requires a DOCTOR session). */
+        post: operations["createErpItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-item/items/services-without-item": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the services of the doctor's profile that no active item is tied to (requires a DOCTOR or backoffice session). */
+        get: operations["listErpItemServicesWithoutItem"];
+        put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-item/items/profile-services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List every service of the doctor's profile with the active item tied to it, «Υπηρεσία στο προφίλ» (requires a DOCTOR or backoffice session). */
+        get: operations["listErpItemProfileServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-item/items/catalogue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the starter items «Έτοιμα είδη» would create for the doctor, «Τι χρεώνετε;» (requires a DOCTOR or backoffice session). */
+        get: operations["getErpItemStarterCatalogue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-item/items/actions/seed-defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add the starter items of a medical practice, «Έτοιμα είδη» (requires a DOCTOR session). */
+        post: operations["seedErpItemDefaults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-item/items/actions/from-services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create one item for every chosen service of the profile, «Από τις υπηρεσίες μου» (requires a DOCTOR session). */
+        post: operations["createErpItemsFromServices"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4194,10 +4303,12 @@ export interface paths {
         get: operations["getErpItem"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Archive one catalogue item, which is never erased (requires a DOCTOR session). */
+        delete: operations["archiveErpItem"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Change one catalogue item (requires a DOCTOR session). */
+        patch: operations["updateErpItem"];
         trace?: never;
     };
     "/erp-item/items/defaults": {
@@ -4209,7 +4320,8 @@ export interface paths {
         };
         /** Read the VAT pair a new catalogue item of this doctor is born with (requires a DOCTOR or backoffice session). */
         get: operations["getErpItemDefaults"];
-        put?: never;
+        /** Set the VAT of the doctor's services, the pair every new catalogue item is born with (requires a DOCTOR session). */
+        put: operations["putErpItemDefaults"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4245,6 +4357,23 @@ export interface paths {
         put?: never;
         /** Preview the cart line one catalogue item would produce (requires a DOCTOR session). */
         post: operations["previewErpItemLine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-item/items/{itemId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put an archived item into receipts again, «Επαναφορά» (requires a DOCTOR session). */
+        post: operations["restoreErpItem"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4326,10 +4455,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the document series of one office (requires a DOCTOR or backoffice session). */
+        /** List the document series of one office, active or archived (requires a DOCTOR or backoffice session). */
         get: operations["listErpDocumentSeries"];
         put?: never;
-        post?: never;
+        /** Create a series of one office, «Νέα σειρά» (requires a DOCTOR session). */
+        post: operations["createErpDocumentSeries"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-document-series/document-series/bootstrap-defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create the six basic series of one office, «Δημιουργία βασικών σειρών» (requires a DOCTOR session). */
+        post: operations["bootstrapErpDocumentSeriesDefaults"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4347,6 +4494,76 @@ export interface paths {
         get: operations["getErpDocumentSeries"];
         put?: never;
         post?: never;
+        /** Erase a series that never issued a document, «Διαγραφή σειράς» (requires a DOCTOR session). */
+        delete: operations["deleteErpDocumentSeries"];
+        options?: never;
+        head?: never;
+        /** Change the name, description, start number or «Προεπιλογή» of a series (requires a DOCTOR session). */
+        patch: operations["updateErpDocumentSeries"];
+        trace?: never;
+    };
+    "/erp-document-series/document-series/new-names": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the name a new series of each kind would get on one office (requires a DOCTOR or backoffice session). */
+        get: operations["listErpDocumentSeriesNewNames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-document-series/document-series/{documentSeriesId}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make one series the one «Νέα απόδειξη» of its office opens with (requires a DOCTOR session). */
+        post: operations["startErpDocumentSeries"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-document-series/document-series/{documentSeriesId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive one series, used or not: it numbers no new document (requires a DOCTOR session). */
+        post: operations["archiveErpDocumentSeries"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-document-series/document-series/{documentSeriesId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make an archived series number again, «Επαναφορά» (requires a DOCTOR session). */
+        post: operations["restoreErpDocumentSeries"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4363,6 +4580,23 @@ export interface paths {
         /** List the taxes attached to one series (requires a DOCTOR or backoffice session). */
         get: operations["listErpDocumentSeriesTaxes"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-document-series/document-series/{documentSeriesId}/taxes/{category}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the one rule of a tax category of a service invoice series (requires a DOCTOR session). */
+        put: operations["putErpDocumentSeriesTaxes"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4404,6 +4638,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/erp-document-series/options/series-tax-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the official catalogue of withholding taxes and digital transaction fees (requires a DOCTOR or backoffice session). */
+        get: operations["listErpDocumentSeriesTaxCategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/erp-issuer/issuer": {
         parameters: {
             query?: never;
@@ -4414,7 +4665,26 @@ export interface paths {
         /** Read the tax issuer of the doctor (requires a DOCTOR or backoffice session). */
         get: operations["getErpIssuer"];
         put?: never;
-        post?: never;
+        /** Create the tax issuer of the doctor, the «Στοιχεία επιχείρησης» of the till (requires a DOCTOR session). */
+        post: operations["createErpIssuer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the tax issuer of the doctor (requires a DOCTOR session). */
+        patch: operations["updateErpIssuer"];
+        trace?: never;
+    };
+    "/erp-issuer/issuer/actions/registry-lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Look up the doctor's own tax number in the tax registry, «Συμπλήρωση από το μητρώο της ΑΑΔΕ» (requires a DOCTOR session). */
+        post: operations["lookupErpIssuerRegistry"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4431,7 +4701,8 @@ export interface paths {
         /** List the tax branches of the doctor (requires a DOCTOR or backoffice session). */
         get: operations["listErpIssuerBranches"];
         put?: never;
-        post?: never;
+        /** Add the till of one office, «Προσθήκη ταμείου»: its tax branch and its default document series (requires a DOCTOR session). */
+        post: operations["createErpIssuerBranch"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4449,10 +4720,12 @@ export interface paths {
         get: operations["getErpIssuerBranch"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Remove the till of one office, «Αφαίρεση ταμείου» (requires a DOCTOR session). */
+        delete: operations["deleteErpIssuerBranch"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Change the till of one office, or make it the head office (requires a DOCTOR session). */
+        patch: operations["updateErpIssuerBranch"];
         trace?: never;
     };
     "/erp-issuer/headquarters": {
@@ -6875,10 +7148,17 @@ export interface components {
                 setupExists: boolean;
                 hasDoctorSettings?: boolean;
                 hasOfficeSettings?: boolean;
+                offices: components["schemas"]["DoctorActivationPaymentsOfficeFacts"][];
             };
         };
         /** @enum {string} */
         DoctorOnboardingStage: "START" | "BASIC_INFO" | "PROFESSIONAL" | "SERVICE_PRICING" | "LICENSE" | "CALENDAR" | "OFFICE" | "LIABILITY" | "PAYMENTS_INTEREST" | "COMPLETE";
+        /** @description D-W61-B0 (screen 96): what one office of the doctor holds of a till — its branch, and its active series. */
+        DoctorActivationPaymentsOfficeFacts: {
+            officeId: string;
+            branchExists: boolean;
+            activeSeriesCount: number;
+        };
         DoctorActivationBlocker: {
             code: components["schemas"]["DoctorActivationBlockerCode"];
             capability: components["schemas"]["DoctorActivationCapabilityCode"];
@@ -8325,6 +8605,7 @@ export interface components {
             } | null;
             mark: string | null;
             paymentMethod: components["schemas"]["ErpFinancialDocumentPaymentMethod"] | null;
+            appointmentId: string | null;
         };
         ErpFinancialDocumentPendingView: {
             counters: components["schemas"]["ErpFinancialDocumentPendingCounters"];
@@ -8375,6 +8656,7 @@ export interface components {
             } | null;
             mark: string | null;
             paymentMethod: components["schemas"]["ErpFinancialDocumentPaymentMethod"] | null;
+            appointmentId: string | null;
         };
         /**
          * @description D-09 / L-16: the categories of "documents in the air". `uncertain`, `manualReview` and `awaitingDevice` are the states only the card flow writes.
@@ -8760,6 +9042,7 @@ export interface components {
             postalCode: string;
             taxOffice: string;
         };
+        /** @description D-W61-66 (U-251): `isDefault` / `isStart` are the flags of the series as they hold in the office (D-W61-51). */
         PrintStationBootstrapSeriesView: {
             id: string;
             series: string;
@@ -8769,6 +9052,8 @@ export interface components {
             isCredit: boolean;
             isRetail: boolean;
             isInvoice: boolean;
+            isDefault: boolean;
+            isStart: boolean;
         };
         PrintStationBootstrapPaymentMethodView: {
             method: string;
@@ -9008,22 +9293,25 @@ export interface components {
         };
         ErpEspSettingsView: {
             id: string;
-            username: string;
-            apiUserName: string | null;
+            username: components["schemas"]["ErpMaskedAccountName"];
+            apiUserName: components["schemas"]["ErpMaskedAccountName"] | null;
             hasPassword: boolean;
             hasSubscriptionKey: boolean;
             hasApiLoginCode: boolean;
             espVerified: boolean;
             lastVerifiedAt: string | null;
             lastVerificationError: string | null;
+            lastVerificationFailedAt: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
         };
+        /** @description D-W61-40: masked — the name of an account of the provider or the registry as every view answers it (`e***a@example.gr` for an email, `e***a` for any other name). The whole name never leaves the server; a form shows it as a placeholder. */
+        ErpMaskedAccountName: string;
         ErpGsisSettingsView: {
             id: string;
-            username: string;
+            username: components["schemas"]["ErpMaskedAccountName"];
             hasPassword: boolean;
             /** Format: date-time */
             createdAt: string;
@@ -9136,7 +9424,9 @@ export interface components {
         ErpFinancialSettingsAccountView: {
             blocked: boolean;
         };
-        ErpPaymentMethodSettingsListView: {
+        /** @description D-W61-A2 (U-248): the saved menu of an office and `profileMethods`, the methods of the till its profile declared (`cash`, `pos`, `iris`; `[]` for none), which a menu nobody saved yet starts from. */
+        ErpPaymentMethodSettingsReadView: {
+            profileMethods: components["schemas"]["ErpPaymentMethodKind"][];
             items: components["schemas"]["ErpPaymentMethodSettingsView"][];
         };
         ErpPaymentMethodSettingsView: {
@@ -9151,15 +9441,91 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        ErpPaymentMethodSettingsListView: {
+            items: components["schemas"]["ErpPaymentMethodSettingsView"][];
+        };
         ErpPrintSettingsReadView: components["schemas"]["ErpPrintSettingsView"] | null;
         /** @description Named response aliases for the OpenAPI registry: `data` is always ONE `$ref` (`buildOpenApiDocument`), so a list or a nullable read needs a name of its own. Same technique as `ErpWebEcrTerminalListView`. */
         ErpEspSettingsReadView: components["schemas"]["ErpEspSettingsView"] | null;
+        ErpGsisSettingsReadView: components["schemas"]["ErpGsisSettingsView"] | null;
         ErpItemListView: {
-            rows: components["schemas"]["ErpItemView"][];
+            rows: components["schemas"]["ErpItemListRowView"][];
             total: number;
             limit: number;
             offset: number;
         };
+        /** @description D-W61-72 / D-W61-73: one row of the list, active or archived — the item and the service of the profile it is tied to, `null` when it is tied to none or to a service the profile no longer has. */
+        ErpItemListRowView: {
+            doctorService: components["schemas"]["ErpItemProfileServiceView"] | null;
+            id: string;
+            description: string;
+            measurementUnit: components["schemas"]["ErpItemMeasurementUnit"];
+            type: components["schemas"]["ErpItemType"];
+            vatRate: number;
+            vatExemption: number | null;
+            netAmountInCents: number;
+            roundingDifference: number;
+            productType: number;
+            maxSellingPriceInCents: number | null;
+            maxSellingQuantity: number | null;
+            netAmount: number;
+            vatAmountInCents: number;
+            vatAmount: number;
+            totalAmountInCents: number;
+            totalAmount: number;
+            archivedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description D-W61-72: a service of the doctor's profile as the till shows it: its Greek title and its price in whole cents. */
+        ErpItemProfileServiceView: {
+            id: string;
+            title: string;
+            priceInCents: number;
+        };
+        /** @enum {string} */
+        ErpItemMeasurementUnit: "piece" | "litre" | "kilogram" | "cubicMetre";
+        /** @enum {string} */
+        ErpItemType: "service" | "good" | "product";
+        /** @description D-W61-74: the services of the profile without an active item, in the order of the profile. */
+        ErpItemServicesWithoutItemView: components["schemas"]["ErpItemProfileServiceView"][];
+        /** @description D-W61-81: every service of the doctor's profile, in the order of the profile. */
+        ErpItemProfileServicesView: components["schemas"]["ErpItemProfileServiceChoiceView"][];
+        /** @description D-W61-81: one choice of «Υπηρεσία στο προφίλ» — a service of the profile with its active item, `null` when it has none. */
+        ErpItemProfileServiceChoiceView: {
+            item: components["schemas"]["ErpItemProfileServiceItemView"] | null;
+            id: string;
+            title: string;
+            priceInCents: number;
+        };
+        /** @description D-W61-81: the active item a service of the profile is tied to, as «τώρα με το είδος «…»» names it. */
+        ErpItemProfileServiceItemView: {
+            id: string;
+            description: string;
+        };
+        /** @description D-W61-A1: the starter catalogue of the doctor, in its order; under `zero` only the entries that regime lets be born. */
+        ErpItemCatalogueView: components["schemas"]["ErpItemCatalogueEntryView"][];
+        /** @description D-W61-A1: one starter entry as it would be born for the doctor: its code, text, type and VAT. */
+        ErpItemCatalogueEntryView: {
+            code: components["schemas"]["ErpItemCatalogueCode"];
+            description: string;
+            type: components["schemas"]["ErpItemType"];
+            vatRate: number;
+            vatExemption: number | null;
+        };
+        /**
+         * @description D-W61-A1: the fixed code of each entry of the starter catalogue, by which «Τι χρεώνετε;» chooses and prices it.
+         * @enum {string}
+         */
+        ErpItemCatalogueCode: "visit" | "medical-act" | "recheck" | "opinion" | "consumables" | "taxed-service";
+        ErpItemSeedDefaultsView: {
+            createdItems: number;
+            skipped: number;
+        };
+        /** @description D-W61-90: the new items as rows of the list, each with its service of the profile, in the order of the body. */
+        ErpItemFromServicesView: components["schemas"]["ErpItemListRowView"][];
         ErpItemView: {
             id: string;
             description: string;
@@ -9183,14 +9549,24 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        /** @enum {string} */
-        ErpItemMeasurementUnit: "piece" | "litre" | "kilogram" | "cubicMetre";
-        /** @enum {string} */
-        ErpItemType: "service" | "good" | "product";
-        /** @description The VAT pair a new item of this doctor is born with; the app pre-fills it. */
+        /** @description The VAT pair a new item of this doctor is born with; the app pre-fills it. `chosenByDoctor` says the doctor picked it («ΦΠΑ στις υπηρεσίες σας», U-253), `servicesOnDefault` counts the active services that carry exactly this pair, and `issuerVatCategory` is the «Ειδικό καθεστώς ΦΠΑ» of the doctor's issuer (D-W61-82), `null` before there is one. */
         ErpItemDefaultsView: {
             vatExemption: number | null;
             vatRate: number;
+            chosenByDoctor: boolean;
+            servicesOnDefault: number;
+            issuerVatCategory: components["schemas"]["ErpItemVatCategory"] | null;
+        };
+        /** @enum {string} */
+        ErpItemVatCategory: "standard" | "reduced" | "zero";
+        /** @description The defaults after the doctor's choice, with how many active services moved from the outgoing pair to the new one. */
+        ErpItemDefaultsChangeView: {
+            changedItems: number;
+            vatExemption: number | null;
+            vatRate: number;
+            chosenByDoctor: boolean;
+            servicesOnDefault: number;
+            issuerVatCategory: components["schemas"]["ErpItemVatCategory"] | null;
         };
         ErpItemReferenceDataView: {
             itemTypes: components["schemas"]["ErpItemLabelledOption"][];
@@ -9233,8 +9609,6 @@ export interface components {
             roundingDifference: number;
             warnings: components["schemas"]["ErpItemLineDraftWarning"][];
         };
-        /** @enum {string} */
-        ErpItemVatCategory: "standard" | "reduced" | "zero";
         /** @enum {string} */
         ErpItemLineDraftWarning: "exceedsMaxSellingQuantity" | "exceedsMaxSellingPrice" | "zeroTotal";
         ErpTraderListView: {
@@ -9315,13 +9689,135 @@ export interface components {
         TraderLookupProvider: "GSIS" | "VIES" | "NONE";
         TraderLookupErrorCode: components["schemas"]["GsisLookupErrorCode"] | components["schemas"]["ViesLookupErrorCode"] | components["schemas"]["TraderLookupCountryErrorCode"];
         /** @enum {string} */
-        GsisLookupErrorCode: "SERVER_CONNECTION_ERROR" | "SERVER_THROWN_ERROR" | "INACTIVE_TAX_NUMBER" | "TAX_NUMBER_NOT_FOUND" | "CREDENTIALS_MISSING" | "UNKNOWN_ERROR";
+        GsisLookupErrorCode: "SERVER_CONNECTION_ERROR" | "SERVER_THROWN_ERROR" | "INACTIVE_TAX_NUMBER" | "TAX_NUMBER_NOT_FOUND" | "CREDENTIALS_MISSING" | "CREDENTIALS_REFUSED" | "SERVICE_UNAVAILABLE" | "UNKNOWN_ERROR";
         /** @enum {string} */
         ViesLookupErrorCode: "SERVER_CONNECTION_ERROR" | "SERVICE_UNAVAILABLE" | "INVALID_VAT_NUMBER" | "INVALID_INPUT" | "UNKNOWN_ERROR";
         /** @enum {string} */
         TraderLookupCountryErrorCode: "THIRD_COUNTRY_NO_REGISTRY" | "UNSUPPORTED_COUNTRY";
         /** @description Named response aliases for the OpenAPI registry: `data` is always ONE `$ref` (`buildOpenApiDocument`), so a list or a nullable read needs a name of its own. Same technique as `ErpWebEcrTerminalListView`. */
         ErpTraderCountryListView: string[];
+        ErpDocumentSeriesOfficeListView: components["schemas"]["ErpDocumentSeriesListItemView"][];
+        /** @description D-W61-52 (screen 102): a row of the series of one office. `isDefault` / `isStart` are the flags as they hold (D-W61-51), `false` on an archived series; `busy` while a card payment holds one of its numbers. */
+        ErpDocumentSeriesListItemView: {
+            isDefault: boolean;
+            isStart: boolean;
+            nextNumber: number;
+            busy: boolean;
+            archivedAt: string | null;
+            lastDocument: components["schemas"]["ErpDocumentSeriesLastDocumentView"] | null;
+            id: string;
+            financialBranchId: string;
+            series: string;
+            abbreviation: string;
+            description: string | null;
+            startNumber: number;
+            myDataType: components["schemas"]["ErpDocumentSeriesMyDataType"];
+            type: components["schemas"]["ErpDocumentSeriesType"];
+            isCredit: boolean;
+            isSale: boolean;
+            isRetail: boolean;
+            isInvoice: boolean;
+            isCorrelated: boolean;
+            isTaxFee: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ErpDocumentSeriesLastDocumentView: {
+            kind: components["schemas"]["ErpDocumentSeriesDocumentKind"];
+            /** Format: date-time */
+            issuedAt: string;
+        };
+        /**
+         * @description D-W61-52: what kind of document a series issues, read from its myDATA type, for «τελευταία απόδειξη …».
+         * @enum {string}
+         */
+        ErpDocumentSeriesDocumentKind: "receipt" | "invoice" | "credit";
+        /** @description Points at the shared TYPE rather than at the re-exported value. Identical union, but the OpenAPI schema generator can follow a type reference across files and cannot follow an imported value. */
+        ErpDocumentSeriesMyDataType: components["schemas"]["MyDataDocSeriesCode"];
+        /** @enum {string} */
+        MyDataDocSeriesCode: "1.1" | "2.1" | "5.2" | "11.1" | "11.2" | "1.2" | "2.2" | "11.4" | "1.3" | "2.3";
+        /** @enum {string} */
+        ErpDocumentSeriesType: "indifferent" | "invoice-sale" | "invoice-sale-credit" | "retail-sale" | "retail-sale-credit";
+        ErpDocumentSeriesBootstrapDefaultsView: {
+            createdSeries: number;
+            skipped: number;
+        };
+        /** @description D-W61-62 (screen 103): one series as the active list shows it, with how many documents it issued, whether it is the only active series of its myDATA type in the office, and what holds once it leaves. */
+        ErpDocumentSeriesDetailView: {
+            issuedCount: number;
+            isOnlyOfKind: boolean;
+            afterRemoval: components["schemas"]["ErpDocumentSeriesAfterRemovalView"];
+            isDefault: boolean;
+            isStart: boolean;
+            nextNumber: number;
+            busy: boolean;
+            archivedAt: string | null;
+            lastDocument: components["schemas"]["ErpDocumentSeriesLastDocumentView"] | null;
+            id: string;
+            financialBranchId: string;
+            series: string;
+            abbreviation: string;
+            description: string | null;
+            startNumber: number;
+            myDataType: components["schemas"]["ErpDocumentSeriesMyDataType"];
+            type: components["schemas"]["ErpDocumentSeriesType"];
+            isCredit: boolean;
+            isSale: boolean;
+            isRetail: boolean;
+            isInvoice: boolean;
+            isCorrelated: boolean;
+            isTaxFee: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description D-W61-62: what holds once this series leaves the office, by the rule of D-W61-51 over the other active series: the default of its myDATA type and the series «Νέα απόδειξη» opens with, each `null` when none would be left. */
+        ErpDocumentSeriesAfterRemovalView: {
+            defaultSeries: components["schemas"]["ErpDocumentSeriesRefView"] | null;
+            startSeries: components["schemas"]["ErpDocumentSeriesRefView"] | null;
+        };
+        /** @description D-W61-62: a series named the way screen 103 writes it, by its abbreviation. */
+        ErpDocumentSeriesRefView: {
+            id: string;
+            name: string;
+        };
+        /** @description D-W61-64: the series that `DELETE` erased for good. */
+        ErpDocumentSeriesDeletedView: {
+            id: string;
+        };
+        /** @description D-W61-61: the next free name of a new series for each of the six kinds of screen 103, by the suffix rule of the basic series; `null` once every suffix of that kind is taken. */
+        ErpDocumentSeriesNewNamesView: {
+            11.2: string | null;
+            11.1: string | null;
+            2.1: string | null;
+            1.1: string | null;
+            11.4: string | null;
+            5.2: string | null;
+        };
+        ErpDocumentSeriesTaxListView: components["schemas"]["ErpDocumentSeriesTaxView"][];
+        ErpDocumentSeriesTaxView: {
+            id: string;
+            documentSeriesId: string;
+            category: components["schemas"]["ErpDocumentSeriesTaxCategory"];
+            categoryCode: number;
+            taxCategory: number;
+            taxPercent: number;
+            policy: components["schemas"]["ErpDocumentSeriesTaxPolicy"];
+            policyCode: number;
+            thresholdGrossAmountInCents: number;
+            defaultAmountInCents: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @enum {string} */
+        ErpDocumentSeriesTaxCategory: "WITHHOLDING_TAX" | "DIGITAL_TRANSACTION_FEE";
+        /** @enum {string} */
+        ErpDocumentSeriesTaxPolicy: "DISABLED" | "ASK_AT_PAYMENT" | "AUTO" | "AUTO_OVER_THRESHOLD";
         /** @description Named response aliases for the OpenAPI registry: `data` is always ONE `$ref` (`buildOpenApiDocument`), so a list or a nullable read needs a name of its own. Same technique as `ErpWebEcrTerminalListView`. */
         ErpDocumentSeriesListView: components["schemas"]["ErpDocumentSeriesView"][];
         ErpDocumentSeriesView: {
@@ -9344,33 +9840,6 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        /** @description Points at the shared TYPE rather than at the re-exported value. Identical union, but the OpenAPI schema generator can follow a type reference across files and cannot follow an imported value. */
-        ErpDocumentSeriesMyDataType: components["schemas"]["MyDataDocSeriesCode"];
-        /** @enum {string} */
-        MyDataDocSeriesCode: "1.1" | "2.1" | "5.2" | "11.1" | "11.2" | "1.2" | "2.2" | "11.4" | "1.3" | "2.3";
-        /** @enum {string} */
-        ErpDocumentSeriesType: "indifferent" | "invoice-sale" | "invoice-sale-credit" | "retail-sale" | "retail-sale-credit";
-        ErpDocumentSeriesTaxListView: components["schemas"]["ErpDocumentSeriesTaxView"][];
-        ErpDocumentSeriesTaxView: {
-            id: string;
-            documentSeriesId: string;
-            category: components["schemas"]["ErpDocumentSeriesTaxCategory"];
-            categoryCode: number;
-            taxCategory: number;
-            taxPercent: number;
-            policy: components["schemas"]["ErpDocumentSeriesTaxPolicy"];
-            policyCode: number;
-            thresholdGrossAmountInCents: number;
-            defaultAmountInCents: number;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        /** @enum {string} */
-        ErpDocumentSeriesTaxCategory: "WITHHOLDING_TAX" | "DIGITAL_TRANSACTION_FEE";
-        /** @enum {string} */
-        ErpDocumentSeriesTaxPolicy: "DISABLED" | "ASK_AT_PAYMENT" | "AUTO" | "AUTO_OVER_THRESHOLD";
         ErpDocumentSeriesMyDataTypeOptionListView: components["schemas"]["ErpDocumentSeriesMyDataTypeOptionView"][];
         ErpDocumentSeriesMyDataTypeOptionView: {
             visible: boolean;
@@ -9394,6 +9863,26 @@ export interface components {
             isCorrelated: boolean;
             isTaxFee: boolean;
         };
+        ErpDocumentSeriesTaxOptionsView: {
+            categories: components["schemas"]["ErpSeriesTaxCategoryOption"][];
+            policies: components["schemas"]["ErpSeriesTaxPolicyOption"][];
+        };
+        ErpSeriesTaxCategoryOption: {
+            category: string;
+            code: number;
+            label: string;
+            subcategories: components["schemas"]["ErpSeriesTaxSubcategoryOption"][];
+        };
+        ErpSeriesTaxSubcategoryOption: {
+            taxCategory: number;
+            label: string;
+            percent: number;
+        };
+        ErpSeriesTaxPolicyOption: {
+            policy: string;
+            code: number;
+            label: string;
+        };
         /** @description Named response aliases for the OpenAPI registry: `data` is always ONE `$ref` (`buildOpenApiDocument`), so a list or a nullable read needs a name of its own. Same technique as `ErpWebEcrTerminalListView`. */
         ErpIssuerRootReadView: components["schemas"]["ErpIssuerRootView"] | null;
         ErpIssuerRootView: {
@@ -9404,6 +9893,7 @@ export interface components {
             vatCategory: components["schemas"]["ErpIssuerVatCategory"];
             telephoneNumber: string | null;
             others: string | null;
+            registryTaxOffice: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -9411,10 +9901,27 @@ export interface components {
         };
         /** @enum {string} */
         ErpIssuerVatCategory: "standard" | "reduced" | "zero";
+        /** @description D-W61-46: the answer of the lookup, in the shape of every registry lookup: on success the business as the registry holds it (`name`, `jobTitle`, `taxOffice`, `address`, `postalCode`, `city`), else `success: false` with our own code. */
+        ErpIssuerRegistryLookupView: components["schemas"]["TraderLookupResult"];
         ErpIssuerBranchListView: components["schemas"]["ErpIssuerBranchListItemView"][];
         /** @description A row of the branch list, which is also where the till looks for the offices it sells from: `officeOpen` is false once the doctor no longer works at the office (a deleted office keeps only its waiting headquarters row, D-117). */
         ErpIssuerBranchListItemView: {
             officeOpen: boolean;
+            id: string;
+            officeId: string;
+            branch: number;
+            taxOffice: string;
+            isHq: boolean;
+            telephoneNumber: string | null;
+            others: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description D-W61-32: the branch «Προσθήκη ταμείου» made, with how many default document series it gave the office (0: kept). */
+        ErpIssuerBranchCreatedView: {
+            createdSeries: number;
             id: string;
             officeId: string;
             branch: number;
@@ -14924,7 +15431,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The collected activation facts, the capability flags derived from them, the blocking reasons per capability and the non-blocking suggestions. */
+            /** @description The collected activation facts, the capability flags derived from them, the blocking reasons per capability and the non-blocking suggestions. D-W61-B0 (screen 96): `facts.payments.offices` lists every office of the doctor, in the order they were added, with `branchExists` (the office has a till: a branch of the doctor's issuer) and `activeSeriesCount` (its active document series); it is reported only and never read by `paymentsReady` or the payments blockers, which stay one answer for the whole doctor. It is read whatever the PAYMENTS licence, an expired one included (200). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -15721,7 +16228,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The standing of the session's own account (no other account can be named): `registration` (`NOT_STARTED`, `IN_PROGRESS`, `LOCKED`, `COMPLETED`), the `marketplace` and `payments` licences (`NONE`, `ACTIVE` with the end of the farthest active, `EXPIRED` with the latest end; a pending, rejected or revoked licence reads `NONE`), `licensed` (a completed registration and either licence, an expired one included: only then the clients show the doctor mode), `notice` (`EXPIRING` from 30 platform days before the end unless a later licence renews it, `EXPIRED` after it; of the marketplace licence, else of the payments one), `nameLocked` (D-W52-47: true once the doctor took a first licence — a marketplace or payments one that was verified, or revoked after it, and has started — and for ever after, also when it ended or was revoked; the clients then show the name without a change, and every write of the names by the account itself answers 409 with `DOCTOR_NAME_LOCKED` in the message and `details.field`), `lastMode` (the stored mode in force: a stored `DOCTOR` without a marketplace licence reads `PATIENT`) and `card` (first and last name of the profile and the specialty of the catalogue in the request language, only when licensed). It carries no email, tax number or other account field. Never cached (`no-store`). A query parameter answers 422. */
+            /** @description The standing of the session's own account (no other account can be named): `registration` (`NOT_STARTED`, `IN_PROGRESS`, `LOCKED`, `COMPLETED`), the `marketplace` and `payments` licences (`NONE`, `ACTIVE` with the end of the farthest active, `EXPIRED` with the latest end; a pending, rejected or revoked licence reads `NONE`), `licensed` (a completed registration and either licence, an expired one included: only then the clients show the doctor mode), `notice` (`EXPIRING` from 30 platform days before the end unless a later licence renews it, `EXPIRED` after it; of the marketplace licence, else of the payments one), `nameLocked` (D-W52-47: true once the doctor took a first licence — a marketplace or payments one that was verified, or revoked after it, and has started — and for ever after, also when it ended or was revoked; the clients then show the name without a change, and every write of the names by the account itself answers 409 with `DOCTOR_NAME_LOCKED` in the message and `details.field`), `lastMode` (the stored mode in force: a stored `DOCTOR` of an account that is no longer licensed reads `PATIENT`) and `card` (first and last name of the profile and the specialty of the catalogue in the request language, only when licensed). It carries no email, tax number or other account field. Never cached (`no-store`). A query parameter answers 422. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -15753,7 +16260,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The new dashboard view, the same `DoctorDashboardView` the read answers. `PATIENT` is always taken; `DOCTOR` only by a licensed account with a marketplace licence, else 403 with `DOCTOR_MODE_NOT_ALLOWED` in the message (a payments-only licence opens the till, which is a screen and not a mode). Any other mode or any other field answers 422. The standing of the session's own account (no other account can be named): `registration` (`NOT_STARTED`, `IN_PROGRESS`, `LOCKED`, `COMPLETED`), the `marketplace` and `payments` licences (`NONE`, `ACTIVE` with the end of the farthest active, `EXPIRED` with the latest end; a pending, rejected or revoked licence reads `NONE`), `licensed` (a completed registration and either licence, an expired one included: only then the clients show the doctor mode), `notice` (`EXPIRING` from 30 platform days before the end unless a later licence renews it, `EXPIRED` after it; of the marketplace licence, else of the payments one), `nameLocked` (D-W52-47: true once the doctor took a first licence — a marketplace or payments one that was verified, or revoked after it, and has started — and for ever after, also when it ended or was revoked; the clients then show the name without a change, and every write of the names by the account itself answers 409 with `DOCTOR_NAME_LOCKED` in the message and `details.field`), `lastMode` (the stored mode in force: a stored `DOCTOR` without a marketplace licence reads `PATIENT`) and `card` (first and last name of the profile and the specialty of the catalogue in the request language, only when licensed). It carries no email, tax number or other account field. Never cached (`no-store`). */
+            /** @description The new dashboard view, the same `DoctorDashboardView` the read answers. `PATIENT` is always taken; `DOCTOR` by every licensed account (a marketplace or a payments licence, an expired one included), else 403 with `DOCTOR_MODE_NOT_ALLOWED` in the message: a completed registration without any licence, a registration in progress, a patient. Any other mode or any other field answers 422. The standing of the session's own account (no other account can be named): `registration` (`NOT_STARTED`, `IN_PROGRESS`, `LOCKED`, `COMPLETED`), the `marketplace` and `payments` licences (`NONE`, `ACTIVE` with the end of the farthest active, `EXPIRED` with the latest end; a pending, rejected or revoked licence reads `NONE`), `licensed` (a completed registration and either licence, an expired one included: only then the clients show the doctor mode), `notice` (`EXPIRING` from 30 platform days before the end unless a later licence renews it, `EXPIRED` after it; of the marketplace licence, else of the payments one), `nameLocked` (D-W52-47: true once the doctor took a first licence — a marketplace or payments one that was verified, or revoked after it, and has started — and for ever after, also when it ended or was revoked; the clients then show the name without a change, and every write of the names by the account itself answers 409 with `DOCTOR_NAME_LOCKED` in the message and `details.field`), `lastMode` (the stored mode in force: a stored `DOCTOR` of an account that is no longer licensed reads `PATIENT`) and `card` (first and last name of the profile and the specialty of the catalogue in the request language, only when licensed). It carries no email, tax number or other account field. Never cached (`no-store`). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18321,6 +18828,7 @@ export interface operations {
                 mark?: string;
                 counterpartTaxNumber?: string;
                 includeCanceled?: boolean | ("true" | "false");
+                appointmentIds?: string | string[];
                 limit?: number | string;
                 offset?: number | string;
             };
@@ -18330,7 +18838,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The page of documents plus the total of the whole filter. Canceled documents are hidden unless asked for by name. `totalAmountInCentsFrom`/`totalAmountInCentsTo` keep the documents whose total, in cents, lies within both bounds; a lower bound above the upper one is refused with 422. `abbreviation` is the series abbreviation printed on the receipt and shown beside its number (e.g. `ΤΠΩΛ-Α 15`), matched exactly; `series` is the code of the series, which may differ from it. */
+            /** @description The page of documents plus the total of the whole filter. Canceled documents are hidden unless asked for by name. `totalAmountInCentsFrom`/`totalAmountInCentsTo` keep the documents whose total, in cents, lies within both bounds; a lower bound above the upper one is refused with 422. `abbreviation` is the series abbreviation printed on the receipt and shown beside its number (e.g. `ΤΠΩΛ-Α 15`), matched exactly; `series` is the code of the series, which may differ from it. D-W61-B1 (screen 96, «Ραντεβού χωρίς απόδειξη»): `appointmentIds` keeps the documents issued for those appointments of the doctor — 1 to 50 appointment UUIDs, as one comma list (`a,b`) or as the parameter repeated; more, an empty one or anything that is no UUID is refused with 422 before any read. It combines with every other filter (canceled ones stay hidden unless `includeCanceled`), and an appointment of another doctor, or one with no document, simply matches nothing. Every item carries `appointmentId`, the appointment the document was issued for, or `null`. A PAYMENTS licence that expired still reads (200); none or a revoked one answers 403. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -19780,7 +20288,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Every supported method with its saved position and switch. With no saved row a method is offered exactly when its provider is configured. */
+            /** @description `items` are the saved rows of the menu, each method with its position (`priority`, -1 hidden) and switch (`enabled`); a method with no saved row is offered exactly when its provider is configured. `profileMethods` are the methods of the till the profile of the office declares (D-W61-A2) — `cash` for «Μετρητά», `pos` for «Κάρτα», `iris` for «IRIS», in that order, `[]` for none — from which a menu nobody saved yet (`items: []`) starts; an option of the profile the till has no method for gives none. An office of another doctor answers 403. Readable with an expired PAYMENTS licence (D-W61-11). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -19790,7 +20298,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpPaymentMethodSettingsListView"];
+                        data: components["schemas"]["ErpPaymentMethodSettingsReadView"];
                     };
                 };
             };
@@ -19822,7 +20330,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The stored menu. The body is the COMPLETE list: a method left out is removed. */
+            /** @description The stored menu. The body is the COMPLETE list: a method left out is removed. `methods` holds 1 to 18 rows, each `{ method, provider, priority, enabled }` of a pair the till offers (`provider` `null` for a method without a terminal, a card or IRIS method names its provider), `priority` -1 (hidden) or 1 to 18, `enabled` `false` when absent; an empty list, an unknown field or a value out of these bounds answers 422 `VALIDATION_ERROR` (EC422), a pair the till does not offer 422. The same pair twice answers 409 `ALREADY_EXIST` (EC415) with `PAYMENT_METHOD_DUPLICATE`, two rows at one visible position 409 with `PAYMENT_METHOD_DUPLICATE_PRIORITY`; a menu that offers no method — no row switched on at a visible position — answers 422 with `PAYMENT_METHODS_NONE_OFFERED` (U-248 «τουλάχιστον έναν τρόπο», D-W61-A2); in every case nothing is replaced. An office of another doctor answers 403. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -19877,7 +20385,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The username plus whether the credentials are configured and whether the provider has accepted them, or `null` when none are stored. No secret is returned. */
+            /** @description The provider account, or `null` when none is stored. Connected: `espVerified: true` with `lastVerifiedAt`. The connection fell: `espVerified: false` with `lastVerificationFailedAt`, the time the provider last refused the stored credentials (`null` for a refusal recorded before it existed). No secret is returned, only `hasPassword`, `hasSubscriptionKey` and `hasApiLoginCode`; `lastVerificationError` is server text, not for display. `username` and `apiUserName` are masked (`e***a@example.gr` for an email, `e***a` for another name), never answered whole; a form shows them as a placeholder and sends a field only when the doctor types a new value. Answered also with a PAYMENTS licence that expired (D-W61-11). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -19888,6 +20396,112 @@ export interface operations {
                         status: "success" | "error";
                         message: string;
                         data: components["schemas"]["ErpEspSettingsReadView"];
+                    };
+                };
+            };
+        };
+    };
+    createErpEspSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    username: string;
+                    password: string;
+                    subscriptionKey: string;
+                    apiUserName?: string | null;
+                    apiLoginCode?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The account as stored, verified. `username` (the login email), `password` and `subscriptionKey` are required; `apiUserName` and `apiLoginCode` come both or neither, else 422. Every field is 1 to 255 characters with no control character; another field answers 422 `VALIDATION_ERROR` (EC422). A doctor that already has one answers 409 `ALREADY_EXIST`. The credentials are proved by a live login before anything is written: a refusal (401 / 403 of the provider) answers 422 with `ESP_CREDENTIALS_INVALID` in `errorMessage`, a provider that does not answer 502 with `PROVIDER_UNAVAILABLE`, and in both cases nothing changes. `username` and `apiUserName` are masked (`e***a@example.gr` for an email, `e***a` for another name), never answered whole; a form shows them as a placeholder and sends a field only when the doctor types a new value. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-live-check` class (20 an hour), one budget for every live call to the provider or the registry, 429 past it (D-W61-48). */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpEspSettingsView"];
+                    };
+                };
+            };
+        };
+    };
+    deleteErpEspSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The account that was removed; the body is `{}`. The provider session ends with it and no receipt is issued until a provider is connected again. The provider is not called. No account answers 404. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpEspSettingsView"];
+                    };
+                };
+            };
+        };
+    };
+    updateErpEspSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    username?: string;
+                    password?: string;
+                    subscriptionKey?: string;
+                    apiUserName?: string | null;
+                    apiLoginCode?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The account as stored, verified. A patch: an absent field keeps the stored value, which is what the live check uses for it; `apiUserName: null` with `apiLoginCode: null` removes the api user, one of them alone answers 422; a body with no field answers 422. Every field is 1 to 255 characters with no control character; another field answers 422 `VALIDATION_ERROR` (EC422). No account yet answers 404. The credentials are proved by a live login before anything is written: a refusal (401 / 403 of the provider) answers 422 with `ESP_CREDENTIALS_INVALID` in `errorMessage`, a provider that does not answer 502 with `PROVIDER_UNAVAILABLE`, and in both cases nothing changes. `username` and `apiUserName` are masked (`e***a@example.gr` for an email, `e***a` for another name), never answered whole; a form shows them as a placeholder and sends a field only when the doctor types a new value. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-live-check` class (20 an hour), one budget for every live call to the provider or the registry, 429 past it (D-W61-48). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpEspSettingsView"];
                     };
                 };
             };
@@ -19909,7 +20523,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The settings with the fresh verification outcome. A refusal is recorded on the row and answered as 422 (credentials) or 502 (provider unavailable). */
+            /** @description The account with the fresh outcome; the body is `{}`. A refusal (422 `ESP_CREDENTIALS_INVALID` in `errorMessage`) is recorded on the row: `lastVerifiedAt` becomes `null` and `lastVerificationFailedAt` the time of the check. A provider that does not answer (502 `PROVIDER_UNAVAILABLE`) changes nothing at all (D-W61-43). No account answers 404. `username` and `apiUserName` are masked (`e***a@example.gr` for an email, `e***a` for another name), never answered whole; a form shows them as a placeholder and sends a field only when the doctor types a new value. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-live-check` class (20 an hour), one budget for every live call to the provider or the registry, 429 past it (D-W61-48). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -19925,12 +20539,140 @@ export interface operations {
             };
         };
     };
+    getErpGsisSettings: {
+        parameters: {
+            query?: {
+                tenantUserId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The registry account, or `null` when none is stored: a stored one passed the registry check when it was written. No secret is returned, only `hasPassword`. `username` and `apiUserName` are masked (`e***a@example.gr` for an email, `e***a` for another name), never answered whole; a form shows them as a placeholder and sends a field only when the doctor types a new value. Answered also with a PAYMENTS licence that expired (D-W61-11). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpGsisSettingsReadView"];
+                    };
+                };
+            };
+        };
+    };
+    createErpGsisSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    username: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The registry account as stored, encrypted. `username` and `password` are required. Every field is 1 to 255 characters with no control character; another field answers 422 `VALIDATION_ERROR` (EC422). A doctor that already has them answers 409 `ALREADY_EXIST`. The pair is proved by one live registry lookup of the doctor's own issuer tax number (a probe number without one) before anything is written: credentials the registry refuses answer 422 with `GSIS_CREDENTIALS_INVALID` in `errorMessage`, a registry that does not answer (a limit, a block, an unknown answer, the network) 502 with `REGISTRY_UNAVAILABLE`, and in both cases nothing changes. The registry's own text never reaches the answer. `username` and `apiUserName` are masked (`e***a@example.gr` for an email, `e***a` for another name), never answered whole; a form shows them as a placeholder and sends a field only when the doctor types a new value. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-live-check` class (20 an hour), one budget for every live call to the provider or the registry, 429 past it (D-W61-48). */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpGsisSettingsView"];
+                    };
+                };
+            };
+        };
+    };
+    deleteErpGsisSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The registry account that was removed; the body is `{}`. Receipts are issued as before; the lookups by tax number answer `CREDENTIALS_MISSING`. The registry is not called. No account answers 404. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpGsisSettingsView"];
+                    };
+                };
+            };
+        };
+    };
+    updateErpGsisSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    username?: string;
+                    password?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The registry account as stored. A patch: an absent field keeps the stored value, which is what the live check uses for it; a body with no field answers 422. Every field is 1 to 255 characters with no control character; another field answers 422 `VALIDATION_ERROR` (EC422). No account yet answers 404. The pair is proved by one live registry lookup of the doctor's own issuer tax number (a probe number without one) before anything is written: credentials the registry refuses answer 422 with `GSIS_CREDENTIALS_INVALID` in `errorMessage`, a registry that does not answer (a limit, a block, an unknown answer, the network) 502 with `REGISTRY_UNAVAILABLE`, and in both cases nothing changes. The registry's own text never reaches the answer. `username` and `apiUserName` are masked (`e***a@example.gr` for an email, `e***a` for another name), never answered whole; a form shows them as a placeholder and sends a field only when the doctor types a new value. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-live-check` class (20 an hour), one budget for every live call to the provider or the registry, 429 past it (D-W61-48). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpGsisSettingsView"];
+                    };
+                };
+            };
+        };
+    };
     listErpItems: {
         parameters: {
             query?: {
                 tenantUserId?: string;
                 search?: string;
                 type?: "service" | "good" | "product";
+                archived?: boolean;
                 limit?: number | string;
                 offset?: number | string;
             };
@@ -19940,7 +20682,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The page of items plus the total of the whole filter. */
+            /** @description The page of items plus the total of the whole filter. Without `archived` (or with `false`) the active items, the latest changed first; with `archived=true` only the archived ones, the latest archived first, each with its `archivedAt` (D-W61-73). `search` (1 to 200 characters, matched literally and without case), `type`, `limit` (1 to 100, 25 by default) and `offset` apply to both. `doctorService` is the service of the doctor's profile the item is tied to, `{ id, title, priceInCents }` — the title the profile shows in Greek and its price in whole cents — or `null` when the item is tied to none or to a service the profile no longer has (D-W61-72). `description` is the item's own text, what the receipt prints and the provider transmits; it may differ from the `title` of the profile and neither ever changes the other (U-260). `archived` is `true` or `false` only, and an unknown parameter answers 422 `VALIDATION_ERROR` (EC422). Readable with an expired PAYMENTS licence (D-W61-11). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -19951,6 +20693,210 @@ export interface operations {
                         status: "success" | "error";
                         message: string;
                         data: components["schemas"]["ErpItemListView"];
+                    };
+                };
+            };
+        };
+    };
+    createErpItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    doctorServiceId?: string | null;
+                    description: string;
+                    /** @enum {string} */
+                    measurementUnit?: "piece" | "litre" | "kilogram" | "cubicMetre";
+                    /** @enum {string} */
+                    type?: "service" | "good" | "product";
+                    /** @enum {number} */
+                    vatRate: 24 | 13 | 6 | 0;
+                    vatExemption?: number | null;
+                    netAmountInCents?: number;
+                    totalAmountInCents?: number;
+                    roundingDifference?: number;
+                    /** @enum {integer} */
+                    productType?: 0;
+                    maxSellingPriceInCents?: number | null;
+                    maxSellingQuantity?: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The new item as the list shows it, with its `doctorService` (D-W61-80). `description` and `vatRate` are required; without `vatExemption` the item is born with the doctor's VAT default (`getErpItemDefaults`), and an explicit one, `null` included, is kept as sent. `description` 1 to 500 characters, stored as plain text — trimmed, on one line, invisible and bidi characters dropped, markup never read as markup — and a control character answers 422 (U-65.6); `vatRate` 24, 13, 6 or 0; `vatExemption` an integer from 1 to 31 or `null`, required with 0 and dropped by any other rate; `type` `service`, `good` or `product`; `measurementUnit` `piece`, `litre`, `kilogram` or `cubicMetre`; `productType` 0; a price as exactly one of `totalAmountInCents` (VAT inclusive, what a client sends; 0 is «Τιμή στην απόδειξη») or `netAmountInCents`, integers from 0 to 2147483647, and the final price they make, VAT included, is at most 2147483647 too (D-W61-83); `roundingDifference` (euros, −1 to 1) is not for a client: with `totalAmountInCents` the server derives it and ignores the one sent, with `netAmountInCents` it is added to the net part; the warning ceilings `maxSellingPriceInCents` (integer from 0 to 2147483647) and `maxSellingQuantity` (from 0 to 9999999), each or `null`. An unknown field, both prices or a value out of these bounds answers 422 `VALIDATION_ERROR` (EC422). `doctorServiceId` ties the item to a service of the doctor's profile (a uuid of `listErpItemProfileServices`), `null` unties it, and on a change an absent one changes nothing. One service holds one active item: when another active item holds that service, the link moves here in the same transaction, under the doctor's catalogue lock — first the other item is untied, then this one tied — and an archived item keeps its link as history. The link changes neither the description nor the price, of this item or of the other (U-260). Only a `service` is tied: a good or a product with a `doctorServiceId` answers 422 `ITEM_LINK_REQUIRES_SERVICE` (EC422), and a change of `type` away from `service` unties the item. A service the doctor's profile does not hold — another doctor's, an unknown id, or one the doctor's specialty no longer allows — answers 404 `ITEM_SERVICE_NOT_FOUND` (EC404) and nothing is written. Under the doctor's issuer regime `zero` («Απαλλαγή από ΦΠΑ σε όλα», `issuerVatCategory` of `getErpItemDefaults`) an item that would carry VAT — `vatRate` above 0 after the write, a stored one included — answers 422 `ITEM_VAT_IN_EXEMPT_REGIME` (EC422) and nothing is written; send `vatRate` 0 with its `vatExemption`. Without an issuer, or under `standard` or `reduced`, every rate is accepted as before. `doctorService` is the service of the doctor's profile the item is tied to, `{ id, title, priceInCents }` — the title the profile shows in Greek and its price in whole cents — or `null` when the item is tied to none or to a service the profile no longer has (D-W61-72). `description` is the item's own text, what the receipt prints and the provider transmits; it may differ from the `title` of the profile and neither ever changes the other (U-260). A `tenantUserId` of another doctor answers 403. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpItemListRowView"];
+                    };
+                };
+            };
+        };
+    };
+    listErpItemServicesWithoutItem: {
+        parameters: {
+            query?: {
+                tenantUserId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The services of the doctor's profile that no active item is tied to, in the order of the profile, each `{ id, title, priceInCents }` (the Greek title of the profile, the price in whole cents); an archived item tied to one does not count, and a service the doctor's specialty no longer allows is not a service of the profile. A doctor with no service in the profile (a till alone) answers `[]` (D-W61-74). An unknown parameter answers 422 `VALIDATION_ERROR` (EC422). Readable with an expired PAYMENTS licence (D-W61-11). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpItemServicesWithoutItemView"];
+                    };
+                };
+            };
+        };
+    };
+    listErpItemProfileServices: {
+        parameters: {
+            query?: {
+                tenantUserId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every service of the doctor's profile, in the order of the profile, each `{ id, title, priceInCents, item }`: the Greek title of the profile, its price in whole cents, and `item` the ACTIVE item tied to it, `{ id, description }` («τώρα με το είδος «…»»), or `null` when none is; an archived item tied to one is not its item. A service the doctor's specialty no longer allows is not a service of the profile. A doctor with no service in the profile (a till alone) answers `[]` (D-W61-81). An unknown parameter answers 422 `VALIDATION_ERROR` (EC422). Readable with an expired PAYMENTS licence (D-W61-11); a read, it spends no write budget. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpItemProfileServicesView"];
+                    };
+                };
+            };
+        };
+    };
+    getErpItemStarterCatalogue: {
+        parameters: {
+            query?: {
+                tenantUserId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The starter catalogue in its order, each entry `{ code, description, type, vatRate, vatExemption }` as `seedErpItemDefaults` would create it for this doctor (D-W61-A1): `code` is fixed (`visit`, `medical-act`, `recheck`, `opinion`, `consumables`, `taxed-service`; no video call, U-89.1), and the VAT is the doctor's default — the four medical services at 0% with exemption 7 for a profession article 22 exempts, else at 24% — with the good and the service outside the exemption at 24%. Under the issuer regime `zero` only the entries born at 0% with their known reason are answered, maybe none (D-W61-8E). No price: an entry is priced by `prices` of `seedErpItemDefaults`. It does not say whether the doctor already holds an entry. An unknown parameter answers 422 `VALIDATION_ERROR` (EC422). Readable with an expired PAYMENTS licence (D-W61-11); a read, it spends no write budget. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpItemCatalogueView"];
+                    };
+                };
+            };
+        };
+    };
+    seedErpItemDefaults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    codes?: ("visit" | "medical-act" | "recheck" | "opinion" | "consumables" | "taxed-service")[];
+                    prices?: {
+                        /** @enum {string} */
+                        code: "visit" | "medical-act" | "recheck" | "opinion" | "consumables" | "taxed-service";
+                        totalAmountInCents: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description `{ createdItems, skipped }`: the six starter items (four medical services, one service outside the article-22 exemption and one good; no video call, U-89.1), at the doctor's VAT default and without a price unless `prices` gives one; an entry the doctor already holds as an active item is skipped, so sent again it creates nothing. Under the issuer regime `zero` («Απαλλαγή από ΦΠΑ σε όλα», `issuerVatCategory`) only the entries born at 0% with their known reason are created — the article-22 services of a doctor whose services it exempts — and the ones with VAT (the service outside the exemption, the good, every service of a specialty with VAT) are left out and counted in `skipped`, a reason never guessed; when none is left it answers 422 `ITEM_VAT_IN_EXEMPT_REGIME` (EC422) and nothing is written, checked under the doctor's catalogue lock (D-W61-8E). Under `standard` or `reduced`, or without an issuer, as before. D-W61-A1: the body may choose the entries by the codes of `getErpItemStarterCatalogue` — `codes`, 1 to 6, each once (absent: every entry); `skipped` then counts the chosen ones not created — and price some of them — `prices`, 1 to 6 rows `{ code, totalAmountInCents }`, the final price VAT included, an integer from 0 to 2147483647 (0 is «Τιμή στην απόδειξη»), each code once and among `codes` when they are sent; an entry without a price is born at 0. An entry the doctor already holds is skipped with its own price. An unknown code answers 422 `VALIDATION_ERROR` (EC422); a code twice 422 `ITEM_CATALOGUE_CODE_TWICE`, a price outside `codes` 422 `ITEM_CATALOGUE_PRICE_NOT_CHOSEN`, and a chosen or priced entry the regime `zero` leaves out 422 `ITEM_CATALOGUE_CODE_EXCLUDED` (EC422), nothing written. Without a field the body is `{}`; an unknown field answers 422 `VALIDATION_ERROR` (EC422). The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpItemSeedDefaultsView"];
+                    };
+                };
+            };
+        };
+    };
+    createErpItemsFromServices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    items: {
+                        /** Format: uuid */
+                        doctorServiceId: string;
+                        description: string;
+                        totalAmountInCents: number;
+                    }[];
+                    vatExemption?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description The new items, all or none, as the list shows them, each with its `doctorService` and in the order of the body (D-W61-90). Each row `{ doctorServiceId, description, totalAmountInCents }` is one service of the doctor's profile (a uuid of `listErpItemServicesWithoutItem`), the text of the receipt and the final price, VAT included (0 is «Τιμή στην απόδειξη»): the item is born a `service` in pieces (`piece`), tied to that service, and the text and the price are its own — the profile only proposed them and never changes (U-260). The VAT is the server's (U-253): the doctor's VAT default for services (`getErpItemDefaults`); under the issuer regime `zero` («Απαλλαγή από ΦΠΑ σε όλα») 0% with the doctor's reason when the doctor's services are exempt, otherwise 0% with `vatExemption` of the body (1 to 31, one known myDATA reason for every item), and without it 422 `ITEM_EXEMPTION_REQUIRED` (EC422); `vatExemption` anywhere else answers 422 `ITEM_EXEMPTION_NOT_ALLOWED` (EC422). Checked in this order, nothing written when one fails: 1 to 100 rows, and the same service twice answers 422 `ITEM_SERVICE_TWICE` (EC422); a service the profile does not hold — another doctor's, an unknown id, one the specialty no longer allows — answers 404 `ITEM_SERVICE_NOT_FOUND` (EC404); then, in one transaction under the doctor's catalogue lock, the VAT, and a service that already holds an ACTIVE item answers 409 `ITEM_SERVICE_TAKEN` (EC415) with `details: { doctorServiceIds, count }` (the ids joined by commas); an archived item tied to one does not count; last, each `description` — 1 to 500 characters, stored as plain text: trimmed, on one line, invisible and bidi characters dropped, markup never read as markup, and a control character answers 422 (U-65.6) — and each `totalAmountInCents`, an integer from 0 to 2147483647 (D-W61-83). `doctorService` is the service of the doctor's profile the item is tied to, `{ id, title, priceInCents }` — the title the profile shows in Greek and its price in whole cents — or `null` when the item is tied to none or to a service the profile no longer has (D-W61-72). `description` is the item's own text, what the receipt prints and the provider transmits; it may differ from the `title` of the profile and neither ever changes the other (U-260). No `tenantUserId`: an unknown field anywhere answers 422 `VALIDATION_ERROR` (EC422). The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpItemFromServicesView"];
                     };
                 };
             };
@@ -19985,6 +20931,90 @@ export interface operations {
             };
         };
     };
+    archiveErpItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The item, archived — always archived, never erased (U-262): it no longer goes into a receipt, the documents it was on keep their own lines, and it keeps the service of the profile it is tied to as history (D-W61-73, D-W61-84), read again under the doctor's catalogue lock. It is listed with `archived=true` and comes back with `restoreErpItem`. The body is `{}`; an unknown field answers 422. An archived item, one of another doctor or an unknown id answers 404. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpItemView"];
+                    };
+                };
+            };
+        };
+    };
+    updateErpItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    doctorServiceId?: string | null;
+                    description?: string;
+                    /** @enum {string} */
+                    measurementUnit?: "piece" | "litre" | "kilogram" | "cubicMetre";
+                    /** @enum {string} */
+                    type?: "service" | "good" | "product";
+                    /** @enum {number} */
+                    vatRate?: 24 | 13 | 6 | 0;
+                    vatExemption?: number | null;
+                    netAmountInCents?: number;
+                    totalAmountInCents?: number;
+                    roundingDifference?: number;
+                    /** @enum {integer} */
+                    productType?: 0;
+                    maxSellingPriceInCents?: number | null;
+                    maxSellingQuantity?: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The item after the change, as the list shows it, with its `doctorService` (D-W61-80). At least one field is sent, `{}` answers 422; a change of the VAT rate or of the exemption keeps the final price. The item is read again and written under the doctor's catalogue lock. `description` 1 to 500 characters, stored as plain text — trimmed, on one line, invisible and bidi characters dropped, markup never read as markup — and a control character answers 422 (U-65.6); `vatRate` 24, 13, 6 or 0; `vatExemption` an integer from 1 to 31 or `null`, required with 0 and dropped by any other rate; `type` `service`, `good` or `product`; `measurementUnit` `piece`, `litre`, `kilogram` or `cubicMetre`; `productType` 0; a price as exactly one of `totalAmountInCents` (VAT inclusive, what a client sends; 0 is «Τιμή στην απόδειξη») or `netAmountInCents`, integers from 0 to 2147483647, and the final price they make, VAT included, is at most 2147483647 too (D-W61-83); `roundingDifference` (euros, −1 to 1) is not for a client: with `totalAmountInCents` the server derives it and ignores the one sent, with `netAmountInCents` it is added to the net part; the warning ceilings `maxSellingPriceInCents` (integer from 0 to 2147483647) and `maxSellingQuantity` (from 0 to 9999999), each or `null`. An unknown field, both prices or a value out of these bounds answers 422 `VALIDATION_ERROR` (EC422). `doctorServiceId` ties the item to a service of the doctor's profile (a uuid of `listErpItemProfileServices`), `null` unties it, and on a change an absent one changes nothing. One service holds one active item: when another active item holds that service, the link moves here in the same transaction, under the doctor's catalogue lock — first the other item is untied, then this one tied — and an archived item keeps its link as history. The link changes neither the description nor the price, of this item or of the other (U-260). Only a `service` is tied: a good or a product with a `doctorServiceId` answers 422 `ITEM_LINK_REQUIRES_SERVICE` (EC422), and a change of `type` away from `service` unties the item. A service the doctor's profile does not hold — another doctor's, an unknown id, or one the doctor's specialty no longer allows — answers 404 `ITEM_SERVICE_NOT_FOUND` (EC404) and nothing is written. Under the doctor's issuer regime `zero` («Απαλλαγή από ΦΠΑ σε όλα», `issuerVatCategory` of `getErpItemDefaults`) an item that would carry VAT — `vatRate` above 0 after the write, a stored one included — answers 422 `ITEM_VAT_IN_EXEMPT_REGIME` (EC422) and nothing is written; send `vatRate` 0 with its `vatExemption`. Without an issuer, or under `standard` or `reduced`, every rate is accepted as before. `doctorService` is the service of the doctor's profile the item is tied to, `{ id, title, priceInCents }` — the title the profile shows in Greek and its price in whole cents — or `null` when the item is tied to none or to a service the profile no longer has (D-W61-72). `description` is the item's own text, what the receipt prints and the provider transmits; it may differ from the `title` of the profile and neither ever changes the other (U-260). An archived item, one of another doctor or an unknown id answers 404. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpItemListRowView"];
+                    };
+                };
+            };
+        };
+    };
     getErpItemDefaults: {
         parameters: {
             query?: {
@@ -19996,7 +21026,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Exemption 7 with 0% for a profession article 22 exempts, otherwise no exemption at the standard rate. */
+            /** @description The doctor's own choice of `putErpItemDefaults` when there is one (`chosenByDoctor: true`); otherwise exemption 7 with 0% for a profession article 22 exempts, else no exemption at the standard rate. `servicesOnDefault` counts the active services (`type` `service`) that carry exactly this pair, rate and exemption. `issuerVatCategory` is the «Ειδικό καθεστώς ΦΠΑ» of the doctor's issuer — `standard` («Κανένα»), `reduced` («Μειωμένοι συντελεστές») or `zero` («Απαλλαγή από ΦΠΑ σε όλα», under which an item with VAT is refused with `ITEM_VAT_IN_EXEMPT_REGIME`) — or `null` before the doctor has an issuer (D-W61-82). Readable with an expired PAYMENTS licence (D-W61-11). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20007,6 +21037,38 @@ export interface operations {
                         status: "success" | "error";
                         message: string;
                         data: components["schemas"]["ErpItemDefaultsView"];
+                    };
+                };
+            };
+        };
+    };
+    putErpItemDefaults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    exempt: boolean;
+                    applyToExistingServices?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description The defaults as `getErpItemDefaults` reads them after the change (`issuerVatCategory` included), and `changedItems`. `exempt: true` is «Χωρίς ΦΠΑ (άρθρο 22)» (0% with exemption 7), `false` «Κανονικός ΦΠΑ σε όλα» (24%). The choice is stored even when it equals the default in force, and then no item changes. With `applyToExistingServices: true` and a real change, every active service on the outgoing pair takes the new one, in the same transaction under the doctor's catalogue lock, keeping its final price; goods, products, archived items and services on another VAT never change. Under the issuer regime `zero` («Απαλλαγή από ΦΠΑ σε όλα», `issuerVatCategory`) `exempt: false` with `applyToExistingServices: true` answers 422 `ITEM_VAT_IN_EXEMPT_REGIME` (EC422), checked under the same lock, and neither the choice nor an item changes (D-W61-8D); `exempt: false` alone and `exempt: true` with or without it are accepted there. An unknown field answers 422 `VALIDATION_ERROR`. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpItemDefaultsChangeView"];
                     };
                 };
             };
@@ -20070,6 +21132,37 @@ export interface operations {
                         status: "success" | "error";
                         message: string;
                         data: components["schemas"]["ErpItemLineDraftView"];
+                    };
+                };
+            };
+        };
+    };
+    restoreErpItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description The item as the active list shows it, active again. It keeps the service of the profile it was tied to, unless another active item took that service meanwhile: then it comes back with `doctorService: null`, never refused (U-262: one service, one item; read under the doctor's catalogue lock, which every writer of the link takes). An active item sent again changes nothing. The body is `{}`; a field or no body answers 422 `VALIDATION_ERROR` (EC422). An item of another doctor or an unknown id answers 404. `doctorService` is the service of the doctor's profile the item is tied to, `{ id, title, priceInCents }` — the title the profile shows in Greek and its price in whole cents — or `null` when the item is tied to none or to a service the profile no longer has (D-W61-72). `description` is the item's own text, what the receipt prints and the provider transmits; it may differ from the `title` of the profile and neither ever changes the other (U-260). The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpItemListRowView"];
                     };
                 };
             };
@@ -20204,6 +21297,7 @@ export interface operations {
                 financialBranchId: string;
                 search?: string;
                 myDataType?: "1.1" | "2.1" | "5.2" | "11.1" | "11.2" | "1.2" | "2.2" | "11.4" | "1.3" | "2.3";
+                archived?: boolean;
             };
             header?: never;
             path?: never;
@@ -20211,7 +21305,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The active series of the office. */
+            /** @description The active series of the office; with `archived=true` only its archived ones, the latest archived first, each with `archivedAt`. `archived` is `true` or `false`, `search` and `myDataType` narrow either list, and another parameter answers 422 `VALIDATION_ERROR` (EC422). `isDefault` and `isStart` are the flags as they hold among the active series of the office (D-W61-51): the default of a myDATA type is the series flagged so, else the first created of that type; the start series, the one «Νέα απόδειξη» opens with, is the flagged one, else the default of the first of 11.2, 2.1, 11.1, 1.1 the office has, never a credit series, else none. An archived series holds neither. `nextNumber` is the number the next document takes, `busy` is `true` while a card payment holds one of its numbers, and `lastDocument` (`{ kind: receipt | invoice | credit, issuedAt }`, the kind read from the myDATA type of the series) is its latest issued document or `null`. The numbers come from ONE read of the financial documents for the whole list. A PAYMENTS licence that expired still reads both lists; a revoked one or none answers 403. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20221,7 +21315,86 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpDocumentSeriesListView"];
+                        data: components["schemas"]["ErpDocumentSeriesOfficeListView"];
+                    };
+                };
+            };
+        };
+    };
+    createErpDocumentSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    financialBranchId: string;
+                    series: string;
+                    abbreviation: string;
+                    description?: string;
+                    startNumber: number;
+                    /** @enum {string} */
+                    myDataType: "1.1" | "2.1" | "5.2" | "11.1" | "11.2" | "1.2" | "2.2" | "11.4" | "1.3" | "2.3";
+                    isDefault?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description The series as the active list shows it, with `issuedCount` (the documents it issued, any status), `isOnlyOfKind` (no other active series of its myDATA type in the office) and `afterRemoval` — `{ defaultSeries, startSeries }`, each `{ id, name }` (the abbreviation) or `null`: the default of its type and the series «Νέα απόδειξη» opens with once this one leaves, by the same rule as the flags. Only on an office of the doctor that has a till: an office of another doctor, one without a till, one the doctor no longer works at or an unknown id answers 404 and nothing is written. With `isDefault: true` the series becomes the default of its myDATA type in the office and the other one gives the flag up, in one transaction. One «Όνομα σειράς» goes into both `series` (1 to 255 characters) and `abbreviation` (1 to 50), unique among the active series of the office; `description` 1 to 255 characters, the description of the kind when absent (and with `null` on a change); `startNumber` an integer from 1 to 9999999; `isDefault` a boolean. Text is stored trimmed and never read as markup. An unknown field or a value out of these bounds answers 422 `VALIDATION_ERROR` (EC422); a name or abbreviation another active series of the office holds answers 409 `ALREADY_EXIST` (EC415) whose `errorMessage` carries `SERIES_NAME_TAKEN`. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpDocumentSeriesDetailView"];
+                    };
+                };
+            };
+        };
+    };
+    bootstrapErpDocumentSeriesDefaults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    financialBranchId: string;
+                    startNumbers?: {
+                        11.2?: number;
+                        2.1?: number;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description How many series were created and how many myDATA types the office already had: one series for each missing type of ΑΛΠ 11.1, ΑΠΥ 11.2, ΠΣΛ 11.4, ΤΙΠ 1.1, ΤΠΥ 2.1, ΠΤΜΣ 5.2, numbered from 1, with a suffix (`-Α`, `-Β`, …) no other office of the doctor holds; sent again it creates nothing. `startNumbers` (optional, «Συνεχίζω την αρίθμηση από άλλο πρόγραμμα», D-W61-A0) gives the first number of the ΑΠΥ and the ΤΠΥ, `{ "11.2": 129, "2.1": 15 }`, one or both, each an integer from 1 to 9999999; another myDATA type, an empty object or a value out of these bounds answers 422 `VALIDATION_ERROR` (EC422). A series of that type made now starts there; one the office already holds (its default of the type) takes it while it has issued nothing, the same number changes nothing, and once it issued a document another number answers 409 `ALREADY_EXIST` (EC415) with `SERIES_LOCKED` — checked under the numbering lock of the series, in ONE transaction, so then no series of the call is made or changed. Only on an office of the doctor that has a till: an office of another doctor, one without a till, one the doctor no longer works at or an unknown id answers 404, like a foreign series, and nothing is created. An unknown field or a `financialBranchId` that is not a uuid answers 422. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpDocumentSeriesBootstrapDefaultsView"];
                     };
                 };
             };
@@ -20240,7 +21413,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The series with its myDATA type and numbering. */
+            /** @description The series as the active list shows it, with `issuedCount` (the documents it issued, any status), `isOnlyOfKind` (no other active series of its myDATA type in the office) and `afterRemoval` — `{ defaultSeries, startSeries }`, each `{ id, name }` (the abbreviation) or `null`: the default of its type and the series «Νέα απόδειξη» opens with once this one leaves, by the same rule as the flags. `isDefault` and `isStart` are the flags as they hold among the active series of the office (D-W61-51): the default of a myDATA type is the series flagged so, else the first created of that type; the start series, the one «Νέα απόδειξη» opens with, is the flagged one, else the default of the first of 11.2, 2.1, 11.1, 1.1 the office has, never a credit series, else none. An archived series holds neither. `nextNumber` is the number the next document takes, `busy` is `true` while a card payment holds one of its numbers, and `lastDocument` (`{ kind: receipt | invoice | credit, issuedAt }`, the kind read from the myDATA type of the series) is its latest issued document or `null`. An archived series, one of another doctor or an unknown id answers 404. A PAYMENTS licence that expired still reads it; a revoked one or none answers 403. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20250,7 +21423,205 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpDocumentSeriesView"];
+                        data: components["schemas"]["ErpDocumentSeriesDetailView"];
+                    };
+                };
+            };
+        };
+    };
+    deleteErpDocumentSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentSeriesId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description `{ id }` of the series, erased for good with its taxes, under the numbering lock of the series; its flags pass to the next series by the rule of the list, and every active cart of the doctor that chose it is left, in the same transaction, without a series, its copy or its taxes (one `version` more, `SERIES_MISSING`: the till asks for a series again). A series that issued a document answers 409 `ALREADY_EXIST` (EC415) whose `errorMessage` carries `SERIES_HAS_DOCUMENTS` and stays as it is — archive it instead; while a card payment holds one of its numbers, 409 with `SERIES_BUSY`. The body is `{}`. An archived series, one of another doctor or an unknown id answers 404. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpDocumentSeriesDeletedView"];
+                    };
+                };
+            };
+        };
+    };
+    updateErpDocumentSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentSeriesId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    financialBranchId?: string;
+                    series?: string;
+                    abbreviation?: string;
+                    description?: string | null;
+                    startNumber?: number;
+                    /** @enum {string} */
+                    myDataType?: "1.1" | "2.1" | "5.2" | "11.1" | "11.2" | "1.2" | "2.2" | "11.4" | "1.3" | "2.3";
+                    isDefault?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description The series as the active list shows it, with `issuedCount` (the documents it issued, any status), `isOnlyOfKind` (no other active series of its myDATA type in the office) and `afterRemoval` — `{ defaultSeries, startSeries }`, each `{ id, name }` (the abbreviation) or `null`: the default of its type and the series «Νέα απόδειξη» opens with once this one leaves, by the same rule as the flags. The kind and the office of a series never change: another `myDataType` answers 422 whose `errorMessage` carries `SERIES_KIND_LOCKED`, another `financialBranchId` 422 with `SERIES_OFFICE_LOCKED`, the same value changes nothing. Once the series issued a document its name and start number no longer change: 409 `ALREADY_EXIST` (EC415) with `SERIES_LOCKED`, checked under the numbering lock of the series, so a first document issued meanwhile is seen; the description always changes. `isDefault: true` makes it the default of its type and the other one gives the flag up; `false` on the default passes the flag to the first created of the other series of the type, and changes nothing when it is the only one; two such changes of one type on one office at once run one after the other and leave the flag on one series. An archived series answers 422 with `SERIES_ARCHIVED`; a field must be sent, `{}` answers 422. One «Όνομα σειράς» goes into both `series` (1 to 255 characters) and `abbreviation` (1 to 50), unique among the active series of the office; `description` 1 to 255 characters, the description of the kind when absent (and with `null` on a change); `startNumber` an integer from 1 to 9999999; `isDefault` a boolean. Text is stored trimmed and never read as markup. An unknown field or a value out of these bounds answers 422 `VALIDATION_ERROR` (EC422); a name or abbreviation another active series of the office holds answers 409 `ALREADY_EXIST` (EC415) whose `errorMessage` carries `SERIES_NAME_TAKEN`. A series of another doctor or an unknown id answers 404. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpDocumentSeriesDetailView"];
+                    };
+                };
+            };
+        };
+    };
+    listErpDocumentSeriesNewNames: {
+        parameters: {
+            query: {
+                tenantUserId?: string;
+                financialBranchId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description For each of 11.2, 11.1, 2.1, 1.1, 11.4, 5.2 the next free name of the basic series rule — its prefix (ΑΠΥ, ΑΛΠ, ΤΠΥ, ΤΙΠ, ΠΣΛ, ΠΤΜΣ) and the first suffix (`-Α`, `-Β`, …) no active series of any office of the doctor holds — or `null` when every suffix is taken. Only on an office of the doctor that has a till, else 404. A PAYMENTS licence that expired still reads it; a revoked one or none answers 403. An unknown parameter answers 422. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpDocumentSeriesNewNamesView"];
+                    };
+                };
+            };
+        };
+    };
+    startErpDocumentSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentSeriesId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description The series as the active list shows it. The start flag leaves the other series of the office and lands on this one in one transaction; sent again it changes nothing. A credit series answers 422 `VALIDATION_ERROR` whose `errorMessage` carries `SERIES_START_CREDIT`, an archived one 422 with `SERIES_ARCHIVED`; a request racing another one onto the same office may answer 409 `ALREADY_EXIST` with `SERIES_START_TAKEN`. The body is `{}`; a field or no body answers 422 `VALIDATION_ERROR` (EC422). A series of another doctor or an unknown one answers 404. `isDefault` and `isStart` are the flags as they hold among the active series of the office (D-W61-51): the default of a myDATA type is the series flagged so, else the first created of that type; the start series, the one «Νέα απόδειξη» opens with, is the flagged one, else the default of the first of 11.2, 2.1, 11.1, 1.1 the office has, never a credit series, else none. An archived series holds neither. `nextNumber` is the number the next document takes, `busy` is `true` while a card payment holds one of its numbers, and `lastDocument` (`{ kind: receipt | invoice | credit, issuedAt }`, the kind read from the myDATA type of the series) is its latest issued document or `null`. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpDocumentSeriesListItemView"];
+                    };
+                };
+            };
+        };
+    };
+    archiveErpDocumentSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentSeriesId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description The series as the archived list shows it. A series that issued documents is archived too; its documents keep their numbers. It runs under the lock every issuance of the series holds, so it waits for one in progress, and an issuance that read the series before is refused as for an archived series once it gets the lock. It gives up its flags, so the next series of its type becomes the default and the start series falls back by the rule below, and every active cart of the doctor that chose it is left, in the same transaction, without a series, its copy or its taxes (one `version` more, `SERIES_MISSING`). Refused, with nothing changed, by 409 `ALREADY_EXIST` (EC415) whose `errorMessage` carries `SERIES_BUSY` while a card payment holds one of its numbers. An archived series sent again changes nothing. `DELETE` keeps refusing a series that issued documents. The body is `{}`; a field or no body answers 422 `VALIDATION_ERROR` (EC422). A series of another doctor or an unknown one answers 404. `isDefault` and `isStart` are the flags as they hold among the active series of the office (D-W61-51): the default of a myDATA type is the series flagged so, else the first created of that type; the start series, the one «Νέα απόδειξη» opens with, is the flagged one, else the default of the first of 11.2, 2.1, 11.1, 1.1 the office has, never a credit series, else none. An archived series holds neither. `nextNumber` is the number the next document takes, `busy` is `true` while a card payment holds one of its numbers, and `lastDocument` (`{ kind: receipt | invoice | credit, issuedAt }`, the kind read from the myDATA type of the series) is its latest issued document or `null`. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpDocumentSeriesListItemView"];
+                    };
+                };
+            };
+        };
+    };
+    restoreErpDocumentSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentSeriesId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description The series as the active list shows it, active again with no flag of its own, numbering on from its documents. A series name or abbreviation another active series of the office took meanwhile answers 409 `ALREADY_EXIST` (EC415) whose `errorMessage` carries `SERIES_NAME_TAKEN`, and nothing changes. An active series sent again changes nothing. The body is `{}`; a field or no body answers 422 `VALIDATION_ERROR` (EC422). A series of another doctor or an unknown one answers 404. `isDefault` and `isStart` are the flags as they hold among the active series of the office (D-W61-51): the default of a myDATA type is the series flagged so, else the first created of that type; the start series, the one «Νέα απόδειξη» opens with, is the flagged one, else the default of the first of 11.2, 2.1, 11.1, 1.1 the office has, never a credit series, else none. An archived series holds neither. `nextNumber` is the number the next document takes, `busy` is `true` while a card payment holds one of its numbers, and `lastDocument` (`{ kind: receipt | invoice | credit, issuedAt }`, the kind read from the myDATA type of the series) is its latest issued document or `null`. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpDocumentSeriesListItemView"];
                     };
                 };
             };
@@ -20269,7 +21640,44 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The withholding, fee and stamp rules the series applies. */
+            /** @description The withholding tax and digital transaction fee rules the series applies. A PAYMENTS licence that expired still reads them; a revoked one or none answers 403. An archived series, one of another doctor or an unknown id answers 404. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpDocumentSeriesTaxListView"];
+                    };
+                };
+            };
+        };
+    };
+    putErpDocumentSeriesTaxes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentSeriesId: string;
+                category: "WITHHOLDING_TAX" | "DIGITAL_TRANSACTION_FEE";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    policy: "DISABLED" | "ASK_AT_PAYMENT" | "AUTO" | "AUTO_OVER_THRESHOLD";
+                    taxCategory?: number;
+                    thresholdGrossAmountInCents?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Every tax rule of the series after the change, in one transaction: `DISABLED` leaves no rule of `category` (`WITHHOLDING_TAX` or `DIGITAL_TRANSACTION_FEE`) and takes no `taxCategory` and no threshold; any other policy leaves exactly one, the others of the category going, with `taxCategory` a code of the catalogue of `options/series-tax-categories` for that category and the rate of the catalogue, never one of the caller. `AUTO_OVER_THRESHOLD` needs `thresholdGrossAmountInCents` above 0 (the gross total of the invoice, VAT included), another policy none. Only a series of myDATA type 2.1: another answers 422 whose `errorMessage` carries `SERIES_TAXES_NOT_ALLOWED`, an archived one 422 with `SERIES_ARCHIVED`. An unknown category, field or code answers 422 `VALIDATION_ERROR` (EC422). A series of another doctor or an unknown id answers 404. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20339,6 +21747,31 @@ export interface operations {
             };
         };
     };
+    listErpDocumentSeriesTaxCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `categories` — `WITHHOLDING_TAX` and `DIGITAL_TRANSACTION_FEE`, each with its `subcategories` (`taxCategory`, `label`, `percent`) in the order of the official catalogue of the server — and the four `policies`. No licence is asked. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpDocumentSeriesTaxOptionsView"];
+                    };
+                };
+            };
+        };
+    };
     getErpIssuer: {
         parameters: {
             query?: {
@@ -20366,6 +21799,115 @@ export interface operations {
             };
         };
     };
+    createErpIssuer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    businessName: string;
+                    taxNumber: string;
+                    jobTitle: string;
+                    /** @enum {string} */
+                    vatCategory: "standard" | "reduced" | "zero";
+                    telephoneNumber?: string | null;
+                    registryTaxOffice?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The issuer identity as stored. `businessName`, `taxNumber`, `jobTitle` and `vatCategory` are required. `businessName` and `jobTitle` are trimmed, 1 to 255 characters; `taxNumber` is nine digits (spaces between them are dropped) with a valid AFM check digit; `telephoneNumber` is the business telephone of the receipts, up to 32 characters of digits, spaces, `+`, `-`, `(` and `)`, an empty one stored as `null`, and an office telephone of its branch wins over it on the resolved issuer; `vatCategory` is `standard`, `reduced` or `zero`; `registryTaxOffice` (optional, D-W61-47) is the tax office the registry lookup answered, 1 to 255 characters of plain text (`<`, `>` or a control character answer 422): it is kept on the issuer and, in the same transaction, written as the tax office of the head office when there is one, a head office waiting for an office included; an absent one changes nothing. Another field (`others` included) or a value out of these bounds answers 422 `VALIDATION_ERROR` (EC422). A tax number under a live doctor registration lock answers 403 `USER_LOCKED` and nothing is written. A second issuer of the same doctor answers 409 `ALREADY_EXIST` (EC415). The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpIssuerRootView"];
+                    };
+                };
+            };
+        };
+    };
+    updateErpIssuer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    businessName?: string;
+                    taxNumber?: string;
+                    jobTitle?: string;
+                    /** @enum {string} */
+                    vatCategory?: "standard" | "reduced" | "zero";
+                    telephoneNumber?: string | null;
+                    registryTaxOffice?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The issuer identity as stored. The body is a patch: an absent field keeps its value, and `telephoneNumber` `null` or empty clears the telephone; a body with no field answers 422. `businessName` and `jobTitle` are trimmed, 1 to 255 characters; `taxNumber` is nine digits (spaces between them are dropped) with a valid AFM check digit; `telephoneNumber` is the business telephone of the receipts, up to 32 characters of digits, spaces, `+`, `-`, `(` and `)`, an empty one stored as `null`, and an office telephone of its branch wins over it on the resolved issuer; `vatCategory` is `standard`, `reduced` or `zero`; `registryTaxOffice` (optional, D-W61-47) is the tax office the registry lookup answered, 1 to 255 characters of plain text (`<`, `>` or a control character answer 422): it is kept on the issuer and, in the same transaction, written as the tax office of the head office when there is one, a head office waiting for an office included; an absent one changes nothing. Another field (`others` included) or a value out of these bounds answers 422 `VALIDATION_ERROR` (EC422). A tax number under a live doctor registration lock answers 403 `USER_LOCKED` and nothing is written. Only a changed tax number is checked against the lock, and issued documents keep their own copy of the issuer. No issuer yet answers 404. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpIssuerRootView"];
+                    };
+                };
+            };
+        };
+    };
+    lookupErpIssuerRegistry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    taxNumber: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Always 200 for a valid request: a failed lookup is an answer, not an error. On success `trader` holds the business as the registry has it — `name`, `jobTitle`, `taxOffice`, `address`, `postalCode`, `city` — for the form to fill; nothing is written anywhere (D-W61-46, U-214). Else `success: false` with our own `errorCode` and `errorMessage`: `CREDENTIALS_MISSING` (no registry credentials stored), `CREDENTIALS_REFUSED` (the registry no longer accepts them), `TAX_NUMBER_NOT_FOUND` or `INACTIVE_TAX_NUMBER` (no active business with it), `SERVICE_UNAVAILABLE` (a limit, a block or the service off), `SERVER_CONNECTION_ERROR` (the network), `SERVER_THROWN_ERROR` or `UNKNOWN_ERROR` (an answer we cannot use). `taxNumber` is nine digits (spaces between them allowed) with a valid AFM check digit, else 422 `VALIDATION_ERROR` before any call; another field answers 422. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-live-check` class (20 an hour), one budget for every live call to the provider or the registry, 429 past it (D-W61-48). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpIssuerRegistryLookupView"];
+                    };
+                };
+            };
+        };
+    };
     listErpIssuerBranches: {
         parameters: {
             query?: {
@@ -20377,7 +21919,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description One branch per office, with the head office flagged. */
+            /** @description One branch per office with a till, with the head office flagged; an office without a till has no row. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20388,6 +21930,44 @@ export interface operations {
                         status: "success" | "error";
                         message: string;
                         data: components["schemas"]["ErpIssuerBranchListView"];
+                    };
+                };
+            };
+        };
+    };
+    createErpIssuerBranch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    officeId: string;
+                    isHq?: boolean;
+                    branch: number;
+                    taxOffice: string;
+                    telephoneNumber?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The branch as stored, and `createdSeries`: how many of the six default document series the office got in the same transaction (0 when it kept those of an earlier till, whose numbering goes on); a failure of the series leaves no branch. The first branch of the doctor becomes the head office, and while the head office waits for an office (its own was deleted) the new branch adopts it, keeping its number unless the body names another. `branch` is the number of the installation as myAADE lists it, an integer from 0 to 9999 that no other office of the doctor holds (the server sets no number of its own, the head office included); `taxOffice` is trimmed, 1 to 255 characters; `telephoneNumber` is the telephone of the office on its receipts, up to 32 characters of digits, spaces, `+`, `-`, `(` and `)`, `null` or an empty one clearing it. Another field (`others` included) or a value out of these bounds answers 422 `VALIDATION_ERROR` (EC422). A number another office of the doctor holds answers 409 `ALREADY_EXIST` (EC415) whose `errorMessage` carries `ISSUER_BRANCH_CODE_TAKEN`. An office that already has a till answers 409 `ALREADY_EXIST` (EC415) «ERP issuer branch already exists for office.»; a doctor without an issuer root, or an office without a Greek address, 422; an office of another doctor 403. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpIssuerBranchCreatedView"];
                     };
                 };
             };
@@ -20417,6 +21997,78 @@ export interface operations {
                         status: "success" | "error";
                         message: string;
                         data: components["schemas"]["ErpIssuerBranchReadView"];
+                    };
+                };
+            };
+        };
+    };
+    deleteErpIssuerBranch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                officeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The branch that was removed. Every cart of the office goes in the same transaction, a checked-out one included; its document series, documents and print stations stay, so a till added again later numbers on with `createdSeries` 0. Refused with nothing removed by 409 `ALREADY_EXIST` (EC415) whose `errorMessage` carries `ISSUER_BRANCH_CHECKOUT_IN_PROGRESS` while a cart of the office is being checked out, or `ISSUER_BRANCH_IS_HQ` for the head office while another office has a till. An office without a till answers 404, an office of another doctor 403. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpIssuerBranchView"];
+                    };
+                };
+            };
+        };
+    };
+    updateErpIssuerBranch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                officeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    isHq?: boolean;
+                    branch?: number;
+                    taxOffice?: string;
+                    telephoneNumber?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The branch as stored. The body is a patch: an absent field keeps its value, and `telephoneNumber` `null` or empty clears it. `isHq: true` makes this office the head office and the previous one gives it up, every number staying as it is; `isHq: false` answers 422, as the head office moves only by being given to another office; while the head office waits for an office, `isHq: true` moves it onto this one instead. `branch` is the number of the installation as myAADE lists it, an integer from 0 to 9999 that no other office of the doctor holds (the server sets no number of its own, the head office included); `taxOffice` is trimmed, 1 to 255 characters; `telephoneNumber` is the telephone of the office on its receipts, up to 32 characters of digits, spaces, `+`, `-`, `(` and `)`, `null` or an empty one clearing it. Another field (`others` included) or a value out of these bounds answers 422 `VALIDATION_ERROR` (EC422). A number another office of the doctor holds answers 409 `ALREADY_EXIST` (EC415) whose `errorMessage` carries `ISSUER_BRANCH_CODE_TAKEN`. An office without a till answers 404, an office of another doctor 403. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpIssuerBranchView"];
                     };
                 };
             };
@@ -20467,7 +22119,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The head office branch, now on the named office with its code, tax office and contact fields; the office's own branch is removed and its code freed. Allowed only while the head office waits (409 when its office is open, 404 when there is none); an office of another doctor is 403, one without a Greek address 422. A backoffice account names the doctor with `tenantUserId`. */
+            /** @description The head office branch, now on the named office with its code, tax office and contact fields; the office's own branch is removed and its code freed, and the office gets its default document series in the same transaction, as «Προσθήκη ταμείου» does. Allowed only while the head office waits (409 when its office is open, 404 when there is none); an office of another doctor is 403, one without a Greek address 422. A backoffice account names the doctor with `tenantUserId`. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
             200: {
                 headers: {
                     [name: string]: unknown;

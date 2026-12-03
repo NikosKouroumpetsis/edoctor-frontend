@@ -27,9 +27,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-Five glyphs Ionicons does not draw — `bone`, `brain` and `tooth-outline` (the search rows' specialty glyphs, U-21),
-`calendar-remove-outline` (a cancelled appointment in the doctor's notifications, screen 75, as the application) and
-`stethoscope` (the specialty's row of «Το προφίλ μου», screen 77, the application's own name for it) — come from the other icon font the application already renders through the same package
+Eight glyphs Ionicons does not draw — `bone`, `brain` and `tooth-outline` (the search rows' specialty glyphs, U-21),
+`calendar-remove-outline` (a cancelled appointment in the doctor's notifications, screen 75, as the application),
+`stethoscope` (the specialty's row of «Το προφίλ μου», screen 77, the application's own name for it) and
+`power-plug-outline` (the row «Σύνδεση με τον πάροχο» of «Ρυθμίσεις ταμείου», screen 101: the prototype's plug, which
+Ionicons has none of), `receipt-text-plus-outline` (the row «Η «Νέα απόδειξη» ανοίγει με» of «Σειρές παραστατικών»,
+screen 102, as the application draws it) and `receipt-text-outline` (the card of what a series issued, «Η σειρά», screen
+103, the prototype's receipt with its lines) — come from the other icon font the application already renders through the same package
 (`@expo/vector-icons` 15.1.1, `build/vendor/react-native-vector-icons/Fonts/MaterialCommunityIcons.ttf`); the
 outlines are used unmodified. What the package itself says, read locally on 29/10/2026:
 

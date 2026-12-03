@@ -9,7 +9,10 @@
 		locale,
 		card,
 		added = false,
-		href
+		href,
+		badge,
+		detail,
+		testId
 	}: {
 		locale: SupportedLocale;
 		card: DoctorOfficeCard;
@@ -17,18 +20,34 @@
 		added?: boolean;
 		/** 🔴 D-W53-40: the office's own page (screen 87), resolved in the page's language. */
 		href: string;
+		/**
+		 * 🔴 D-W61-39 (screen 100 «Έδρα και ιατρεία», the SAME card): the word of the chip in «Κύριο»'s place («Έδρα»), `null`
+		 * none; left out, «Κύριο» on the main office (screen 86).
+		 */
+		badge?: string | null;
+		/**
+		 * 🔴 D-W61-39: the third line in the week's place (`till.js` `ofcLine`: «Δ.Ο.Υ. … · Εγκατάσταση Ν», or what the office
+		 * lacks, pink); left out, the week of screen 86.
+		 */
+		detail?: { text: string; attention: boolean };
+		/** The card's test id; `doctor-office-<id>` by default. */
+		testId?: string;
 	} = $props();
 
 	const options = $derived({ locale });
+	const chip = $derived(
+		badge === undefined ? (card.primary ? m.doctor_offices_primary({}, options) : null) : badge
+	);
 </script>
 
 <!-- 🔴 D-W53-22 (`64-switch/sw.js` `ofCard`, `sw.css` `.w-ofcard`, `86-offices/shots/m-full.png`): one office — the first
      photo (or the house with a cross on the grey tile), «Κύριο» on the first one added (U-231.2), the street and its number
      16 / 600, «Τ.Κ. πόλη · όροφος» 14 muted, and the week in one line or the pink «Χωρίς ώρες: δεν σας κλείνουν ραντεβού
-     εδώ». 🔴 D-W53-40 (`sw.js` `of-open`): the whole card is a link to its office (screen 87), with «›» at its end. No
-     colour under the pointer (U-100); every word of the server a text node (U-65.6). -->
+     εδώ». 🔴 D-W53-40 (`sw.js` `of-open`): the whole card is a link to its office (screen 87), with «›» at its end. 🔴
+     D-W61-39 (screen 100): the same card with «Έδρα» in «Κύριο»'s place and the till's line in the week's. No colour under
+     the pointer (U-100); every word of the server a text node (U-65.6). -->
 <li
-	data-testid={`doctor-office-${card.id}`}
+	data-testid={testId ?? `doctor-office-${card.id}`}
 	data-primary={card.primary || undefined}
 	data-added={added || undefined}
 >
@@ -53,19 +72,26 @@
 			{/if}
 		</span>
 		<span class="flex min-w-0 flex-1 flex-col gap-0.5">
-			{#if card.primary}
+			{#if chip}
 				<span
 					data-slot="doctor-office-primary"
 					class="mb-1 self-start rounded-full bg-chip px-2.5 text-label-md font-semibold text-foreground"
 				>
-					{m.doctor_offices_primary({}, options)}
+					{chip}
 				</span>
 			{/if}
 			<span data-slot="doctor-office-title" class="text-body-lg font-semibold">{card.title}</span>
 			<span data-slot="doctor-office-line" class="text-body-sm text-muted-foreground"
 				>{card.line}</span
 			>
-			{#if card.hours}
+			{#if detail}
+				<span
+					data-slot="doctor-office-detail"
+					data-attention={detail.attention || undefined}
+					class={['text-body-sm', detail.attention ? 'text-accent' : 'text-foreground']}
+					>{detail.text}</span
+				>
+			{:else if card.hours}
 				<span data-slot="doctor-office-hours" class="text-body-sm text-foreground"
 					>{card.hours}</span
 				>

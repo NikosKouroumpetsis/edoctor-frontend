@@ -77,3 +77,18 @@
 		]
 	}}
 />
+
+<!-- 🔴 D-W61-2K (screen 99 with an ended licence of the till): the choice shown, no press, not dimmed. -->
+<Story
+	name="Disabled"
+	args={{
+		label: 'Ειδικό καθεστώς ΦΠΑ',
+		value: 'standard',
+		notePlace: 'under',
+		disabled: true,
+		options: [
+			{ value: 'standard', label: 'Κανένα', note: 'Οι συντελεστές όπως είναι: 24 %, 13 %, 6 %.' },
+			{ value: 'zero', label: 'Απαλλαγή από ΦΠΑ σε όλα', note: 'Καμία απόδειξη δεν έχει ΦΠΑ.' }
+		]
+	}}
+/>

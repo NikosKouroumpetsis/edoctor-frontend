@@ -4,7 +4,7 @@ import type { Component } from 'svelte';
 import type { QueryClient } from '@tanstack/svelte-query';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { doctorModeStorageKey } from '$shared/config/env';
+import { doctorModeStorageKey, tillOfficeStorageKey } from '$shared/config/env';
 import QueryHarness from '$shared/query/query.harness.svelte';
 import type { DoctorStanding } from '$shared/state/doctor-standing';
 import type { Session, SessionStatus } from '$shared/state/session';
@@ -119,6 +119,70 @@ describe('the doctor standing’s host (D-W51-10, D-W51-19)', () => {
 		await handle().session.signOut();
 		await waitFor(() => expect(window.localStorage.getItem(doctorModeStorageKey)).toBeNull());
 		expect(document.documentElement.dataset.doctorMode).toBeUndefined();
+	});
+
+	it('🔴 U-251.3 (3) · D-W61-B5 (wave 6.1, screen 96): a sign-out forgets the till’s office of this device with the doctor mode', async () => {
+		window.localStorage.setItem(
+			tillOfficeStorageKey,
+			JSON.stringify({ v: 1, officeId: '0199a0d0-0000-7000-8000-0000000000b1' })
+		);
+		const handle = draw('member');
+		await waitFor(() => expect(document.documentElement.dataset.doctorMode).toBe('doctor'));
+		expect(window.localStorage.getItem(tillOfficeStorageKey)).not.toBeNull();
+		await handle().session.signOut();
+		await waitFor(() => expect(window.localStorage.getItem(tillOfficeStorageKey)).toBeNull());
+	});
+
+	describe('🔴 U-247.1 · D-W61-19 / 1A (wave 6.1, screen 95): the till’s licence alone', () => {
+		const tillAlone = (lastMode: string, status = 'ACTIVE') =>
+			view({
+				lastMode,
+				licences: {
+					marketplace: { status: 'NONE', endsAt: null },
+					payments: { status, endsAt: '2027-10-01T21:00:00.000Z' }
+				}
+			});
+
+		it.each(['ACTIVE', 'EXPIRED'])(
+			'marks `<html data-doctor-mode>` and remembers its kind and mode — a licence %s; a sign-out forgets both',
+			async (status) => {
+				dashboard = tillAlone('DOCTOR', status);
+				const handle = draw('member');
+				await waitFor(() => expect(document.documentElement.dataset.doctorMode).toBe('doctor'));
+				expect(JSON.parse(window.localStorage.getItem(doctorModeStorageKey) ?? '')).toEqual({
+					v: 1,
+					kind: 'payments',
+					lastMode: 'DOCTOR'
+				});
+				expect(handle().standing()?.tillOnly).toBe(true);
+				expect(handle().standing()?.tillReadOnly).toBe(status === 'EXPIRED');
+				await handle().session.signOut();
+				await waitFor(() => expect(window.localStorage.getItem(doctorModeStorageKey)).toBeNull());
+				expect(document.documentElement.dataset.doctorMode).toBeUndefined();
+			}
+		);
+
+		// Rewrites «… opens his «Μενού»» and «… then his «Μενού»» (below) by D-W61-02 · D-W61-B5 (card w61-w11, screen 96):
+		// his home is the tab «Ταμείο» now.
+		it('64 «Η μνήμη» · D-W61-B5: on the home, one who left in the doctor’s mode opens his «Ταμείο» — once, in the page’s place', async () => {
+			dashboard = tillAlone('DOCTOR');
+			(page as { url: URL }).url = new URL('http://localhost/');
+			draw('member');
+			await waitFor(() =>
+				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			);
+			expect(vi.mocked(goto)).toHaveBeenCalledTimes(1);
+		});
+
+		it('«Λειτουργία γιατρού» · D-W61-B5: the transition, the mode kept on the server, then his «Ταμείο» (the answer’s kind)', async () => {
+			dashboard = tillAlone('PATIENT');
+			const handle = draw('member');
+			await waitFor(() => expect(handle().standing()?.known).toBe(true));
+			expect(await handle().standing()?.switchTo('DOCTOR')).toBe(true);
+			expect(calls.find((call) => call.method === 'PUT')?.body).toEqual({ mode: 'DOCTOR' });
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till');
+			expect(handle().standing()?.lastMode).toBe('DOCTOR');
+		});
 	});
 
 	it('U-183.5 (negative): a registration under review is no doctor mode — nothing marked, its kind remembered', async () => {

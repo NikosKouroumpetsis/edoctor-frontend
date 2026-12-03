@@ -9,6 +9,7 @@ import {
 	buildDoctorLicenceBox,
 	buildDoctorLicenceRows,
 	buildDoctorServices,
+	doctorServiceAskedText,
 	checkDoctorContractFile,
 	doctorAccountFailureText,
 	doctorContactCodeLead,
@@ -185,8 +186,12 @@ describe('buildDoctorLicenceRows (D-W53-108.3, U-240.2)', () => {
 
 describe('buildDoctorServices (D-W53-108.4, U-240.1)', () => {
 	const NONE = { status: 'NONE' as const, endsAt: null };
-	const states = (input: Parameters<typeof buildDoctorServices>[0]) =>
-		buildDoctorServices(input).map((row) => [row.title, row.state]);
+	type Input = Parameters<typeof buildDoctorServices>[0];
+	type Wants = 'wantsMarketplace' | 'wantsAppointments';
+	const states = (input: Omit<Input, Wants> & Partial<Pick<Input, Wants>>) => {
+		const all = { wantsMarketplace: false, wantsAppointments: false, ...input };
+		return buildDoctorServices(all).map((row) => [row.title, row.state]);
+	};
 
 	it('the three of «Πρόσβαση» by their names: «Ενεργό» with the active licence, «Σε παύση» once it ended; the till without one «Θέλω να ενεργοποιηθεί»', () => {
 		expect(
@@ -222,6 +227,34 @@ describe('buildDoctorServices (D-W53-108.4, U-240.1)', () => {
 		expect(
 			states({ marketplace: ACTIVE, payments: NONE, wantsPayments: true, locale: 'el' })[2]
 		).toEqual(['Ταμείο και αποδείξεις', 'asked']);
+	});
+
+	it('🔴 D-W61-4X (`sw.js:923`): a till-only doctor never held the profile or online booking — «Θέλω να ενεργοποιηθεί», never «Σε παύση»; asked for, the team’s line, the till’s words not theirs', () => {
+		expect(
+			states({ marketplace: NONE, payments: ACTIVE, wantsPayments: true, locale: 'el' })
+		).toEqual([
+			['Προφίλ στην αναζήτηση', 'want'],
+			['Online ραντεβού', 'want'],
+			['Ταμείο και αποδείξεις', 'on']
+		]);
+		expect(
+			states({
+				marketplace: NONE,
+				payments: ACTIVE,
+				wantsMarketplace: true,
+				wantsPayments: true,
+				locale: 'el'
+			}).slice(0, 2)
+		).toEqual([
+			['Προφίλ στην αναζήτηση', 'asked'],
+			['Online ραντεβού', 'want']
+		]);
+		expect(doctorServiceAskedText('search', 'el')).toBe(
+			'Η ομάδα του eDoctor θα επικοινωνήσει μαζί σας.'
+		);
+		expect(doctorServiceAskedText('payments', 'el')).toBe(
+			'Η ομάδα του eDoctor θα επικοινωνήσει μαζί σας για το ταμείο.'
+		);
 	});
 });
 

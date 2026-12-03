@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
-	export type TextButtonTone = 'foreground' | 'primary' | 'muted' | 'danger';
+	export type TextButtonTone = 'foreground' | 'primary' | 'muted' | 'danger' | 'accent';
 
 	// A link drawn at its label's size inside the 48 touch box, so it is as easy to hit as a button. A disabled one keeps
 	// its presses refused by the browser and shows the `not-allowed` cursor (U-28.4, `layout.css`).
@@ -19,7 +19,9 @@
 		foreground: 'text-foreground',
 		primary: 'text-primary-text',
 		muted: 'text-muted-foreground',
-		danger: 'text-danger-text'
+		danger: 'text-danger-text',
+		// 🔴 D-W61-3C · U-255.1: the colour of a destructive link of the doctor's settings («Διαγραφή ιατρείου» of 87).
+		accent: 'text-accent'
 	};
 
 	const TEXT_ROLE = /\btext-(display|heading|title|body|label)-[a-z0-9-]+\b/;

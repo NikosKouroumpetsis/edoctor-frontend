@@ -28,6 +28,15 @@ describe('CheckRows (many choices; shared since D-W51-52)', () => {
 		expect(tick?.className).toContain('rounded-checkbox');
 	});
 
+	it('D-W61-2L (screen 99): the box keeps its square beside words that wrap to several lines', () => {
+		render(CheckRows, {
+			props: { label: 'Υπηρεσίες', options, values: [], onToggle: () => {}, testId: 'rows' }
+		});
+		for (const row of screen.getAllByRole('checkbox')) {
+			expect(row.querySelector('[data-slot="check-rows-box"]')?.className).toMatch(/\bshrink-0\b/);
+		}
+	});
+
 	it('a press names its row’s value; the caller says what is chosen', async () => {
 		const onToggle = vi.fn();
 		render(CheckRows, { props: { label: 'Υπηρεσίες', options, values: [], onToggle } });
@@ -118,17 +127,72 @@ describe('CheckRows (many choices; shared since D-W51-52)', () => {
 		expect(box.nextElementSibling).toBeNull();
 	});
 
+	it('🔴 D-W61-94 (screen 106, `till.css` `.k-ms .k-iamt`): a figure at the row’s end, between its words and its box — 15 / 600, figures of one width; muted words in its place in a narrow column; a row without one keeps its shape', () => {
+		render(CheckRows, {
+			props: {
+				label: 'x',
+				options: [
+					{ value: 'a', label: 'Α', detail: 'δ', trailing: '80,00 €' },
+					{ value: 'b', label: 'Β', trailing: 'Αργότερα', trailingMuted: true },
+					{ value: 'c', label: 'Γ' }
+				],
+				values: ['a', 'b'],
+				onToggle: () => {}
+			}
+		});
+		const [first, second, third] = screen.getAllByRole('checkbox');
+		const figure = first.querySelector('[data-slot="check-rows-trailing"]');
+		expect(figure).toHaveTextContent('80,00 €');
+		expect(figure?.className).toMatch(/\btabular-nums\b/);
+		expect(figure?.className).toMatch(/\bfont-semibold\b/);
+		expect(figure?.nextElementSibling).toHaveAttribute('data-slot', 'check-rows-box');
+		expect(first.firstElementChild?.className).toMatch(/\bflex-1\b/);
+		const words = second.querySelector('[data-slot="check-rows-trailing"]');
+		expect(words).toHaveAttribute('data-muted');
+		expect(words?.className).toContain('max-w-price-min-w');
+		expect(words?.className).toContain('text-muted-foreground');
+		expect(third.querySelector('[data-slot="check-rows-trailing"]')).toBeNull();
+		expect(third.firstElementChild?.className).not.toMatch(/\bflex-1\b/);
+		expect(first).toHaveTextContent('Α δ 80,00 €');
+	});
+
+	it('🔴 D-W61-94 (screen 106, `till.css` `.k-mrow.off`): with `mutedUnchecked` a row left out reads muted, its words and its figure 500; a chosen one as ever; without it nothing is muted', () => {
+		const props = {
+			label: 'x',
+			options: [
+				{ value: 'a', label: 'Α', trailing: '80,00 €' },
+				{ value: 'b', label: 'Β', trailing: '70,00 €' }
+			],
+			values: ['a'],
+			onToggle: () => {}
+		};
+		const { unmount } = render(CheckRows, { props: { ...props, mutedUnchecked: true } });
+		const label = (row: Element) => row.querySelector('[data-slot="check-rows-label"]');
+		const figure = (row: Element) => row.querySelector('[data-slot="check-rows-trailing"]');
+		const [chosen, left] = screen.getAllByRole('checkbox');
+		expect(label(chosen)?.className).toContain('font-semibold text-foreground');
+		expect(figure(chosen)?.className).toContain('text-foreground');
+		expect(label(left)?.className).toContain('font-medium text-muted-foreground');
+		expect(figure(left)?.className).toContain('font-medium text-muted-foreground');
+		unmount();
+		render(CheckRows, { props });
+		const plain = screen.getAllByRole('checkbox')[1];
+		expect(label(plain)?.className).toContain('font-semibold text-foreground');
+		expect(figure(plain)?.className).not.toContain('text-muted-foreground');
+	});
+
 	it('(negative) U-65.6: a word with markup is text; U-100: no colour under the pointer', () => {
 		render(CheckRows, {
 			props: {
 				label: 'x',
-				options: [{ value: 'a', label: '<b>A</b>', detail: '<i>d</i>' }],
+				options: [{ value: 'a', label: '<b>A</b>', detail: '<i>d</i>', trailing: '<s>1</s>' }],
 				values: [],
 				onToggle: () => {}
 			}
 		});
 		const box = screen.getByRole('checkbox');
-		expect(box.querySelector('b, i')).toBeNull();
+		expect(box.querySelector('b, i, s')).toBeNull();
+		expect(box).toHaveTextContent('<s>1</s>');
 		expect(box).toHaveTextContent('<b>A</b>');
 		expect(box.className).not.toMatch(/hover:bg-|hover:text-/);
 	});

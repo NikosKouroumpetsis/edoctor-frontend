@@ -4,6 +4,7 @@ import type { Component } from 'svelte';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import QueryHarness from '$shared/query/query.harness.svelte';
+import { DoctorStanding } from '$shared/state/doctor-standing';
 import {
 	DOCTOR_SAMPLE_IDS,
 	sampleDoctorInboxItems,
@@ -80,10 +81,10 @@ afterEach(() => {
 	page.state = {};
 });
 
-function draw(address: string, data: DoctorNotificationsScreenData) {
+function draw(address: string, data: DoctorNotificationsScreenData, standing?: DoctorStanding) {
 	page.url = new URL(address, 'https://edoctor.test') as typeof page.url;
 	return render(QueryHarness, {
-		props: { component: Harness as unknown as Component<never>, props: { data } }
+		props: { component: Harness as unknown as Component<never>, props: { data, standing } }
 	});
 }
 
@@ -439,5 +440,49 @@ describe('D-W51-90 · the rest as screen 63', () => {
 		expect(screen.getByTestId('notifications-choice')).toHaveTextContent('Όλες');
 		expect(screen.getByTestId('notifications-choice')).toHaveClass('hidden', 'split:block');
 		expect(screen.getByTestId('notifications-filter-new')).toHaveTextContent('Νέες (3)');
+	});
+});
+
+describe('🔴 wave 6.1 · screen 95 (round 2) — the till’s licence alone reads his notifications (D-W61-1A)', () => {
+	const tillAlone = new DoctorStanding({
+		facts: () => ({
+			kind: 'payments',
+			notice: null,
+			lastMode: 'DOCTOR',
+			card: null,
+			till: { status: 'ACTIVE', endsAt: '2027-01-01T00:00:00.000Z' }
+		}),
+		switchTo: vi.fn(async () => true)
+	});
+
+	it('the doctor’s side, «←» his «Μενού», each choice the same page — and NO gear: «Ειδοποιήσεις και SMS» is a section of «Ρυθμίσεις ιατρείου», none of his (the application’s)', async () => {
+		draw('/doctor/notifications?filter=all', ALL, tillAlone);
+		await shown('rows');
+		expect(hrefOf('notifications-back')).toBe('/doctor/menu');
+		expect(screen.queryByTestId('notifications-settings')).toBeNull();
+		expect(hrefOf('notifications-filter-new')).toBe('/doctor/notifications?filter=new');
+		const reads = calls.filter((call) => call.method === 'GET');
+		expect(reads.length).toBeGreaterThan(0);
+		for (const call of reads) expect(call.query.side, call.path).toBe('doctor');
+	});
+
+	it('🔴 D-W61-4Y: with nothing in it, the till-only doctor’s list speaks of the till and the account — never of appointments', async () => {
+		store = [];
+		draw('/doctor/notifications', { address: { filter: null } }, tillAlone);
+		await shown('none');
+		expect(screen.getByTestId('notifications-empty-all')).toHaveTextContent(
+			'Εδώ θα βλέπετε ό,τι αφορά το ταμείο και τον λογαριασμό σας.'
+		);
+		expect(screen.getByTestId('notifications-empty-all')).not.toHaveTextContent('ραντεβού');
+	});
+
+	it('(negative) a doctor with the marketplace’s licence keeps the gear', async () => {
+		const both = new DoctorStanding({
+			facts: () => ({ kind: 'doctor', notice: null, lastMode: 'DOCTOR', card: null }),
+			switchTo: vi.fn(async () => true)
+		});
+		draw('/doctor/notifications?filter=all', ALL, both);
+		await shown('rows');
+		expect(hrefOf('notifications-settings')).toBe('/doctor/practice-settings/notifications');
 	});
 });

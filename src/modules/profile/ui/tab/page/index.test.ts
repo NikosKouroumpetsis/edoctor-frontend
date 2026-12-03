@@ -329,12 +329,13 @@ describe('the `/profile` page · a guest (U-81.1, U-82.1; record §5.1 «Χωρ�
 	it.each([
 		['guest', 'none'],
 		['member', 'none'],
-		['member', 'pending'],
-		['member', 'payments']
+		['member', 'pending']
 	] as const)(
 		// Rewrites U-82.2 by D-W4-56: «Οι συγγενείς μου» has its page since wave 4.0; the two without one stay hidden.
 		// Rewrites «U-164.1: nothing of «Λειτουργία γιατρού»» by U-185.1 (wave 5.1, screen 64): it holds for whoever is not
 		// licensed for the marketplace — a guest, no registration, one under review, the till's alone (D-W51-16).
+		// Narrowed by U-247.1 · D-W61-19 (wave 6.1, card w61-w1 §2: the pill shows for the till's alone): the case «member,
+		// payments» moved to the test of the till's alone below, where «Ραντεβού γιατρού» and «Ταμείο» stay hidden.
 		'U-82.2 · 🔴 U-164.1: γραμμές χωρίς σελίδα web κρυμμένες («Ραντεβού γιατρού», «Ταμείο») and nothing of «Λειτουργία γιατρού» — %s, %s',
 		(status, kind) => {
 			renderTab(status, { standing: standingOf(kind).standing });
@@ -434,10 +435,25 @@ describe('the `/profile` page · a guest (U-81.1, U-82.1; record §5.1 «Χωρ�
 			expect(screen.queryByTestId('profile-doctor-mode')).toBeNull();
 		});
 
-		it('D-W51-16: καμία Λειτουργία γιατρού για μόνο-ταμείου στο web — no pill and no card', () => {
-			renderTab('member', { standing: standingOf('payments').standing });
-			expect(screen.queryByTestId('profile-doctor-mode')).toBeNull();
+		// Rewrites «D-W51-16: καμία Λειτουργία γιατρού για μόνο-ταμείου στο web — no pill and no card» by U-247.1 · D-W61-19
+		// (wave 6.1, screen 95, card w61-w1 §2 «Πλευρά ασθενή»): the pill as the marketplace's; still no card. It also takes the
+		// case «member, payments» of «U-82.2 · U-164.1»: never «Ραντεβού γιατρού» or «Ταμείο» on the «Προφίλ».
+		it('🔴 U-247.1 · D-W61-19: ο γιατρός μόνο με ταμείο — the pill «Λειτουργία γιατρού» (below 744), no card; pressed, the switch; never «Ραντεβού γιατρού» or «Ταμείο»', async () => {
+			const { standing, switchTo } = standingOf('payments');
+			renderTab('member', { standing });
+			const pill = screen.getByTestId('profile-doctor-mode');
+			expect(pill).toHaveTextContent('Λειτουργία γιατρού');
+			expect(pill.className).toMatch(/\btablet:hidden\b/u);
 			expect(screen.queryByTestId('profile-doctor-card')).toBeNull();
+			await userEvent.setup().click(pill);
+			expect(switchTo).toHaveBeenCalledWith('DOCTOR');
+			const page = screen.getByTestId('profile-page');
+			for (const hidden of ['Ραντεβού γιατρού', 'Ταμείο', 'Είστε γιατρός;']) {
+				expect(page).not.toHaveTextContent(hidden);
+			}
+			expect(screen.getByTestId('profile-section-account')).toHaveTextContent(
+				'Ρυθμίσεις λογαριασμού'
+			);
 		});
 
 		it('D-W51-19: a member’s card waits for the answer — never «Είστε γιατρός;» that turns into another a moment later; a guest’s is there at once', () => {

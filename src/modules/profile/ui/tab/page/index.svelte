@@ -26,9 +26,9 @@
 	let signingOut = $state(false);
 	// 🔴 Wave 5.1 · screen 64 (U-185.1, U-183.5, D-W51-16): the doctor-dashboard module's one read, drawn here — a guest
 	// and anyone without a completed registration read «Είστε γιατρός;» as before; a completed one without a licence «Η
-	// αίτησή σας ελέγχεται»; a licence of the marketplace no card and the pill «Λειτουργία γιατρού» (below 744); a till's
-	// licence alone neither on the web. A member waits for the answer (or this device's memory) before the card shows,
-	// so it never changes under the eye.
+	// αίτησή σας ελέγχεται»; a licence of the marketplace no card and the pill «Λειτουργία γιατρού» (below 744); 🔴 U-247.1 ·
+	// D-W61-19: a till's licence alone the same. A member waits for the answer (or this device's memory) before the card
+	// shows, so it never changes under the eye.
 	const doctor = getDoctorStandingOptional();
 	const doctorKind = $derived(isMember ? (doctor?.kind ?? 'none') : 'none');
 	const doctorDecided = $derived(!isMember || !doctor || doctor.known || doctor.hinted);

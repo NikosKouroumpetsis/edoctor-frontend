@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/svelt
 import userEvent from '@testing-library/user-event';
 import { QueryClient } from '@tanstack/svelte-query';
 import { goto } from '$app/navigation';
+import { DoctorStanding } from '$shared/state/doctor-standing';
 import { Session } from '$shared/state/session';
 import { sampleHoursServer } from '$modules/doctor-dashboard/api/availability/availability.sample';
 import { sampleBookingServer } from '$modules/doctor-dashboard/api/booking/booking.sample';
@@ -914,6 +915,100 @@ describe('«Λογαριασμός γιατρού» in «Ρυθμίσεις ια
 		expect(screen.getByTestId('doctor-practice-settings-account')).toHaveAttribute(
 			'aria-current',
 			'page'
+		);
+	});
+});
+
+describe('🔴 wave 6.1 · screen 95 — «Λογαριασμός γιατρού» of the till’s licence alone (D-W61-1B, U-215.3)', () => {
+	const HUB = '/doctor/practice-settings/account';
+
+	function alone(address: DoctorPracticeSettingsAddress, kind: 'payments' | 'doctor' = 'payments') {
+		const server = sampleAccountServer();
+		vi.stubGlobal('fetch', vi.fn(server.fetch));
+		const client = new QueryClient({
+			defaultOptions: { queries: { retry: false, retryDelay: 0, gcTime: Infinity } }
+		});
+		vi.mocked(goto).mockClear();
+		const standing = new DoctorStanding({
+			facts: () => ({
+				kind,
+				notice: null,
+				lastMode: 'DOCTOR',
+				card: null,
+				till: { status: 'ACTIVE', endsAt: '2027-01-01T00:00:00.000Z' }
+			}),
+			switchTo: vi.fn(async () => true)
+		});
+		render(Harness, { props: { client, address, standing } });
+		return server;
+	}
+
+	it('🔴 D-W61-1B: below 950 the section alone — its «‹» back to his «Μενού»; no list of the practice’s sections, no `SplitView`', async () => {
+		media(false);
+		alone({ section: 'account', page: null });
+		const main = screen.getByTestId('doctor-practice-settings');
+		expect(main).toHaveAttribute('data-alone', 'true');
+		expect(main).toHaveAttribute('data-section', 'account');
+		const hub = await screen.findByTestId('doctor-account');
+		expect(within(hub).getByTestId('doctor-account-back')).toHaveAttribute('href', '/doctor/menu');
+		expect(screen.queryByTestId('doctor-practice-settings-split')).toBeNull();
+		expect(main.querySelector('[data-slot="split-view"]')).toBeNull();
+		expect(main).not.toHaveTextContent(
+			/Ώρες διαθεσιμότητας|Ιατρεία|Ρυθμίσεις κρατήσεων|Σύνδεση ημερολογίου|Ασφαλιστικοί φορείς|Ειδοποιήσεις και SMS/u
+		);
+		expect(screen.queryByTestId('doctor-practice-settings-account')).toBeNull();
+		expect(document.title).toBe('Λογαριασμός γιατρού | eDoctor');
+	});
+
+	it('🔴 D-W61-1B · U-215.3 · U-217: from 950 the section in the MIDDLE of the page’s frame at the right column’s width — no «‹», no list; its rows open its pages and the doctors’ terms', async () => {
+		media(true);
+		alone({ section: 'account', page: null });
+		const box = screen.getByTestId('doctor-practice-settings-alone');
+		expect(box).toHaveClass(
+			'split:mx-auto',
+			'split:max-w-wide',
+			'split:px-pane-inset',
+			'split:pt-section',
+			'laptop:pt-reading-gap'
+		);
+		expect(box.firstElementChild).toHaveClass('split:mx-auto', 'split:max-w-split-solo');
+		const hub = await within(box).findByTestId('doctor-account');
+		expect(within(hub).getByTestId('doctor-account-back')).toHaveClass('split:hidden');
+		const link = (testId: string) =>
+			within(hub).getByTestId(testId).querySelector('a')?.getAttribute('href');
+		expect(link('doctor-account-row-licences')).toBe(`${HUB}/licences`);
+		expect(link('doctor-account-row-terms')).toBe('/legal/doctor-marketplace-terms');
+		expect(screen.queryByTestId('doctor-practice-settings-split')).toBeNull();
+		expect(goto).not.toHaveBeenCalled();
+	});
+
+	it('🔴 D-W61-1B: a page of the account alone too — «‹» to the hub; «Άκυρο» of the insurance back to it', async () => {
+		media(false);
+		alone({ section: 'account', page: 'licences' });
+		const licences = await screen.findByTestId('doctor-account-licences');
+		expect(within(licences).getByTestId('doctor-account-licences-back')).toHaveAttribute(
+			'href',
+			HUB
+		);
+		expect(screen.getByTestId('doctor-practice-settings')).toHaveAttribute('data-alone', 'true');
+		cleanup();
+		alone({ section: 'account', page: 'insurance' });
+		await screen.findByTestId('doctor-account-insurance');
+		await userEvent
+			.setup({ delay: null })
+			.click(screen.getByTestId('doctor-account-insurance-cancel'));
+		expect(goto).toHaveBeenLastCalledWith(HUB, { replaceState: false });
+	});
+
+	it('(negative) two licences keep «Λογαριασμός γιατρού» inside «Ρυθμίσεις ιατρείου», beside its list, «‹» to it', async () => {
+		media(false);
+		alone({ section: 'account', page: null }, 'doctor');
+		expect(screen.getByTestId('doctor-practice-settings')).not.toHaveAttribute('data-alone');
+		expect(screen.getByTestId('doctor-practice-settings-split')).toBeInTheDocument();
+		const hub = await screen.findByTestId('doctor-account');
+		expect(within(hub).getByTestId('doctor-account-back')).toHaveAttribute(
+			'href',
+			'/doctor/practice-settings'
 		);
 	});
 });

@@ -1,4 +1,5 @@
 import { m } from '$paraglide/messages.js';
+import { isTillOnly, type DoctorStandingKind } from '$shared/state/doctor-standing';
 import type { MenuRowIcon } from '$shared/ui/molecules/menu-row';
 
 type Locale = 'el' | 'en';
@@ -12,7 +13,9 @@ type Locale = 'el' | 'en';
  * it one screen at a time). Never «Οι συγγενείς μου» (U-186.1) and no «Ταμείο» (wave 6). «Το προφίλ μου» is a ROW of the menu only — never a tab
  * of the bar or of the capsule (U-186.2). 🔴 D-W52-91: «Κριτικές» (screen 84, wave 5.2 step 8) after «Οι ασθενείς μου»;
  * 🔴 D-W52-102: «Τα άρθρα μου» (screen 85, step 9) after «Κριτικές». «Λειτουργία ασθενή» is not a row: the bar has it
- * from 1128, the ☰ below it, the page's pill below 744.
+ * from 1128, the ☰ below it, the page's pill below 744. 🔴 D-W61-1A · D-W61-16 (screen 95): with the till's licence alone,
+ * «Λογαριασμός γιατρού» (`account`, the row of screen 94) leads his rows, after the ☰'s «Ειδοποιήσεις». 🔴 D-W61-2H
+ * (screen 98): «Ρυθμίσεις ταμείου» (`till-settings`), only for an account that holds a licence of the till.
  */
 export type DoctorMenuRowId =
 	| 'notifications'
@@ -21,6 +24,8 @@ export type DoctorMenuRowId =
 	| 'reviews'
 	| 'articles'
 	| 'practice-settings'
+	| 'till-settings'
+	| 'account'
 	| 'account-settings'
 	| 'help'
 	| 'terms'
@@ -35,12 +40,25 @@ export type DoctorMenuRow = { id: DoctorMenuRowId; label: string; icon: MenuRowI
  */
 export type DoctorMenuPlace = 'menu' | 'page';
 
-/** The rows in their groups (a rule between two groups), the prototype's order. */
+/**
+ * The rows in their groups (a rule between two groups), the prototype's order, by the account's standing. 🔴 D-W61-1A ·
+ * D-W61-16 (`review/wave6/till.js:152-157`, `95-entry/shots/w-only-menu-1440.png`, the application's): the till's licence
+ * alone has his three groups — «Λογαριασμός γιατρού» · «Ρυθμίσεις λογαριασμού» | the help · «Όροι γιατρών» | «Αποσύνδεση»
+ * — and, in the ☰, «Ειδοποιήσεις» first as every doctor's (round 2: on the page its bell is at the title, `m-only-menu.png`).
+ * 🔴 D-W61-2H · D-W61-2B (screen 98, `review/wave6/till.js` `menu`, the card of the tab «Ταμείο»): with a licence of the till
+ * (`till`, active or ended) «Ρυθμίσεις ταμείου» — for both licences right after «Ρυθμίσεις ιατρείου», for the till's alone
+ * the FIRST row of his first group; none without one. Both licences keep the doctor's menu as it is otherwise.
+ */
 export function buildDoctorMenuGroups(
 	locale: Locale,
-	place: DoctorMenuPlace = 'menu'
+	place: DoctorMenuPlace = 'menu',
+	kind: DoctorStandingKind = 'doctor',
+	till = false
 ): DoctorMenuRow[][] {
 	const options = { locale };
+	const tillRows: DoctorMenuRow[] = till
+		? [{ id: 'till-settings', label: m.till_settings_title({}, options), icon: 'card-outline' }]
+		: [];
 	// 🔴 D-W53-02 (`64-switch/sw.js` `DOC_MENU`, the application's `house-cross`): «Ρυθμίσεις ιατρείου» first.
 	const settings: DoctorMenuRow[] = [
 		{
@@ -48,6 +66,7 @@ export function buildDoctorMenuGroups(
 			label: m.doctor_practice_settings_title({}, options),
 			icon: 'house-cross'
 		},
+		...tillRows,
 		{
 			id: 'account-settings',
 			label: m.profile_menu_account_settings({}, options),
@@ -65,6 +84,27 @@ export function buildDoctorMenuGroups(
 	const signOut: DoctorMenuRow[] = [
 		{ id: 'sign-out', label: m.account_menu_sign_out({}, options), icon: 'log-out-outline' }
 	];
+	const notifications: DoctorMenuRow[] = [
+		{
+			id: 'notifications',
+			label: m.notifications_inbox_bell_label({}, options),
+			icon: 'notifications-outline'
+		}
+	];
+	if (isTillOnly(kind)) {
+		// 🔴 D-W53-108.1: the row's words and glyph as «Ρυθμίσεις ιατρείου» lists it (the prototype's `I.medkit`).
+		const account: DoctorMenuRow = {
+			id: 'account',
+			label: m.doctor_practice_settings_account({}, options),
+			icon: 'medkit-outline'
+		};
+		const own = [
+			[...tillRows, account, ...settings.filter((row) => row.id === 'account-settings')],
+			help,
+			signOut
+		];
+		return place === 'page' ? own : [notifications, ...own];
+	}
 	// 🔴 D-W51-73 (`76-menu` `?stage=51`: «Οι ασθενείς μου» the first group of the page, «also on the web in 5.1»).
 	// 🔴 D-W52-22 (`64-switch/sw.js:192`): «Το προφίλ μου» the first row of that group, in the ☰ and on the page alike.
 	// 🔴 D-W52-91 (`sw.js:192`, U-219.2): «Κριτικές» after «Οι ασθενείς μου», in the ☰ and on the page alike.
@@ -74,13 +114,6 @@ export function buildDoctorMenuGroups(
 		{ id: 'patients', label: m.doctor_patients_title({}, options), icon: 'people-outline' },
 		{ id: 'reviews', label: m.doctor_my_reviews_title({}, options), icon: 'star-outline' },
 		{ id: 'articles', label: m.doctor_my_articles_title({}, options), icon: 'create-outline' }
-	];
-	const notifications: DoctorMenuRow[] = [
-		{
-			id: 'notifications',
-			label: m.notifications_inbox_bell_label({}, options),
-			icon: 'notifications-outline'
-		}
 	];
 	return place === 'page'
 		? [patients, settings, help, signOut]

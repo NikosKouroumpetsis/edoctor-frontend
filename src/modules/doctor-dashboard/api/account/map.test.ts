@@ -8,6 +8,7 @@ import {
 } from './account.sample';
 import {
 	acceptDoctorTerms,
+	askDoctorMarketplace,
 	askDoctorPayments,
 	cancelDoctorContactEmail,
 	getDoctorAccount,
@@ -355,6 +356,25 @@ describe('the calls of screen 94 (`w53-b9` §Β.5 / §Β.11)', () => {
 		]);
 		expect((await getDoctorAccount())?.intent?.wantsPayments).toBe(true);
 		expect(server.callsOf('POST', '/payments-interest')).toEqual([]);
+	});
+
+	it('🔴 D-W61-4X: the profile’s or online booking’s «Θέλω να ενεργοποιηθεί» — that one `true`, the other as read (none ⇒ `false`), the till as read (none ⇒ `true`)', async () => {
+		const server = sampleAccountServer({ account: sampleAccount({ activationIntent: null }) });
+		vi.stubGlobal('fetch', vi.fn(server.fetch));
+		await askDoctorMarketplace(
+			{ wantsMarketplace: false, wantsAppointments: false, wantsPayments: true },
+			'search'
+		);
+		await askDoctorMarketplace(
+			{ wantsMarketplace: true, wantsAppointments: false, wantsPayments: true },
+			'appointments'
+		);
+		await askDoctorMarketplace(null, 'appointments');
+		expect(server.callsOf('POST', '/activation-intent').map((call) => call.body)).toEqual([
+			{ wantsMarketplace: true, wantsAppointments: false, wantsPayments: true },
+			{ wantsMarketplace: true, wantsAppointments: true, wantsPayments: true },
+			{ wantsMarketplace: false, wantsAppointments: true, wantsPayments: true }
+		]);
 	});
 });
 

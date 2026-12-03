@@ -19,7 +19,18 @@
 	export type StepScreenProps = {
 		/** A line over the title, already localized (a step of a few: «Νέο ιατρείο · 1 από 3»). */
 		eyebrow?: string;
+		/**
+		 * 🔴 D-W61-39: the line over the title names the list's section the screen stands beside — shown only from 950, where
+		 * the list stands beside it and «←» is gone (`100-offices` `till.js` `.w-ofeye`); below 950 «←» says where it is.
+		 * Shown at every width by default.
+		 */
+		eyebrowBesideList?: boolean;
 		title: string;
+		/**
+		 * 🔴 D-W61-89 (`105-item` `till.css` `.k-ftitle`): a title of words the doctor typed (an item's description, 500 at
+		 * most) on two lines at most, cut after them; on as many as it takes by default.
+		 */
+		titleClamp?: boolean;
 		subtitle?: string;
 		/** The subtitle's id, for a control of the content that it describes (`aria-describedby`). */
 		subtitleId?: string;
@@ -41,6 +52,11 @@
 		saveLoading?: boolean;
 		/** «Άκυρο» (or «Να μείνει»); `null` leaves the primary alone at the bar's end (one way on). */
 		cancelLabel: string | null;
+		/**
+		 * «Άκυρο» muted and refused (D-W61-2J, D-W53-108: a form whose «Άκυρο» puts the saved values back has nothing to put
+		 * back while nothing changed); pressable by default.
+		 */
+		cancelDisabled?: boolean;
 		/**
 		 * The bar of «Άκυρο / action» (by default). `false` for a screen's own states that have nothing to save — its wait, a
 		 * failure, a refusal: their one way on is in their words.
@@ -118,7 +134,9 @@
 
 	let {
 		eyebrow,
+		eyebrowBesideList = false,
 		title,
+		titleClamp = false,
 		subtitle,
 		subtitleId,
 		pageTitle,
@@ -130,6 +148,7 @@
 		saveDisabled = false,
 		saveLoading = false,
 		cancelLabel,
+		cancelDisabled = false,
 		bar = true,
 		besideList = false,
 		barNote,
@@ -181,14 +200,22 @@
 		{#if eyebrow}
 			<p
 				data-slot="step-screen-eyebrow"
-				class="mt-3 text-label-lg font-semibold text-muted-foreground tablet:mt-0"
+				class={cn(
+					'mt-3 text-label-lg font-semibold text-muted-foreground tablet:mt-0',
+					eyebrowBesideList && 'hidden split:block'
+				)}
 			>
 				{eyebrow}
 			</p>
 		{/if}
 		<svelte:element
 			this={placement === 'page' ? 'h1' : 'h2'}
-			class={cn(titleClasses[placement], eyebrow && 'mt-1.5 tablet:mt-1.5')}
+			data-clamped={titleClamp || undefined}
+			class={cn(
+				titleClasses[placement],
+				eyebrow && (eyebrowBesideList ? 'split:mt-1.5' : 'mt-1.5 tablet:mt-1.5'),
+				titleClamp && 'line-clamp-2 break-words'
+			)}
 		>
 			{title}
 		</svelte:element>
@@ -248,6 +275,7 @@
 						preset="plain"
 						secondaryLabel={cancelLabel}
 						onSecondaryClick={onCancel}
+						secondaryDisabled={cancelDisabled}
 						secondaryTestId={cancelTestId}
 						primaryLabel={saveLabel}
 						onPrimaryClick={() => onSave?.()}

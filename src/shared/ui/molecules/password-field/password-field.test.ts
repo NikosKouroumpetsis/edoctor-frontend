@@ -39,6 +39,47 @@ describe('PasswordField', () => {
 		expect(screen.getByText('Τουλάχιστον 8 χαρακτήρες.')).toHaveClass('text-muted-foreground');
 	});
 
+	it('🔴 D-W61-4F: a stored secret — the field empty, «Αποθηκευμένο · …» in sight at rest, a new password, no spell checking, and read only when asked', () => {
+		render(PasswordField, {
+			props: {
+				hideLabel: 'Απόκρυψη',
+				showLabel: 'Εμφάνιση',
+				label: 'Κωδικός',
+				placeholder: 'Αποθηκευμένο · γράψτε μόνο για να αλλάξει',
+				placeholderAtRest: true,
+				autocomplete: 'new-password',
+				spellcheck: false,
+				autocapitalize: 'off',
+				readonly: true,
+				inputClass: 'read-only:text-muted-foreground'
+			}
+		});
+		const input = screen.getByLabelText('Κωδικός') as HTMLInputElement;
+		expect(input.value).toBe('');
+		expect(input).toHaveAttribute('type', 'password');
+		expect(input).toHaveAttribute('placeholder', 'Αποθηκευμένο · γράψτε μόνο για να αλλάξει');
+		expect(input).toHaveAttribute('autocomplete', 'new-password');
+		expect(input).toHaveAttribute('spellcheck', 'false');
+		expect(input).toHaveAttribute('autocapitalize', 'off');
+		expect(input).toHaveAttribute('readonly');
+		expect(input).toHaveClass('read-only:text-muted-foreground');
+	});
+
+	it('🔴 D-W61-4F: a field that tells of a stored secret has no eye while it is empty, and gets it with the first letter', async () => {
+		const user = userEvent.setup({ delay: null });
+		const props = { hideLabel: 'Απόκρυψη', showLabel: 'Εμφάνιση', label: 'Κωδικός' };
+		const { unmount } = render(PasswordField, {
+			props: { ...props, placeholder: 'Αποθηκευμένο', placeholderAtRest: true }
+		});
+		expect(screen.queryByRole('button', { name: 'Εμφάνιση' })).not.toBeInTheDocument();
+		await user.type(screen.getByLabelText('Κωδικός'), 'x');
+		expect(screen.getByRole('button', { name: 'Εμφάνιση' })).toBeInTheDocument();
+		unmount();
+
+		render(PasswordField, { props });
+		expect(screen.getByRole('button', { name: 'Εμφάνιση' })).toBeInTheDocument();
+	});
+
 	it('forwards the placeholder and reveals it only while focused', async () => {
 		const user = userEvent.setup({ delay: null });
 		render(PasswordField, {

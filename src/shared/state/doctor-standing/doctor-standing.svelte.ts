@@ -3,10 +3,36 @@ import { createContext } from '$shared/lib/headless';
 /**
  * Where an account stands as a doctor, as every page reads it (D-W51-10, U-185.1): `none` no completed registration (no
  * doctor, one in progress, one locked) · `pending` a completed registration with no licence (U-183.5) · `doctor` a
- * licence of the marketplace (an expired one too, U-185.2) — the only one with a doctor mode on the web · `payments` a
- * licence of the till alone, which the web has no screen for (D-W51-16: no doctor mode here in 5.1).
+ * licence of the marketplace (an expired one too, U-185.2) · `payments` a licence of the till alone (an expired one too).
+ * 🔴 U-247.1 · D-W61-19: both have the doctor mode; the till's alone has only the till's pages in it (D-W61-1A).
  */
 export type DoctorStandingKind = 'none' | 'pending' | 'doctor' | 'payments';
+
+/** 🔴 U-247.1 · D-W61-19: the kinds with «Λειτουργία γιατρού» — a licence of the marketplace, or of the till alone. */
+export function hasDoctorMode(kind: DoctorStandingKind): boolean {
+	return kind === 'doctor' || kind === 'payments';
+}
+
+/** 🔴 D-W61-1A: the doctor mode of the till's licence alone (no licence of the marketplace, ever or now). */
+export function isTillOnly(kind: DoctorStandingKind): boolean {
+	return kind === 'payments';
+}
+
+/** 🔴 D-W61-18 (U-245.7): the till's licence as the server answered it — none, in force, or ended (with its last day). */
+export type DoctorTillLicence = { status: 'NONE' | 'ACTIVE' | 'EXPIRED'; endsAt: string | null };
+
+/** No licence of the till. */
+export const NO_TILL_LICENCE: DoctorTillLicence = Object.freeze({ status: 'NONE', endsAt: null });
+
+/** 🔴 D-W61-01: the till's screens (95–106) are there with a licence of the till that is not `NONE`, active or ended. */
+export function holdsTillLicence(till: DoctorTillLicence): boolean {
+	return till.status !== 'NONE';
+}
+
+/** 🔴 U-245.7 · D-W61-01: an ended licence of the till reads everything of the till and changes nothing. */
+export function isTillReadOnly(till: DoctorTillLicence): boolean {
+	return till.status === 'EXPIRED';
+}
 
 /** The two dashboards (D-W51-11): the one the account opens in next time. */
 export type DoctorMode = 'PATIENT' | 'DOCTOR';
@@ -29,6 +55,8 @@ export type DoctorStandingFacts = {
 	card: DoctorNameCard | null;
 	/** U-207.1: the account's name no longer changes by the account itself (a doctor's first licence); absent is open. */
 	nameLocked?: boolean;
+	/** 🔴 D-W61-18: the till's licence of an account with the doctor mode; absent is none. */
+	till?: DoctorTillLicence;
 };
 
 /** 🔴 D-W51-19: what this device remembered before the answer — the kind and the mode, nothing of the person. */
@@ -74,8 +102,16 @@ export class DoctorStanding {
 	readonly kind = $derived<DoctorStandingKind>(
 		this.facts ? this.facts.kind : this.facts === null ? 'none' : (this.#hint?.kind ?? 'none')
 	);
-	/** U-185.1 · D-W51-16: «Λειτουργία γιατρού» exists only for a marketplace licence (an expired one too). */
-	readonly canEnterDoctorMode = $derived(this.kind === 'doctor');
+	/** U-185.1 · 🔴 U-247.1: «Λειτουργία γιατρού» for a licence of the marketplace or of the till (an expired one too). */
+	readonly canEnterDoctorMode = $derived(hasDoctorMode(this.kind));
+	/** 🔴 D-W61-1A: the doctor mode of the till's licence alone — its own home and pages (the device's memory too). */
+	readonly tillOnly = $derived(isTillOnly(this.kind));
+	/** 🔴 D-W61-18: the till's licence, once the server said it (none before the answer, and for a guest). */
+	readonly till = $derived<DoctorTillLicence>(this.facts?.till ?? NO_TILL_LICENCE);
+	/** 🔴 D-W61-01: the till's screens show (a licence of the till, active or ended). */
+	readonly hasTill = $derived(holdsTillLicence(this.till));
+	/** 🔴 U-245.7: the till reads and changes nothing (its licence ended). */
+	readonly tillReadOnly = $derived(isTillReadOnly(this.till));
 	readonly lastMode = $derived<DoctorMode>(
 		this.facts
 			? this.facts.lastMode

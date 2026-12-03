@@ -13,6 +13,13 @@ export {
 	sanitizePreferencesSnapshot,
 	writePreferencesSnapshot
 } from './preferences-storage';
+export {
+	forgetTillOffice,
+	readTillOffice,
+	sanitizeTillOffice,
+	TILL_OFFICE_MEMORY_VERSION,
+	writeTillOffice
+} from './till-office-storage';
 export type {
 	LanguagePreference,
 	PreferencesSnapshot,

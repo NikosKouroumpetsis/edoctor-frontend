@@ -100,7 +100,7 @@
 					{locale}
 					{service}
 					asking={account.asking}
-					onWant={() => void account.askPayments()}
+					onWant={() => void account.ask(service.id)}
 				/>
 			{/each}
 		</div>

@@ -44,7 +44,7 @@ src/shared/
                 who is signed in and `requireSignIn`, `site-dialogs`: the frame's windows a page may ask for);
                 `session`'s `openSignOutChannel`: a sign-out reaches the browser's other tabs, the event only
                 (`BroadcastChannel` `edoctor.<appEnv>.session.v1`, the one word `signed-out`, D-W3-37)
-  storage/     browser/server-safe storage adapters (`consent-storage`)
+  storage/     browser/server-safe storage adapters (`consent-storage`, `till-office-storage`)
   ui/          reusable UI hierarchy
 ```
 
@@ -582,6 +582,81 @@ Wave 5.3 · screen 92 «Σύνδεση ημερολογίου» (card w53-w7; �
   answer the `data` as they did.
 - `design/tokens` (web names): `provider-tile` 44 — the tile of a provider's mark on its card (`sw.css` `.w-ckic`).
 
+Wave 6.1 · screen 99 «Στοιχεία επιχείρησης» (card w61-w2; 🔴 D-W61-2J / 2K):
+
+- `templates/step-screen` (`StepScreen`): `cancelDisabled` — «Άκυρο» muted and refused (the `ActionBar`'s own
+  `secondaryDisabled`), for a form whose «Άκυρο» puts the saved values back and has nothing to put back while nothing
+  changed (`99-business` `till.js` `.a-text[disabled]`). Pressable by default: every other consumer as it was.
+- `molecules/radio-rows` (`RadioRows`): `disabled` — the choice shown and never changed (a page that reads only, an ended
+  licence of the till): every row refused, no arrow, NOT dimmed (`till.css` `.k-biz .a-radio[disabled]`). None by default.
+
+Wave 6.1 · screen 100 «Έδρα και ιατρεία» (card w61-w3; 🔴 D-W61-39 / 3C):
+
+- `primitives/text-button` (`TextButton`): tone `accent` — the colour of a destructive link of the doctor's settings (87's
+  «Διαγραφή ιατρείου»); with `underline` it is «Αφαίρεση ταμείου» (U-255.1: underlined, so it reads as something to
+  press). Under a pointer only its line grows (U-28.4), never a colour (U-100).
+- `templates/step-screen` (`StepScreen`): `eyebrowBesideList` — the line over the title names the menu's section the
+  screen stands beside, so it shows only from 950 (beside the list, where «←» is gone, `till.js` `.w-ofeye`); below 950
+  «←» says where the page is. At every width by default: every other consumer as it was.
+
+Wave 6.1 · screen 101 «Σύνδεση με τον πάροχο» (card w61-w4; 🔴 D-W61-40 / 4F):
+
+- `molecules/text-field` (`TextField`): `placeholderAtRest` — the placeholder stands in the EMPTY field at rest too, the
+  label floated over it, for a stored value told without ever being the field's value (a masked name the server answers,
+  «Αποθηκευμένο · γράψτε μόνο για να αλλάξει»); what is typed replaces it. Only while focused by default: every other
+  consumer as it was.
+- `molecules/password-field` (`PasswordField`): passes `placeholderAtRest`, `readonly`, `inputClass`, `spellcheck` and
+  `autocapitalize` on to its `TextField` — a secret of a third system is a `new-password` with no spell checking, shown
+  read only with an ended licence (D-W61-2N's muted words). Nothing changes for a caller that does not name them.
+- `icons/ionicon`: `key-outline` (Ionicons) and `power-plug-outline` (MaterialCommunityIcons, the prototype's plug, which
+  Ionicons has none of) — extracted from the application's fonts, byte for byte the way of `w0-b1-web-ionicons.py`.
+
+Wave 6.1 · screen 102 «Σειρές παραστατικών» (card w61-w5; 🔴 D-W61-5A / 5C):
+
+- `templates/choice-picker` (`ChoicePicker`, `ChoiceDialog`, type `ChoicePickerOption`): screen 89's «Ιατρείο» box and its
+  window, lifted from the doctor's module so two modules draw the SAME one (89's hours, 102's series; `sw.css`
+  `.w-hrpick`): the 40 tile with the caller's glyph (`icon` snippet), the small word over the chosen label (16 / 600, cut
+  on one line), «⌄», and the window of `ActionDialog` (a sheet below 744, the window from 744) with the choices one under
+  the other as `RadioRows` (`frame="always"`, a label and a muted `detail`). A press of another choice closes it and hands
+  the value on (the chosen one again hands on nothing). `ChoiceDialog` is the window alone — an optional `lead` line,
+  `wrapTitle` for a question, `closeOnPick={false}` when the caller closes it once its write is done, `disabled` while it
+  is on its way (102's «Η «Νέα απόδειξη» ανοίγει με»). A template because it composes `ActionDialog` (a layer never
+  imports one above it). Every word comes in by props (U-02.1).
+
+Wave 6.1 · screen 103 «Η σειρά» (card w61-w6; 🔴 D-W61-6G / 6C):
+
+- `lib/amount` (`readAmountInCents(text, maxCents)`, `readAmount(text, max)`): the site's ONE reader of an amount typed —
+  euros with a comma or a dot and at most two decimals, 0 to the caller's bound, `null` for anything else (a sign, a
+  third decimal, a grouping, a letter); never rounded, cents whole. Moved from the doctor's charges (screen 70), which
+  read it now with their own bound (`readDoctorAmount`, the same behaviour and tests); the till reads the threshold of a
+  tax with it (`TILL_TAX_THRESHOLD_MAX_CENTS`, the column's `Int`).
+- `icons/ionicon`: `receipt-text-outline` (MaterialCommunityIcons, the prototype's receipt with its lines: the card of
+  what a series issued) — extracted from the application's font with the stdlib twin of the extraction script, which
+  reproduces the existing `receipt-text-plus-outline` byte for byte.
+
+Wave 6.1 · screen 105 «Το είδος» (card w61-w8; 🔴 D-W61-89):
+
+- `templates/step-screen` (`StepScreen`): `titleClamp` — a title of words the person typed (an item's description, 500 at
+  most) on two lines at most, cut after them (`line-clamp-2`, `105-item` `till.css` `.k-ftitle`); on as many lines as it
+  takes by default: every other consumer as it was. Story «A Typed Title, Two Lines At Most».
+- The item's form reads an amount with `lib/amount` (the final price and the price limit in the column's cents, the
+  quantity limit with `readAmount`) and opens its lists with `templates/choice-picker` `ChoiceDialog` (a lead line, the
+  choices one under the other with their detail) and its archive with `templates/action-dialog`, as they are.
+
+Wave 6.1 · screen 106 «Από τις υπηρεσίες μου» (card w61-w9; 🔴 D-W61-94):
+
+- `molecules/check-rows` (`CheckRows`): an option's `trailing` — a figure at the row's end, between its words and its box
+  (15 / 600, figures of one width: an amount) — and `trailingMuted`, words in the figure's place (13 / 500, muted, in the
+  `price-min-w` column: «Τιμή στην απόδειξη»); the group's `mutedUnchecked` makes a row left out read muted (its words and
+  its figure 500, `till.css` `.k-mrow.off`), for a list where every row starts chosen. Without them every consumer is as it
+  was. Story «With Figures».
+
+Wave 6.1 · screen 97 «Οδηγός πρώτης ρύθμισης» (card w61-w10; 🔴 D-W61-A6): nothing new under `src/shared`. The wizard
+uses the sign-up's `templates/wizard-screen` (`WizardScreen`, its three stages, «Πίσω» / «Επόμενο», the pills on top),
+`molecules/selectable-cards` (the offices and the ways of payment, one under the other), `molecules/check-rows`,
+`molecules/switch-card`, `molecules/notice-card`, `templates/choice-picker` `ChoiceDialog`, `primitives/text-button` and
+`primitives/button` as they are.
+
 ## Provider access
 
 Provider internals stay private. Screens and modules consume provider state through exported hooks, context helpers, or explicit props.
@@ -599,7 +674,12 @@ edoctor.<appEnv>.consent.v1
 edoctor.<appEnv>.consent-recorded.v1
 edoctor.<appEnv>.helpful.v1
 edoctor.<appEnv>.favorite-pending.v1
+edoctor.<appEnv>.till-office.v1
 ```
+
+`till-office.v1` (wave 6.1, screen 96, U-251.3, D-W61-B5; `storage/till-office-storage`): the office this device's till
+opens in — `{ v: 1, officeId }`, a server id only (`sanitizeTillOffice`), written by a choice of the office alone, never
+sent to the server, forgotten at a sign-out (`forgetTillOffice`, the standing host).
 
 Do not persist TanStack Query caches, auth sessions, or large business payloads in the preferences store.
 

@@ -30,6 +30,8 @@
 	let helper = $state('');
 	let invalid = $state('abc');
 	let disabled = $state('secret');
+	let stored = $state('');
+	let locked = $state('');
 </script>
 
 <Story name="Playground">
@@ -63,5 +65,39 @@
 <Story name="Disabled" args={{ disabled: true }}>
 	{#snippet template(args)}
 		<div class="w-full max-w-narrow"><PasswordField {...args} bind:value={disabled} /></div>
+	{/snippet}
+</Story>
+
+<!-- 🔴 D-W61-4F (screen 101): a secret that is stored is told, never shown — the field starts empty, the placeholder in
+     sight at rest; a new password of a third system, never the browser's own (`new-password`), no spell checking. -->
+<Story
+	name="Stored, Type Only To Change"
+	args={{
+		label: 'Κωδικός',
+		placeholder: 'Αποθηκευμένο · γράψτε μόνο για να αλλάξει',
+		placeholderAtRest: true,
+		autocomplete: 'new-password',
+		spellcheck: false,
+		autocapitalize: 'off'
+	}}
+>
+	{#snippet template(args)}
+		<div class="w-full max-w-narrow"><PasswordField {...args} bind:value={stored} /></div>
+	{/snippet}
+</Story>
+
+<!-- 🔴 D-W61-2N / 4J: read only (an ended licence, a check on its way) — the field keeps its look, its words muted. -->
+<Story
+	name="Read Only"
+	args={{
+		label: 'Κωδικός',
+		placeholder: 'Αποθηκευμένο · γράψτε μόνο για να αλλάξει',
+		placeholderAtRest: true,
+		readonly: true,
+		inputClass: 'read-only:text-muted-foreground'
+	}}
+>
+	{#snippet template(args)}
+		<div class="w-full max-w-narrow"><PasswordField {...args} bind:value={locked} /></div>
 	{/snippet}
 </Story>

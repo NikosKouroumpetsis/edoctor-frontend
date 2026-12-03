@@ -1,9 +1,10 @@
 import { browser } from '$app/environment';
 import { doctorModeStorageKey } from '$shared/config/env';
-import type {
-	DoctorMode,
-	DoctorStandingHint,
-	DoctorStandingKind
+import {
+	hasDoctorMode,
+	type DoctorMode,
+	type DoctorStandingHint,
+	type DoctorStandingKind
 } from '$shared/state/doctor-standing';
 
 /** The memory's shape version: `app.html` reads the same `v` before the first paint. */
@@ -14,7 +15,8 @@ const MODES: readonly DoctorMode[] = ['PATIENT', 'DOCTOR'];
 
 /**
  * 🔴 D-W51-19 · U-65.6: a stored memory, checked — only a known kind and mode of the right version count; anything
- * else (another shape, a tampered value, a name) is no memory. A mode of the doctor only with the doctor's kind.
+ * else (another shape, a tampered value, a name) is no memory. A mode of the doctor only with a kind that has one
+ * (🔴 U-247.1 · D-W61-19: the marketplace's licence, or the till's alone).
  */
 export function sanitizeDoctorModeHint(value: unknown): DoctorStandingHint | null {
 	if (!value || typeof value !== 'object') return null;
@@ -23,7 +25,7 @@ export function sanitizeDoctorModeHint(value: unknown): DoctorStandingHint | nul
 	const kind = KINDS.find((entry) => entry === stored.kind);
 	const lastMode = MODES.find((entry) => entry === stored.lastMode);
 	if (!kind || !lastMode) return null;
-	return { kind, lastMode: kind === 'doctor' ? lastMode : 'PATIENT' };
+	return { kind, lastMode: hasDoctorMode(kind) ? lastMode : 'PATIENT' };
 }
 
 /** What this device remembers (the browser only; nothing on the server, nothing on a failure). */

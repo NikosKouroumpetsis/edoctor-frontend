@@ -31,6 +31,7 @@
 		class: className,
 		inputClass,
 		placeholder = '',
+		placeholderAtRest = false,
 		leading,
 		trailing,
 		oninput,
@@ -55,6 +56,11 @@
 		onChangeText?: (value: string) => void;
 		/** Extra classes merged onto the `<input>` itself (e.g. to join borders). */
 		inputClass?: string;
+		/**
+		 * 🔴 D-W61-40 / 4F (screen 101): the placeholder stands in the EMPTY field at rest too, the label floated over it — a
+		 * stored value told without ever being the field's («Αποθηκευμένο · …», a masked name). Only while focused by default.
+		 */
+		placeholderAtRest?: boolean;
 		leading?: Snippet;
 		trailing?: Snippet;
 	} = $props();
@@ -71,8 +77,11 @@
 	// The placeholder is only shown while focused, so an empty, unfocused field shows just the resting label.
 	let placeholderText = $state(' ');
 	let focused = $state(false);
+	// 🔴 D-W61-40 / 4F: a placeholder at rest is always in sight, so the label never lies over it.
+	const resting = $derived(placeholderAtRest && placeholder !== '');
+	const shownPlaceholder = $derived(resting ? placeholder : placeholderText);
 	// The application's `floated = focused || hasValue` (R3-3); an autofilled input floats it by CSS.
-	const floated = $derived(focused || currentValue !== '');
+	const floated = $derived(focused || currentValue !== '' || resting);
 
 	function handleInput(event: Event) {
 		const next = (event.target as HTMLInputElement).value;
@@ -111,7 +120,7 @@
 			{type}
 			{disabled}
 			value={currentValue}
-			placeholder={placeholderText}
+			placeholder={shownPlaceholder}
 			aria-invalid={hasError ? 'true' : undefined}
 			aria-required={required || undefined}
 			aria-describedby={hasMessage ? messageId : undefined}

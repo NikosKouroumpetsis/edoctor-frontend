@@ -10,12 +10,14 @@
 	import { NameCard } from '$shared/ui/molecules/name-card';
 	import { buildDoctorMenuGroups, type DoctorMenuRowId } from '$modules/doctor-dashboard/lib/menu';
 	import {
+		doctorAccountPath,
 		doctorFramePaths,
 		doctorPatientsPath,
 		doctorProfilePath,
 		doctorReviewsPath,
 		doctorArticlesPath,
-		doctorPracticeSettingsPath
+		doctorPracticeSettingsPath,
+		doctorTillSettingsPath
 	} from '$modules/doctor-dashboard/lib/paths';
 	import type { DoctorMenuProps } from '../types';
 
@@ -26,7 +28,11 @@
 	const session = getSessionOptional();
 	const standing = getDoctorStandingOptional();
 	// Round 2 (U-81.2, `76-menu` m-51): the page's rows — no «Ειδοποιήσεις» (the bell is at the title), the «Προφίλ»'s words.
-	const groups = $derived(buildDoctorMenuGroups(locale, 'page'));
+	// 🔴 D-W61-1A · D-W61-16: the till's licence alone, his three groups — and the bell at the title as every doctor's.
+	// 🔴 D-W61-2H: «Ρυθμίσεις ταμείου» with a licence of the till.
+	const groups = $derived(
+		buildDoctorMenuGroups(locale, 'page', standing?.kind ?? 'doctor', standing?.hasTill ?? false)
+	);
 	const card = $derived(standing?.card ?? null);
 	const name = $derived(
 		[card?.firstName, card?.lastName].filter((part): part is string => Boolean(part)).join(' ') ||
@@ -39,6 +45,8 @@
 		reviews: doctorReviewsPath,
 		articles: doctorArticlesPath,
 		'practice-settings': doctorPracticeSettingsPath,
+		'till-settings': doctorTillSettingsPath,
+		account: doctorAccountPath,
 		'account-settings': doctorFramePaths.accountSettings,
 		help: doctorFramePaths.help,
 		terms: doctorFramePaths.terms
@@ -71,7 +79,8 @@
 <!-- 🔴 Screen 76 as 5.1 ships it on the web (D-W51-04, `76-menu` `?stage=51`, `m-51`): the «Προφίλ» of screen 56 for the
      doctor — «Μενού» with the bell, the name card with the specialty of the catalogue (U-122; NOT pressed, U-164.1), the rows of the doctor's ☰
      and, below 744, the pill «Λειτουργία ασθενή». From 744 the same page in the middle of the screen (U-167). Never «Οι
-     συγγενείς μου» (U-186.1). 🔴 D-W52-22: «Το προφίλ μου» (screen 77) is the first row of the first group. -->
+     συγγενείς μου» (U-186.1). 🔴 D-W52-22: «Το προφίλ μου» (screen 77) is the first row of the first group. 🔴 D-W61-1A
+     (screen 95): the till's licence alone — his home until screen 96 — with his three groups and the same bell. -->
 <main
 	data-testid="doctor-menu"
 	class="min-h-page px-gutter-sm pt-3 pb-results-list-end tablet:pt-section tablet:pb-pane-inset-lg"

@@ -1,6 +1,6 @@
 import { m } from '$paraglide/messages.js';
 import { languages, type SupportedLocale } from '$shared/preferences/i18n/locales';
-import type { DoctorStandingKind } from '$shared/state/doctor-standing';
+import { hasDoctorMode, type DoctorStandingKind } from '$shared/state/doctor-standing';
 import type { LanguageOption } from '$shared/ui/molecules/language-switcher';
 import type { BottomNavItem } from '$shared/ui/organisms/bottom-nav';
 import type { FooterColumn, FooterLink } from '$shared/ui/organisms/site-footer';
@@ -13,7 +13,11 @@ import type { AccountEntry, FrameHeader, FrameMessageOptions, LocalizedHref } fr
  */
 export const doctorOnboardingPath = '/doctor/onboarding';
 
-/** 🔴 D-W51-16 (wave 5.1, screen 65): the doctor's dashboard, «Σήμερα» — where «Λειτουργία γιατρού» leads. */
+/**
+ * 🔴 D-W51-16 (wave 5.1, screen 65): the doctor's dashboard, «Σήμερα» — where «Λειτουργία γιατρού» leads before the scripts
+ * have run (the switch itself opens the account's own home: 🔴 D-W61-1A, the till's licence alone at «Ταμείο» since D-W61-B5,
+ * whose gate sends this address there too).
+ */
 export const doctorDashboardPath = '/doctor';
 
 /** Wave 4.0 · screens 50 and 55 (D-W4-20, D-W4-51): «Τα ραντεβού μου» and «Οι συγγενείς μου», the application's words. */
@@ -39,8 +43,9 @@ const notificationsPath = '/notifications';
  * 🔴 Wave 5.1 · screen 64 (U-185.1, U-183.5, D-W51-16; `64-switch/sw.js:884-892`), by the member's doctor standing:
  * a licence of the marketplace (`doctor`) has no «Είστε γιατρός;» and, in its own group right after «Αγαπημένα», the row
  * «Λειτουργία γιατρού» — below 1128 only (`hideFrom`: from 1128 the bar has it); a completed registration without a
- * licence (`pending`) reads «Η αίτησή σας ελέγχεται» in the same place and to the same page; a licence of the till alone
- * (`payments`) has neither (the web has no till in 5.1); anyone else reads «Είστε γιατρός;» as before (U-164.1).
+ * licence (`pending`) reads «Η αίτησή σας ελέγχεται» in the same place and to the same page; 🔴 U-247.1 · D-W61-19: a
+ * licence of the till alone (`payments`) as the marketplace's — no «Είστε γιατρός;», the row «Λειτουργία γιατρού»;
+ * anyone else reads «Είστε γιατρός;» as before (U-164.1).
  */
 export function buildAccountEntries(
 	messageOptions: FrameMessageOptions,
@@ -51,25 +56,24 @@ export function buildAccountEntries(
 	doctor: DoctorStandingKind = 'none'
 ): AccountEntry[] {
 	const standing = isMember ? doctor : 'none';
-	const doctorEntry: AccountEntry[] =
-		standing === 'doctor' || standing === 'payments'
-			? []
-			: [
-					{
-						key: 'doctor',
-						kind: 'link',
-						label:
-							standing === 'pending'
-								? m.doctor_application_review_title({}, messageOptions)
-								: m.account_menu_doctor_title({}, messageOptions),
-						description:
-							standing === 'pending'
-								? m.doctor_application_review_body({}, messageOptions)
-								: m.account_menu_doctor_body({}, messageOptions),
-						href: href(doctorOnboardingPath),
-						separated: true
-					}
-				];
+	const doctorEntry: AccountEntry[] = hasDoctorMode(standing)
+		? []
+		: [
+				{
+					key: 'doctor',
+					kind: 'link',
+					label:
+						standing === 'pending'
+							? m.doctor_application_review_title({}, messageOptions)
+							: m.account_menu_doctor_title({}, messageOptions),
+					description:
+						standing === 'pending'
+							? m.doctor_application_review_body({}, messageOptions)
+							: m.account_menu_doctor_body({}, messageOptions),
+					href: href(doctorOnboardingPath),
+					separated: true
+				}
+			];
 	const shared: AccountEntry[] = [
 		isMember
 			? {
@@ -122,7 +126,7 @@ export function buildAccountEntries(
 			href: href('/favorites'),
 			emphasis: true
 		},
-		...(standing === 'doctor'
+		...(hasDoctorMode(standing)
 			? [
 					{
 						key: 'doctor-mode',
@@ -360,13 +364,23 @@ const ONBOARDING_PAGES = /^\/doctor\/onboarding(?:\/.+)?$/u;
  * ημερολογίου» (`…/practice-settings/calendar-sync`) and the two pages of each connection
  * (`…/calendar-sync/google|microsoft/read|write`); 🔴 screen 93 (D-W53-104.1): «Ειδοποιήσεις και SMS»
  * (`…/practice-settings/notifications`) and its «Ιστορικό SMS» (`…/notifications/history`); 🔴 screen 94 (D-W53-108.1):
- * «Λογαριασμός γιατρού» (`…/practice-settings/account`) and its pages (`…/account/licences|email|insurance`); 🔴 screen 90 (D-W53-82):
+ * «Λογαριασμός γιατρού» (`…/practice-settings/account`) and its pages (`…/account/licences|email|insurance`); 🔴 wave 6.1 ·
+ * screens 98 / 99 (D-W61-2H): «Ρυθμίσεις ταμείου» (`/doctor/till-settings`) and «Στοιχεία επιχείρησης» (`…/business`); 🔴
+ * screen 100 (D-W61-39 / 3E): «Έδρα και ιατρεία» (`…/offices`), one office (`…/offices/<id>`), the steps of its address
+ * (`…/<id>/address`, `…/address/search|pin`) and of «Νέο ιατρείο» (`…/offices/new`, `…/new/confirm|pin`); 🔴 screen 101
+ * (D-W61-4E): «Σύνδεση με τον πάροχο» (`…/provider`) and its two forms (`…/provider/connection|registry`); 🔴 screen 102
+ * (D-W61-59): «Σειρές παραστατικών» (`…/series`, its office in the search); 🔴 screen 103 (D-W61-69): «Νέα σειρά»
+ * (`…/series/new`), one series (`…/series/<id>`) and its two taxes (`…/<id>/taxes/withholding|fee`); 🔴 screen 104
+ * (D-W61-78): «Είδη και τιμές» (`…/items`); 🔴 screen 105 (D-W61-87): «Νέο είδος» (`…/items/new`) and one item
+ * (`…/items/<id>`); 🔴 screen 106 (D-W61-93): «Από τις υπηρεσίες μου» (`…/items/from-services`); 🔴 screen 97 (D-W61-A6):
+ * «Οδηγός πρώτης ρύθμισης» (`/doctor/till-setup`, nothing under it); 🔴 screen 96 (D-W61-B5): the tab «Ταμείο»
+ * (`/doctor/till`, nothing under it); 🔴 screen 90 (D-W53-82):
  * «Ημερολόγιο» (`/doctor/calendar`), «Νέο ραντεβού»
  * of it (`…/calendar/new`), one appointment it opened (`…/calendar/<id>`) and its steps
  * (`…/<id>/reject|cancel|time|services|correction`) — a closed list, each section's page joins it with its card.
  */
 const DOCTOR_DASHBOARD_PAGES =
-	/^\/doctor(?:\/menu|\/notifications|\/practice-settings(?:\/offices(?:\/new(?:\/(?:confirm|pin))?|\/[\dA-Fa-f-]{36}(?:\/photos(?:\/[\dA-Fa-f-]{36}\/crop)?|\/address(?:\/(?:search|pin))?|\/reach|\/amenities|\/payments)?)?|\/insurers|\/hours(?:\/[\dA-Fa-f-]{36}(?:\/day\/(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\/date(?:\/\d{4}-\d{2}-\d{2})?|\/vacation(?:\/[\dA-Fa-f-]{36})?|\/step|\/period)?)?|\/booking(?:\/(?:mode|cancellation|notice|horizon))?|\/calendar-sync(?:\/(?:google|microsoft)\/(?:read|write))?|\/notifications(?:\/history)?|\/account(?:\/(?:licences|email|insurance))?)?|\/profile(?:\/preview|\/about|\/specialty(?:\/specializations)?|\/cv(?:\/(?:studies|experience|conferences)\/[^/]+)?|\/languages(?:\/(?:spoken|networks))?|\/services(?:\/new(?:\/[^/]+)?|\/[^/]+)?|\/photos(?:\/[^/]+\/crop)?)?|\/reviews(?:\/[^/]+\/(?:reply|report))?|\/articles(?:\/[^/]+)?|\/calendar(?:\/new|\/[\dA-Fa-f-]{36}(?:\/(?:reject|cancel|time|services|correction))?)?|\/(?:appointments|patients|messages)(?:\/.+)?)?$/u;
+	/^\/doctor(?:\/menu|\/notifications|\/practice-settings(?:\/offices(?:\/new(?:\/(?:confirm|pin))?|\/[\dA-Fa-f-]{36}(?:\/photos(?:\/[\dA-Fa-f-]{36}\/crop)?|\/address(?:\/(?:search|pin))?|\/reach|\/amenities|\/payments)?)?|\/insurers|\/hours(?:\/[\dA-Fa-f-]{36}(?:\/day\/(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\/date(?:\/\d{4}-\d{2}-\d{2})?|\/vacation(?:\/[\dA-Fa-f-]{36})?|\/step|\/period)?)?|\/booking(?:\/(?:mode|cancellation|notice|horizon))?|\/calendar-sync(?:\/(?:google|microsoft)\/(?:read|write))?|\/notifications(?:\/history)?|\/account(?:\/(?:licences|email|insurance))?)?|\/till|\/till-setup|\/till-settings(?:\/business|\/items(?:\/new|\/from-services|\/[\dA-Fa-f-]{36})?|\/series(?:\/new|\/[\dA-Fa-f-]{36}(?:\/taxes\/(?:withholding|fee))?)?|\/provider(?:\/(?:connection|registry))?|\/offices(?:\/new(?:\/(?:confirm|pin))?|\/[\dA-Fa-f-]{36}(?:\/address(?:\/(?:search|pin))?)?)?)?|\/profile(?:\/preview|\/about|\/specialty(?:\/specializations)?|\/cv(?:\/(?:studies|experience|conferences)\/[^/]+)?|\/languages(?:\/(?:spoken|networks))?|\/services(?:\/new(?:\/[^/]+)?|\/[^/]+)?|\/photos(?:\/[^/]+\/crop)?)?|\/reviews(?:\/[^/]+\/(?:reply|report))?|\/articles(?:\/[^/]+)?|\/calendar(?:\/new|\/[\dA-Fa-f-]{36}(?:\/(?:reject|cancel|time|services|correction))?)?|\/(?:appointments|patients|messages)(?:\/.+)?)?$/u;
 
 /**
  * 🔴 Wave 5.1 · D-W51-72 (U-198.1): the cancel link's page (`/a/<token>`), screen 53 for a patient without an account —

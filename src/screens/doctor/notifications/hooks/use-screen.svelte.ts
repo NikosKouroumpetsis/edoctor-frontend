@@ -5,6 +5,7 @@ import { localizeHref } from '$paraglide/runtime';
 import { useHistorySteps } from '$shared/lib/navigation';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import { getPageLocale } from '$shared/preferences/i18n/page-locale';
+import { getDoctorStandingOptional } from '$shared/state/doctor-standing';
 import {
 	doctorAccountPagePath,
 	doctorAccountPath,
@@ -31,15 +32,17 @@ import type { DoctorNotificationsScreenData } from '../types';
  * δημοσιεύτηκε») opens that article (screen 85); 🔴 D-W53-100.8 a line about the calendar's connection («Ο συγχρονισμός
  * σταμάτησε») opens the hub of «Σύνδεση ημερολογίου» (screen 92), which shows how each connection stands; 🔴 D-W53-108.8
  * a line about the licence opens «Λογαριασμός γιατρού» (screen 94), and one about the insurance its «Ασφάλιση αστικής
- * ευθύνης».
+ * ευθύνης». 🔴 D-W61-1A (screen 95, round 2): the till's licence alone has no gear — «Ειδοποιήσεις και SMS» is a section of
+ * «Ρυθμίσεις ιατρείου», none of his (the application's `D-W61-14`).
  */
 export function useDoctorNotificationsScreen(data: () => DoctorNotificationsScreenData) {
 	const locale = $derived<SupportedLocale>(getPageLocale(page.url));
 	const href = (path: string) => resolve(localizeHref(path, { locale }) as Pathname);
 	const steps = useHistorySteps('doctorNotification');
+	const standing = getDoctorStandingOptional();
 	const links = $derived<NotificationInboxLinks>({
 		back: href(doctorMenuPath),
-		settings: href(doctorNotificationSettingsPath),
+		settings: standing?.tillOnly ? null : href(doctorNotificationSettingsPath),
 		filter: (filter) => `${href(doctorNotificationsPath)}${notificationsSearch(filter)}`,
 		target: (target) => {
 			switch (target.kind) {
@@ -71,6 +74,10 @@ export function useDoctorNotificationsScreen(data: () => DoctorNotificationsScre
 		},
 		get links() {
 			return links;
+		},
+		/** 🔴 D-W61-4Y: a till-only doctor's empty list speaks of the till. */
+		get tillOnly() {
+			return standing?.tillOnly === true;
 		}
 	};
 }

@@ -1,4 +1,5 @@
 import { m } from '$paraglide/messages.js';
+import { readAmount } from '$shared/lib/amount';
 import { APPOINTMENT_DAY_TIME_SEPARATOR, appointmentDayTime } from '$shared/lib/appointment-when';
 import { formatEuro } from '$shared/lib/format';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
@@ -147,22 +148,16 @@ export function doctorChargesInitialAmount(
 	return formatDoctorAmount(own ?? totals.sum, locale);
 }
 
-// Whole euros (at most the bound's eight digits), then a comma or a dot and one or two decimals; nothing else.
-const AMOUNT = /^(\d{1,8})(?:[.,](\d{1,2}))?$/u;
-
 /** How many characters the field takes: the bound's digits, the decimal sign and two decimals. */
 export const DOCTOR_AMOUNT_MAX_LENGTH = 11;
 
 /**
  * 🔴 U-65.6 · D-W51-44 (the server never rounds): the amount typed, read strictly — euros with a comma or a dot and AT
  * MOST two decimals, 0 to the server's bound — or `null` for anything else (empty, a third decimal, a sign, a letter).
+ * 🔴 D-W61-6G: the site's ONE reader of an amount (`$shared/lib/amount`), with the charges' own bound.
  */
 export function readDoctorAmount(text: string): number | null {
-	const match = AMOUNT.exec(text.replace(/\s/gu, ''));
-	if (!match) return null;
-	const cents = Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
-	const amount = cents / 100;
-	return amount <= DOCTOR_CHARGES_MAX_AMOUNT ? amount : null;
+	return readAmount(text, DOCTOR_CHARGES_MAX_AMOUNT);
 }
 
 /** The field's own words when what is typed is no amount (D-W51-52: «τοπικό λάθος»), else none. */

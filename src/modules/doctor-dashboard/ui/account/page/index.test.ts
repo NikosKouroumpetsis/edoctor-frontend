@@ -160,6 +160,42 @@ describe('screen 94 · the hub (D-W53-108.2 … 108.7)', () => {
 		expect(server.callsOf('POST', '/payments-interest')).toEqual([]);
 	});
 
+	it('🔴 D-W61-4X (`sw.js:923`): a till-only doctor — the profile and online booking «Θέλω να ενεργοποιηθεί», never «Σε παύση»; the profile’s press writes that one on (the till kept), its row takes the team’s words, booking keeps its button', async () => {
+		const { server, show } = open({
+			server: {
+				dashboard: sampleDashboard({
+					marketplace: { status: 'NONE', endsAt: null },
+					payments: { status: 'ACTIVE', endsAt: '2026-12-31T21:59:59.999Z' }
+				}),
+				account: sampleAccount({
+					activationIntent: {
+						wantsMarketplace: false,
+						wantsAppointments: false,
+						wantsPayments: true
+					}
+				})
+			}
+		});
+		await screen.findByTestId('doctor-account');
+		expect(screen.getByTestId('doctor-account-service-search')).not.toHaveTextContent('Σε παύση');
+		expect(screen.getByTestId('doctor-account-service-appointments-want')).toBeInTheDocument();
+		await user().click(screen.getByTestId('doctor-account-service-search-want'));
+		await waitFor(() =>
+			expect(screen.getByTestId('doctor-account-service-search-asked')).toHaveTextContent(
+				'Η ομάδα του eDoctor θα επικοινωνήσει μαζί σας.'
+			)
+		);
+		expect(server.callsOf('POST', '/activation-intent').map((call) => call.body)).toEqual([
+			{ wantsMarketplace: true, wantsAppointments: false, wantsPayments: true }
+		]);
+		expect(toastOf(show)).toBe('Η ομάδα του eDoctor θα επικοινωνήσει μαζί σας.');
+		expect(screen.getByTestId('doctor-account-service-appointments-want')).toBeInTheDocument();
+		expect(screen.getByTestId('doctor-account-service-payments')).toHaveAttribute(
+			'data-state',
+			'on'
+		);
+	});
+
 	it('🔴 D-W53-108.11: with no intent written (`activationIntent: null`) the press sends all three `true`', async () => {
 		const { server } = open({ server: { account: sampleAccount({ activationIntent: null }) } });
 		await screen.findByTestId('doctor-account');

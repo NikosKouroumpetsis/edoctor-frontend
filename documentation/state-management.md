@@ -465,28 +465,95 @@ lastMethod }` for «Καλωσορίσατε και πάλι»; the tab keeps on
   only (TanStack, `personalQueryMeta`, asked again when the page comes back to the front) and owns
   `PUT /doctor/me/dashboard/mode`. Every other part reads the shared `DoctorStanding`
   (`$shared/state/doctor-standing`, context): its `kind` — `none` · `pending` (a completed registration without a
-  licence, U-183.5) · `doctor` (a licence of the marketplace, an expired one too, U-185.1) · `payments` (the till's alone:
-  no doctor mode on the web in 5.1, D-W51-16) — the notice, the mode in force and the name card. None of the patient's
-  frame, the «Προφίλ», the sign-up or the doctor's frame imports another module (the `NotificationBadge` way).
+  licence, U-183.5) · `doctor` (a licence of the marketplace, an expired one too, U-185.1) · `payments` (the till's alone,
+  an expired one too) — the notice (the marketplace's only: the mapper keeps a notice of `category: MARKETPLACE`, the
+  till's is said inside the till, D-W61-01), the mode in force and the name card. None of the patient's frame, the
+  «Προφίλ», the sign-up or the doctor's frame imports another module (the `NotificationBadge` way).
+- **The doctor mode of the till** (wave 6.1, screen 95, U-247.1, D-W61-18 / 19): `hasDoctorMode(kind)` — `doctor` or
+  `payments` — is the ONE rule of «Λειτουργία γιατρού» (`canEnterDoctorMode`, the device's memory, `data-doctor-mode`,
+  the patient's pill and ☰ row, «Αποδοχή όρων»; `app.html` repeats it in its few lines). `isTillOnly(kind)` (`payments`)
+  is the till's licence alone (`standing.tillOnly`). The till's licence itself is `facts.till` (`{ status, endsAt }`,
+  written only with the doctor mode and a licence of the till) and `standing.till` (`NO_TILL_LICENCE` before the answer),
+  with `standing.hasTill` (`holdsTillLicence`: not `NONE`, the till's screens show) and `standing.tillReadOnly`
+  (`isTillReadOnly`: `EXPIRED`, U-245.7 — the till reads, changes nothing). Since screen 96 (D-W61-02, D-W61-B5) the till's
+  licence alone opens at the tab «Ταμείο» `/doctor/till` (`doctor-dashboard/lib/till-only`: `doctorTillOnlyHomePath`,
+  `doctorHomePath(kind)`; `app.html`'s script too; before it, `/doctor/menu`), and the frame's gate sends every page of the
+  doctor that is not in the closed list `DOCTOR_TILL_ONLY_PAGES` (`/doctor/till`, `/doctor/menu`, his «Ειδοποιήσεις»
+  `/doctor/notifications`, «Λογαριασμός γιατρού» and its three pages) to it, a direct address too; the bar «Ταμείο» alone,
+  the capsule «Ταμείο · Μενού» (with both licences «Ταμείο» after «Ημερολόγιο» in both, `standing.hasTill`), his three
+  groups in the ☰ (after «Ειδοποιήσεις», its dot) and on the page «Μενού» (its bell at the title) (D-W61-1A), his
+  notifications without the gear («Ειδοποιήσεις και SMS» is none of his), and «Λογαριασμός γιατρού» is drawn alone, no
+  `SplitView` (D-W61-1B). The till's screens add their lines to that list: since screens 98 / 99 (D-W61-2H)
+  `/doctor/till-settings` and `…/business`; since screen 100 (D-W61-39 / 3E, U-248.3) `…/offices`, the three steps of
+  «Νέο ιατρείο» under it (`…/offices/new[/confirm|/pin]`) and — read by the closed list, an id in the path — one office
+  (`…/offices/<id>`) and the steps of its address (`…/<id>/address[/search|/pin]`): he has no «Ρυθμίσεις ιατρείου», so
+  screen 86's ONE flow of an address opens for him under the till's address and comes back to screen 100; since screen
+  101 (D-W61-4E) `…/provider` and its two forms `…/provider/connection|registry`; since screen 102 (D-W61-59) `…/series`,
+  its office in the SEARCH (`?office=<id>`: a server id only, read by the closed reader `readDoctorTillSeriesOffice`,
+  written in place of the address on a change of «Ιατρείο», so it stays through a reload and «πίσω»; an office that is
+  not the doctor's shows his first); since screen 103 (D-W61-69) «Νέα σειρά» `…/series/new` (its office in the same
+  search) and — read by the closed list, an id in the path — one series `…/series/<id>` and its two taxes
+  `…/<id>/taxes/withholding|fee`, all three pushed over the capsule below 744 with an active licence
+  (`isDoctorTillSeriesPage`); with an ended one the screen sends «Νέα σειρά» back to the section (D-W61-6H). The values of
+  a series' form live in the runes of the page that is open (`draft` over what the server keeps, the 5.3 way) and go with
+  it. Since screen 104 (D-W61-78) `…/items` «Είδη και τιμές» (a section: it keeps the capsule below 744); its search and
+  its filter live in the runes of the open page alone (never in the address: the words typed never leave the browser),
+  over the doctor's items read whole (`tillItemsQuery`, every page, under `tillQueryKeys.items()`). Since screen 105
+  (D-W61-87) «Νέο είδος» `…/items/new` and — read by the closed list, an id in the path — one item `…/items/<id>`, both
+  pushed over the capsule below 744 with an active licence (`isDoctorTillItemPage`); with an ended one the screen sends
+  «Νέο είδος» back to the section (D-W61-8B) and an item reads only under the capsule. The item's form lives in the runes
+  of the open page alone (`draft` over what the server keeps, the 5.3 way) and goes with it; a write makes every key
+  under `items()` old (the lists, the services of the profile, the item, the VAT of a new one), «ΦΠΑ στις υπηρεσίες σας»
+  and the readiness. Since screen 106 (D-W61-93) «Από τις υπηρεσίες μου» `…/items/from-services`, pushed over the capsule
+  below 744 (`isDoctorTillItemPage`); the till's licence alone and an ended licence pass the frame and the screen sends the
+  address back to the section. Its rows live in the runes of the open page alone (`drafts` by the service's id over the
+  profile's values: a service that took an item meanwhile leaves them), and once «Δημιουργία» is answered the page shows
+  what was sent until it leaves; the write makes the same keys old. Since screen 97 (D-W61-A6) «Οδηγός πρώτης ρύθμισης»
+  `/doctor/till-setup`, one address whose six steps live in the runes of the open page alone (the step, each step's
+  `draft` over what the server keeps, the provider's codes typed in its third — never the address, a storage, a log or a
+  cache); it opens on the first step missing, read once from the server's state (`tillSetupFirstMissing`); each
+  «Επόμενο» writes its step and makes old the keys its screen's write would (99 … 106), the doctor's readiness with
+  them. Drawn bare by the doctor's frame (no bar, no capsule); the till's licence alone opens it, an ended licence is
+  sent to «Ρυθμίσεις ταμείου». Since screen 96 (D-W61-B5 … B9) the tab «Ταμείο» `/doctor/till` READS only on opening
+  (no station, no cart, nothing of the server's written): the readiness with each office's till (`tillReadinessOfficesQuery`,
+  under `tillQueryKeys.readiness()`), the count of items, and the day of ONE office under `tillQueryKeys.day()` — takings,
+  «Θέλουν προσοχή», the open receipt, the latest receipts, the appointments without a receipt (both licences) — again every
+  60″ while the page shows; «now» is the server's (`readServerNow`), drawn again at the platform's midnight. The office of
+  THIS device (U-251.3) is the device's memory alone — `$shared/storage/till-office-storage` (`edoctor.<appEnv>.till-office.v1`,
+  `{ v: 1, officeId }`, a server id or nothing), read and written by the screen `screens/doctor/till` (a choice of the
+  office's `ChoiceDialog`), never sent to the server, forgotten at a sign-out by the standing host with the doctor mode's
+  memory; an id that is not one of the doctor's offices with a till counts for nothing (the first with a till).
+  `standing.hasTill` gives the row «Ρυθμίσεις ταμείου» of «Μενού» and of the ☰
+  (both licences: after «Ρυθμίσεις ιατρείου»; the till's alone: first), and the frame's gate sends a page of the till
+  WITHOUT a licence of the till to the doctor's home; `standing.tillReadOnly` makes the till's pages read only (their
+  note, no bar) and keeps «Στοιχεία επιχείρησης» and one office of «Έδρα και ιατρεία» under the capsule below 744 (no bar
+  to push over them; with an active licence both are pushed over it, `isDoctorTillBusinessPage`, `isDoctorTillOfficePage`);
+  the two forms of «Σύνδεση με τον πάροχο» the same way (`isDoctorTillProviderFormPage`), the page of its state never.
+  🔴 U-168 · D-W61-4F (screen 101): the provider's and the registry's secrets live in the runes of the form that is open
+  and nowhere else — not the query cache (the reads hold masked names and `has…` only), not a TanStack mutation (its
+  cache keeps the variables until collected, so the two writes are plain calls), not a storage, the history or an
+  address; a done write empties the fields, a closed form takes them with it.
 - **`nameLocked`** (D-W52-47 / D-W52-50, U-207.1): the same read says whether the doctor's first licence locked the
   account's name — the server's own `true`, whatever the kind (a revoked licence is `pending` and its name stays
   locked). `DoctorStanding.nameLocked` is `false` before the answer and for a guest: the server refuses such a write by
   itself (`409 DOCTOR_NAME_LOCKED`). «Προσωπικά στοιχεία» (58) reads it: the row «Ονοματεπώνυμο» has no «Επεξεργασία»;
   a lock that arrives while the row is open closes it; a `409` asks the standing again (`standing.retry()`).
 - **The switch** (U-185.3): `standing.switchTo(mode)` draws the shared `ModeTransition` for about a second, keeps the
-  mode on the server and opens that mode's page (`/doctor`, the home); a refusal moves nobody and the site's frame says
-  so (`switchFailures`, the sign-out's way).
+  mode on the server and opens that mode's page (`/doctor` — the till's licence alone `/doctor/menu`, read from the
+  answer — or the home); a refusal moves nobody and the site's frame says so (`switchFailures`, the sign-out's way).
 - **Before the first paint** (D-W51-19): the device remembers the kind and the mode only, versioned —
   `edoctor.<appEnv>.doctor-mode.v1` — written from the answer, forgotten when the page knows nobody (a sign-out, an
-  ended or deleted account). `app.html` reads it before the first paint: a licence of the marketplace marks
-  `<html data-doctor-mode="doctor">` (the bar's «Για γιατρούς / Λειτουργία γιατρού» share one cell and the CSS variant
-  `doctor-mode:` shows the right one, so nothing changes under the eye, U-100), and the bare home of one who left in the
-  doctor's mode opens `/doctor`. After a sign-in the host makes the same decision on the home, once.
+  ended or deleted account). `app.html` reads it before the first paint: a kind with the doctor mode (`doctor`,
+  `payments`) marks `<html data-doctor-mode="doctor">` (the bar's «Για γιατρούς / Λειτουργία γιατρού» share one cell and
+  the CSS variant `doctor-mode:` shows the right one, so nothing changes under the eye, U-100), and the bare home of one
+  who left in the doctor's mode opens `/doctor` (`payments`: `/doctor/menu`). After a sign-in the host makes the same
+  decision on the home, once. The script is nonced (`development-workflow.md`): a change of its body needs no hash.
 - **The doctor's frame** is a route group of its own (`src/routes/doctor/(dashboard)/+layout.svelte`): the patient's
   frame draws no bar, capsule or footer on `/doctor` and `/doctor/menu`, and the group's gate waits for the answer —
-  a guest signs in, anyone without a marketplace licence goes home. Every page of the group is named in the closed
-  list `site-frame/lib/frame` `DOCTOR_DASHBOARD_PAGES` (since wave 5.2 `/doctor/profile` and `/doctor/profile/preview`
-  too): a path that is not there draws the patient's bar over the doctor's.
+  a guest signs in, anyone without a licence goes home (the till's licence alone to its own pages, above). Every page of
+  the group is named in the closed list `site-frame/lib/frame` `DOCTOR_DASHBOARD_PAGES` (since wave 5.2
+  `/doctor/profile` and `/doctor/profile/preview` too): a path that is not there draws the patient's bar over the
+  doctor's.
 
 ## The doctor's «Σήμερα» (wave 5.1, screen 66)
 

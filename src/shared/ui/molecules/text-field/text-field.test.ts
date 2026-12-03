@@ -105,6 +105,28 @@ describe('TextField (standalone)', () => {
 		expect(input).toHaveAttribute('placeholder', ' ');
 	});
 
+	it('🔴 D-W61-40 / 4F: `placeholderAtRest` keeps the placeholder in sight with the label floated — the field stays empty, what is typed replaces it', async () => {
+		const user = userEvent.setup({ delay: null });
+		render(TextField, {
+			props: { label: 'Email σύνδεσης', placeholder: 'e***a@example.gr', placeholderAtRest: true }
+		});
+		const input = screen.getByLabelText('Email σύνδεσης') as HTMLInputElement;
+		expect(input).toHaveAttribute('placeholder', 'e***a@example.gr');
+		expect(input.value).toBe('');
+		expect(screen.getByText('Email σύνδεσης')).toHaveAttribute('data-floated');
+		await user.click(input);
+		await user.tab();
+		expect(input).toHaveAttribute('placeholder', 'e***a@example.gr');
+		await user.type(input, 'new@example.gr');
+		expect(input.value).toBe('new@example.gr');
+	});
+
+	it('(negative) `placeholderAtRest` with no placeholder floats nothing: the empty field shows its resting label', () => {
+		render(TextField, { props: { label: 'Όνομα χρήστη', placeholderAtRest: true } });
+		expect(screen.getByLabelText('Όνομα χρήστη')).toHaveAttribute('placeholder', ' ');
+		expect(screen.getByText('Όνομα χρήστη')).not.toHaveAttribute('data-floated');
+	});
+
 	it('styles the placeholder as visible (not transparent)', () => {
 		render(TextField, { props: { label: 'Email', placeholder: 'you@example.com' } });
 		const input = screen.getByLabelText('Email');

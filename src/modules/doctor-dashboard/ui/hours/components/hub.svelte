@@ -8,6 +8,7 @@
 	import { IconButton } from '$shared/ui/primitives/icon-button';
 	import { InlineLinkText } from '$shared/ui/primitives/inline-link-text';
 	import { SwitchCard } from '$shared/ui/molecules/switch-card';
+	import { ChoicePicker } from '$shared/ui/templates/choice-picker';
 	import { DOCTOR_WEEKDAYS } from '$modules/doctor-dashboard/api/availability';
 	import { DOCTOR_SLOT_STEP_DEFAULT } from '$modules/doctor-dashboard/config';
 	import {
@@ -16,10 +17,12 @@
 		doctorStepText,
 		doctorWeekdayName
 	} from '$modules/doctor-dashboard/lib/hours';
-	import { doctorOfficeTitle } from '$modules/doctor-dashboard/lib/offices';
+	import {
+		buildDoctorOfficeHoursLine,
+		doctorOfficeTitle
+	} from '$modules/doctor-dashboard/lib/offices';
 	import type { DoctorHours } from '../hooks';
 	import type { DoctorHoursLinks } from '../types';
-	import OfficeDialog from './office-dialog.svelte';
 
 	let {
 		locale,
@@ -38,7 +41,15 @@
 	const office = $derived(hours.office);
 	const officeId = $derived(office?.id ?? '');
 	const week = $derived(hours.schedule?.week ?? null);
-	let picking = $state(false);
+	// 🔴 D-W53-67 (`sw.js` `hrPick`): each office its street and its usual week (or «Χωρίς ώρες»), the open one chosen.
+	const officeRows = $derived(
+		hours.offices.map((card) => ({
+			value: card.id,
+			label: doctorOfficeTitle(card),
+			detail:
+				buildDoctorOfficeHoursLine(card.weeklyHours, locale) ?? m.doctor_hours_without({}, options)
+		}))
+	);
 	const headClass = 'mt-6 mb-1 text-body-md font-semibold text-muted-foreground';
 	const rowClass =
 		'flex min-h-row w-full flex-row items-center gap-3.5 py-1 text-start transition-opacity duration-standard ease-standard outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:opacity-70';
@@ -85,27 +96,22 @@
 
 		{#if office}
 			{#if hours.many}
-				<!-- `sw.css` `.w-hrpick`: the 40 tile with the clinic, «Ιατρείο» 12 over the street 16/600, «⌄». -->
-				<button
-					type="button"
-					aria-haspopup="dialog"
-					onclick={() => (picking = true)}
-					data-testid="doctor-hours-office"
-					class="mt-4 flex min-h-touch w-full min-w-touch flex-row items-center gap-3 rounded-md border border-input py-2.5 pr-4 pl-3 text-start text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-				>
-					<span
-						class="grid size-control-sm shrink-0 place-items-center rounded-sm bg-chip text-muted-foreground"
-					>
-						<HouseCross class="icon-md" />
-					</span>
-					<span class="grid min-w-0 flex-1">
-						<span class="text-label-md text-muted-foreground"
-							>{m.doctor_hours_office({}, options)}</span
-						>
-						<span class="truncate text-body-lg font-semibold">{doctorOfficeTitle(office)}</span>
-					</span>
-					<Ionicon name="chevron-down" class="icon-md shrink-0" />
-				</button>
+				<!-- `sw.css` `.w-hrpick`: the 40 tile with the clinic, «Ιατρείο» 12 over the street 16/600, «⌄» — and its
+				     window (`hrSheet` `hrPick`): the shared box of a choice since D-W61-5A (screen 102 takes it too). -->
+				{#snippet clinic()}
+					<HouseCross class="icon-md" />
+				{/snippet}
+				<ChoicePicker
+					label={m.doctor_hours_office({}, options)}
+					value={office.id}
+					options={officeRows}
+					closeLabel={m.booking_close({}, options)}
+					icon={clinic}
+					{onPick}
+					testId="doctor-hours-office"
+					dialogTestId="doctor-hours-offices"
+					class="mt-4"
+				/>
 			{/if}
 
 			<SwitchCard
@@ -271,5 +277,3 @@
 		{/if}
 	</div>
 </section>
-
-<OfficeDialog {locale} {hours} bind:open={picking} {onPick} />

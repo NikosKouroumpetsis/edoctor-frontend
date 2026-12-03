@@ -96,3 +96,121 @@ describe('«Μενού» of the doctor as 5.1 ships it on the web (D-W51-04, scr
 		expect(signOut).toHaveBeenCalledTimes(1);
 	});
 });
+
+describe('🔴 wave 6.1 · screen 95 — «Μενού» of the till’s licence alone (U-247.1, D-W61-1A, D-W61-16)', () => {
+	function drawTillMenu(status: 'ACTIVE' | 'EXPIRED' = 'ACTIVE') {
+		const switchTo = vi.fn(async () => true);
+		render(Harness, {
+			props: {
+				session: new Session({
+					status: () => 'member',
+					member: () => ({ firstName: 'Ελένη' }),
+					signOut: vi.fn(async () => undefined)
+				}),
+				standing: new DoctorStanding({
+					facts: () => ({
+						kind: 'payments',
+						notice: null,
+						lastMode: 'DOCTOR',
+						card: { firstName: 'Ελένη', lastName: 'Παππά', specialtyName: 'Καρδιολόγος' },
+						till: { status, endsAt: '2027-01-01T00:00:00.000Z' }
+					}),
+					switchTo
+				}),
+				notifications: new NotificationBadge({ count: () => 1 }),
+				bell: true
+			}
+		});
+		return { switchTo };
+	}
+
+	// Rewritten by round 2 of card w61-w1 (`95-entry/shots/m-only-menu.png`: the bell at the title, as every doctor's).
+	// Widened by D-W61-2H · D-W61-2B (card w61-w2, screen 98): «Ρυθμίσεις ταμείου» the first row of his first group.
+	it.each(['ACTIVE', 'EXPIRED'] as const)(
+		'🔴 D-W61-1A · D-W61-16 · D-W61-2H: three groups — Ρυθμίσεις ταμείου · Λογαριασμός γιατρού · Ρυθμίσεις λογαριασμού | Βρείτε βοήθεια · Όροι γιατρών | Αποσύνδεση; the name card; the bell at the title (no row «Ειδοποιήσεις»), no «Ταμείο» (a licence %s)',
+		(status) => {
+			drawTillMenu(status);
+			const page = screen.getByTestId('doctor-menu');
+			expect(
+				[0, 1, 2].map((index) =>
+					[
+						...screen
+							.getByTestId(`doctor-menu-group-${index}`)
+							.querySelectorAll('[data-slot="menu-row"]')
+					].map((row) => [row.textContent?.trim(), row.getAttribute('href')])
+				)
+			).toEqual([
+				[
+					['Ρυθμίσεις ταμείου', '/doctor/till-settings'],
+					['Λογαριασμός γιατρού', '/doctor/practice-settings/account'],
+					['Ρυθμίσεις λογαριασμού', '/profile/account-settings']
+				],
+				[
+					['Βρείτε βοήθεια', '/help'],
+					['Όροι γιατρών', '/legal/doctor-marketplace-terms']
+				],
+				[['Αποσύνδεση', null]]
+			]);
+			expect(screen.queryByTestId('doctor-menu-group-3')).toBeNull();
+			expect(screen.getByTestId('doctor-menu-name')).toHaveTextContent('Ελένη Παππά');
+			expect(screen.getByTestId('handed-bell')).toBeInTheDocument();
+			expect(page).not.toHaveTextContent(/Ειδοποιήσεις|Ταμείο|Ρυθμίσεις ιατρείου|Το προφίλ μου/u);
+		}
+	);
+
+	it('«Λειτουργία ασθενή» below 744 switches in place', async () => {
+		const { switchTo } = drawTillMenu();
+		await userEvent.setup().click(screen.getByTestId('doctor-menu-patient-mode'));
+		expect(switchTo).toHaveBeenCalledWith('PATIENT');
+	});
+});
+
+describe('🔴 wave 6.1 · screen 98 — the row «Ρυθμίσεις ταμείου» of «Μενού» (D-W61-2H, D-W61-2B)', () => {
+	function drawBoth(till: 'ACTIVE' | 'EXPIRED' | null) {
+		render(Harness, {
+			props: {
+				session: new Session({
+					status: () => 'member',
+					member: () => ({ firstName: 'Ελένη' }),
+					signOut: vi.fn(async () => undefined)
+				}),
+				standing: new DoctorStanding({
+					facts: () => ({
+						kind: 'doctor',
+						notice: null,
+						lastMode: 'DOCTOR',
+						card: null,
+						...(till ? { till: { status: till, endsAt: '2027-01-01T00:00:00.000Z' } } : {})
+					}),
+					switchTo: vi.fn(async () => true)
+				}),
+				notifications: new NotificationBadge({ count: () => 0 }),
+				bell: false
+			}
+		});
+	}
+
+	it.each(['ACTIVE', 'EXPIRED'] as const)(
+		'🔴 D-W61-2H: both licences (the till %s) — «Ρυθμίσεις ταμείου» right after «Ρυθμίσεις ιατρείου», the card glyph, a link to its page',
+		(till) => {
+			drawBoth(till);
+			const rows = [
+				...screen.getByTestId('doctor-menu').querySelectorAll('[data-slot="menu-row"]')
+			].map((row) => [row.textContent?.trim(), row.getAttribute('href')]);
+			const at = rows.findIndex(([label]) => label === 'Ρυθμίσεις ιατρείου');
+			expect(rows.slice(at, at + 3)).toEqual([
+				['Ρυθμίσεις ιατρείου', '/doctor/practice-settings'],
+				['Ρυθμίσεις ταμείου', '/doctor/till-settings'],
+				['Ρυθμίσεις λογαριασμού', '/profile/account-settings']
+			]);
+			expect(
+				screen.getByTestId('doctor-menu-till-settings').querySelector('[data-icon="card-outline"]')
+			).not.toBeNull();
+		}
+	);
+
+	it('(negative) a doctor of the marketplace without the till has no such row', () => {
+		drawBoth(null);
+		expect(screen.queryByTestId('doctor-menu-till-settings')).toBeNull();
+	});
+});

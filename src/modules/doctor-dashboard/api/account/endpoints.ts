@@ -134,3 +134,20 @@ export async function askDoctorPayments(
 	};
 	await httpSessionPost<unknown>(ACTIVATION_INTENT, { body });
 }
+
+/**
+ * 🔴 D-W61-4X (`sw.js:923`): «Θέλω να ενεργοποιηθεί» of «Προφίλ στην αναζήτηση» or «Online ραντεβού» — a doctor who holds
+ * only the till: that one `true`, the other as the account reads it (none written ⇒ `false`), the till as read (none ⇒
+ * `true`: the doctor holds it). The same `POST onboarding/activation-intent` as the till's.
+ */
+export async function askDoctorMarketplace(
+	current: DoctorActivationIntentFacts | null,
+	service: 'search' | 'appointments'
+): Promise<void> {
+	const body: ApiRequestBody<'saveDoctorOnboardingActivationIntent'> = {
+		wantsMarketplace: service === 'search' || current?.wantsMarketplace === true,
+		wantsAppointments: service === 'appointments' || current?.wantsAppointments === true,
+		wantsPayments: current?.wantsPayments ?? true
+	};
+	await httpSessionPost<unknown>(ACTIVATION_INTENT, { body });
+}

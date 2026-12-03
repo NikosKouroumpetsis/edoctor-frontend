@@ -184,4 +184,30 @@ describe('RadioRows (U-112: one choice as rows, never tiles; shared since D-W51-
 			expect(row.querySelector('span')).not.toHaveClass('font-semibold');
 		}
 	});
+
+	it('🔴 D-W61-2K (screen 99, an ended licence of the till): `disabled` shows the choice and takes no press and no arrow — each row refused, not dimmed; by default the rows take both', async () => {
+		const onChange = vi.fn();
+		render(RadioRows, {
+			props: { label: 'Λόγος', value: 'b', options: OPTIONS, onChange, disabled: true }
+		});
+		const group = screen.getByRole('radiogroup', { name: 'Λόγος' });
+		expect(group).toHaveAttribute('data-disabled', 'true');
+		const rows = screen.getAllByRole('radio');
+		for (const row of rows) {
+			expect(row).toBeDisabled();
+			expect(row.className).not.toMatch(/opacity/u);
+		}
+		expect(rows[1]).toHaveAttribute('aria-checked', 'true');
+		await fireEvent.click(rows[0]);
+		await fireEvent.keyDown(rows[1], { key: 'ArrowDown' });
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it('(negative) without `disabled` no row is refused and the group carries no mark', () => {
+		render(RadioRows, {
+			props: { label: 'Λόγος', value: null, options: OPTIONS, onChange: vi.fn() }
+		});
+		expect(screen.getByRole('radiogroup')).not.toHaveAttribute('data-disabled');
+		for (const row of screen.getAllByRole('radio')) expect(row).not.toBeDisabled();
+	});
 });

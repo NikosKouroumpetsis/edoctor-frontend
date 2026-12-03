@@ -874,6 +874,358 @@ export function doctorAccountPagePath(page: DoctorAccountPage): string {
  */
 export const doctorTermsUpcomingSearch = '?edition=upcoming';
 
+/**
+ * 🔴 Wave 6.1 · screens 98 / 99 (D-W61-2H, U-252, U-254): «Ρυθμίσεις ταμείου», the row of the doctor's «Μενού» with the
+ * till's licence — the list at `/doctor/till-settings` and each section at an address of its own under it. The paths live
+ * here with the doctor's other paths, so the frame and the menu never import the till's module (D-W61-03); the till's
+ * sections join one screen at a time (D-W61-08): since screen 99 «Στοιχεία επιχείρησης» (`business`); 🔴 since screen 100
+ * (D-W61-39) «Έδρα και ιατρεία» (`offices`); 🔴 since screen 101 (D-W61-4D) «Σύνδεση με τον πάροχο» (`provider`); 🔴 since
+ * screen 102 (D-W61-59) «Σειρές παραστατικών» (`series`), 🔴 since screen 103 (D-W61-69) with the pages under it; 🔴 since
+ * screen 104 (D-W61-78) «Είδη και τιμές» (`items`), 🔴 since screen 105 (D-W61-87) with the pages under it.
+ */
+export const doctorTillSettingsPath = '/doctor/till-settings';
+export const DOCTOR_TILL_SETTINGS_SECTIONS = [
+	'business',
+	'offices',
+	'provider',
+	'series',
+	'items'
+] as const;
+export type DoctorTillSettingsSection = (typeof DOCTOR_TILL_SETTINGS_SECTIONS)[number];
+
+/** 🔴 D-W61-2H: `/doctor/till-settings/<section>` — one section of «Ρυθμίσεις ταμείου». */
+export function doctorTillSettingsSectionPath(section: DoctorTillSettingsSection): string {
+	return `${doctorTillSettingsPath}/${section}`;
+}
+
+/**
+ * 🔴 D-W61-39 · D-W61-3E (screen 100): under «Έδρα και ιατρεία» (`/doctor/till-settings/offices`) the page of one office
+ * (`…/offices/<id>`, its server id), and — for the till's licence alone (U-248.3) — the three steps of screen 86's address
+ * as «Νέο ιατρείο» (`…/offices/new`, `…/offices/new/confirm|pin`) and as «Αλλαγή διεύθυνσης» of one office
+ * (`…/offices/<id>/address`, `…/address/search|pin`): the words of «Ρυθμίσεις ιατρείου», under the till's own address.
+ */
+export const doctorTillOfficesPath = doctorTillSettingsSectionPath('offices');
+
+/** 🔴 D-W61-39: `/doctor/till-settings/offices/<id>` — one office of «Έδρα και ιατρεία». */
+export function doctorTillOfficePath(officeId: string): string {
+	return `${doctorTillOfficesPath}/${encodeURIComponent(officeId)}`;
+}
+
+/** 🔴 D-W61-3E: `/doctor/till-settings/offices/new[/confirm|/pin]` — one step of «Νέο ιατρείο» of the till. */
+export function doctorTillNewOfficeStepPath(step: DoctorNewOfficeStep): string {
+	const first = `${doctorTillOfficesPath}/${NEW_OFFICE_WORD}`;
+	return step === 'find' ? first : `${first}/${NEW_OFFICE_STEP_WORDS[step]}`;
+}
+
+/** 🔴 D-W61-3E: `/doctor/till-settings/offices/<id>/address[/search|/pin]` — one step of an office's «Αλλαγή διεύθυνσης». */
+export function doctorTillOfficeAddressPath(
+	officeId: string,
+	step: DoctorOfficeAddressStep
+): string {
+	const first = `${doctorTillOfficePath(officeId)}/${OFFICE_PAGE_WORDS.address}`;
+	return step === 'confirm' ? first : `${first}/${OFFICE_ADDRESS_STEP_WORDS[step]}`;
+}
+
+/**
+ * 🔴 D-W61-4E (screen 101): the two forms of «Σύνδεση με τον πάροχο», each at an address of its own under the section —
+ * «Στοιχεία σύνδεσης» (`…/provider/connection`) and «Κωδικοί μητρώου ΑΑΔΕ» (`…/provider/registry`).
+ */
+export const DOCTOR_TILL_PROVIDER_FORMS = ['connection', 'registry'] as const;
+export type DoctorTillProviderForm = (typeof DOCTOR_TILL_PROVIDER_FORMS)[number];
+
+/** 🔴 D-W61-4E: `/doctor/till-settings/provider/<form>` — one form of «Σύνδεση με τον πάροχο». */
+export function doctorTillProviderFormPath(form: DoctorTillProviderForm): string {
+	return `${doctorTillSettingsSectionPath('provider')}/${form}`;
+}
+
+/**
+ * 🔴 D-W61-59 (screen 102): the office whose series «Σειρές παραστατικών» shows rides in the section's address as its
+ * search (`/doctor/till-settings/series?office=<id>`), so it stays through a reload and «πίσω». The office's server id only
+ * (the `doctorTermsUpcomingSearch` way: a search built with the paths, never by a page).
+ */
+export const DOCTOR_TILL_SERIES_OFFICE_PARAM = 'office';
+
+/** 🔴 D-W61-59: `?office=<id>` — the search of «Σειρές παραστατικών» that names one office (its server id, escaped). */
+export function doctorTillSeriesOfficeSearch(officeId: string): string {
+	return `?${DOCTOR_TILL_SERIES_OFFICE_PARAM}=${encodeURIComponent(officeId)}`;
+}
+
+/**
+ * 🔴 D-W61-59 · U-65.6: the office an address of «Σειρές παραστατικών» names — a server id only (one value, a uuid); none,
+ * two, or anything else is `null` (the page then shows its first office).
+ */
+export function readDoctorTillSeriesOffice(search: URLSearchParams): string | null {
+	const values = search.getAll(DOCTOR_TILL_SERIES_OFFICE_PARAM);
+	return values.length === 1 && isUuid(values[0]) ? values[0] : null;
+}
+
+/**
+ * 🔴 D-W61-69 (screen 103): under «Σειρές παραστατικών» the page of a new series (`…/series/new`, its office in the search
+ * as the list's), the page of one series (`…/series/<id>`, its server id) and the page of each of its invoice's two taxes
+ * (`…/series/<id>/taxes/withholding|fee`).
+ */
+export const doctorTillSeriesPath = doctorTillSettingsSectionPath('series');
+const NEW_SERIES_WORD = 'new';
+const SERIES_TAXES_WORD = 'taxes';
+export const DOCTOR_TILL_SERIES_TAXES = ['withholding', 'fee'] as const;
+export type DoctorTillSeriesTax = (typeof DOCTOR_TILL_SERIES_TAXES)[number];
+
+/** 🔴 D-W61-69: `/doctor/till-settings/series/new` — «Νέα σειρά» (the office: `doctorTillSeriesOfficeSearch`). */
+export const doctorTillNewSeriesPath = `${doctorTillSeriesPath}/${NEW_SERIES_WORD}`;
+
+/** 🔴 D-W61-69: `/doctor/till-settings/series/<id>` — one series of «Σειρές παραστατικών». */
+export function doctorTillSeriesPagePath(seriesId: string): string {
+	return `${doctorTillSeriesPath}/${encodeURIComponent(seriesId)}`;
+}
+
+/** 🔴 D-W61-69: `/doctor/till-settings/series/<id>/taxes/<withholding|fee>` — one tax of a series' invoice. */
+export function doctorTillSeriesTaxPath(seriesId: string, tax: DoctorTillSeriesTax): string {
+	return `${doctorTillSeriesPagePath(seriesId)}/${SERIES_TAXES_WORD}/${tax}`;
+}
+
+/**
+ * 🔴 D-W61-87 (screen 105): under «Είδη και τιμές» the page of a new item (`…/items/new`) and the page of one item
+ * (`…/items/<id>`, its server id) — the doctor's, never an office's: nothing in their search. 🔴 D-W61-93 (screen 106):
+ * «Από τις υπηρεσίες μου» (`…/items/from-services`), one item for each service of the profile without one.
+ */
+export const doctorTillItemsPath = doctorTillSettingsSectionPath('items');
+const NEW_ITEM_WORD = 'new';
+const FROM_SERVICES_WORD = 'from-services';
+
+/** 🔴 D-W61-87: `/doctor/till-settings/items/new` — «Νέο είδος». */
+export const doctorTillNewItemPath = `${doctorTillItemsPath}/${NEW_ITEM_WORD}`;
+
+/** 🔴 D-W61-93: `/doctor/till-settings/items/from-services` — «Από τις υπηρεσίες μου». */
+export const doctorTillFromServicesPath = `${doctorTillItemsPath}/${FROM_SERVICES_WORD}`;
+
+/** 🔴 D-W61-87: `/doctor/till-settings/items/<id>` — one item of «Είδη και τιμές». */
+export function doctorTillItemPagePath(itemId: string): string {
+	return `${doctorTillItemsPath}/${encodeURIComponent(itemId)}`;
+}
+
+/** 🔴 D-W61-87 · D-W61-93: a page under «Είδη και τιμές» — a new item, one item, or «Από τις υπηρεσίες μου». */
+export type DoctorTillItemPage =
+	| { kind: 'new' }
+	| { kind: 'item'; itemId: string }
+	| { kind: 'from-services' };
+
+/** 🔴 D-W61-69: a page under «Σειρές παραστατικών» — a new series, or one series and (`tax`) one of its two taxes. */
+export type DoctorTillSeriesPage =
+	| { kind: 'new' }
+	| { kind: 'series'; seriesId: string; tax: DoctorTillSeriesTax | null };
+
+/**
+ * What `/doctor/till-settings/[...path]` shows: the list of its sections (`null`; from 950 the first beside it) or one.
+ * 🔴 D-W61-39 / 3E: «Έδρα και ιατρεία» itself (`officeId: null`, `step: null`), one office (`officeId`), or a step of an
+ * address (`step`): of «Νέο ιατρείο» without an office, of «Αλλαγή διεύθυνσης» with one. 🔴 D-W61-4E: «Σύνδεση με τον
+ * πάροχο» itself (`form: null`, the page of the provider's state) or one of its two forms. 🔴 D-W61-59: «Σειρές
+ * παραστατικών» (`page: null`; its office in the search, never in the path); 🔴 D-W61-69: a page under it. 🔴 D-W61-78:
+ * «Είδη και τιμές» (`page: null`; the doctor's, not an office's: nothing in its search); 🔴 D-W61-87: a page under it.
+ */
+export type DoctorTillSettingsAddress =
+	| { section: null }
+	| { section: 'business' }
+	| { section: 'items'; page: DoctorTillItemPage | null }
+	| { section: 'offices'; officeId: string | null; step: DoctorNewOfficeStep | null }
+	| { section: 'provider'; form: DoctorTillProviderForm | null }
+	| { section: 'series'; page: DoctorTillSeriesPage | null };
+
+/** 🔴 D-W61-69: what the words under `series` name — the section, a new series, a series, one of its taxes; else `undefined`. */
+function readTillSeriesWords(
+	words: readonly string[]
+): Extract<DoctorTillSettingsAddress, { section: 'series' }> | undefined {
+	const [first, second, third, ...deeper] = words;
+	if (deeper.length > 0) return undefined;
+	if (first === undefined) return { section: 'series', page: null };
+	if (first === NEW_SERIES_WORD) {
+		return second === undefined ? { section: 'series', page: { kind: 'new' } } : undefined;
+	}
+	if (!isUuid(first)) return undefined;
+	if (second === undefined) {
+		return { section: 'series', page: { kind: 'series', seriesId: first, tax: null } };
+	}
+	const tax = DOCTOR_TILL_SERIES_TAXES.find((word) => word === third);
+	return second === SERIES_TAXES_WORD && tax
+		? { section: 'series', page: { kind: 'series', seriesId: first, tax } }
+		: undefined;
+}
+
+/**
+ * 🔴 D-W61-87 · D-W61-93: what the words under `items` name — the section, a new item, «Από τις υπηρεσίες μου», one item
+ * (a server id); else `undefined`.
+ */
+function readTillItemsWords(
+	words: readonly string[]
+): Extract<DoctorTillSettingsAddress, { section: 'items' }> | undefined {
+	const [first, ...deeper] = words;
+	if (deeper.length > 0) return undefined;
+	if (first === undefined) return { section: 'items', page: null };
+	if (first === NEW_ITEM_WORD) return { section: 'items', page: { kind: 'new' } };
+	if (first === FROM_SERVICES_WORD) return { section: 'items', page: { kind: 'from-services' } };
+	return isUuid(first) ? { section: 'items', page: { kind: 'item', itemId: first } } : undefined;
+}
+
+/** 🔴 D-W61-4E: what the words under `provider` name — the section, or one of its two forms; else `undefined`. */
+function readTillProviderWords(
+	words: readonly string[]
+): Extract<DoctorTillSettingsAddress, { section: 'provider' }> | undefined {
+	const [first, ...deeper] = words;
+	if (deeper.length > 0) return undefined;
+	if (first === undefined) return { section: 'provider', form: null };
+	const form = DOCTOR_TILL_PROVIDER_FORMS.find((word) => word === first);
+	return form ? { section: 'provider', form } : undefined;
+}
+
+/** 🔴 D-W61-39 / 3E: what the words under `offices` name — the section, an office, a step of an address; else `undefined`. */
+function readTillOfficesWords(
+	words: readonly string[]
+): Extract<DoctorTillSettingsAddress, { section: 'offices' }> | undefined {
+	const [first, second, third, ...deeper] = words;
+	if (deeper.length > 0) return undefined;
+	if (first === undefined) return { section: 'offices', officeId: null, step: null };
+	if (first === NEW_OFFICE_WORD) {
+		if (third !== undefined) return undefined;
+		if (second === undefined) return { section: 'offices', officeId: null, step: 'find' };
+		if (second === NEW_OFFICE_STEP_WORDS.confirm) {
+			return { section: 'offices', officeId: null, step: 'confirm' };
+		}
+		return second === NEW_OFFICE_STEP_WORDS.pin
+			? { section: 'offices', officeId: null, step: 'pin' }
+			: undefined;
+	}
+	if (!isUuid(first)) return undefined;
+	if (second === undefined) return { section: 'offices', officeId: first, step: null };
+	if (second !== OFFICE_PAGE_WORDS.address) return undefined;
+	if (third === undefined) return { section: 'offices', officeId: first, step: 'confirm' };
+	if (third === OFFICE_ADDRESS_STEP_WORDS.find) {
+		return { section: 'offices', officeId: first, step: 'find' };
+	}
+	return third === OFFICE_ADDRESS_STEP_WORDS.pin
+		? { section: 'offices', officeId: first, step: 'pin' }
+		: undefined;
+}
+
+/**
+ * 🔴 D-W61-2H · U-65.6: the route's rest read against a closed list (the `practice-settings` way) — `''` the list,
+ * `business` «Στοιχεία επιχείρησης», 🔴 (screen 100, D-W61-39 / 3E) `offices` «Έδρα και ιατρεία», `offices/<id>` one office
+ * (a server id) and `offices/<id>/address[/search|/pin]`, `offices/new[/confirm|/pin]`; 🔴 (screen 101, D-W61-4E)
+ * `provider`, `provider/connection`, `provider/registry`; 🔴 (screen 102, D-W61-59) `series`; 🔴 (screen 103, D-W61-69)
+ * `series/new`, `series/<id>` (a server id) and `series/<id>/taxes/withholding|fee`; 🔴 (screen 104, D-W61-78) `items`;
+ * 🔴 (screen 105, D-W61-87) `items/new` and `items/<id>` (a server id); 🔴 (screen 106, D-W61-93) `items/from-services`;
+ * anything else (a section without its screen yet, a look-alike, another case, a word in an id's place, a slash more) is
+ * `undefined`, a 404.
+ */
+export function readDoctorTillSettingsAddress(
+	rest: string | undefined
+): DoctorTillSettingsAddress | undefined {
+	if (!rest) return { section: null };
+	if (rest === 'business') return { section: 'business' };
+	const [section, ...words] = rest.split('/');
+	if (section === 'offices') return readTillOfficesWords(words);
+	if (section === 'series') return readTillSeriesWords(words);
+	if (section === 'items') return readTillItemsWords(words);
+	return section === 'provider' ? readTillProviderWords(words) : undefined;
+}
+
+/** The address of «Ρυθμίσεις ταμείου» a path names (the list or a section), `undefined` for any other. */
+function tillSettingsAddressOf(basePath: string): DoctorTillSettingsAddress | undefined {
+	if (basePath === doctorTillSettingsPath) return { section: null };
+	return basePath.startsWith(`${doctorTillSettingsPath}/`)
+		? readDoctorTillSettingsAddress(basePath.slice(doctorTillSettingsPath.length + 1))
+		: undefined;
+}
+
+/**
+ * 🔴 Wave 6.1 · screen 97 (D-W61-A6, U-248): «Οδηγός πρώτης ρύθμισης» — ONE address, its six steps in the page's memory
+ * (no step in the address); the steps' own frame (the sign-up's), under the doctor's gate. 96's «Συνέχεια ρύθμισης» opens
+ * it (with 96); an ended licence goes to «Ρυθμίσεις ταμείου» (its screen).
+ */
+export const doctorTillSetupPath = '/doctor/till-setup';
+
+/** 🔴 D-W61-A6: the first set-up of the till (the one address, never a look-alike or a page under it). */
+export function isDoctorTillSetupPage(basePath: string): boolean {
+	return basePath === doctorTillSetupPath;
+}
+
+/**
+ * 🔴 D-W61-AD (screen 97's end «Στο ταμείο», and its «Αποθήκευση και έξοδος»): the till's own tab (screen 96, D-W61-02) —
+ * its page joins the frame's lists with 96; the first set-up already leads there.
+ */
+export const doctorTillPath = '/doctor/till';
+
+/**
+ * 🔴 Wave 6.1 · screen 96 (D-W61-B5, D-W61-02): «Ταμείο» of the bar and of the capsule is the current tab on its own page
+ * alone — «Ρυθμίσεις ταμείου» is a row of «Μενού» (D-W61-2H) and the first set-up has no tabs (D-W61-A6); never a
+ * look-alike, never a page under it.
+ */
+export function isDoctorTillTab(basePath: string): boolean {
+	return basePath === doctorTillPath;
+}
+
+/**
+ * 🔴 D-W61-01 · D-W61-2H: a page of «Ρυθμίσεις ταμείου» (the list or one of its sections, never a look-alike) — the till's
+ * pages, open only with a licence of the till (the frame's gate).
+ */
+export function isDoctorTillSettingsPage(basePath: string): boolean {
+	return tillSettingsAddressOf(basePath) !== undefined;
+}
+
+/**
+ * 🔴 D-W61-2J · U-81.2 (`99-business.html` «Τι αποφάσισα»: «Στο κινητό η σελίδα κρύβει τις καρτέλες όσο είναι ανοιχτή, όπως
+ * κάθε φόρμα με «Αποθήκευση»»): «Στοιχεία επιχείρησης» is pushed over the tabs below 744, its own «Άκυρο · Αποθήκευση» at the
+ * bottom; the list keeps the capsule (`98-settings/shots/m-list.png`). With an ended licence it has no bar and keeps the
+ * tabs: the frame reads that part.
+ */
+export function isDoctorTillBusinessPage(basePath: string): boolean {
+	return tillSettingsAddressOf(basePath)?.section === 'business';
+}
+
+/**
+ * 🔴 D-W61-39 · D-W61-3E · U-81.2 (`100-offices/shots/m-office.png`, `m-add.png`, `m-one.png`: no capsule; `till.js`
+ * `noTabs`): the page of one office of «Έδρα και ιατρεία» (its «Άκυρο · Αποθήκευση» or «Άκυρο · Προσθήκη ταμείου» at the
+ * bottom) and the steps of an address (their own bar) are pushed over the tabs below 744; «Έδρα και ιατρεία» itself keeps
+ * the capsule (`m-list.png`). With an ended licence there is no bar: the frame reads that part. And the pages the till's
+ * licence alone opens under the section (`lib/till-only`).
+ */
+export function isDoctorTillOfficePage(basePath: string): boolean {
+	const address = tillSettingsAddressOf(basePath);
+	return address?.section === 'offices' && (address.officeId !== null || address.step !== null);
+}
+
+/**
+ * 🔴 D-W61-4E · U-81.2 (`101-provider/shots/m-form.png`, `m-gsis.png`: no capsule; `till.js` `noTabs`): the two forms of
+ * «Σύνδεση με τον πάροχο» (their own «Άκυρο · Έλεγχος και αποθήκευση» at the bottom) are pushed over the tabs below 744;
+ * the page of the provider's state keeps the capsule (`m-ok.png`, D-W61-3H's lesson). With an ended licence there is no
+ * bar: the frame reads that part.
+ */
+export function isDoctorTillProviderFormPage(basePath: string): boolean {
+	const address = tillSettingsAddressOf(basePath);
+	return address?.section === 'provider' && address.form !== null;
+}
+
+/**
+ * 🔴 D-W61-69 · U-81.2 (`103-serie/shots/m-open.png`, `m-new.png`, `m-tax.png`: no capsule; `m-expired.png`: the capsule):
+ * a page under «Σειρές παραστατικών» — a new series, one series, one of its taxes, each with its «Άκυρο · …» at the bottom —
+ * is pushed over the tabs below 744; «Σειρές παραστατικών» itself keeps the capsule. With an ended licence there is no bar:
+ * the frame reads that part. And these pages are the till's licence alone's too (`lib/till-only`).
+ */
+export function isDoctorTillSeriesPage(basePath: string): boolean {
+	const address = tillSettingsAddressOf(basePath);
+	return address?.section === 'series' && address.page !== null;
+}
+
+/**
+ * 🔴 D-W61-87 · U-81.2 (`105-item/shots/m-open.png`, `m-new.png`: no capsule; `m-expired.png`: the capsule): a page under
+ * «Είδη και τιμές» — a new item, one item, 🔴 (D-W61-93) «Από τις υπηρεσίες μου», each with its «Άκυρο · …» at the bottom
+ * — is pushed over the tabs below 744; «Είδη και τιμές» itself keeps the capsule. With an ended licence there is no bar:
+ * the frame reads that part. And these pages pass the frame for the till's licence alone too (`lib/till-only`): «Από τις
+ * υπηρεσίες μου» is not his, and its screen sends him (and an ended licence) back to the section.
+ */
+export function isDoctorTillItemPage(basePath: string): boolean {
+	const address = tillSettingsAddressOf(basePath);
+	return address?.section === 'items' && address.page !== null;
+}
+
 /** The page under an office's hours its words name, `null` the hours themselves, `undefined` for any other. */
 function readHoursPage(words: readonly string[]): DoctorHoursPage | null | undefined {
 	const [page, second, ...deeper] = words;
@@ -1102,7 +1454,8 @@ function profileAddressOf(basePath: string): DoctorProfileAddress | undefined {
  * `readDoctorProfileAddress`, never a look-alike). 🔴 D-W52-91: and on «Κριτικές» and its two pages (the closed list of
  * `readDoctorReviewsAddress`). 🔴 D-W52-102: and on «Τα άρθρα μου» and its pages (the closed list of
  * `readDoctorArticlesAddress`). 🔴 D-W53-02 · D-W53-21: and on «Ρυθμίσεις ιατρείου» and its pages (the closed list of
- * `readDoctorPracticeSettingsAddress`, never a look-alike).
+ * `readDoctorPracticeSettingsAddress`, never a look-alike). 🔴 D-W61-2H: and on «Ρυθμίσεις ταμείου» and its sections (the
+ * closed list of `readDoctorTillSettingsAddress`).
  */
 export function isDoctorMenuTab(basePath: string): boolean {
 	return (
@@ -1117,6 +1470,7 @@ export function isDoctorMenuTab(basePath: string): boolean {
 		articlesAddressOf(basePath) !== undefined ||
 		basePath === doctorPracticeSettingsPath ||
 		practiceSettingsAddressOf(basePath) !== undefined ||
+		isDoctorTillSettingsPage(basePath) ||
 		basePath === doctorPatientsPath ||
 		basePath.startsWith(`${doctorPatientsPath}/`)
 	);

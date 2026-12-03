@@ -38,7 +38,10 @@ export function mapDoctorDashboard(
 	const registration = oneOf(REGISTRATIONS, view.registration);
 	if (!registration) return null;
 	const licences: Record<string, unknown> = isRecord(view.licences) ? view.licences : {};
-	const notice = isRecord(view.notice) ? view.notice : null;
+	// 🔴 D-W61-01: the notice of the marketplace's licence alone («Σήμερα», 94's box); the till's is the till's to say, from
+	// `payments` (the server sends one to an account with the till's licence alone).
+	const notice =
+		isRecord(view.notice) && view.notice.category === 'MARKETPLACE' ? view.notice : null;
 	const noticeKind = notice ? oneOf(NOTICES, notice.kind) : null;
 	const noticeEnd = notice ? instant(notice.endsAt) : null;
 	const card = isRecord(view.card) ? view.card : null;

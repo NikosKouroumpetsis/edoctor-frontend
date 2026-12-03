@@ -19,8 +19,9 @@ import {
 
 /**
  * Wave 5.3 · screen 94 (U-240.1, D-W53-108.7, D-W53-107.4 / 107.5): «Αποδέχομαι» at the end of the doctors' terms.
- * - Read only for a doctor of the dashboard (`kind: 'doctor'`, U-183.5: the account's read is the licence's), in the
- *   browser; shown only for the version in force not accepted yet, on its own text (never the announced one, Ε-Β19-4).
+ * - Read only for a doctor of the dashboard (U-183.5: the account's read is the licence's; 🔴 U-247.1 · D-W61-19: the
+ *   till's licence alone too), in the browser; shown only for the version in force not accepted yet, on its own text
+ *   (never the announced one, Ε-Β19-4).
  * - The press: `POST /doctor/profile/terms/accept` with that version ⇒ the account as the server keeps it, «Αποθηκεύτηκε.»
  *   and back to «Λογαριασμός γιατρού». A version that moved on (400) reads the account again and says so; a `401` ends
  *   the session.
@@ -38,7 +39,7 @@ export function useDoctorTermsAccept(options: {
 
 	const read = createQuery(() => ({
 		...doctorAccountQuery(),
-		enabled: browser && standing?.kind === 'doctor'
+		enabled: browser && (standing?.canEnterDoctorMode ?? false)
 	}));
 	const terms = $derived(read.data?.terms ?? null);
 	const shown = $derived(terms !== null && doctorTermsAcceptable(terms, options.shownVersion()));

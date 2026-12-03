@@ -85,6 +85,15 @@ describe('«Αποδέχομαι» of the doctors’ terms (D-W53-108.7)', () =>
 		await waitFor(() => expect(screen.queryByTestId('doctor-terms-accept')).toBeNull());
 	});
 
+	it('🔴 U-247.1 · D-W61-19: the till’s licence alone reads the account and accepts the same way — back to his «Λογαριασμός γιατρού»', async () => {
+		const { server } = open({ kind: 'payments' });
+		await user().click(await screen.findByTestId('doctor-terms-accept-button'));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith('/doctor/practice-settings/account'));
+		expect(server.callsOf('POST', '/terms/accept').map((call) => call.body)).toEqual([
+			{ documentCode: 'DOCTOR_MARKETPLACE_TERMS', version: '1.1' }
+		]);
+	});
+
 	it('🔴 Ε-Β19-4 (negative): another version’s text (the announced one, an older one), a version already accepted — no «Αποδέχομαι», nothing written', async () => {
 		const { server } = open({ shownVersion: '1.2' });
 		await waitFor(() => expect(server.callsOf('GET', '/doctor/profile/account')).toHaveLength(1));
@@ -99,8 +108,10 @@ describe('«Αποδέχομαι» of the doctors’ terms (D-W53-108.7)', () =>
 		).toEqual([]);
 	});
 
+	// Narrowed by U-247.1 · D-W61-19 (wave 6.1, screen 95, card w61-w1 §2 «Αποδοχή όρων»): the till's licence alone is a
+	// doctor of the dashboard now (below); the rest stays as it was.
 	it('🔴 U-183.5 (negative): not a doctor of the dashboard (a visitor, a patient, a registration under review) — the account is never read, nothing drawn', async () => {
-		for (const kind of ['none', 'pending', 'payments'] as const) {
+		for (const kind of ['none', 'pending'] as const) {
 			const { server } = open({ kind });
 			await new Promise((resolve) => setTimeout(resolve, 0));
 			expect(server.calls, kind).toEqual([]);

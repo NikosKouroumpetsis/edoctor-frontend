@@ -23,6 +23,11 @@
 		(chosen = chosen.includes(value)
 			? chosen.filter((entry) => entry !== value)
 			: [...chosen, value]);
+	let figures = $state<string[]>(['visit', 'echo']);
+	const toggleFigures = (value: string) =>
+		(figures = figures.includes(value)
+			? figures.filter((entry) => entry !== value)
+			: [...figures, value]);
 	let limited = $state<string[]>(['recheck', 'ecg']);
 	const toggleLimited = (value: string) =>
 		(limited = limited.includes(value)
@@ -77,6 +82,32 @@
 					</a>
 				{/snippet}
 			</CheckRows>
+		</div>
+	{/snippet}
+</Story>
+
+<!-- 🔴 D-W61-94: a figure at each row's end before its box (an amount, or muted words in its place), every row chosen at
+     first and a row left out muted. -->
+<Story name="With Figures">
+	{#snippet template(args)}
+		<div class="w-full max-w-form">
+			<CheckRows
+				{...args}
+				options={[
+					{ value: 'visit', label: 'Επίσκεψη', detail: 'Όπως πριν', trailing: '60,00 €' },
+					{ value: 'recheck', label: 'Επανέλεγχος', detail: 'Όπως πριν', trailing: '45,00 €' },
+					{
+						value: 'echo',
+						label: 'Υπέρηχος καρδιάς',
+						detail: 'Όπως πριν',
+						trailing: 'Τιμή αργότερα',
+						trailingMuted: true
+					}
+				]}
+				values={figures}
+				onToggle={toggleFigures}
+				mutedUnchecked
+			/>
 		</div>
 	{/snippet}
 </Story>

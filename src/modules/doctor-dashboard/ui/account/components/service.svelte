@@ -3,7 +3,10 @@
 	import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 	import { StatusPill } from '$shared/ui/molecules/status-pill';
 	import { Button } from '$shared/ui/primitives/button';
-	import type { DoctorServiceRow } from '$modules/doctor-dashboard/lib/account';
+	import {
+		doctorServiceAskedText,
+		type DoctorServiceRow
+	} from '$modules/doctor-dashboard/lib/account';
 
 	let {
 		locale,
@@ -64,7 +67,7 @@
 			data-testid={`doctor-account-service-${service.id}-asked`}
 			class="basis-full text-label-lg text-muted-foreground"
 		>
-			{m.doctor_account_service_asked({}, options)}
+			{doctorServiceAskedText(service.id, locale)}
 		</span>
 	{/if}
 </div>

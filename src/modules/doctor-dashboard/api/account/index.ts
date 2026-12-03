@@ -1,5 +1,6 @@
 export {
 	acceptDoctorTerms,
+	askDoctorMarketplace,
 	askDoctorPayments,
 	cancelDoctorContactEmail,
 	getDoctorAccount,

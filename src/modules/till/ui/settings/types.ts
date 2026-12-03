@@ -1,0 +1,89 @@
+import type { Snippet } from 'svelte';
+import type { SupportedLocale } from '$shared/preferences/i18n/locales';
+import type { TillBusinessPrefill } from '$modules/till/lib/business';
+import type { TillOfficePlace } from '$modules/till/lib/offices';
+import type { TillSettingsSectionId } from '$modules/till/lib/settings';
+import type { TillOfficeCardSlot } from '$modules/till/ui/offices';
+import type { TillProviderForm } from '$modules/till/ui/provider';
+import type { TillTaxPage } from '$modules/till/lib/series-form';
+import type { TillItemsPage } from '$modules/till/ui/items';
+import type { TillSeriesPage } from '$modules/till/ui/series';
+
+/**
+ * The addresses «Ρυθμίσεις ταμείου» leads to, already resolved in the page's language by the screen (a module knows no
+ * route, and the till's paths live with the doctor's, D-W61-2H): «Μενού» («‹» of the list below 950), the list itself (a
+ * section's «‹»), each section's page, «Λογαριασμός γιατρού» (the note of an ended licence, screen 94). 🔴 D-W61-39 / 3E
+ * (screen 100): one office's page, and for the till's licence alone the first step of «Νέο ιατρείο» and of an office's
+ * «Αλλαγή διεύθυνσης». 🔴 D-W61-4E (screen 101): the page of each form of «Σύνδεση με τον πάροχο». 🔴 D-W61-59 (screen
+ * 102): «Σειρές παραστατικών» with one office named in its search (`?office=<id>`). 🔴 D-W61-69 (screen 103): «Νέα σειρά»
+ * for one office (in its search too), one series' page and one of its taxes'. 🔴 D-W61-87 (screen 105): «Νέο είδος» and one
+ * item's page. 🔴 D-W61-93 (screen 106): «Από τις υπηρεσίες μου», and «Υπηρεσίες και τιμές» of the profile (screen 83).
+ */
+export type TillSettingsLinks = {
+	menu: string;
+	settings: string;
+	section: (id: TillSettingsSectionId) => string;
+	account: string;
+	office: (officeId: string) => string;
+	newOffice: string;
+	officeAddress: (officeId: string) => string;
+	providerForm: (form: TillProviderForm) => string;
+	seriesOffice: (officeId: string) => string;
+	newSeries: (officeId: string) => string;
+	seriesPage: (seriesId: string) => string;
+	seriesTax: (seriesId: string, tax: TillTaxPage) => string;
+	newItem: string;
+	itemPage: (itemId: string) => string;
+	fromServices: string;
+	profileServices: string;
+};
+
+/**
+ * 🔴 D-W61-38 · D-W61-3E: what the screen composes for «Έδρα και ιατρεία» from outside the module — the office its address
+ * names (`null` the section), the doctor's offices (`null` on their way; a read that failed, and how to ask again), the
+ * open office's own phone, screen 86's card (a snippet), and the steps of an address (`flow`, the till's licence alone:
+ * drawn in the section's place while the address names one).
+ */
+export type TillSettingsOffices = {
+	officeId: string | null;
+	places: readonly TillOfficePlace[] | null;
+	placesFailed: boolean;
+	onRetryPlaces: () => void;
+	phone: string | null;
+	card: Snippet<[TillOfficeCardSlot]>;
+	flow?: Snippet;
+};
+
+/**
+ * 🔴 D-W61-59 · D-W61-5A: what the screen composes for «Σειρές παραστατικών» from outside the module — the office its
+ * address names (`null` none: the first), and the doctor's offices (`null` on their way; a read that failed, and how to
+ * ask again), the same read as «Έδρα και ιατρεία»'s. 🔴 D-W61-69: the page under it the address names (`null` the section).
+ */
+export type TillSettingsSeries = {
+	officeId: string | null;
+	page?: TillSeriesPage | null;
+	places: readonly TillOfficePlace[] | null;
+	placesFailed: boolean;
+	onRetryPlaces: () => void;
+};
+
+/**
+ * «Ρυθμίσεις ταμείου» (screen 98, D-W61-2I) and the section its address names (`null` the list; from 950 its first section
+ * beside it), with what the screen composes from outside the module: the profile's values of the first time (U-250.2,
+ * `null` for the till's licence alone), the specialty the VAT was chosen from, 🔴 «Έδρα και ιατρεία»'s offices (D-W61-38),
+ * and what a write makes old outside it. 🔴 D-W61-4E: the form of «Σύνδεση με τον πάροχο» its address names (`null` the page
+ * of the provider's state). 🔴 D-W61-59: «Σειρές παραστατικών»'s office and offices. 🔴 D-W61-87: the page under «Είδη
+ * και τιμές» its address names (`null` the section).
+ */
+export type TillSettingsPageProps = {
+	locale: SupportedLocale;
+	section?: TillSettingsSectionId | null;
+	links: TillSettingsLinks;
+	prefill: TillBusinessPrefill | null;
+	specialty: string | null;
+	offices?: TillSettingsOffices;
+	providerForm?: TillProviderForm | null;
+	series?: TillSettingsSeries;
+	itemsPage?: TillItemsPage | null;
+	onWrite?: () => void;
+};

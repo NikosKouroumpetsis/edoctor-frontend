@@ -215,6 +215,65 @@ describe('the frame’s rules per page', () => {
 			'/doctor/practice-settings/account/Email',
 			'/doctor/practice-settings/account/email/code',
 			'/doctor/account',
+			// Widened by D-W61-2H (wave 6.1, card w61-w2): «Ρυθμίσεις ταμείου» and «Στοιχεία επιχείρησης» are the doctor's
+			// frame now (below); a look-alike, a section without its screen yet, another case and a level more keep the site's.
+			'/doctor/till-settingsx',
+			'/doctor/till-settings/Business',
+			'/doctor/till-settings/business/x',
+			// Rewrites `'/doctor/till'` («a section without its screen yet») by D-W61-B5 (wave 6.1, card w61-w11, screen 96):
+			// the tab «Ταμείο» is the doctor's frame now (below); a look-alike, a word under it and another case keep the site's.
+			'/doctor/tillx',
+			'/doctor/till/x',
+			'/doctor/till/settings',
+			'/doctor/Till',
+			// Widened by D-W61-39 / 3E (wave 6.1, card w61-w3): «Έδρα και ιατρεία» and its pages are the doctor's frame now
+			// (below; `…/offices` left this list, it was «a section without its screen yet»); a look-alike, a word in an id's
+			// place, a page an office of the till does not have, another case and a level more keep the site's.
+			'/doctor/till-settings/officesx',
+			'/doctor/till-settings/offices/x',
+			'/doctor/till-settings/offices/new/x',
+			'/doctor/till-settings/offices/0193d000-0000-7000-8000-000000000100/photos',
+			'/doctor/till-settings/offices/0193d000-0000-7000-8000-000000000100/address/confirm',
+			'/doctor/till-settings/offices/0193d000-0000-7000-8000-000000000100/address/pin/x',
+			'/doctor/till-settings/Offices',
+			// Widened by D-W61-4E (wave 6.1, card w61-w4): «Σύνδεση με τον πάροχο» and its two forms are the doctor's frame
+			// now (below); a look-alike, a form it does not have, another case and a level more keep the site's.
+			'/doctor/till-settings/providerx',
+			'/doctor/till-settings/provider/x',
+			'/doctor/till-settings/provider/Connection',
+			'/doctor/till-settings/provider/registry/x',
+			'/doctor/till-settings/Provider',
+			// Widened by D-W61-59 (wave 6.1, card w61-w5): «Σειρές παραστατικών» is the doctor's frame now (below); a
+			// look-alike, a word or an id under it and another case keep the site's.
+			// Widened by D-W61-69 (wave 6.1, card w61-w6): a series' id under it is the doctor's frame now (below;
+			// `series/<id>` left this list); a word, a page a series has not, another case and a level more keep the site's.
+			'/doctor/till-settings/seriesx',
+			'/doctor/till-settings/series/x',
+			'/doctor/till-settings/series/new/x',
+			'/doctor/till-settings/series/0193d000-0000-7000-8000-000000000100/taxes',
+			'/doctor/till-settings/series/0193d000-0000-7000-8000-000000000100/taxes/vat',
+			'/doctor/till-settings/series/0193d000-0000-7000-8000-000000000100/taxes/fee/x',
+			'/doctor/till-settings/Series',
+			// Widened by D-W61-78 (wave 6.1, card w61-w7): «Είδη και τιμές» is the doctor's frame now (below); a look-alike,
+			// a word or an id under it and another case keep the site's.
+			// Widened by D-W61-87 (wave 6.1, card w61-w8): «Νέο είδος» and an item's id are the doctor's frame now (below;
+			// `items/<id>` left this list); a word, another case and a level more keep the site's.
+			'/doctor/till-settings/itemsx',
+			'/doctor/till-settings/items/x',
+			'/doctor/till-settings/items/New',
+			'/doctor/till-settings/items/new/x',
+			'/doctor/till-settings/items/0193d000-0000-7000-8000-000000000100/x',
+			'/doctor/till-settings/Items',
+			// Widened by D-W61-93 (wave 6.1, card w61-w9): «Από τις υπηρεσίες μου» is the doctor's frame now (below); a
+			// look-alike, another case and a level more keep the site's.
+			'/doctor/till-settings/items/from-services/x',
+			'/doctor/till-settings/items/From-services',
+			'/doctor/till-settings/items/fromservices',
+			// Widened by D-W61-A6 (wave 6.1, card w61-w10): «Οδηγός πρώτης ρύθμισης» is the doctor's frame now (below); a
+			// look-alike, another case and a word under it keep the site's.
+			'/doctor/till-setupx',
+			'/doctor/till-setup/business',
+			'/doctor/Till-setup',
 			// Widened by D-W53-82 (wave 5.3, screen 90): `/doctor/calendar` and what it opens are the doctor's frame now
 			// (above); a look-alike, a word in an id's place, a step it does not have and a slash more keep the site's.
 			'/doctor/calendarx',
@@ -447,8 +506,12 @@ describe('the frame’s rules per page', () => {
 			expect(guest).not.toMatch(/Ειδοποιήσεις|Notifications/u);
 			// Rewrites «U-164.1: nothing of «Λειτουργία γιατρού» in either» by U-185.1 (wave 5.1, screen 64): it holds for
 			// whoever is not licensed for the marketplace — a guest, no registration, one under review, the till's alone.
+			// Narrowed by U-247.1 · D-W61-19 (wave 6.1, card w61-w1 §2): the till's alone has the switch now (below); a guest
+			// never, whatever a standing says.
 			for (const isMember of [false, true]) {
-				for (const doctor of ['none', 'pending', 'payments'] as const) {
+				for (const doctor of isMember
+					? (['none', 'pending'] as const)
+					: (['none', 'pending', 'payments'] as const)) {
 					const labels = buildAccountEntries({ locale }, href, isMember, false, false, doctor)
 						.map((entry) => entry.label)
 						.join(' · ');
@@ -739,10 +802,17 @@ describe('the frame’s rules per page', () => {
 			expect(entries.some((entry) => entry.key === 'doctor-mode')).toBe(false);
 		});
 
-		it('D-W51-16: καμία Λειτουργία γιατρού για μόνο-ταμείου στο web — and no «Είστε γιατρός;» either (a licence is no sign-up)', () => {
-			const keys = member('payments').map((entry) => entry.key);
-			expect(keys).not.toContain('doctor-mode');
-			expect(keys).not.toContain('doctor');
+		// Rewrites «D-W51-16: καμία Λειτουργία γιατρού για μόνο-ταμείου στο web …» by U-247.1 · D-W61-19 (wave 6.1, screen 95,
+		// card w61-w1 §2 «Πλευρά ασθενή»): the till's licence alone has the switch as the marketplace's; «Είστε γιατρός;» stays
+		// away (a licence is no sign-up).
+		it('🔴 U-247.1 · D-W61-19: ο γιατρός μόνο με ταμείο έχει Λειτουργία γιατρού στο web — the same row as the marketplace’s, and no «Είστε γιατρός;» (a licence is no sign-up)', () => {
+			const entries = member('payments');
+			expect(entries.map((entry) => entry.key)).toEqual(member('doctor').map((entry) => entry.key));
+			expect(entries.find((entry) => entry.key === 'doctor-mode')).toEqual(
+				member('doctor').find((entry) => entry.key === 'doctor-mode')
+			);
+			expect(entries.map((entry) => entry.key)).not.toContain('doctor');
+			expect(entries.map((entry) => entry.label).join(' · ')).not.toMatch(/Ταμείο|Είστε γιατρός/u);
 		});
 
 		it('(negative) a guest’s menu stays the four of U-17.2 whatever a standing says; no registration reads «Είστε γιατρός;» as before', () => {
@@ -876,7 +946,47 @@ describe('the frame’s rules per page', () => {
 				'/doctor/practice-settings/account',
 				'/doctor/practice-settings/account/licences',
 				'/doctor/practice-settings/account/email',
-				'/doctor/practice-settings/account/insurance/'
+				'/doctor/practice-settings/account/insurance/',
+				// Widened by D-W61-2H (wave 6.1, card w61-w2): «Ρυθμίσεις ταμείου» and «Στοιχεία επιχείρησης».
+				'/doctor/till-settings',
+				'/doctor/till-settings/business/',
+				// Widened by D-W61-39 / 3E (wave 6.1, card w61-w3): «Έδρα και ιατρεία», one office, the steps of «Νέο ιατρείο»
+				// and of an office's address.
+				'/doctor/till-settings/offices',
+				'/doctor/till-settings/offices/0193d000-0000-7000-8000-000000000100',
+				'/doctor/till-settings/offices/new',
+				'/doctor/till-settings/offices/new/confirm/',
+				'/doctor/till-settings/offices/new/pin',
+				'/doctor/till-settings/offices/0193d000-0000-7000-8000-000000000100/address',
+				'/doctor/till-settings/offices/0193d000-0000-7000-8000-000000000100/address/search',
+				'/doctor/till-settings/offices/0193d000-0000-7000-8000-000000000100/address/pin/',
+				// Widened by D-W61-4E (wave 6.1, card w61-w4): «Σύνδεση με τον πάροχο» and its two forms.
+				'/doctor/till-settings/provider',
+				'/doctor/till-settings/provider/connection/',
+				'/doctor/till-settings/provider/registry',
+				// Widened by D-W61-59 (wave 6.1, card w61-w5): «Σειρές παραστατικών».
+				'/doctor/till-settings/series',
+				'/doctor/till-settings/series/',
+				// Widened by D-W61-69 (wave 6.1, card w61-w6): «Νέα σειρά», one series and its two taxes.
+				'/doctor/till-settings/series/new',
+				'/doctor/till-settings/series/0193d000-0000-7000-8000-000000000100',
+				'/doctor/till-settings/series/0193d000-0000-7000-8000-000000000100/taxes/withholding',
+				'/doctor/till-settings/series/0193d000-0000-7000-8000-000000000100/taxes/fee/',
+				// Widened by D-W61-78 (wave 6.1, card w61-w7): «Είδη και τιμές».
+				'/doctor/till-settings/items',
+				'/doctor/till-settings/items/',
+				// Widened by D-W61-87 (wave 6.1, card w61-w8): «Νέο είδος» and one item.
+				'/doctor/till-settings/items/new',
+				'/doctor/till-settings/items/0193d000-0000-7000-8000-000000000100',
+				// Widened by D-W61-93 (wave 6.1, card w61-w9): «Από τις υπηρεσίες μου».
+				'/doctor/till-settings/items/from-services',
+				'/doctor/till-settings/items/from-services/',
+				// Widened by D-W61-A6 (wave 6.1, card w61-w10): «Οδηγός πρώτης ρύθμισης» (its own steps' frame).
+				'/doctor/till-setup',
+				'/doctor/till-setup/',
+				// Widened by D-W61-B5 (wave 6.1, card w61-w11): the tab «Ταμείο» (screen 96).
+				'/doctor/till',
+				'/doctor/till/'
 			]) {
 				expect(frameHeaderOf(path), path).toBe('none');
 				expect(showsBottomNav(path), path).toBe(false);

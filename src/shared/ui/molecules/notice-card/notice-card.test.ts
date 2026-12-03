@@ -61,11 +61,26 @@ describe('NoticeCard', () => {
 		const [glyph, words] = [...box.children];
 		expect(glyph.tagName.toLowerCase()).toBe('svg');
 		expect(glyph).toHaveAttribute('aria-hidden', 'true');
+		expect(glyph).toHaveClass('icon-lg', 'text-success-text');
 		expect(words).toHaveAttribute('data-slot', 'notice-card-words');
 		expect([...words.querySelectorAll('p')].map((p) => p.textContent)).toEqual([
 			'Φαίνεστε στην αναζήτηση',
 			'Οι ασθενείς βρίσκουν το προφίλ σας.'
 		]);
+	});
+
+	it('🔴 the glyph of a green box is green (`sw.css:383`, the app’s NoticeBox); of any other box, the words’ colour', () => {
+		const tones = ['done', 'warm', 'neutral'] as const;
+		const glyphs = tones.map((tone) => {
+			const view = render(NoticeCard, {
+				props: { title: tone, tone, icon: 'checkmark-circle-outline', testId: tone }
+			});
+			const glyph = screen.getByTestId(tone).querySelector('svg');
+			const green = glyph?.classList.contains('text-success-text');
+			view.unmount();
+			return green;
+		});
+		expect(glyphs).toEqual([true, false, false]);
 	});
 
 	it('a part of the page says nothing aloud by itself; a notice after an action is a status', () => {

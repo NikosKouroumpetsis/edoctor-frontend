@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
+	import { setDoctorStanding, type DoctorStanding } from '$shared/state/doctor-standing';
 	import { setSession, type Session } from '$shared/state/session';
 	import { setToasts, ToastState } from '$shared/ui/molecules/toast';
 	import type {
@@ -13,6 +14,7 @@
 	let {
 		client,
 		session,
+		standing,
 		address,
 		calendar = null,
 		fromBooking = false,
@@ -22,6 +24,8 @@
 	}: {
 		client: QueryClient;
 		session?: Session;
+		/** 🔴 D-W61-1B: the account's doctor standing (the till's licence alone reads «Λογαριασμός γιατρού» alone). */
+		standing?: DoctorStanding;
 		address?: DoctorPracticeSettingsAddress;
 		/** 🔴 D-W53-84: the calendar the hours were opened from. */
 		calendar?: DoctorCalendarReturn | null;
@@ -37,6 +41,7 @@
 
 	untrack(() => {
 		if (session) setSession(session);
+		if (standing) setDoctorStanding(standing);
 		setToasts(new ToastState());
 	});
 </script>

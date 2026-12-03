@@ -1513,7 +1513,99 @@ no-store`, `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex, nofollow` (gu
   «Σήμερα» has the button «Λογαριασμός γιατρού», and the doctor's notifications (screen 75) open the hub for a licence
   (`NotificationTarget` `doctor-account`) and the insurance for its two reminders (`doctor-insurance`, the inbox facts'
   `topic`), never with an id (D-W53-108.8). The registration (41) takes the same bounds of the end (`min` today, the two
-  422s in the field's words, D-W53-108.9).
+  422s in the field's words, D-W53-108.9). 🔴 Wave 6.1 · screen 95 (D-W61-1A / 1B): the till's licence alone reaches the
+  same address from his «Μενού» (`lib/menu` row `account`, the first of his own three groups) and reads the section ALONE —
+  no list of the practice's sections, no `SplitView` (`ui/practice-settings` `accountAlone`): below 950 its own page with
+  «‹» to `/doctor/menu`, from 950 in the middle of the page's frame at the right column's width; «Αποδοχή όρων» reads for
+  him too (`standing.canEnterDoctorMode`). The frame's gate (`lib/till-only` `DOCTOR_TILL_ONLY_PAGES`) sends him from every
+  other page of the doctor to `/doctor/menu`.
+- The till (`src/modules/till`, wave 6.1, D-W61-03 / 2G; screens 98 «Ρυθμίσεις ταμείου» + 99 «Στοιχεία επιχείρησης», card
+  w61-w2): every `erp-*` read and write of the web — `api/{keys,issuer,services-vat,readiness,failure}` (ONE root `['till']`,
+  every read `personalQueryMeta`; the issuer's `GET` answers `data: null` while there is none, the first time), `lib/{settings,
+business,licence}` (the register IN GROUPS and the dot of a section whose step the readiness lacks; the form's rules and
+  its save plan; the note of an ended licence), `config` (the server's bounds), `ui/{settings,business,licence-note}`. It
+  imports no other module and none imports it: the paths (`/doctor/till-settings[/business]`, `readDoctorTillSettingsAddress`),
+  the gate (a page of the till without its licence ⇒ the doctor's home), the row of «Μενού» / ☰ (`lib/menu` `till-settings`,
+  with `standing.hasTill`) and `DOCTOR_TILL_ONLY_PAGES` stay in `doctor-dashboard`; the screen `screens/doctor/till-settings/
+[...path]` composes the two (the addresses, the profile's values of the first time — the card's name and specialty, the
+  main office's phone — and the doctor's readiness made old by a write). The pattern of «Ρυθμίσεις ιατρείου» (`SplitView
+widths="menu" centred`, the first section beside the list from 950); an ended licence (`standing.tillReadOnly`) shows
+  everything, changes nothing (no bar, fields `readonly`, `RadioRows` `disabled`), the note on top. In the
+  `drafts-privacy` scope, module, screen and route. 🔴 Screen 100 «Έδρα και ιατρεία» (card w61-w3, D-W61-38 … 3F): `api/branches`
+  (the tills of the offices and the seat that waits, `GET /erp-issuer/branches|headquarters`; «Προσθήκη ταμείου» `POST`
+  with its series, a change `PATCH`, «Ορισμός ως έδρα» `PATCH { isHq: true }`, «Αφαίρεση ταμείου» `DELETE`, «Ορισμός έδρας»
+  `relocate`), `api/failure` `readTillBranchFailure` (the 409's codes read as the PREFIX of the server's words:
+  `ISSUER_BRANCH_CODE_TAKEN` under the number, `ISSUER_BRANCH_IS_HQ`, `ISSUER_BRANCH_CHECKOUT_IN_PROGRESS`; «already
+  exists», «no issuer», 404, then the till's own), `lib/offices` (the ONE join of the doctor's offices with their tills,
+  the card's third line, the next number, the form's rules and save plan) and `ui/offices` (the list or — one office — its
+  form at once, its section's address replaced by the office's own so the frame pushes the form; the two windows of U-255
+  in `ActionDialog`; the waiting seat's note). The offices are the doctor's: the screen reads them (`DD/api/offices`
+  cards, the open office's phone while it has no till) and hands them in, and draws screen 86's OWN card
+  (`DD/ui/offices` `DoctorOfficeCardView`, with `badge` «Έδρα» and `detail` the till's line) through a snippet; for the
+  till's licence alone it composes `DD/ui/new-office` under `/doctor/till-settings/offices/new[…]` and
+  `…/offices/<id>/address[…]`, back to screen 100 at its end (anyone else on such an address goes to the section).
+  🔴 Screen 101 «Σύνδεση με τον πάροχο» (card w61-w4, D-W61-40 … 4M): `api/provider` (`…/esp-settings`: the account,
+  `POST` / `PATCH` proved live by the server, `verify` and `DELETE` with the body `{}`) and `api/registry`
+  (`…/gsis-settings`, the same four), each answering MASKED names and `has…` only; `api/issuer` the lookup of the doctor's
+  own tax number (`…/issuer/actions/registry-lookup`, a closed outcome) and `registryTaxOffice`; `api/failure`
+  `readTillLiveFailure` (`ESP_` / `GSIS_CREDENTIALS_INVALID` 422, `PROVIDER_` / `REGISTRY_UNAVAILABLE` 502 as the prefix of
+  the words, half an API user). `lib/provider` holds the page's rules (three states, {πότε} on the platform's clock, when
+  the button lights, what each write sends — only what was typed, never the mask); `ui/provider` the page of the state
+  and its two forms on addresses of their own (`/doctor/till-settings/provider[/connection|/registry]`, the forms pushed
+  over the tabs below 744). 🔴 U-168: the secrets live in the forms' runes alone and are written by a plain call — never
+  a TanStack mutation, whose cache keeps its variables. Screen 99 gains «Συμπλήρωση από το μητρώο» (the registry's
+  read, the lookup), screen 100 the first till's tax office from the registry (D-W61-4L).
+  🔴 Screen 102 «Σειρές παραστατικών» (card w61-w5, D-W61-59 … 5F): `api/series` (the series of ONE office,
+  `GET /erp-document-series/document-series?financialBranchId[&archived=true]`, with `nextNumber`, `busy`, the flags AS
+  THEY HOLD and the last document; `start` and `restore` with the body `{}`, `bootstrap-defaults` with the office; which
+  offices of a till have none — 98's dot), `api/failure` `readTillSeriesFailure` (`SERIES_START_CREDIT`,
+  `SERIES_ARCHIVED`, `SERIES_START_TAKEN`, `SERIES_NAME_TAKEN` as the prefix of the words, 404, then the till's own),
+  `lib/series` (the three groups from the server's `isRetail` / `isInvoice` / `isCredit`, the tags — «Προεπιλογή» only with
+  two of a type —, the lines, the whole date on Greece's calendar, the office shown) and `ui/series` (each row the link of
+  its page, «+ Νέα σειρά» since screen 103; the start series' window, «Αρχειοθετημένες (ν)» with «Επαναφορά»,
+  «Δημιουργία βασικών σειρών», an office without a till). The offices are the doctor's: the screen hands them in (the
+  same read as screen 100's) with the office its search names (`?office=<id>`, `DD/lib/paths`
+  `doctorTillSeriesOfficeSearch` / `readDoctorTillSeriesOffice`); the box «Ιατρείο» is the shared `ChoicePicker`, the
+  one screen 89 draws (D-W61-5A).
+  🔴 Screen 103 «Η σειρά» (card w61-w6, D-W61-69 … 6H): `api/series` grows ONE series (`GET …/{id}` with `issuedCount`,
+  `isOnlyOfKind` and `afterRemoval`, the server's rule of what follows a removal — never ours), the next free names
+  (`new-names`), `POST` / `PATCH` (ONE «Όνομα σειράς» sent as `series` and `abbreviation`, only what changed), `DELETE`
+  and `archive` with `{}`, the tax rules (`GET …/taxes`, `PUT …/taxes/{category}` whole) and the server's catalogue of
+  the two taxes (its words, its order, none chosen for the doctor); keys `seriesOne` / `seriesTaxes` / `seriesNames` under
+  `series()` (a write makes them old with the lists) and `taxCatalogue` apart. `api/failure` `readTillSeriesFailure` reads
+  the page's codes too (`SERIES_LOCKED`, `SERIES_BUSY`, `SERIES_HAS_DOCUMENTS`, `SERIES_DEFAULT_TAKEN`, the kind's and
+  the office's locks, a tax's code and threshold). `lib/series-form` holds the page's rules (the six kinds and their one
+  name each, what a field keeps, a taken name, ONLY what changed, the window's words from the server's facts, a tax's line
+  and plan); `ui/series` dispatches by the page under the section — `components/hub` (102), `create`, `detail` (+ `confirm`,
+  U-255) and `tax`, each its hook. The addresses are the doctor's paths (`DD/lib/paths` `doctorTillNewSeriesPath`,
+  `doctorTillSeriesPagePath`, `doctorTillSeriesTaxPath`; the route's closed list reads `series/new`, `series/<id>`,
+  `series/<id>/taxes/withholding|fee`, anything else a 404), handed in resolved by the screen.
+  🔴 Screen 104 «Είδη και τιμές» (card w61-w7, D-W61-77 … 7E): the fifth section of the register, under «Σειρές
+  παραστατικών» in the second group (the price tag, no dot). `api/items` reads EVERY page of the doctor's items
+  (`GET /erp-item/items`, 100 a page, at most 20 pages — the page searches them in the browser, §20.3), his archived ones
+  (`archived=true`), the services of his profile without an item (`…/services-without-item`, never for the till's
+  licence alone, D-W61-7E), and writes `restore` and `seed-defaults` with `{}`; keys under `items()` (one write makes
+  them all old, with the till's readiness). `api/failure` `readTillItemsFailure` (404 `gone`, then the till's own).
+  `lib/items` holds the page's rules — the filter (the server's «προϊόν» with the goods), the search (`foldSearchText`,
+  cut at the server's 200), the two groups, the VAT («Χωρίς ΦΠΑ (άρθρο 22)» only for the rate 0 with the exemption 7),
+  what the profile says (U-260.4: the same name folded — «υπηρεσία του προφίλ» —, or «στο προφίλ «…»»), the final price
+  with two decimals (`tillAmountText`, D-W61-0A) or «Τιμή στην απόδειξη». `ui/items` is the section (`page`) with its
+  list, rows and «Αρχειοθετημένα» (`components`). The items are the doctor's, not an office's: the screen hands in
+  nothing but the addresses. Address `…/till-settings/items` (`DD/lib/paths`, the route's closed list).
+  🔴 Screen 105 «Το είδος» (card w61-w8, D-W61-87 … 8E): «Νέο είδος» (`…/items/new`) and one item (`…/items/<id>`) under
+  the section (`DD/lib/paths` `doctorTillNewItemPath`, `doctorTillItemPagePath`; the closed list reads `items/new` and a
+  server id, anything else a 404), handed in resolved by the screen; the rows of 104 are their links with «›» and
+  «+ Νέο είδος» stands over the search and in the empty list (D-W61-88; «Από τις υπηρεσίες μου» comes with 106).
+  `api/items` reads one item (`GET …/{id}`), the services of the profile with their active items (`…/profile-services`,
+  never for the till's licence alone, D-W61-8C), the VAT a new item is born with and the issuer's scheme (`…/defaults`
+  with `issuerVatCategory`, a key of its own under `items()`, so «ΦΠΑ στις υπηρεσίες σας»'s facts stay as they were) and
+  the server's catalogues (`…/reference-data`: the 31 reasons, the reduced rates; read once), and writes `POST`, `PATCH`
+  (only what changed, `doctorServiceId` to tie, move or untie) and `DELETE {}` (always an archive); `api/failure`
+  `readTillItemFormFailure` (`ITEM_SERVICE_NOT_FOUND`, `ITEM_LINK_REQUIRES_SERVICE`, `ITEM_VAT_IN_EXEMPT_REGIME` by their
+  prefix). `lib/item-form` holds the form's rules (born VAT, the schemes, the problems, the plan of a save, the words);
+  `ui/items` dispatches the section (`components/hub`) or the form (`components/form`, its rows `pick-row`, its archive
+  `confirm`, its hook `use-item`). 🔴 D-W61-8E: with no item, under «Απαλλαγή από ΦΠΑ σε όλα» and services with VAT, no
+  «Έτοιμα είδη» and the empty list's words cut.
 - The doctor's «Ημερολόγιο» (wave 5.3, screen 90, card w53-w5; U-236, D-W53-81 … 85): the doctor's SECOND tab (U-186.2:
   Σήμερα · Ημερολόγιο · Μηνύματα [· Μενού]; `DoctorFrameLink` `calendar`, `isDoctorCalendarTab`), ONE route
   `routes/doctor/(dashboard)/calendar/[...path]` mirrored by `screens/doctor/calendar/[...path]` — a closed list
@@ -1692,3 +1784,49 @@ no-store`, `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex, nofollow` (gu
   `frame.ts` `showsBottomNav(path, status)`). A doctor nobody may see draws the same `StatusPage`.
 - Shared (`shared.md`): `DocumentPage`, `PageBar`, `ListHeader`, `StatusPage`/`StatusArt`, `SearchPill`, `RichText`,
   `LinkRows`, `StatePanel`, the `Chip`'s `phoneVariant`, the `AccordionDetails` and `$shared/lib/rich-text`, `seo`, `text`.
+  🔴 Screen 106 «Από τις υπηρεσίες μου» (card w61-w9, D-W61-93 … 95): `…/items/from-services` under the section (`DD/lib/paths`
+  `doctorTillFromServicesPath`, the closed list's word), handed in resolved by the screen with «Υπηρεσίες και τιμές» of the
+  profile (`doctorProfileServicesPath`, screen 83); 104's three ways to it — beside «+ Νέο είδος», «Δημιουργία ειδών» in the
+  note of the services without an item, first in the empty list — never for the till's licence alone or an ended licence
+  (the screen sends its address back to the section; it is not in `DOCTOR_TILL_ONLY_PAGES`). `api/items`
+  `createTillItemsFromServices` writes `POST …/actions/from-services` (the chosen services with their text and final price,
+  the reason only under «Απαλλαγή από ΦΠΑ σε όλα» with VAT); `api/failure` `readTillFromServicesFailure` (`changed`:
+  `ITEM_SERVICE_TAKEN` / `ITEM_SERVICE_NOT_FOUND` / `ITEM_EXEMPTION_NOT_ALLOWED`; `vat-regime`: `ITEM_EXEMPTION_REQUIRED` /
+  `ITEM_VAT_IN_EXEMPT_REGIME`). `lib/from-services` holds the page's rules (the rows from `profile-services`, their line
+  and price, the duplicate warning, the one VAT line, the reason, the body); `ui/items` `components/from-services` draws
+  it with `CheckRows` (`hooks/use-from-services`).
+  🔴 Screen 97 «Οδηγός πρώτης ρύθμισης» (card w61-w10, D-W61-A3, D-W61-A6 … AG): ONE address `/doctor/till-setup`
+  (`DD/lib/paths` `doctorTillSetupPath`, `isDoctorTillSetupPage`; in `DOCTOR_TILL_ONLY_PAGES`; `SF` `DOCTOR_DASHBOARD_PAGES`:
+  no header, no footer, no capsule), under `(dashboard)` so the doctor's gate holds (no licence of the till ⇒ his home);
+  the doctor's frame draws it bare (`DoctorFrame` `bare`: no bar, no capsule) and the sign-up's `WizardScreen` is its only
+  frame. The steps live in the page's memory alone (never the address). `screens/doctor/till-setup` composes the mark
+  (`DoctorBrandLink`), the offices (`DD/lib/offices` `doctorOfficePlace`, shared with the till's settings screen), the
+  profile's first values (none for the till's licence alone), the way out (back inside the site, else `/doctor/till`) and
+  an ended licence ⇒ «Ρυθμίσεις ταμείου». `ui/setup` holds the wizard: `hooks/use-setup` (the reads that give the first
+  step missing, `lib/setup` `tillSetupFirstMissing`; «Πίσω» / «Επόμενο» / «Αποθήκευση και έξοδος») and one hook and one
+  component per step, each over the form or the rules of its screen — `ui/business` `TillBusinessFields` +
+  `useTillBusiness` (99), `lib/offices` (100), `ui/provider` `TillConnectionFields` + `useTillConnection` (101),
+  `lib/series-form` (102 / 103), `ui/items` `TillItemPickRow` and `lib/from-services` (104 / 106). New reads and writes:
+  `api/series` `getTillSeriesOfOffices` and `bootstrapTillSeries(officeId, startNumbers)` (11.2 / 2.1 only, 1 … 9 999 999),
+  `api/items` `getTillItemCatalogue` and `seedTillItems(choice)` (codes, prices in cents; `{}` as 104 sends), the new
+  `api/payment-methods` (an office's menu and what the profile declares; `PUT` of 1 … 18 rows), `api/failure`
+  `readTillSeedFailure`, `readTillPaymentMethodsFailure`. `tests/architecture/till-rules.test.ts` reads the three bodies'
+  bounds from the contract.
+  🔴 Screen 96 «Ταμείο», the tab's home (card w61-w11, D-W61-B5 … B9): ONE address `/doctor/till` (`DD/lib/paths`
+  `doctorTillPath`, `isDoctorTillTab`; first in `DOCTOR_TILL_ONLY_PAGES` and the till's licence alone's home; `SF`
+  `DOCTOR_DASHBOARD_PAGES`), a tab of the doctor's frame for a licence of the till only (`DoctorFrame`: the bar «Σήμερα ·
+  Ημερολόγιο · Ταμείο · Μηνύματα», the capsule with «Μενού»; the till's alone «Ταμείο» / «Ταμείο · Μενού»; no licence of the
+  till ⇒ the gate's home). `screens/doctor/till` composes the doctor's offices (`DD/api/offices` + `doctorOfficePlace`), the
+  office of this device (`$shared/storage/till-office-storage`), `online` and the addresses (the sections of «Ρυθμίσεις
+  ταμείου», «Σειρές παραστατικών» with `?office=`, the first set-up, «Λογαριασμός γιατρού»). `ui/home` holds the page:
+  `hooks/use-home` (every read, which page: `loading` / `failed` / `setup` / `day` / `expired`),
+  `components/{summary,section,card,receipts,setup,office}`; `lib/home` its rules (the offices with a till, the office of
+  the device, the six rows of the first set-up and when it shows — never for `ESP_UNVERIFIED` or a blocked account:
+  state 5 —, what a done row says, D-W61-BA: «Συμπληρωμένα», «{ν} ιατρεία», «Συνδέθηκε», «Έτοιμες: φτιάχτηκαν αυτόματα»,
+  «{ν} είδη έτοιμα», the menu's ways, from the reads it has —, the open receipt's «{ν} είδη» (D-W61-BB), the words and
+  the amounts with two decimals). New reads: `api/documents` (the daily report, the pending list, the latest documents,
+  the completed appointments of the day and their documents by `appointmentIds`, 50 a read), `api/cart` (the office's
+  ACTIVE cart), `api/readiness` `tillReadinessOfficesQuery` (`facts.payments.offices`), `api/items` `getTillItemsCount`,
+  `api/provider` `getTillAccountBlocked` (the bundle's `account.blocked` alone). 🔴 D-W61-B9: on the web nothing of 6.2 /
+  6.4 — no «Νέα απόδειξη», «Παραστατικά», card buttons or pressed receipts; they come with their screens.
+  `tests/architecture/till-rules.test.ts` reads `appointmentIds`' 50 from the contract and the list's 200 from the backend.

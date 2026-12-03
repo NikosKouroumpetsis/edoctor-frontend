@@ -39,10 +39,23 @@ describe('the device’s memory of the doctor standing (D-W51-19)', () => {
 		expect(window.localStorage.getItem(doctorModeStorageKey)).not.toContain('Ελένη');
 	});
 
-	it('(negative) the doctor’s mode is never remembered without the doctor’s kind', () => {
+	// Rewrites «(negative) the doctor’s mode is never remembered without the doctor’s kind» by U-247.1 · D-W61-19 (wave
+	// 6.1, screen 95, card w61-w1 §2 «Μνήμη συσκευής»): the till's licence alone keeps `DOCTOR` too.
+	it('🔴 U-247.1 · D-W61-19: the doctor’s mode is remembered for the till’s licence alone too', () => {
 		expect(sanitizeDoctorModeHint({ v: 1, kind: 'payments', lastMode: 'DOCTOR' })).toEqual({
 			kind: 'payments',
-			lastMode: 'PATIENT'
+			lastMode: 'DOCTOR'
 		});
+		writeDoctorModeHint({ kind: 'payments', lastMode: 'DOCTOR' });
+		expect(readDoctorModeHint()).toEqual({ kind: 'payments', lastMode: 'DOCTOR' });
+	});
+
+	it('(negative) the doctor’s mode is never remembered without a licence — no registration, one under review', () => {
+		for (const kind of ['none', 'pending'] as const) {
+			expect(sanitizeDoctorModeHint({ v: 1, kind, lastMode: 'DOCTOR' }), kind).toEqual({
+				kind,
+				lastMode: 'PATIENT'
+			});
+		}
 	});
 });

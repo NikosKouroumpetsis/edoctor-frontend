@@ -8,6 +8,13 @@
 		neutral: 'border-line bg-background',
 		done: 'border-success/40 bg-success/10'
 	};
+
+	// The glyph of a green box is green (`sw.css:383` `.a-note.ok .w-pic`, the app's NoticeBox); the words' colour else.
+	const glyphClasses: Record<NoticeCardTone, string | undefined> = {
+		warm: undefined,
+		neutral: undefined,
+		done: 'text-success-text'
+	};
 </script>
 
 <script lang="ts">
@@ -73,7 +80,7 @@
 	)}
 >
 	{#if icon}
-		<Ionicon name={icon} class="icon-lg shrink-0" />
+		<Ionicon name={icon} class={cn('icon-lg shrink-0', glyphClasses[tone])} />
 		<div data-slot="notice-card-words" class="min-w-0 flex-1">{@render words()}</div>
 	{:else}
 		{@render words()}

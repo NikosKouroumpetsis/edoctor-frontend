@@ -69,6 +69,12 @@ function drawFrame({
 
 /** The capsule below 744 (the bar's tabs carry the same name, from 744). */
 const capsule = () => screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' })[1];
+/**
+ * The capsule by its own slot, whatever the bar draws — rewrites «the doctor's tabs' only navigation» of the till's pages by
+ * D-W61-B5 (card w61-w11, screen 96): the till's licence alone has «Ταμείο» in the bar now, so the capsule is no longer the
+ * one navigation of his frame (`null`: no capsule).
+ */
+const capsuleOf = () => document.querySelector<HTMLElement>('nav[data-slot="bottom-nav"]');
 
 beforeEach(() => visit('/doctor'));
 afterEach(() => visit('/'));
@@ -1019,8 +1025,10 @@ describe('the doctor’s frame (wave 5.1 · screen 65, D-W51-16)', () => {
 		expect(vi.mocked(goto)).not.toHaveBeenCalled();
 	});
 
-	it.each(['none', 'pending', 'payments'] as const)(
-		'U-185.1 (negative): μη γιατρός / pending / μόνο ταμείου στο `/doctor` ⇒ `/` — %s',
+	// Rewrites «U-185.1 (negative): μη γιατρός / pending / μόνο ταμείου στο `/doctor` ⇒ `/`» by U-247.1 · D-W61-19 / 1A
+	// (wave 6.1, screen 95, card w61-w1 §2 / §5): the till's licence alone enters (to his own home, below); the rest as it was.
+	it.each(['none', 'pending'] as const)(
+		'U-185.1 (negative): μη γιατρός / pending στο `/doctor` ⇒ `/` — %s',
 		async (kind) => {
 			drawFrame({ kind });
 			await waitFor(() =>
@@ -1080,5 +1088,622 @@ describe('the doctor’s frame (wave 5.1 · screen 65, D-W51-16)', () => {
 			expect(tabs).toHaveClass('justify-center', 'gap-6');
 			view.unmount();
 		}
+	});
+});
+
+describe('🔴 wave 6.1 · screen 95 — the till’s licence alone in the doctor’s frame (U-247.1, D-W61-19, D-W61-1A)', () => {
+	const ACCOUNT = '/doctor/practice-settings/account';
+
+	function drawTillAlone({
+		status = 'ACTIVE',
+		unread = 0,
+		fresh = 0
+	}: { status?: 'ACTIVE' | 'EXPIRED'; unread?: number; fresh?: number } = {}) {
+		const facts: DoctorStandingFacts = {
+			kind: 'payments',
+			notice: null,
+			lastMode: 'DOCTOR',
+			card: null,
+			till: { status, endsAt: '2027-01-01T00:00:00.000Z' }
+		};
+		const switchTo = vi.fn(async () => true);
+		const view = render(Harness, {
+			props: {
+				session: sessionOf('member'),
+				standing: new DoctorStanding({ facts: () => facts, switchTo }),
+				inbox: new InboxBadge({ count: () => unread }),
+				notifications: new NotificationBadge({ count: () => fresh }),
+				children
+			}
+		});
+		return { switchTo, unmount: () => view.unmount() };
+	}
+
+	// 🔴 D-W61-1A: the closed list (`lib/till-only`) — his home and «Λογαριασμός γιατρού» with its three pages; every other
+	// page of the doctor, a direct address too, goes to his home, the page never drawn.
+	// Rewrites «… ⇒ his «Μενού»» by D-W61-02 · D-W61-B5 (card w61-w11, screen 96): his home is the tab «Ταμείο» now.
+	it.each([
+		'/doctor',
+		'/doctor/calendar',
+		'/doctor/calendar/new',
+		'/doctor/messages',
+		'/doctor/messages/0193d000-0000-7000-8000-000000000003',
+		'/doctor/appointments',
+		'/doctor/appointments/0193d000-0000-7000-8000-000000000001',
+		'/doctor/patients',
+		'/doctor/profile',
+		'/doctor/profile/services',
+		'/doctor/reviews',
+		'/doctor/articles',
+		'/doctor/practice-settings',
+		'/doctor/practice-settings/offices',
+		'/doctor/practice-settings/hours',
+		'/doctor/practice-settings/notifications',
+		'/en/doctor/calendar'
+	])(
+		'🔴 D-W61-1A · D-W61-B5: %s ⇒ his «Ταμείο», in the page’s place — the page never drawn',
+		async (path) => {
+			visit(path);
+			drawTillAlone();
+			const home = path.startsWith('/en/') ? '/en/doctor/till' : '/doctor/till';
+			await waitFor(() =>
+				expect(vi.mocked(goto)).toHaveBeenCalledWith(home, { replaceState: true })
+			);
+			expect(vi.mocked(goto)).toHaveBeenCalledTimes(1);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+			expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
+			expect(screen.getByTestId('doctor-frame-loading')).toHaveAttribute('aria-busy', 'true');
+		}
+	);
+
+	it.each([
+		'/doctor/menu',
+		'/doctor/menu/',
+		// Widened by round 2 of card w61-w1: his «Ειδοποιήσεις» (screen 75).
+		'/doctor/notifications',
+		ACCOUNT,
+		`${ACCOUNT}/licences`,
+		`${ACCOUNT}/email`,
+		`${ACCOUNT}/insurance`,
+		'/en/doctor/menu'
+	])('🔴 U-247.1 · D-W61-1A: %s is his — the page drawn, nobody moved', (path) => {
+		visit(path);
+		drawTillAlone();
+		expect(screen.getByRole('heading', { name: 'Σήμερα σελίδα' })).toBeInTheDocument();
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+	});
+
+	it('🔴 U-245.7: an ended licence of the till keeps the doctor mode — the same pages, the same home', async () => {
+		visit('/doctor/menu');
+		drawTillAlone({ status: 'EXPIRED' });
+		expect(screen.getByRole('heading', { name: 'Σήμερα σελίδα' })).toBeInTheDocument();
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+	});
+
+	// Rewrites «D-W61-1A: the bar has no tab (no «Ταμείο» until screen 96) … the capsule «Μενού» alone» by D-W61-02 ·
+	// D-W61-B5 (card w61-w11, screen 96, `95-entry/shots/w-only-1440.png`): «Ταμείο» alone in the bar, «Ταμείο · Μενού» in the
+	// capsule, the mark to his «Ταμείο».
+	it('🔴 D-W61-1A · D-W61-B5: the bar «Ταμείο» alone, the mark leads to his «Ταμείο», «Λειτουργία ασθενή» and the ☰ stay; the capsule «Ταμείο · Μενού»', () => {
+		visit('/doctor/menu');
+		drawTillAlone({ unread: 2 });
+		const banner = screen.getByRole('banner');
+		expect(screen.queryByTestId('doctor-nav-today')).toBeNull();
+		expect(within(banner).getByRole('link', { name: /eDoctor/u })).toHaveAttribute(
+			'href',
+			'/doctor/till'
+		);
+		expect(screen.getByTestId('doctor-bar-patient-mode')).toHaveAttribute('href', '/');
+		expect(screen.getByTestId('doctor-account-menu')).toBeInTheDocument();
+		const [bar, bottom] = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
+		expect(
+			within(bar)
+				.getAllByRole('link')
+				.map((link) => [link.textContent?.trim(), link.getAttribute('href')])
+		).toEqual([['Ταμείο', '/doctor/till']]);
+		expect(within(bar).getByRole('link', { name: 'Ταμείο' })).not.toHaveAttribute('aria-current');
+		expect(bottom).toBe(capsuleOf());
+		expect(
+			within(bottom)
+				.getAllByRole('link')
+				.map((link) => [link.textContent?.replace(/\s+/gu, ' ').trim(), link.getAttribute('href')])
+		).toEqual([
+			['Ταμείο', '/doctor/till'],
+			['Μενού', '/doctor/menu']
+		]);
+		expect(within(bottom).getByRole('link', { name: 'Μενού' })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
+		// The frame's own words (the page drawn inside it is the spec's «Σήμερα σελίδα»).
+		const frameWords = `${banner.textContent} ${bottom.textContent}`;
+		expect(frameWords).not.toMatch(/Σήμερα|Ημερολόγιο|Μηνύματα/u);
+	});
+
+	it('🔴 D-W61-B5: on `/doctor/till` «Ταμείο» is the current tab of the bar and of the capsule — his page, nobody moved; an ended licence too', () => {
+		for (const status of ['ACTIVE', 'EXPIRED'] as const) {
+			visit('/doctor/till');
+			const view = drawTillAlone({ status });
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+			expect(screen.getByRole('heading', { name: 'Σήμερα σελίδα' })).toBeInTheDocument();
+			expect(screen.getByTestId('doctor-nav-till')).toHaveAttribute('aria-current', 'page');
+			expect(
+				within(capsuleOf() as HTMLElement).getByRole('link', { name: 'Ταμείο' })
+			).toHaveAttribute('aria-current', 'page');
+			view.unmount();
+		}
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+	});
+
+	// Rewritten by round 2 of card w61-w1 (`95-entry/shots/w-only-menu-1440.png`): «Ειδοποιήσεις» first, as every doctor's,
+	// with its dot; the messages' dot stays away (he has no messages).
+	// Widened by D-W61-2H · D-W61-2B (card w61-w2, screen 98): «Ρυθμίσεις ταμείου» the first row of his group.
+	it('🔴 D-W61-1A · D-W61-16 · D-W61-2H: the ☰ — Ειδοποιήσεις (its dot) | Ρυθμίσεις ταμείου · Λογαριασμός γιατρού · Ρυθμίσεις λογαριασμού | Κέντρο βοήθειας · Όροι γιατρών | Λειτουργία ασθενή (744–1127) · Αποσύνδεση', async () => {
+		const user = userEvent.setup();
+		visit(ACCOUNT);
+		drawTillAlone({ fresh: 2 });
+		expect(screen.getByTestId('doctor-account-dot')).toBeInTheDocument();
+		expect(screen.getByTestId('doctor-account-menu')).toHaveAccessibleName(
+			'Μενού και προφίλ, νέες ειδοποιήσεις'
+		);
+		await user.click(screen.getByTestId('doctor-account-menu'));
+		const menu = await screen.findByTestId('doctor-account-menu-content');
+		expect(
+			within(menu)
+				.getAllByRole('menuitem')
+				.map((item) => [item.textContent?.trim(), item.getAttribute('href')])
+		).toEqual([
+			['Ειδοποιήσεις', '/doctor/notifications'],
+			['Ρυθμίσεις ταμείου', '/doctor/till-settings'],
+			['Λογαριασμός γιατρού', ACCOUNT],
+			['Ρυθμίσεις λογαριασμού', '/profile/account-settings'],
+			['Κέντρο βοήθειας', '/help'],
+			['Όροι γιατρών', '/legal/doctor-marketplace-terms'],
+			['Λειτουργία ασθενή', '/'],
+			['Αποσύνδεση', null]
+		]);
+		expect(within(menu).getByTestId('doctor-account-entry-notifications')).toHaveAccessibleName(
+			'Ειδοποιήσεις, νέες'
+		);
+		expect(menu.textContent).not.toMatch(/Ταμείο|Ρυθμίσεις ιατρείου|Το προφίλ μου|Μηνύματα/u);
+		expect(within(menu).getByTestId('doctor-account-entry-till-settings')).toHaveTextContent(
+			'Ρυθμίσεις ταμείου'
+		);
+	});
+
+	it('🔴 D-W61-1A (negative): the messages’ unread count lights no dot for him — he has no messages; nothing new, no dot', () => {
+		visit('/doctor/menu');
+		drawTillAlone({ unread: 3 });
+		expect(screen.queryByTestId('doctor-account-dot')).toBeNull();
+		expect(screen.getByTestId('doctor-account-menu')).toHaveAccessibleName('Μενού και προφίλ');
+	});
+
+	it('🔴 D-W61-1A: «Λογαριασμός γιατρού» and its pages keep «Μενού» the current tab; its three pages are pushed over the capsule below 744', () => {
+		visit(ACCOUNT);
+		const view = render(Harness, {
+			props: {
+				session: sessionOf('member'),
+				standing: new DoctorStanding({
+					facts: () => ({ kind: 'payments', notice: null, lastMode: 'DOCTOR', card: null }),
+					switchTo: vi.fn(async () => true)
+				}),
+				children
+			}
+		});
+		const capsuleNav = capsuleOf() as HTMLElement;
+		expect(within(capsuleNav).getByRole('link', { name: 'Μενού' })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
+		view.unmount();
+		visit(`${ACCOUNT}/licences`);
+		drawTillAlone();
+		expect(capsuleOf()).toBeNull();
+	});
+
+	// Rewrites «(negative) two licences keep the doctor’s frame as it is — the three tabs, the four of the capsule» by D-W61-B5 ·
+	// D-W61-02 (card w61-w11, screen 96, `96-home/shots/w-ready-1440.png`, `m-mweb.png`): with a licence of the till «Ταμείο»
+	// after «Ημερολόγιο», in the bar and the capsule — an ended one too (U-245.7); «Σήμερα» stays their home.
+	it('🔴 D-W61-B5: two licences — «Σήμερα · Ημερολόγιο · Ταμείο · Μηνύματα», the capsule «Σήμερα · Ημερολόγιο · Ταμείο · Μηνύματα · Μενού», «Σήμερα» their own; an ended till too', () => {
+		visit('/doctor');
+		const facts: DoctorStandingFacts = {
+			kind: 'doctor',
+			notice: null,
+			lastMode: 'DOCTOR',
+			card: null,
+			till: { status: 'EXPIRED', endsAt: '2026-11-17T22:00:00.000Z' }
+		};
+		render(Harness, {
+			props: {
+				session: sessionOf('member'),
+				standing: new DoctorStanding({ facts: () => facts, switchTo: vi.fn(async () => true) }),
+				children
+			}
+		});
+		expect(screen.getByRole('heading', { name: 'Σήμερα σελίδα' })).toBeInTheDocument();
+		const [bar, bottom] = screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' });
+		expect(
+			within(bar)
+				.getAllByRole('link')
+				.map((link) => link.textContent?.trim())
+		).toEqual(['Σήμερα', 'Ημερολόγιο', 'Ταμείο', 'Μηνύματα']);
+		expect(within(bar).getByRole('link', { name: 'Ταμείο' })).toHaveAttribute(
+			'href',
+			'/doctor/till'
+		);
+		expect(
+			within(bottom)
+				.getAllByRole('link')
+				.map((link) => link.textContent?.replace(/\s+/gu, ' ').trim())
+		).toEqual(['Σήμερα', 'Ημερολόγιο', 'Ταμείο', 'Μηνύματα', 'Μενού']);
+		expect(
+			within(screen.getByRole('banner')).getByRole('link', { name: /eDoctor/u })
+		).toHaveAttribute('href', '/doctor');
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+	});
+
+	it('🔴 D-W61-B5 (negative): without a licence of the till `/doctor/till` goes to the doctor’s home — the page never drawn, no tab «Ταμείο»', async () => {
+		for (const path of ['/doctor/till', '/en/doctor/till']) {
+			visit(path);
+			const view = render(Harness, {
+				props: {
+					session: sessionOf('member'),
+					standing: new DoctorStanding({
+						facts: () => ({ kind: 'doctor', notice: null, lastMode: 'DOCTOR', card: null }),
+						switchTo: vi.fn(async () => true)
+					}),
+					children
+				}
+			});
+			const home = path.startsWith('/en/') ? '/en/doctor' : '/doctor';
+			await waitFor(() =>
+				expect(vi.mocked(goto)).toHaveBeenCalledWith(home, { replaceState: true })
+			);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+			expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
+			expect(screen.queryByTestId('doctor-nav-till')).toBeNull();
+			view.unmount();
+			vi.mocked(goto).mockClear();
+		}
+	});
+});
+
+describe('🔴 wave 6.1 · screens 98 / 99 — «Ρυθμίσεις ταμείου» in the doctor’s frame (D-W61-2H, D-W61-2J, D-W61-2K)', () => {
+	const TILL = '/doctor/till-settings';
+
+	function drawWith({ kind, till }: { kind: DoctorStandingKind; till?: 'ACTIVE' | 'EXPIRED' }) {
+		const facts: DoctorStandingFacts = {
+			kind,
+			notice: null,
+			lastMode: 'DOCTOR',
+			card: null,
+			...(till ? { till: { status: till, endsAt: '2026-11-17T22:00:00.000Z' } } : {})
+		};
+		return render(Harness, {
+			props: {
+				session: sessionOf('member'),
+				standing: new DoctorStanding({ facts: () => facts, switchTo: vi.fn(async () => true) }),
+				children
+			}
+		});
+	}
+
+	it.each([
+		['doctor', 'ACTIVE'],
+		['doctor', 'EXPIRED'],
+		['payments', 'ACTIVE'],
+		['payments', 'EXPIRED']
+	] as const)(
+		'🔴 D-W61-01 · D-W61-2H: %s with a %s licence of the till — its pages open, «Μενού» the current tab',
+		(kind, till) => {
+			for (const path of [TILL, `${TILL}/business`]) {
+				visit(path);
+				const view = render(Harness, {
+					props: {
+						session: sessionOf('member'),
+						standing: new DoctorStanding({
+							facts: () => ({
+								kind,
+								notice: null,
+								lastMode: 'DOCTOR',
+								card: null,
+								till: { status: till, endsAt: '2026-11-17T22:00:00.000Z' }
+							}),
+							switchTo: vi.fn(async () => true)
+						}),
+						children
+					}
+				});
+				expect(screen.getByTestId('doctor-frame'), path).toHaveAttribute('data-gate', 'open');
+				expect(screen.getByRole('heading', { name: 'Σήμερα σελίδα' })).toBeInTheDocument();
+				view.unmount();
+			}
+			expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		}
+	);
+
+	it.each([TILL, `${TILL}/business`, `/en${TILL}`])(
+		'🔴 D-W61-01 · D-W61-2H (negative): %s without a licence of the till ⇒ the doctor’s home, in the page’s place — the page never drawn',
+		async (path) => {
+			visit(path);
+			drawWith({ kind: 'doctor' });
+			const home = path.startsWith('/en/') ? '/en/doctor' : '/doctor';
+			await waitFor(() =>
+				expect(vi.mocked(goto)).toHaveBeenCalledWith(home, { replaceState: true })
+			);
+			expect(vi.mocked(goto)).toHaveBeenCalledTimes(1);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+			expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
+		}
+	);
+
+	it('🔴 D-W61-2H · D-W61-2B: both licences — the ☰ has «Ρυθμίσεις ταμείου» right after «Ρυθμίσεις ιατρείου»; without the till none', async () => {
+		const user = userEvent.setup();
+		visit('/doctor');
+		drawWith({ kind: 'doctor', till: 'ACTIVE' });
+		await user.click(screen.getByTestId('doctor-account-menu'));
+		const menu = await screen.findByTestId('doctor-account-menu-content');
+		const items = within(menu)
+			.getAllByRole('menuitem')
+			.map((item) => [item.textContent?.trim(), item.getAttribute('href')]);
+		const at = items.findIndex(([label]) => label === 'Ρυθμίσεις ιατρείου');
+		expect(items.slice(at, at + 3)).toEqual([
+			['Ρυθμίσεις ιατρείου', '/doctor/practice-settings'],
+			['Ρυθμίσεις ταμείου', TILL],
+			['Ρυθμίσεις λογαριασμού', '/profile/account-settings']
+		]);
+	});
+
+	it('(negative) a doctor of the marketplace without the till — no «Ρυθμίσεις ταμείου» in the ☰', async () => {
+		const user = userEvent.setup();
+		visit('/doctor');
+		drawWith({ kind: 'doctor' });
+		await user.click(screen.getByTestId('doctor-account-menu'));
+		const menu = await screen.findByTestId('doctor-account-menu-content');
+		expect(within(menu).queryByTestId('doctor-account-entry-till-settings')).toBeNull();
+	});
+
+	it('🔴 D-W61-39 · D-W61-3E · D-W61-3F · U-81.2 (`100-offices/shots/m-office.png`, `m-list.png`, `m-one-expired.png`): one office of «Έδρα και ιατρεία» and the steps of an address are pushed over the capsule below 744 — not with an ended licence; «Έδρα και ιατρεία» itself keeps it; the till’s licence alone opens them all', () => {
+		const ID = '0193d000-0000-7000-8000-000000000100';
+		for (const path of [
+			`${TILL}/offices/${ID}`,
+			`${TILL}/offices/new`,
+			`${TILL}/offices/${ID}/address/pin`
+		]) {
+			visit(path);
+			const view = drawWith({ kind: 'payments', till: 'ACTIVE' });
+			expect(screen.getByTestId('doctor-frame'), path).toHaveAttribute('data-gate', 'open');
+			expect(capsuleOf(), path).toBeNull();
+			view.unmount();
+		}
+		visit(`${TILL}/offices/${ID}`);
+		const ended = drawWith({ kind: 'payments', till: 'EXPIRED' });
+		expect(capsuleOf()).not.toBeNull();
+		ended.unmount();
+		visit(`${TILL}/offices`);
+		drawWith({ kind: 'payments', till: 'ACTIVE' });
+		const listNav = capsuleOf() as HTMLElement;
+		expect(within(listNav).getByRole('link', { name: 'Μενού' })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+	});
+
+	it('🔴 D-W61-4E · D-W61-4J · U-81.2 (`101-provider/shots/m-form.png`, `m-gsis.png`, `m-ok.png`, `m-expired.png`; D-W61-3H’s lesson): the two forms of «Σύνδεση με τον πάροχο» are pushed over the capsule below 744 — not with an ended licence; the page of the provider’s state keeps it, «Μενού» current; the till’s licence alone opens all three', () => {
+		for (const path of [`${TILL}/provider/connection`, `${TILL}/provider/registry`]) {
+			visit(path);
+			const view = drawWith({ kind: 'payments', till: 'ACTIVE' });
+			expect(screen.getByTestId('doctor-frame'), path).toHaveAttribute('data-gate', 'open');
+			expect(capsuleOf(), path).toBeNull();
+			view.unmount();
+			visit(path);
+			const ended = drawWith({ kind: 'doctor', till: 'EXPIRED' });
+			expect(
+				screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' }).length,
+				path
+			).toBeGreaterThan(0);
+			ended.unmount();
+		}
+		visit(`${TILL}/provider`);
+		drawWith({ kind: 'payments', till: 'ACTIVE' });
+		const stateNav = capsuleOf() as HTMLElement;
+		expect(within(stateNav).getByRole('link', { name: 'Μενού' })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+	});
+
+	it('🔴 D-W61-69 · D-W61-6H · U-81.2 (`103-serie/shots/m-open.png`, `m-new.png`, `m-tax.png`, `m-expired.png`): «Νέα σειρά», one series and its taxes are pushed over the capsule below 744 — not with an ended licence; «Σειρές παραστατικών» keeps it, «Μενού» current; the till’s licence alone opens them', () => {
+		const ID = '0199c000-0000-7000-8000-000000000201';
+		for (const path of [
+			`${TILL}/series/new`,
+			`${TILL}/series/${ID}`,
+			`${TILL}/series/${ID}/taxes/fee`
+		]) {
+			visit(path);
+			const view = drawWith({ kind: 'payments', till: 'ACTIVE' });
+			expect(screen.getByTestId('doctor-frame'), path).toHaveAttribute('data-gate', 'open');
+			expect(capsuleOf(), path).toBeNull();
+			view.unmount();
+			visit(path);
+			const ended = drawWith({ kind: 'doctor', till: 'EXPIRED' });
+			expect(
+				screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' }).length,
+				path
+			).toBeGreaterThan(0);
+			ended.unmount();
+		}
+		visit(`${TILL}/series`);
+		drawWith({ kind: 'payments', till: 'ACTIVE' });
+		const listNav = capsuleOf() as HTMLElement;
+		expect(within(listNav).getByRole('link', { name: 'Μενού' })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+	});
+
+	it('🔴 D-W61-78 · U-81.2 (`104-items/shots/m-list.png`, `m-only.png`, `m-expired.png`): «Είδη και τιμές» keeps the capsule below 744 — with both licences, the till’s alone and an ended one — «Μενού» current; the till’s licence alone opens it', () => {
+		for (const facts of [
+			{ kind: 'payments', till: 'ACTIVE' },
+			{ kind: 'doctor', till: 'ACTIVE' },
+			{ kind: 'doctor', till: 'EXPIRED' }
+		] as const) {
+			visit(`${TILL}/items`);
+			const view = drawWith(facts);
+			expect(screen.getByTestId('doctor-frame'), facts.kind).toHaveAttribute('data-gate', 'open');
+			// The capsule is the tabs' navigation that holds «Μενού» (the top bar's holds the others from 744).
+			const capsule = screen
+				.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' })
+				.find((nav) => within(nav).queryByRole('link', { name: 'Μενού' }));
+			expect(capsule, `${facts.kind} ${facts.till}`).toBeDefined();
+			expect(within(capsule as HTMLElement).getByRole('link', { name: 'Μενού' })).toHaveAttribute(
+				'aria-current',
+				'page'
+			);
+			view.unmount();
+		}
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+	});
+
+	it('🔴 D-W61-87 · D-W61-8B · U-81.2 (`105-item/shots/m-open.png`, `m-new.png`, `m-expired.png`): «Νέο είδος» and one item are pushed over the capsule below 744 — not with an ended licence; the till’s licence alone opens them', () => {
+		const ID = '0199c000-0000-7000-8000-000000000301';
+		for (const path of [`${TILL}/items/new`, `${TILL}/items/${ID}`]) {
+			visit(path);
+			const view = drawWith({ kind: 'payments', till: 'ACTIVE' });
+			expect(screen.getByTestId('doctor-frame'), path).toHaveAttribute('data-gate', 'open');
+			expect(capsuleOf(), path).toBeNull();
+			view.unmount();
+			visit(path);
+			const ended = drawWith({ kind: 'doctor', till: 'EXPIRED' });
+			expect(
+				screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' }).length,
+				path
+			).toBeGreaterThan(0);
+			ended.unmount();
+		}
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+	});
+
+	it('🔴 D-W61-93 · U-81.2 (`106-from-services/shots/m-open.png`): «Από τις υπηρεσίες μου» is pushed over the capsule below 744 — not with an ended licence; the till’s licence alone passes the frame (its screen sends him back to the section, never to his home)', () => {
+		const path = `${TILL}/items/from-services`;
+		visit(path);
+		const both = drawWith({ kind: 'doctor', till: 'ACTIVE' });
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+		// The capsule is the tabs' navigation that holds «Μενού» (the top bar's holds the others from 744): none.
+		const capsule = screen
+			.queryAllByRole('navigation', { name: 'Καρτέλες γιατρού' })
+			.find((nav) => within(nav).queryByRole('link', { name: 'Μενού' }));
+		expect(capsule).toBeUndefined();
+		both.unmount();
+		visit(path);
+		const only = drawWith({ kind: 'payments', till: 'ACTIVE' });
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+		only.unmount();
+		visit(path);
+		const ended = drawWith({ kind: 'doctor', till: 'EXPIRED' });
+		expect(
+			screen
+				.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' })
+				.find((nav) => within(nav).queryByRole('link', { name: 'Μενού' }))
+		).toBeDefined();
+		ended.unmount();
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+	});
+
+	it('🔴 D-W61-A6 · U-81.2 (card w61-w10, `97-setup/shots/m-*.png`, `w-*-1440.png`): «Οδηγός πρώτης ρύθμισης» draws its own steps’ frame — no bar of the doctor’s, no capsule, at every width; the gate stays: both licences and the till’s alone open it', () => {
+		for (const kind of ['doctor', 'payments'] as const) {
+			visit('/doctor/till-setup');
+			const view = drawWith({ kind, till: 'ACTIVE' });
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+			expect(screen.getByRole('heading', { name: 'Σήμερα σελίδα' })).toBeInTheDocument();
+			expect(screen.queryByRole('navigation', { name: 'Καρτέλες γιατρού' })).toBeNull();
+			expect(screen.queryByTestId('doctor-bar-patient-mode')).toBeNull();
+			view.unmount();
+		}
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		// (negative) a look-alike is no wizard: the doctor’s own frame, with its bar.
+		visit('/doctor/till-settings');
+		drawWith({ kind: 'doctor', till: 'ACTIVE' });
+		expect(screen.getByTestId('doctor-bar-patient-mode')).toBeInTheDocument();
+	});
+
+	it('🔴 D-W61-01 · D-W61-A6 (negative): «Οδηγός πρώτης ρύθμισης» without a licence of the till ⇒ the doctor’s home, the page never drawn', async () => {
+		visit('/doctor/till-setup');
+		drawWith({ kind: 'doctor' });
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+		expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
+	});
+
+	it('🔴 D-W61-01 · D-W61-78 (negative): «Είδη και τιμές» without a licence of the till ⇒ the doctor’s home, the page never drawn', async () => {
+		visit(`${TILL}/items`);
+		drawWith({ kind: 'doctor' });
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+	});
+
+	it.each([`${TILL}/provider`, `${TILL}/provider/connection`, `${TILL}/provider/registry`])(
+		'🔴 D-W61-01 · D-W61-4E (negative): %s without a licence of the till ⇒ the doctor’s home, the page never drawn',
+		async (path) => {
+			visit(path);
+			drawWith({ kind: 'doctor' });
+			await waitFor(() =>
+				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+			);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+		}
+	);
+
+	it('🔴 D-W61-3E (negative): the till’s licence alone never reaches screen 86’s steps under «Ρυθμίσεις ιατρείου» — his home, in their place', async () => {
+		visit('/doctor/practice-settings/offices/new');
+		drawWith({ kind: 'payments', till: 'ACTIVE' });
+		// Rewrites «his home» `/doctor/menu` by D-W61-02 · D-W61-B5 (card w61-w11): the tab «Ταμείο».
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+	});
+
+	it('🔴 D-W61-2J · D-W61-2K · U-81.2: «Στοιχεία επιχείρησης» is pushed over the capsule below 744 (its own bar) — not with an ended licence (no bar, the tabs stay); the list keeps the capsule', () => {
+		visit(`${TILL}/business`);
+		const pushed = render(Harness, {
+			props: {
+				session: sessionOf('member'),
+				standing: new DoctorStanding({
+					facts: () => ({
+						kind: 'payments',
+						notice: null,
+						lastMode: 'DOCTOR',
+						card: null,
+						till: { status: 'ACTIVE', endsAt: '2027-01-01T00:00:00.000Z' }
+					}),
+					switchTo: vi.fn(async () => true)
+				}),
+				children
+			}
+		});
+		expect(capsuleOf()).toBeNull();
+		pushed.unmount();
+		const ended = drawWith({ kind: 'payments', till: 'EXPIRED' });
+		const capsuleNav = capsuleOf() as HTMLElement;
+		expect(within(capsuleNav).getByRole('link', { name: 'Μενού' })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
+		ended.unmount();
+		visit(TILL);
+		drawWith({ kind: 'payments', till: 'ACTIVE' });
+		const listNav = capsuleOf() as HTMLElement;
+		expect(within(listNav).getByRole('link', { name: 'Μενού' })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
 	});
 });

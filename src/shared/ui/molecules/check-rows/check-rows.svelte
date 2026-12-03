@@ -3,6 +3,8 @@
 	 * One row: its value, its words (bold) and a muted line under them, already localized. `disabled`: the row cannot be
 	 * pressed now (a limit the caller keeps is reached) — it stays in the list, dimmed, and a press changes nothing.
 	 * `followed`: the caller's `after` draws a line of its own under the row, inside the frame (the row ends closer to it).
+	 * `trailing`: a figure at the row's end, before its box (an amount, figures of one width); `trailingMuted`: words in
+	 * the figure's place instead (13, muted, two lines at most in a narrow column).
 	 */
 	export type CheckRowsOption = {
 		value: string;
@@ -10,6 +12,8 @@
 		detail?: string;
 		disabled?: boolean;
 		followed?: boolean;
+		trailing?: string;
+		trailingMuted?: boolean;
 	};
 </script>
 
@@ -30,6 +34,7 @@
 		options,
 		onToggle,
 		after,
+		mutedUnchecked = false,
 		testId
 	}: {
 		/** The heading that names the group (one of the two names). */
@@ -46,6 +51,8 @@
 		 * own (a link or a button), so never inside the row's button.
 		 */
 		after?: Snippet<[CheckRowsOption]>;
+		/** A row left out reads muted — its words and its figure (a list where every row starts chosen). */
+		mutedUnchecked?: boolean;
 		testId?: string;
 	} = $props();
 
@@ -59,7 +66,9 @@
      is dimmed and says so to a reader (`aria-disabled`: it keeps its place in the keyboard's order, so the list reads
      whole), and its press reaches nobody. 🔴 D-W53-58 (`sw.css` `.w-forow.on .w-chkrow`, screen 88): a `followed` row
      ends closer, 2 from its bottom (48: the shared step nearest the prototype's 52), and the caller's `after` stands
-     under it in the frame. -->
+     under it in the frame. 🔴 D-W61-94 (`till.css` `.k-ms .k-iamt`, `.k-mrow.off`, screen 106): a figure at the row's end
+     before its box (15 / 600, figures of one width; or muted words, 13 / 500, in a column of 92), and with
+     `mutedUnchecked` a row left out muted (its words 500). -->
 <div
 	role="group"
 	aria-labelledby={labelledby}
@@ -86,12 +95,43 @@
 				if (!option.disabled) onToggle(option.value);
 			}}
 		>
-			<span class={cn('grid min-w-0 gap-0.5', option.disabled && 'opacity-45')}>
-				<span class="text-body-md font-semibold text-foreground">{option.label}</span>
+			<span
+				class={cn(
+					'grid min-w-0 gap-0.5',
+					option.trailing !== undefined && 'flex-1',
+					option.disabled && 'opacity-45'
+				)}
+			>
+				<span
+					data-slot="check-rows-label"
+					class={cn(
+						'text-body-md',
+						mutedUnchecked && !checked
+							? 'font-medium text-muted-foreground'
+							: 'font-semibold text-foreground'
+					)}>{option.label}</span
+				>
 				{#if option.detail}
 					<span class="text-label-lg font-normal text-muted-foreground">{option.detail}</span>
 				{/if}
 			</span>
+			{#if option.trailing !== undefined}
+				<span
+					data-slot="check-rows-trailing"
+					data-muted={option.trailingMuted ? '' : undefined}
+					class={cn(
+						'shrink-0',
+						option.trailingMuted
+							? 'max-w-price-min-w text-end text-label-lg font-medium text-muted-foreground'
+							: 'text-body-md whitespace-nowrap tabular-nums',
+						!option.trailingMuted &&
+							(mutedUnchecked && !checked
+								? 'font-medium text-muted-foreground'
+								: 'font-semibold text-foreground'),
+						option.disabled && 'opacity-45'
+					)}>{option.trailing}</span
+				>
+			{/if}
 			<span
 				aria-hidden="true"
 				data-slot="check-rows-box"
@@ -101,7 +141,7 @@
 					tone.box,
 					checkboxBoxSizes.md,
 					tone.corner,
-					'group-focus-visible:ring-3 group-focus-visible:ring-ring/50',
+					'shrink-0 group-focus-visible:ring-3 group-focus-visible:ring-ring/50',
 					option.disabled && 'opacity-45'
 				)}
 			>

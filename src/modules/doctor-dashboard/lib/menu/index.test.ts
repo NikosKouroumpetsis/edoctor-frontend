@@ -123,3 +123,109 @@ describe('the doctor menu on the web (D-W51-04, D-W51-16; since wave 5.2 D-W52-2
 		).toContain('Κέντρο βοήθειας');
 	});
 });
+
+describe('🔴 wave 6.1 · screen 95 — the menu by the licence (U-247.1, D-W61-1A, D-W61-16)', () => {
+	// Rewritten by round 2 of card w61-w1 (`95-entry/shots/w-only-menu-1440.png`: the ☰ «Ειδοποιήσεις» first, as every
+	// doctor's; `m-only-menu.png`: the page's bell at the title): «no «Ειδοποιήσεις»» of round 1 was the card's mistake.
+	it('🔴 D-W61-1A · D-W61-16: the till’s licence alone — in the ☰ «Ειδοποιήσεις» | Λογαριασμός γιατρού · Ρυθμίσεις λογαριασμού | the help · Όροι γιατρών | Αποσύνδεση; on the page the same without «Ειδοποιήσεις» (its bell); no «Ρυθμίσεις ταμείου» before screen 98 (D-W61-08)', () => {
+		expect(
+			buildDoctorMenuGroups('el', 'menu', 'payments').map((group) => group.map((row) => row.label))
+		).toEqual([
+			['Ειδοποιήσεις'],
+			['Λογαριασμός γιατρού', 'Ρυθμίσεις λογαριασμού'],
+			['Κέντρο βοήθειας', 'Όροι γιατρών'],
+			['Αποσύνδεση']
+		]);
+		expect(
+			buildDoctorMenuGroups('el', 'page', 'payments').map((group) => group.map((row) => row.id))
+		).toEqual([['account', 'account-settings'], ['help', 'terms'], ['sign-out']]);
+		expect(buildDoctorMenuGroups('el', 'page', 'payments')[1]?.[0]?.label).toBe('Βρείτε βοήθεια');
+		// «Ειδοποιήσεις» the doctor's own row of the ☰ — the same id, words and glyph as both licences'.
+		expect(buildDoctorMenuGroups('el', 'menu', 'payments')[0]).toEqual(
+			buildDoctorMenuGroups('el', 'menu', 'doctor')[0]
+		);
+		// The row of screen 94 as «Ρυθμίσεις ιατρείου» lists it: the same words, the case with a cross.
+		expect(buildDoctorMenuGroups('en', 'menu', 'payments')[1]?.[0]).toEqual({
+			id: 'account',
+			label: 'Doctor account',
+			icon: 'medkit-outline'
+		});
+		for (const place of ['menu', 'page'] as const) {
+			const words = buildDoctorMenuGroups('el', place, 'payments')
+				.flat()
+				.map((row) => row.label)
+				.join(' | ');
+			expect(words, place).not.toMatch(/Ταμείο|ταμείου|Ρυθμίσεις ιατρείου|προφίλ/iu);
+		}
+	});
+
+	it('(negative) two licences, and a kind not known yet, keep the doctor’s menu as it is (until screen 98)', () => {
+		for (const place of ['menu', 'page'] as const) {
+			expect(buildDoctorMenuGroups('el', place, 'doctor'), place).toEqual(
+				buildDoctorMenuGroups('el', place)
+			);
+			expect(buildDoctorMenuGroups('el', place, 'none'), place).toEqual(
+				buildDoctorMenuGroups('el', place)
+			);
+		}
+	});
+});
+
+describe('🔴 wave 6.1 · screen 98 — «Ρυθμίσεις ταμείου» in the menu (D-W61-2H, D-W61-2B, D-W61-08)', () => {
+	it('🔴 D-W61-2H · D-W61-2B: both licences — «Ρυθμίσεις ταμείου» right after «Ρυθμίσεις ιατρείου», with the card glyph, in the ☰ and on the page', () => {
+		for (const place of ['menu', 'page'] as const) {
+			const groups = buildDoctorMenuGroups('el', place, 'doctor', true);
+			const settings = groups.find((group) => group.some((row) => row.id === 'practice-settings'));
+			expect(
+				settings?.map((row) => row.label),
+				place
+			).toEqual(['Ρυθμίσεις ιατρείου', 'Ρυθμίσεις ταμείου', 'Ρυθμίσεις λογαριασμού']);
+			expect(settings?.[1], place).toEqual({
+				id: 'till-settings',
+				label: 'Ρυθμίσεις ταμείου',
+				icon: 'card-outline'
+			});
+			// Nothing else of the menu moves.
+			expect(
+				groups.map((group) => group.filter((row) => row.id !== 'till-settings')),
+				place
+			).toEqual(buildDoctorMenuGroups('el', place, 'doctor'));
+		}
+		expect(buildDoctorMenuGroups('en', 'menu', 'doctor', true)[2]?.[1]?.label).toBe(
+			'Till settings'
+		);
+	});
+
+	it('🔴 D-W61-2H · D-W61-2B: the till’s licence alone — «Ρυθμίσεις ταμείου» the FIRST row of his first group, before «Λογαριασμός γιατρού»', () => {
+		expect(
+			buildDoctorMenuGroups('el', 'menu', 'payments', true).map((group) =>
+				group.map((row) => row.label)
+			)
+		).toEqual([
+			['Ειδοποιήσεις'],
+			['Ρυθμίσεις ταμείου', 'Λογαριασμός γιατρού', 'Ρυθμίσεις λογαριασμού'],
+			['Κέντρο βοήθειας', 'Όροι γιατρών'],
+			['Αποσύνδεση']
+		]);
+		expect(
+			buildDoctorMenuGroups('el', 'page', 'payments', true).map((group) =>
+				group.map((row) => row.id)
+			)
+		).toEqual([['till-settings', 'account', 'account-settings'], ['help', 'terms'], ['sign-out']]);
+	});
+
+	it('🔴 D-W61-01 (negative): without a licence of the till no row of the till, whatever the kind; never the word «Ταμείο» alone', () => {
+		for (const kind of ['doctor', 'payments', 'none'] as const) {
+			for (const place of ['menu', 'page'] as const) {
+				const ids = buildDoctorMenuGroups('el', place, kind, false)
+					.flat()
+					.map((row) => row.id);
+				expect(ids, `${kind} ${place}`).not.toContain('till-settings');
+			}
+		}
+		const words = buildDoctorMenuGroups('el', 'menu', 'doctor', true)
+			.flat()
+			.map((row) => row.label);
+		expect(words).not.toContain('Ταμείο');
+	});
+});

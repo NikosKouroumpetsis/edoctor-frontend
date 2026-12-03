@@ -218,6 +218,22 @@ export function doctorOfficeTitle(card: DoctorOfficeCardFacts): string {
 	return [card.street, card.streetNumber].filter(Boolean).join(' ');
 }
 
+/**
+ * 🔴 D-W61-38 · D-W61-A8: one office as the till takes it (its type is the till's `TillOfficePlace`; the screens hand it
+ * over) — its id, its street and number, its postal code and town, and the address its receipts print. ONE source for
+ * «Ρυθμίσεις ταμείου» and «Οδηγός πρώτης ρύθμισης».
+ */
+export function doctorOfficePlace(card: DoctorOfficeCardFacts): {
+	id: string;
+	title: string;
+	town: string;
+	address: string;
+} {
+	const title = doctorOfficeTitle(card);
+	const town = [formatPostalCode(card.postalCode), card.city].filter(Boolean).join(' ');
+	return { id: card.id, title, town, address: [title, town].filter(Boolean).join(', ') };
+}
+
 /** 🔴 D-W53-40 (`sw.js` `ooHub`): under the title the postal code and the town, and «Κύριο ιατρείο» on the main one. */
 export function doctorOfficePlaceLine(card: DoctorOfficeCardFacts, locale: Locale): string {
 	const town = [formatPostalCode(card.postalCode), card.city].filter(Boolean).join(' ');

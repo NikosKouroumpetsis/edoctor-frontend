@@ -1,13 +1,13 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
 import { browser } from '$app/environment';
-import { m } from '$paraglide/messages.js';
 import { ApiError } from '$shared/lib/http';
 import { readServerNow } from '$shared/lib/server-clock';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import { getSessionOptional } from '$shared/state/session';
 import { getToastsOptional } from '$shared/ui/molecules/toast';
 import {
+	askDoctorMarketplace,
 	askDoctorPayments,
 	doctorAccountQuery,
 	doctorLicencesQuery,
@@ -19,7 +19,9 @@ import {
 	buildDoctorLicenceBox,
 	buildDoctorLicenceRows,
 	buildDoctorServices,
-	doctorAccountFailureText
+	doctorAccountFailureText,
+	doctorServiceAskedText,
+	type DoctorServiceRow
 } from '$modules/doctor-dashboard/lib/account';
 import type { DoctorAccountRead, DoctorAccountState } from '../types';
 
@@ -40,7 +42,6 @@ export function useDoctorAccount(options: {
 	const client = useQueryClient();
 	const session = getSessionOptional();
 	const toasts = getToastsOptional();
-	const messages = () => ({ locale: options.locale() });
 	const needs = (read: DoctorAccountRead) => options.reads().includes(read);
 
 	const dashboardRead = createQuery(() => ({
@@ -112,6 +113,8 @@ export function useDoctorAccount(options: {
 			? buildDoctorServices({
 					marketplace: dashboard.data.marketplace,
 					payments: dashboard.data.payments,
+					wantsMarketplace: account.data.intent?.wantsMarketplace === true,
+					wantsAppointments: account.data.intent?.wantsAppointments === true,
 					wantsPayments: account.data.intent?.wantsPayments === true,
 					locale: options.locale()
 				})
@@ -121,9 +124,12 @@ export function useDoctorAccount(options: {
 		licences.data ? buildDoctorLicenceRows(licences.data, options.locale()) : []
 	);
 
-	const asker = createMutation<void, unknown, void>(() => ({
+	const asker = createMutation<void, unknown, DoctorServiceRow['id']>(() => ({
 		networkMode: 'always' as const,
-		mutationFn: () => askDoctorPayments(account.data?.intent ?? null)
+		mutationFn: (id) =>
+			id === 'payments'
+				? askDoctorPayments(account.data?.intent ?? null)
+				: askDoctorMarketplace(account.data?.intent ?? null, id)
 	}));
 
 	return {
@@ -149,13 +155,14 @@ export function useDoctorAccount(options: {
 		get asking() {
 			return asker.isPending;
 		},
-		/** 🔴 D-W53-108.11: «Θέλω να ενεργοποιηθεί» — ONE press, ONE write, then the account again; the team's words as a toast. */
-		async askPayments() {
-			if (asker.isPending || !account.data || account.data.intent?.wantsPayments === true) return;
+		/** 🔴 D-W53-108.11 · D-W61-4X: «Θέλω να ενεργοποιηθεί» — ONE press, ONE write, the account again, the team's words. */
+		async ask(id: DoctorServiceRow['id']) {
+			if (asker.isPending || !account.data) return;
+			if (services.find((service) => service.id === id)?.state !== 'want') return;
 			try {
-				await asker.mutateAsync();
+				await asker.mutateAsync(id);
 				await client.invalidateQueries({ queryKey: doctorDashboardQueryKeys.account() });
-				toasts?.show({ message: m.doctor_account_service_asked({}, messages()) });
+				toasts?.show({ message: doctorServiceAskedText(id, options.locale()) });
 			} catch (error) {
 				const reason = readDoctorAccountFailure(error);
 				if (reason === 'session') {

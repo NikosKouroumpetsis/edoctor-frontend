@@ -22,7 +22,8 @@ describe('TextButton', () => {
 			foreground: 'text-foreground',
 			primary: 'text-primary-text',
 			muted: 'text-muted-foreground',
-			danger: 'text-danger-text'
+			danger: 'text-danger-text',
+			accent: 'text-accent'
 		} as const;
 		for (const [tone, colour] of Object.entries(looks)) {
 			const view = render(TextButton, { props: { label: tone, tone: tone as keyof typeof looks } });
@@ -33,6 +34,26 @@ describe('TextButton', () => {
 		const label = labelOf(screen.getByRole('button', { name: 'Ρόλος' }));
 		expect(label).toHaveClass('text-label-md', 'text-foreground', 'underline');
 		expect(label).not.toHaveClass('text-body-sm');
+	});
+
+	it('🔴 D-W61-3C · U-255.1: `accent` with `underline` is the destructive link of the settings — underlined, the colour of «Διαγραφή ιατρείου», no colour under the pointer (only its line grows)', () => {
+		render(TextButton, {
+			props: {
+				label: 'Αφαίρεση ταμείου',
+				tone: 'accent',
+				underline: true,
+				textClass: 'text-body-md'
+			}
+		});
+		const button = screen.getByRole('button', { name: 'Αφαίρεση ταμείου' });
+		expect(labelOf(button)).toHaveClass(
+			'text-accent',
+			'underline',
+			'text-body-md',
+			'font-semibold'
+		);
+		expect(button).toHaveClass('can-hover:not-disabled:hover:[&>span]:decoration-2');
+		expect(button.className).not.toMatch(/hover:(?:text|bg)-/u);
 	});
 
 	it('U-03.1: an href makes it a link', () => {

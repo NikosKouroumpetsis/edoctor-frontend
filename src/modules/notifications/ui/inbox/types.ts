@@ -42,6 +42,8 @@ export type NotificationInboxPageProps = {
 	links: NotificationInboxLinks;
 	/** The browser has no network (`online`): with nothing read yet, the list says it failed. */
 	offline: boolean;
+	/** 🔴 D-W61-4Y: the doctor holds only the till — an empty list speaks of the till, not of appointments. */
+	tillOnly?: boolean;
 };
 
 /** The bell of the «Προφίλ» (record §5.1): where it leads, in the page's language. */

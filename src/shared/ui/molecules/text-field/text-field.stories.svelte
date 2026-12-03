@@ -37,6 +37,7 @@
 	let invalid = $state('not-an-email');
 	let search = $state('');
 	let disabled = $state('name@example.com');
+	let masked = $state('');
 	const sized = $state<Record<string, string>>({ default: '', lg: '', xl: '' });
 
 	// Validated through the shared form: the error shows once the field has been left.
@@ -87,6 +88,17 @@
 <Story name="Disabled" args={{ disabled: true }}>
 	{#snippet template(args)}
 		<div class="w-full max-w-narrow"><TextField {...args} bind:value={disabled} /></div>
+	{/snippet}
+</Story>
+
+<!-- 🔴 D-W61-40 / 4F (screen 101): a stored name told by its masked form, never the field's value — the placeholder in sight
+     at rest, the label floated over it; what is typed replaces it. -->
+<Story
+	name="Placeholder At Rest"
+	args={{ label: 'Email σύνδεσης', placeholder: 'e***a@example.gr', placeholderAtRest: true }}
+>
+	{#snippet template(args)}
+		<div class="w-full max-w-narrow"><TextField {...args} bind:value={masked} /></div>
 	{/snippet}
 </Story>
 

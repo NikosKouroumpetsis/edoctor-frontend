@@ -219,12 +219,64 @@ describe('StepScreen (U-102: a step is a screen of its own, never a modal; share
 		expect(frame().querySelector('[data-slot="step-screen-eyebrow"]')).toBeNull();
 	});
 
+	it('🔴 D-W61-39: `eyebrowBesideList` shows the line over the title only from 950 (beside the list, where «←» is gone); by default at every width', () => {
+		const view = render(Harness, {
+			props: {
+				...base,
+				placement: 'menu',
+				besideList: true,
+				eyebrow: 'Έδρα και ιατρεία',
+				eyebrowBesideList: true
+			}
+		});
+		const eyebrow = frame().querySelector('[data-slot="step-screen-eyebrow"]') as HTMLElement;
+		expect(eyebrow).toHaveTextContent('Έδρα και ιατρεία');
+		expect(eyebrow).toHaveClass('hidden', 'split:block');
+		const title = screen.getByRole('heading');
+		expect(title).toHaveClass('split:mt-1.5');
+		lacks(title, 'mt-1.5', 'tablet:mt-1.5');
+		view.unmount();
+		render(Harness, { props: { ...base, eyebrow: 'Νέο ιατρείο · 1 από 3' } });
+		const always = frame().querySelector('[data-slot="step-screen-eyebrow"]') as HTMLElement;
+		lacks(always, 'hidden', 'split:block');
+		expect(screen.getByRole('heading')).toHaveClass('mt-1.5', 'tablet:mt-1.5');
+	});
+
+	it('🔴 D-W61-89 (`till.css` `.k-ftitle`): `titleClamp` holds a typed title to two lines, as text; by default it takes its lines', () => {
+		const view = render(Harness, {
+			props: { ...base, title: '<i>Ιατρική επίσκεψη</i>', titleClamp: true }
+		});
+		const title = screen.getByRole('heading');
+		expect(title).toHaveClass('line-clamp-2', 'break-words');
+		expect(title).toHaveAttribute('data-clamped');
+		expect(title.querySelector('i')).toBeNull();
+		view.unmount();
+		render(Harness, { props: base });
+		lacks(screen.getByRole('heading'), 'line-clamp-2');
+		expect(screen.getByRole('heading')).not.toHaveAttribute('data-clamped');
+	});
+
 	it('D-W53-22: no action (`saveLabel: null`) — «Άκυρο» alone in the bar (the way on is in the content)', async () => {
 		const onCancel = vi.fn();
 		render(Harness, { props: { ...base, saveLabel: null, onSave: undefined, onCancel } });
 		expect(screen.queryByTestId('save')).toBeNull();
 		expect(bar().querySelectorAll('button')).toHaveLength(1);
 		await userEvent.click(screen.getByTestId('keep'));
+		expect(onCancel).toHaveBeenCalledTimes(1);
+	});
+
+	it('🔴 D-W61-2J: `cancelDisabled` mutes and refuses «Άκυρο» (a form with nothing to put back); by default it is pressable', async () => {
+		const onCancel = vi.fn();
+		const view = render(Harness, { props: { ...base, onCancel, cancelDisabled: true } });
+		const keep = screen.getByTestId('keep');
+		expect(keep).toBeDisabled();
+		expect(keep).toHaveClass('opacity-40');
+		await userEvent.setup().click(keep);
+		expect(onCancel).not.toHaveBeenCalled();
+		await view.rerender({ ...base, onCancel, cancelDisabled: false });
+		expect(screen.getByTestId('keep')).not.toBeDisabled();
+		expect(screen.getByTestId('keep')).not.toHaveClass('opacity-40');
+		await userEvent.setup().click(screen.getByTestId('keep'));
 		expect(onCancel).toHaveBeenCalledTimes(1);
 	});
 });

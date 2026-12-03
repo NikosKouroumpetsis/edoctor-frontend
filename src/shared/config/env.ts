@@ -43,5 +43,10 @@ export const helpfulStorageKey = `edoctor.${appEnv}.helpful.v1`;
  * paint; a sign-out forgets it.
  */
 export const doctorModeStorageKey = `edoctor.${appEnv}.doctor-mode.v1`;
+/**
+ * 🔴 U-251.3 (3) · D-W61-B5 (wave 6.1, screen 96): the office this device's till opens in — the last one chosen on it, its
+ * server id only (never a name, never a fact of the person); a sign-out forgets it.
+ */
+export const tillOfficeStorageKey = `edoctor.${appEnv}.till-office.v1`;
 /** 🔴 D-W3-37: the tabs' channel of the session, by its name only (it carries one event, never a fact of the person). */
 export const sessionChannelName = `edoctor.${appEnv}.session.v1`;

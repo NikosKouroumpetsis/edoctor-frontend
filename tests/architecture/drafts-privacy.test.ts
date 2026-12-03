@@ -36,13 +36,26 @@ const SCOPE = new RegExp(
 		// D-W53-40 (card w53-w2): and one office's page and its pages with «Αποθήκευση», whose values live there alone too;
 		// 🔴 D-W53-58 (card w53-w3): and the choice of the insurers with «Σε ποια ιατρεία;», in the page's memory alone.
 		'shared/lib/address-search/',
-		'modules/doctor-dashboard/ui/(?:practice-settings|offices|new-office|office|office-edit|insurers)/'
+		'modules/doctor-dashboard/ui/(?:practice-settings|offices|new-office|office|office-edit|insurers)/',
+		// 🔴 D-W61-2G (card w61-w2, wave 6.1): the till's module — «Στοιχεία επιχείρησης» and every setting of the till after
+		// it (the provider's codes of screen 101 among them) — its screen and its route.
+		'modules/till/',
+		'screens/doctor/till-settings/',
+		'routes/doctor/\\(dashboard\\)/till-settings/',
+		// 🔴 D-W61-A6 (card w61-w10, screen 97): the first set-up's screen and route — its steps in the page's memory alone
+		// (the provider's codes of its third step among them), never an address, a storage or a log.
+		'screens/doctor/till-setup/',
+		'routes/doctor/\\(dashboard\\)/till-setup/',
+		// 🔴 D-W61-B5 (card w61-w11, screen 96): the tab «Ταμείο»'s screen and route — the day's receipts, customers and
+		// appointments in the page's memory alone; the office of this device goes through `$shared/storage` alone.
+		'screens/doctor/till/',
+		'routes/doctor/\\(dashboard\\)/till/'
 	].join('|')})`,
 	'u'
 );
 /** The files whose reads are the drafts' own: each of their reads wears the sign-out's mark (MINOR-1 δ). */
 const OWN_READS =
-	/^src\/(modules\/(doctor-onboarding|appointments)|modules\/doctor\/ui\/public-profiles|shared\/lib\/address-search|screens\/doctor\/onboarding|screens\/doctors\/\[slug\]\/booking|screens\/(appointments|ratings|profile))\//u;
+	/^src\/(modules\/(doctor-onboarding|appointments|till)|modules\/doctor\/ui\/public-profiles|shared\/lib\/address-search|screens\/doctor\/onboarding|screens\/doctors\/\[slug\]\/booking|screens\/(appointments|ratings|profile))\//u;
 /**
  * Rewrites «every read of the module's files wears the sign-out's mark» (MINOR-1 δ) for ONE slice: 🔴 D-W51-72 (wave
  * 5.1, card w51-w8 round 2) — the cancel link's page has NO session, its one read is the link holder's, not a person's
@@ -197,7 +210,104 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 			'src/modules/profile/lib/paths/index.ts',
 			'src/modules/appointments/ui/list/hooks/use-pages.svelte.ts',
 			'src/modules/appointments/ui/relatives/page/index.svelte',
-			'src/modules/appointments/ui/rating/page/index.svelte'
+			'src/modules/appointments/ui/rating/page/index.svelte',
+			// 🔴 D-W61-2G (card w61-w2): the till's module, its screen and its route.
+			'src/modules/till/api/issuer/queries.ts',
+			'src/modules/till/api/services-vat/queries.ts',
+			'src/modules/till/api/readiness/index.ts',
+			'src/modules/till/ui/business/hooks/use-business.svelte.ts',
+			'src/modules/till/ui/settings/page/index.svelte',
+			'src/screens/doctor/till-settings/[...path]/hooks/use-screen.svelte.ts',
+			'src/routes/doctor/(dashboard)/till-settings/[...path]/+page.ts',
+			// 🔴 D-W61-38 (card w61-w3, screen 100): «Έδρα και ιατρεία» — the tills' reads and writes, the page of an office.
+			'src/modules/till/api/branches/queries.ts',
+			'src/modules/till/api/branches/endpoints.ts',
+			'src/modules/till/ui/offices/hooks/use-offices.svelte.ts',
+			'src/modules/till/ui/offices/hooks/use-office.svelte.ts',
+			'src/modules/till/ui/offices/components/office.svelte',
+			// 🔴 D-W61-4F (card w61-w4, screen 101): the provider's account and the registry's codes — their reads and writes,
+			// the two forms where the secrets are typed, and the 99's lookup.
+			'src/modules/till/api/provider/queries.ts',
+			'src/modules/till/api/provider/endpoints.ts',
+			'src/modules/till/api/registry/queries.ts',
+			'src/modules/till/api/registry/endpoints.ts',
+			'src/modules/till/lib/provider/index.ts',
+			'src/modules/till/ui/provider/hooks/use-provider.svelte.ts',
+			'src/modules/till/ui/provider/hooks/use-connection.svelte.ts',
+			'src/modules/till/ui/provider/hooks/use-registry.svelte.ts',
+			'src/modules/till/ui/provider/components/connection.svelte',
+			'src/modules/till/ui/provider/components/registry.svelte',
+			// 🔴 D-W61-59 (card w61-w5, screen 102): the series of an office — their reads and writes, the page that takes its
+			// office from the address (a server id only, never a draft).
+			'src/modules/till/api/series/queries.ts',
+			'src/modules/till/api/series/endpoints.ts',
+			'src/modules/till/lib/series/index.ts',
+			'src/modules/till/ui/series/hooks/use-series.svelte.ts',
+			'src/modules/till/ui/series/page/index.svelte',
+			'src/modules/till/ui/series/components/list.svelte',
+			// 🔴 D-W61-69 (card w61-w6, screen 103): one series, a new one, one of its taxes — their reads and writes, the
+			// pages whose values live in the page's memory alone, and the bounds and words they keep.
+			'src/modules/till/lib/series-form/index.ts',
+			'src/modules/till/ui/series/hooks/use-create.svelte.ts',
+			'src/modules/till/ui/series/hooks/use-detail.svelte.ts',
+			'src/modules/till/ui/series/hooks/use-tax.svelte.ts',
+			'src/modules/till/ui/series/hooks/refresh.ts',
+			'src/modules/till/ui/series/components/hub.svelte',
+			'src/modules/till/ui/series/components/create.svelte',
+			'src/modules/till/ui/series/components/detail.svelte',
+			'src/modules/till/ui/series/components/tax.svelte',
+			'src/modules/till/ui/series/components/confirm.svelte',
+			// 🔴 D-W61-79 (card w61-w7, screen 104): the doctor's items — their reads and writes, and the page whose search and
+			// filter live in its memory alone (never in an address, a storage or a log).
+			'src/modules/till/api/items/queries.ts',
+			'src/modules/till/api/items/endpoints.ts',
+			'src/modules/till/lib/items/index.ts',
+			'src/modules/till/ui/items/hooks/use-items.svelte.ts',
+			'src/modules/till/ui/items/page/index.svelte',
+			'src/modules/till/ui/items/components/list.svelte',
+			'src/modules/till/ui/items/components/archived.svelte',
+			// 🔴 D-W61-89 (card w61-w8, screen 105): one item, a new one — their reads and writes, the form whose values live in
+			// the page's memory alone, the window of its archive, and the bounds and words they keep.
+			'src/modules/till/lib/item-form/index.ts',
+			'src/modules/till/ui/items/hooks/use-item.svelte.ts',
+			'src/modules/till/ui/items/hooks/refresh.ts',
+			'src/modules/till/ui/items/components/hub.svelte',
+			'src/modules/till/ui/items/components/form.svelte',
+			'src/modules/till/ui/items/components/confirm.svelte',
+			'src/modules/till/ui/items/components/pick-row.svelte',
+			// 🔴 D-W61-94 (card w61-w9, screen 106): one item for each service without one — the write of many, the page whose
+			// rows (text and price as typed) live in its memory alone, and the rules and words they keep.
+			'src/modules/till/lib/from-services/index.ts',
+			'src/modules/till/ui/items/hooks/use-from-services.svelte.ts',
+			'src/modules/till/ui/items/components/from-services.svelte',
+			// 🔴 D-W61-A6 (card w61-w10, screen 97): the first set-up — its reads and writes (the catalogue, the menus of payment,
+			// the series' first numbers), the wizard's rules, its steps (the provider's codes typed in its third), its screen and
+			// route, and the two forms it shares with 99 and 101.
+			'src/modules/till/api/payment-methods/endpoints.ts',
+			'src/modules/till/api/payment-methods/queries.ts',
+			'src/modules/till/lib/setup/index.ts',
+			'src/modules/till/ui/setup/hooks/use-setup.svelte.ts',
+			'src/modules/till/ui/setup/hooks/use-offices.svelte.ts',
+			'src/modules/till/ui/setup/hooks/use-series.svelte.ts',
+			'src/modules/till/ui/setup/hooks/use-items.svelte.ts',
+			'src/modules/till/ui/setup/hooks/use-pay.svelte.ts',
+			'src/modules/till/ui/setup/components/provider.svelte',
+			'src/modules/till/ui/setup/page/index.svelte',
+			'src/modules/till/ui/business/components/fields.svelte',
+			'src/modules/till/ui/provider/components/connection-fields.svelte',
+			'src/screens/doctor/till-setup/hooks/use-screen.svelte.ts',
+			'src/routes/doctor/(dashboard)/till-setup/+page.svelte',
+			// 🔴 D-W61-B5 (card w61-w11, screen 96): the tab «Ταμείο» — the day's reads (receipts, customers' names,
+			// appointments, the open receipt), the page, its screen and route.
+			'src/modules/till/api/documents/endpoints.ts',
+			'src/modules/till/api/documents/queries.ts',
+			'src/modules/till/api/documents/map.ts',
+			'src/modules/till/api/cart/queries.ts',
+			'src/modules/till/lib/home/index.ts',
+			'src/modules/till/ui/home/hooks/use-home.svelte.ts',
+			'src/modules/till/ui/home/page/index.svelte',
+			'src/screens/doctor/till/hooks/use-screen.svelte.ts',
+			'src/routes/doctor/(dashboard)/till/+page.svelte'
 		])
 			expect(paths, path).toContain(path);
 		expect(paths.every((path) => SCOPE.test(path))).toBe(true);
@@ -417,6 +527,106 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 			'src/modules/doctor/ui/public-profiles/hooks/use-public-profiles.svelte.ts: a persisted cache',
 			"src/modules/doctor/ui/public-profiles/hooks/use-public-profiles.svelte.ts: a read without the sign-out's mark",
 			"src/modules/profile/lib/paths/index.ts: an address's search written"
+		]);
+	});
+
+	it('🔴 U-65.6 · D-W61-2G (negative, planted — one per new folder of card w61-w2): the till’s tax number in an address, a business name in a storage, the provider’s answer in a log, the issuer as HTML, an unmarked read or cache write of the till — each is reported', () => {
+		const planted = (path: string, text: string): SourceFile => ({
+			path,
+			text: stripComments(text)
+		});
+		const inScope = (files: SourceFile[]) => files.filter((file) => SCOPE.test(file.path));
+		expect(
+			findings(
+				inScope([
+					planted(
+						'src/modules/till/ui/business/page/index.svelte',
+						'<script lang="ts">\n\tvoid goto(`/doctor/till-settings?afm=${taxNumber}`);\n</script>\n<p>{@html issuer.businessName}</p>'
+					),
+					planted(
+						'src/modules/till/ui/business/hooks/use-business.svelte.ts',
+						"localStorage.setItem('business', values.businessName);\nclient.setQueryData(key, answer);"
+					),
+					planted(
+						'src/modules/till/api/issuer/queries.ts',
+						'export const read = () => ({ queryKey: [], queryFn: getTillIssuer });\nconsole.error(answer);'
+					),
+					planted(
+						'src/screens/doctor/till-settings/[...path]/hooks/use-screen.svelte.ts',
+						"history.replaceState({ phone }, '');"
+					),
+					planted(
+						'src/routes/doctor/(dashboard)/till-settings/[...path]/+page.ts',
+						"url.searchParams.set('afm', taxNumber);"
+					),
+					// … and what the rules allow there: a marked read, a marked cache write, a section in a path.
+					planted(
+						'src/modules/till/api/services-vat/queries.ts',
+						'export const read = () => ({ queryKey: [], queryFn: getVat, meta: personalQueryMeta });'
+					),
+					planted(
+						'src/modules/till/ui/settings/page/index.svelte',
+						'<script lang="ts">\n\tclient.setQueryDefaults(key, { meta: personalQueryMeta });\n\tclient.setQueryData(key, answer);\n\tconst to = href(`/doctor/till-settings/${section}`);\n</script>'
+					)
+				])
+			)
+		).toEqual([
+			'src/modules/till/ui/business/page/index.svelte: raw HTML',
+			"src/modules/till/ui/business/page/index.svelte: an address's search written",
+			'src/modules/till/ui/business/hooks/use-business.svelte.ts: a storage',
+			'src/modules/till/ui/business/hooks/use-business.svelte.ts: a persisted cache',
+			"src/modules/till/ui/business/hooks/use-business.svelte.ts: a cache write without the sign-out's mark",
+			'src/modules/till/api/issuer/queries.ts: a log',
+			"src/modules/till/api/issuer/queries.ts: a read without the sign-out's mark",
+			'src/screens/doctor/till-settings/[...path]/hooks/use-screen.svelte.ts: a history entry',
+			"src/routes/doctor/(dashboard)/till-settings/[...path]/+page.ts: an address's search written"
+		]);
+	});
+
+	it('🔴 U-168 · D-W61-4F (negative, planted — card w61-w4, screen 101): a typed password in a log, a storage, an address or the history, a masked name as HTML, an unmarked read of the provider — each is reported; a marked read and a page that leaves the history are not', () => {
+		const planted = (path: string, text: string): SourceFile => ({
+			path,
+			text: stripComments(text)
+		});
+		const inScope = (files: SourceFile[]) => files.filter((file) => SCOPE.test(file.path));
+		expect(
+			findings(
+				inScope([
+					planted(
+						'src/modules/till/ui/provider/components/connection.svelte',
+						'<script lang="ts">\n\tvoid goto(`/doctor/till-settings/provider?pw=${values.password}`);\n</script>\n<p>{@html saved.account}</p>'
+					),
+					planted(
+						'src/modules/till/ui/provider/hooks/use-connection.svelte.ts',
+						"console.log(values.password);\nlocalStorage.setItem('pw', values.password);"
+					),
+					planted(
+						'src/modules/till/api/provider/queries.ts',
+						'export const read = () => ({ queryKey: [], queryFn: getTillProvider });'
+					),
+					planted(
+						'src/modules/till/ui/provider/hooks/use-registry.svelte.ts',
+						"history.pushState({ password: values.password }, '');"
+					),
+					// … and what the rules allow there: a marked read, a page that leaves the history by its option.
+					planted(
+						'src/modules/till/api/registry/queries.ts',
+						'export const read = () => ({ queryKey: [], queryFn: getTillRegistry, meta: personalQueryMeta });'
+					),
+					planted(
+						'src/modules/till/ui/provider/hooks/use-provider.svelte.ts',
+						'void goto(options.links().provider, { replaceState: true });'
+					)
+				])
+			)
+		).toEqual([
+			'src/modules/till/ui/provider/components/connection.svelte: raw HTML',
+			"src/modules/till/ui/provider/components/connection.svelte: an address's search written",
+			'src/modules/till/ui/provider/hooks/use-connection.svelte.ts: a storage',
+			'src/modules/till/ui/provider/hooks/use-connection.svelte.ts: a log',
+			'src/modules/till/ui/provider/hooks/use-connection.svelte.ts: a persisted cache',
+			"src/modules/till/api/provider/queries.ts: a read without the sign-out's mark",
+			'src/modules/till/ui/provider/hooks/use-registry.svelte.ts: a history entry'
 		]);
 	});
 

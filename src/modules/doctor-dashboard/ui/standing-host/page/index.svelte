@@ -13,12 +13,14 @@
 	import { personalQueryMeta } from '$shared/query';
 	import {
 		DoctorStanding,
+		hasDoctorMode,
 		setDoctorStanding,
 		type DoctorMode,
 		type DoctorStandingFacts,
 		type DoctorStandingHint
 	} from '$shared/state/doctor-standing';
 	import { getSessionOptional } from '$shared/state/session';
+	import { forgetTillOffice } from '$shared/storage/till-office-storage';
 	import { ModeTransition } from '$shared/ui/organisms/mode-transition';
 	import {
 		doctorDashboardQuery,
@@ -30,8 +32,8 @@
 		readDoctorModeHint,
 		writeDoctorModeHint
 	} from '$modules/doctor-dashboard/lib/hint';
-	import { doctorTodayPath } from '$modules/doctor-dashboard/lib/paths';
-	import { toDoctorStandingFacts } from '$modules/doctor-dashboard/lib/standing';
+	import { standingKindOf, toDoctorStandingFacts } from '$modules/doctor-dashboard/lib/standing';
+	import { doctorHomePath } from '$modules/doctor-dashboard/lib/till-only';
 	import { transitionLeft } from '../lib/timing';
 	import type { DoctorStandingHostProps } from '../types';
 
@@ -67,7 +69,9 @@
 	let memoryDue = true;
 
 	// The answer is what this device remembers next time (the kind and the mode, nothing of the person), and what the
-	// bar's CSS reads; a guest — a sign-out, an ended or deleted account — leaves nothing behind (D-W51-19).
+	// bar's CSS reads; a guest — a sign-out, an ended or deleted account — leaves nothing behind (D-W51-19), the till's
+	// office of this device neither (U-251.3, D-W61-B5). 🔴 U-247.1 · D-W61-19: `<html data-doctor-mode>` for every kind
+	// with the doctor mode, the till's licence alone too.
 	$effect(() => {
 		const known = facts;
 		if (!browser || known === undefined) return;
@@ -75,18 +79,19 @@
 			const root = document.documentElement;
 			if (known === null) {
 				forgetDoctorModeHint();
+				forgetTillOffice();
 				delete root.dataset.doctorMode;
 				return;
 			}
 			writeDoctorModeHint({ kind: known.kind, lastMode: known.lastMode });
-			if (known.kind === 'doctor') root.dataset.doctorMode = 'doctor';
+			if (hasDoctorMode(known.kind)) root.dataset.doctorMode = 'doctor';
 			else delete root.dataset.doctorMode;
 		});
 	});
 
 	// 🔴 64 «Η μνήμη» (D-W51-19): on the home — after the sign-in too — a doctor who left in the doctor's mode opens it
-	// again; every other page (a doctor's profile, the articles, a search from a link) stays the patient's. The sign-in
-	// page waits for the address it returns to.
+	// again (🔴 D-W61-1A: the till's licence alone at his own home); every other page (a doctor's profile, the articles, a
+	// search from a link) stays the patient's. The sign-in page waits for the address it returns to.
 	$effect(() => {
 		const known = facts;
 		const path = deLocalizeHref(page.url.pathname);
@@ -97,15 +102,16 @@
 		}
 		if (known === undefined || !memoryDue || path === '/login') return;
 		memoryDue = false;
-		if (path === '/' && !search && known.kind === 'doctor' && known.lastMode === 'DOCTOR') {
-			untrack(() => void goto(href(doctorTodayPath), { replaceState: true }));
+		if (path === '/' && !search && hasDoctorMode(known.kind) && known.lastMode === 'DOCTOR') {
+			untrack(() => void goto(href(doctorHomePath(known.kind)), { replaceState: true }));
 		}
 	});
 
 	/**
 	 * «Λειτουργία γιατρού» / «Λειτουργία ασθενή» (U-185.3): the transition for about a second, the mode kept on the server
-	 * (D-W51-11), then that mode's page — the doctor's «Σήμερα», the patient's home. A refusal moves nobody and the frame
-	 * says so; a `401` opens the sign-in over the page. One switch at a time.
+	 * (D-W51-11), then that mode's page — the doctor's «Σήμερα» (🔴 D-W61-1A: the till's licence alone, his own home, read
+	 * from the answer), the patient's home. A refusal moves nobody and the frame says so; a `401` opens the sign-in over the
+	 * page. One switch at a time.
 	 */
 	async function switchTo(mode: DoctorMode): Promise<boolean> {
 		if (switching) return false;
@@ -118,7 +124,7 @@
 			client.setQueryDefaults(doctorDashboardQueryKeys.all, { meta: personalQueryMeta });
 			client.setQueryData(doctorDashboardQueryKeys.standing(), answer);
 			await new Promise((done) => setTimeout(done, transitionLeft(startedAt, Date.now())));
-			await goto(href(mode === 'DOCTOR' ? doctorTodayPath : '/'));
+			await goto(href(mode === 'DOCTOR' ? doctorHomePath(standingKindOf(answer)) : '/'));
 			return true;
 		} catch (error) {
 			if (error instanceof ApiError && error.status === 401) session?.expire({});

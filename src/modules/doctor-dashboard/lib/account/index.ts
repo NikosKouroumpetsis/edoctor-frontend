@@ -175,49 +175,55 @@ export type DoctorServiceRow = {
 	state: DoctorServiceState;
 };
 
+/** A licence as one of «Υπηρεσίες eDoctor» reads it: held, ended, or never held — asked for or not yet. */
+function doctorServiceState(licence: DoctorDashboardLicence, asked: boolean): DoctorServiceState {
+	if (licence.status === 'ACTIVE') return 'on';
+	if (licence.status === 'EXPIRED') return 'off';
+	return asked ? 'asked' : 'want';
+}
+
 /**
- * 🔴 D-W53-108.4 (`sw.js:879`, `:920`, U-240.1): the three of the registration's «Πρόσβαση», by its names — «Προφίλ στην
- * αναζήτηση» and «Online ραντεβού» «Ενεργό» with an active licence of the marketplace, «Σε παύση» once it ended; «Ταμείο και
- * αποδείξεις» «Ενεργό» / «Σε παύση» by the licence of the till, and without one «Θέλω να ενεργοποιηθεί» — or, the wish
- * already written (`activationIntent.wantsPayments`, the server's: it stays after a reload, D-W53-108.11), the team's
- * line in its place.
+ * 🔴 D-W53-108.4 (`sw.js:879`, `:920`, U-240.1) · D-W61-4X (`sw.js:923`): the three of the registration's «Πρόσβαση», by
+ * its names — each «Ενεργό» with an active licence, «Σε παύση» once it ended, and never held «Θέλω να ενεργοποιηθεί» — or,
+ * the wish already written (`activationIntent`, the server's: it stays after a reload, D-W53-108.11), the team's line in
+ * its place. A till-only doctor never held the profile or online booking.
  */
 export function buildDoctorServices(input: {
 	marketplace: DoctorDashboardLicence;
 	payments: DoctorDashboardLicence;
+	wantsMarketplace: boolean;
+	wantsAppointments: boolean;
 	wantsPayments: boolean;
 	locale: Locale;
 }): DoctorServiceRow[] {
 	const options = { locale: input.locale };
-	const market: DoctorServiceState = input.marketplace.status === 'ACTIVE' ? 'on' : 'off';
-	const till: DoctorServiceState =
-		input.payments.status === 'ACTIVE'
-			? 'on'
-			: input.payments.status === 'EXPIRED'
-				? 'off'
-				: input.wantsPayments
-					? 'asked'
-					: 'want';
 	return [
 		{
 			id: 'search',
 			title: m.doctor_onboarding_access_marketplace({}, options),
 			line: m.doctor_onboarding_access_marketplace_hint({}, options),
-			state: market
+			state: doctorServiceState(input.marketplace, input.wantsMarketplace)
 		},
 		{
 			id: 'appointments',
 			title: m.doctor_onboarding_access_appointments({}, options),
 			line: m.doctor_onboarding_access_appointments_hint({}, options),
-			state: market
+			state: doctorServiceState(input.marketplace, input.wantsAppointments)
 		},
 		{
 			id: 'payments',
 			title: m.doctor_onboarding_access_payments({}, options),
 			line: m.doctor_onboarding_access_payments_hint({}, options),
-			state: till
+			state: doctorServiceState(input.payments, input.wantsPayments)
 		}
 	];
+}
+
+/** The team's words once a service is asked for: the till's name its own (D-W53-108.11), the other two none (D-W61-4X). */
+export function doctorServiceAskedText(id: DoctorServiceRow['id'], locale: Locale): string {
+	return id === 'payments'
+		? m.doctor_account_service_asked({}, { locale })
+		: m.doctor_account_service_asked_marketplace({}, { locale });
 }
 
 /** A row of «Στοιχεία»: what it holds now (muted), what it lacks (the strong colour, with the dot), each `null` none. */

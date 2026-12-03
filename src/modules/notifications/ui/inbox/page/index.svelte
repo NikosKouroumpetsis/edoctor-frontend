@@ -20,7 +20,14 @@
 	import { useNotificationInbox } from '../hooks/use-inbox.svelte';
 	import type { NotificationInboxPageProps } from '../types';
 
-	let { side, locale, filter: asked, links, offline }: NotificationInboxPageProps = $props();
+	let {
+		side,
+		locale,
+		filter: asked,
+		links,
+		offline,
+		tillOnly = false
+	}: NotificationInboxPageProps = $props();
 
 	const options = $derived({ locale });
 	const title = $derived(m.notifications_inbox_title({}, options));
@@ -51,11 +58,14 @@
 	// the one on screen carries the page's names for a test.
 	const wide = new MediaQuery(`(min-width: ${breakpoints.split}px)`, false);
 
-	// 🔴 D-W51-90 (88 §75): the doctor's list with nothing in it says what will come there — his appointments' news.
+	// 🔴 D-W51-90 (88 §75): the doctor's list with nothing in it says what will come there — the appointments' news;
+	// D-W61-4Y: a till-only doctor has none, so the till's and the account's.
 	const noneBody = $derived(
-		side === 'doctor'
-			? m.notifications_inbox_empty_all_doctor_body({}, options)
-			: m.notifications_inbox_empty_all_body({}, options)
+		side !== 'doctor'
+			? m.notifications_inbox_empty_all_body({}, options)
+			: tillOnly
+				? m.notifications_inbox_empty_all_till_body({}, options)
+				: m.notifications_inbox_empty_all_doctor_body({}, options)
 	);
 
 	function retry() {

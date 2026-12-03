@@ -42,6 +42,15 @@
 	{/snippet}
 </Story>
 
+<!-- 🔴 D-W61-2J: a form of saved values — «Άκυρο · Αποθήκευση» both muted while nothing changed. -->
+<Story name="Nothing Changed Yet">
+	{#snippet template(args)}
+		<StepScreen {...args} cancelLabel="Άκυρο" saveLabel="Αποθήκευση" saveDisabled cancelDisabled>
+			<p class="text-body-md text-muted-foreground">Τα αποθηκευμένα στοιχεία.</p>
+		</StepScreen>
+	{/snippet}
+</Story>
+
 <Story name="One Way Back">
 	{#snippet template(args)}
 		<StepScreen {...args} cancelLabel={null} saveLabel="Πίσω στο ραντεβού">
@@ -91,6 +100,48 @@
 		>
 			<p class="text-body-md text-muted-foreground">
 				Ό,τι ανοίγει μια ενότητα δίπλα στο μενού της.
+			</p>
+		</StepScreen>
+	{/snippet}
+</Story>
+
+<!-- 🔴 D-W61-39: the line over the title names the menu's section the screen stands beside — from 950 only. -->
+<Story name="Beside A Menu, Its Section Named Over The Title">
+	{#snippet template(args)}
+		<StepScreen
+			{...args}
+			eyebrow="Έδρα και ιατρεία"
+			eyebrowBesideList
+			title="Πατησίων 45"
+			subtitle="106 81 Αθήνα"
+			cancelLabel="Άκυρο"
+			saveLabel="Αποθήκευση"
+			placement="menu"
+			besideList
+		>
+			<p class="text-body-md text-muted-foreground">
+				Από 950 η γραμμή πάνω από τον τίτλο λέει σε ποια ενότητα του μενού στέκεται η σελίδα.
+			</p>
+		</StepScreen>
+	{/snippet}
+</Story>
+
+<!-- 🔴 D-W61-89: a title of words the doctor typed (an item's description) on two lines at most. -->
+<Story name="A Typed Title, Two Lines At Most">
+	{#snippet template(args)}
+		<StepScreen
+			{...args}
+			eyebrow="Είδη και τιμές"
+			eyebrowBesideList
+			title="Ιατρική επίσκεψη στο ιατρείο με ηλεκτροκαρδιογράφημα ηρεμίας, μέτρηση αρτηριακής πίεσης και γνωμάτευση για την εργασία"
+			titleClamp
+			cancelLabel="Άκυρο"
+			saveLabel="Αποθήκευση"
+			placement="menu"
+			besideList
+		>
+			<p class="text-body-md text-muted-foreground">
+				Ο τίτλος είναι η αποθηκευμένη περιγραφή του είδους, σε δύο γραμμές το πολύ.
 			</p>
 		</StepScreen>
 	{/snippet}

@@ -1,0 +1,171 @@
+import { describe, expect, it } from 'vitest';
+import {
+	DOCTOR_TILL_ONLY_PAGES,
+	doctorHomePath,
+	doctorTillOnlyHomePath,
+	isDoctorTillOnlyPage
+} from './index';
+
+const ACCOUNT = '/doctor/practice-settings/account';
+const ID = '0193d000-0000-7000-8000-000000000001';
+
+describe('the doctor mode of the till’s licence alone (wave 6.1, screen 95, U-247.1, D-W61-1A)', () => {
+	// Rewrites «his home is «Μενού» until screen 96» by D-W61-02 · D-W61-B5 (card w61-w11, screen 96): the tab «Ταμείο».
+	it('🔴 D-W61-1A · D-W61-B5: his home is the tab «Ταμείο» (D-W61-02); every other kind with the doctor mode opens «Σήμερα»', () => {
+		expect(doctorTillOnlyHomePath).toBe('/doctor/till');
+		expect(doctorHomePath('payments')).toBe('/doctor/till');
+		for (const kind of ['doctor', 'pending', 'none'] as const) {
+			expect(doctorHomePath(kind), kind).toBe('/doctor');
+		}
+	});
+
+	// Widened by round 2 of card w61-w1 (the prototype `95-entry/shots/w-only-menu-1440.png`, `m-only-menu.png`, and the
+	// application's list): his «Ειδοποιήσεις» (screen 75) too.
+	// Widened by D-W61-2H (card w61-w2, screens 98 / 99): «Ρυθμίσεις ταμείου» and «Στοιχεία επιχείρησης».
+	// Widened by D-W61-39 / 3E (card w61-w3, screen 100, U-248.3): «Έδρα και ιατρεία» and the three steps of «Νέο ιατρείο»
+	// under it (he has no «Ρυθμίσεις ιατρείου»; one office's page and its address are read by the closed list, below).
+	// Widened by D-W61-4E (card w61-w4, screen 101): «Σύνδεση με τον πάροχο» (a section) and its two forms.
+	// Widened by D-W61-59 (card w61-w5, screen 102): «Σειρές παραστατικών» (a section; its office in the search).
+	// Widened by D-W61-69 (card w61-w6, screen 103): its «Νέα σειρά» (its office in the search too).
+	// Widened by D-W61-78 (card w61-w7, screen 104): «Είδη και τιμές» (a section).
+	// Widened by D-W61-87 (card w61-w8, screen 105): its «Νέο είδος» (one item's page is read by the closed list, below).
+	// Widened by D-W61-B5 (card w61-w11, screen 96): the tab «Ταμείο», his home, first.
+	it('🔴 D-W61-1A: the closed list — «Μενού», his «Ειδοποιήσεις», «Λογαριασμός γιατρού» and its three pages, «Ρυθμίσεις ταμείου» and its sections, the steps of «Νέο ιατρείο» of «Έδρα και ιατρεία», nothing else (the till’s screens add their own lines)', () => {
+		// 🔴 D-W61-93 (card w61-w9, negative): «Από τις υπηρεσίες μου» never joins it (nothing of the profile is his).
+		expect(DOCTOR_TILL_ONLY_PAGES).not.toContain('/doctor/till-settings/items/from-services');
+		expect(DOCTOR_TILL_ONLY_PAGES).toEqual([
+			'/doctor/till',
+			'/doctor/menu',
+			'/doctor/notifications',
+			ACCOUNT,
+			`${ACCOUNT}/licences`,
+			`${ACCOUNT}/email`,
+			`${ACCOUNT}/insurance`,
+			'/doctor/till-settings',
+			'/doctor/till-settings/business',
+			'/doctor/till-settings/offices',
+			'/doctor/till-settings/provider',
+			'/doctor/till-settings/series',
+			'/doctor/till-settings/items',
+			'/doctor/till-settings/offices/new',
+			'/doctor/till-settings/offices/new/confirm',
+			'/doctor/till-settings/offices/new/pin',
+			'/doctor/till-settings/provider/connection',
+			'/doctor/till-settings/provider/registry',
+			'/doctor/till-settings/series/new',
+			'/doctor/till-settings/items/new',
+			// Widened by D-W61-A6 (card w61-w10): «Οδηγός πρώτης ρύθμισης» — the till's licence alone sets his till up too.
+			'/doctor/till-setup'
+		]);
+	});
+
+	// The table: every page of the doctor's frame, his or not — a look-alike, a slash more or a word of another section never
+	// passes (the frame's gate reads the path before the language, without its last slash).
+	it.each([
+		// Widened by D-W61-B5 (card w61-w11): the tab «Ταμείο»; its look-alikes and anything under it never.
+		['/doctor/till', true],
+		['/doctor/tillx', false],
+		['/doctor/till/x', false],
+		['/doctor/Till', false],
+		['/en/doctor/till', false],
+		['/doctor/menu', true],
+		['/doctor/notifications', true],
+		[ACCOUNT, true],
+		[`${ACCOUNT}/licences`, true],
+		[`${ACCOUNT}/email`, true],
+		[`${ACCOUNT}/insurance`, true],
+		// Widened by D-W61-2H (card w61-w2): «Ρυθμίσεις ταμείου» and its one section; their look-alikes never.
+		['/doctor/till-settings', true],
+		['/doctor/till-settings/business', true],
+		// Widened by D-W61-39 / 3E (card w61-w3): «Έδρα και ιατρεία», one office, the steps of «Νέο ιατρείο» and of an office's
+		// address — screen 86's, under the till's address, never under «Ρυθμίσεις ιατρείου».
+		['/doctor/till-settings/offices', true],
+		[`/doctor/till-settings/offices/${ID}`, true],
+		['/doctor/till-settings/offices/new', true],
+		['/doctor/till-settings/offices/new/pin', true],
+		[`/doctor/till-settings/offices/${ID}/address`, true],
+		[`/doctor/till-settings/offices/${ID}/address/search`, true],
+		['/doctor/till-settings/offices/x', false],
+		['/doctor/till-settings/officesx', false],
+		[`/doctor/till-settings/offices/${ID}/photos`, false],
+		[`/doctor/till-settings/offices/${ID}/address/x`, false],
+		['/doctor/practice-settings/offices/new', false],
+		[`/doctor/practice-settings/offices/${ID}/address`, false],
+		// Widened by D-W61-4E (card w61-w4): «Σύνδεση με τον πάροχο» and its two forms; their look-alikes never.
+		['/doctor/till-settings/provider', true],
+		['/doctor/till-settings/provider/connection', true],
+		['/doctor/till-settings/provider/registry', true],
+		['/doctor/till-settings/providerx', false],
+		['/doctor/till-settings/provider/x', false],
+		['/doctor/till-settings/provider/connection/x', false],
+		// Widened by D-W61-59 (card w61-w5): «Σειρές παραστατικών»; its look-alikes, a word or an id under it never.
+		// Widened by D-W61-69 (card w61-w6): «Νέα σειρά», one series and its two taxes (`series/<id>` left the «never»).
+		['/doctor/till-settings/series', true],
+		['/doctor/till-settings/series/new', true],
+		[`/doctor/till-settings/series/${ID}`, true],
+		[`/doctor/till-settings/series/${ID}/taxes/withholding`, true],
+		[`/doctor/till-settings/series/${ID}/taxes/fee`, true],
+		['/doctor/till-settings/seriesx', false],
+		['/doctor/till-settings/series/x', false],
+		['/doctor/till-settings/series/new/x', false],
+		[`/doctor/till-settings/series/${ID}/taxes`, false],
+		[`/doctor/till-settings/series/${ID}/taxes/vat`, false],
+		[`/doctor/practice-settings/series/${ID}`, false],
+		// Widened by D-W61-78 (card w61-w7): «Είδη και τιμές»; its look-alikes, a word or an id under it never.
+		// Widened by D-W61-87 (card w61-w8): «Νέο είδος» and one item (`items/new`, `items/<id>` left the «never»).
+		['/doctor/till-settings/items', true],
+		['/doctor/till-settings/items/new', true],
+		[`/doctor/till-settings/items/${ID}`, true],
+		['/doctor/till-settings/itemsx', false],
+		['/doctor/till-settings/items/x', false],
+		['/doctor/till-settings/items/new/x', false],
+		// Widened by D-W61-93 (card w61-w9): «Από τις υπηρεσίες μου» is NOT in his closed list (above, unchanged); as a page
+		// under «Είδη και τιμές» it passes the frame, and its screen sends him back to the section — its look-alikes never.
+		['/doctor/till-settings/items/from-services', true],
+		['/doctor/till-settings/items/from-services/x', false],
+		['/doctor/till-settings/items/From-services', false],
+		['/doctor/practice-settings/items/from-services', false],
+		[`/doctor/till-settings/items/${ID}/x`, false],
+		[`/doctor/practice-settings/items/${ID}`, false],
+		['/doctor/practice-settings/items', false],
+		['/doctor/till-settings/business/x', false],
+		['/doctor/till-settingsx', false],
+		// Widened by D-W61-A6 (card w61-w10): «Οδηγός πρώτης ρύθμισης», one address; its look-alikes and anything under it never.
+		['/doctor/till-setup', true],
+		['/doctor/till-setupx', false],
+		['/doctor/till-setup/business', false],
+		['/doctor/till-settings/setup', false],
+		['/doctor/practice-settings/till-setup', false],
+		['/doctor', false],
+		['/doctor/calendar', false],
+		['/doctor/calendar/new', false],
+		['/doctor/messages', false],
+		[`/doctor/messages/${ID}`, false],
+		['/doctor/appointments', false],
+		[`/doctor/appointments/${ID}/reject`, false],
+		['/doctor/patients', false],
+		['/doctor/notifications/x', false],
+		['/doctor/notificationsx', false],
+		['/doctor/profile', false],
+		['/doctor/profile/preview', false],
+		['/doctor/reviews', false],
+		['/doctor/articles', false],
+		['/doctor/practice-settings', false],
+		['/doctor/practice-settings/offices', false],
+		['/doctor/practice-settings/hours', false],
+		['/doctor/practice-settings/booking', false],
+		['/doctor/practice-settings/calendar-sync', false],
+		['/doctor/practice-settings/insurers', false],
+		['/doctor/practice-settings/notifications', false],
+		['/doctor/practice-settings/notifications/history', false],
+		[`${ACCOUNT}/licences/x`, false],
+		[`${ACCOUNT}/other`, false],
+		[`${ACCOUNT}x`, false],
+		['/doctor/menux', false],
+		['/doctor/menu/x', false],
+		['/en/doctor/menu', false],
+		['/', false]
+	] as const)('🔴 D-W61-1A: %s is his page — %s', (path, his) => {
+		expect(isDoctorTillOnlyPage(path)).toBe(his);
+	});
+});

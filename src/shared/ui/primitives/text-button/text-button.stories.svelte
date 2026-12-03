@@ -2,7 +2,7 @@
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { TextButton } from '$shared/ui/primitives/text-button';
 
-	const tones = ['foreground', 'primary', 'muted', 'danger'] as const;
+	const tones = ['foreground', 'primary', 'muted', 'danger', 'accent'] as const;
 
 	// The application's meta (`atoms/text-button`).
 	const { Story } = defineMeta({
@@ -35,6 +35,16 @@
 </Story>
 
 <Story name="Underlined" args={{ underline: true, label: 'Όροι χρήσης' }}>
+	{#snippet template(args)}
+		<TextButton {...args} />
+	{/snippet}
+</Story>
+
+<!-- 🔴 D-W61-3C · U-255.1: a destructive link of the settings — underlined, in the colour of «Διαγραφή ιατρείου». -->
+<Story
+	name="Destructive Link"
+	args={{ label: 'Αφαίρεση ταμείου', tone: 'accent', underline: true, textClass: 'text-body-md' }}
+>
 	{#snippet template(args)}
 		<TextButton {...args} />
 	{/snippet}

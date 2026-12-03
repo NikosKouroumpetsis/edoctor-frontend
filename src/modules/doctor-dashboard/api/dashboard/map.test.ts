@@ -67,6 +67,30 @@ describe('mapDoctorDashboard (D-W51-10, U-65.6)', () => {
 		expect(broken?.notice).toBeNull();
 	});
 
+	it('🔴 D-W61-01 (screen 95): the notice is the marketplace’s alone — the till’s (the server sends one to the till’s licence alone) is no notice here, its licence is still read in `payments`; a notice of no category is none', () => {
+		const tillAlone = mapDoctorDashboard(
+			view({
+				licences: {
+					marketplace: { status: 'NONE', endsAt: null },
+					payments: { status: 'EXPIRED', endsAt: '2026-11-17T22:00:00.000Z' }
+				},
+				notice: { kind: 'EXPIRED', category: 'PAYMENTS', endsAt: '2026-11-17T22:00:00.000Z' }
+			})
+		);
+		expect(tillAlone?.notice).toBeNull();
+		expect(tillAlone?.payments).toEqual({ status: 'EXPIRED', endsAt: '2026-11-17T22:00:00.000Z' });
+		expect(
+			mapDoctorDashboard(
+				view({
+					notice: {
+						kind: 'EXPIRING',
+						endsAt: '2026-12-14T22:00:00.000Z'
+					} as DoctorDashboardView['notice']
+				})
+			)?.notice
+		).toBeNull();
+	});
+
 	it('(negative) no answer, an unknown state, a forged `licensed` on an open registration, an oversized name', () => {
 		expect(mapDoctorDashboard(null)).toBeNull();
 		expect(mapDoctorDashboard({} as DoctorDashboardView)).toBeNull();

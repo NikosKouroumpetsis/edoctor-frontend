@@ -29,5 +29,6 @@
 		filter={screen.address.filter}
 		links={screen.links}
 		{offline}
+		tillOnly={screen.tillOnly}
 	/>
 </main>

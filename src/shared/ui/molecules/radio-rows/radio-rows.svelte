@@ -23,6 +23,7 @@
 		frame = 'phone',
 		notePlace = 'after',
 		strong = false,
+		disabled = false,
 		testId
 	}: {
 		/** The heading that names the group (one of the two names). */
@@ -48,6 +49,11 @@
 		 * words, «Έως 8 ώρες πριν»); by default a row without a detail is 56 with its label 14/500.
 		 */
 		strong?: boolean;
+		/**
+		 * The choice shown and never changed here (a page that reads only, D-W61-2K): no press, no arrow, each row refused
+		 * (`disabled`) — not dimmed, so the choice stays as legible as the page's other values.
+		 */
+		disabled?: boolean;
 		testId?: string;
 	} = $props();
 
@@ -58,7 +64,7 @@
 	);
 
 	function onkeydown(event: KeyboardEvent) {
-		if (!group) return;
+		if (!group || disabled) return;
 		const moved = handleRovingKeydown(event, group, { orientation: 'vertical' });
 		const next = moved?.dataset.value;
 		if (next !== undefined && options.some((option) => option.value === next)) onChange(next);
@@ -70,7 +76,7 @@
      corner; a row's quiet note after its label (D-W51-62, 12 muted); a row with a detail (D-W51-70, `sw.css:255-257`) of
      64, its label 15/600 and the detail 13 muted under it; a note under its label (`notePlace="under"`, `sw.css:627`). The
      arrows move the choice. No colour under the pointer
-     (U-100). Every word a text node (U-65.6). -->
+     (U-100). Every word a text node (U-65.6). 🔴 D-W61-2K: `disabled` shows the choice and takes no press. -->
 <div
 	bind:this={group}
 	role="radiogroup"
@@ -78,6 +84,7 @@
 	aria-label={labelledby ? undefined : label}
 	tabindex={-1}
 	data-slot="radio-rows"
+	data-disabled={disabled || undefined}
 	data-testid={testId}
 	{onkeydown}
 	class={cn('flex flex-col', frameClasses[frame])}
@@ -90,13 +97,16 @@
 			aria-checked={checked}
 			data-roving-item
 			data-value={option.value}
+			{disabled}
 			tabindex={tabStop === option.value ? 0 : -1}
 			class={cn(
 				'group flex min-h-row w-full flex-row items-center justify-between gap-3 text-start text-body-sm font-medium text-foreground outline-none',
 				(option.detail || strong) && 'min-h-control-xl',
 				index > 0 && 'border-t border-border'
 			)}
-			onclick={() => onChange(option.value)}
+			onclick={() => {
+				if (!disabled) onChange(option.value);
+			}}
 		>
 			{#if option.detail}
 				<span class="flex min-w-0 flex-col py-2.5">

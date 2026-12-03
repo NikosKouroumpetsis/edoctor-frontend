@@ -5,13 +5,15 @@ import { page } from '$app/state';
 import { deLocalizeHref, localizeHref } from '$paraglide/runtime';
 import { getPageLocale } from '$shared/preferences/i18n/page-locale';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
+import { getDoctorStandingOptional } from '$shared/state/doctor-standing';
 import { getSessionOptional } from '$shared/state/session';
 import { getSiteDialogsOptional } from '$shared/state/site-dialogs';
 import type { RelativePhoneSplitter } from '$modules/appointments/lib/relatives';
 import type { RelativeMobileParser } from '$modules/appointments/ui/relative-form';
 import type { RelativesAddress, RelativesLinks } from '$modules/appointments/ui/relatives';
 import { parseIdentifier, readDialCode } from '$modules/auth/lib/identifier';
-import { doctorBookingPath, doctorTodayPath } from '$modules/doctor-dashboard/lib/paths';
+import { doctorBookingPath } from '$modules/doctor-dashboard/lib/paths';
+import { doctorHomePath } from '$modules/doctor-dashboard/lib/till-only';
 import { DOCTOR_ONBOARDING_PATH } from '$modules/doctor-onboarding/lib/steps';
 import { notificationsPath } from '$modules/notifications/lib/paths';
 import {
@@ -71,6 +73,7 @@ export function useProfileScreen(data: () => ProfileScreenData) {
 	const locale = $derived<SupportedLocale>(getPageLocale(page.url));
 	const dialogs = getSiteDialogsOptional();
 	const session = getSessionOptional();
+	const standing = getDoctorStandingOptional();
 	const href = (path: string) => resolve(localizeHref(path, { locale }) as Pathname);
 	const relativesAddress = $derived(relativesAddressOf(data().address));
 	const relativesLinks = $derived<RelativesLinks>({
@@ -152,9 +155,12 @@ export function useProfileScreen(data: () => ProfileScreenData) {
 		get doctorHref() {
 			return href(DOCTOR_ONBOARDING_PATH);
 		},
-		/** 🔴 Wave 5.1 · screen 64: «Λειτουργία γιατρού» of the «Προφίλ» — the doctor's «Σήμερα» (D-W51-16). */
+		/**
+		 * 🔴 Wave 5.1 · screen 64: «Λειτουργία γιατρού» of the «Προφίλ» — the doctor's «Σήμερα» (D-W51-16); 🔴 D-W61-1A: the
+		 * till's licence alone, his own home.
+		 */
 		get doctorModeHref() {
-			return href(doctorTodayPath);
+			return href(doctorHomePath(standing?.kind ?? 'doctor'));
 		},
 		/** The bell of the «Προφίλ» (screen 63, D-W45-49): «Ειδοποιήσεις», the list. */
 		get notificationsHref() {

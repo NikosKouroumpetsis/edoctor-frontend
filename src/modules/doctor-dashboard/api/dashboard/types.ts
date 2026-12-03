@@ -23,6 +23,7 @@ export type DoctorDashboardFacts = {
 	licensed: boolean;
 	/** 🔴 D-W52-47 (U-207.1): the first licence locked the name, whatever became of that licence since. */
 	nameLocked: boolean;
+	/** U-185.2 · 🔴 D-W61-01: the notice of the marketplace's licence (the till's is read from `payments`). */
 	notice: { kind: 'EXPIRING' | 'EXPIRED'; endsAt: string } | null;
 	lastMode: DoctorDashboardMode;
 	card: { firstName: string | null; lastName: string | null; specialtyName: string | null } | null;

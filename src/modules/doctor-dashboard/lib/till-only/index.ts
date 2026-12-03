@@ -1,0 +1,80 @@
+import { isTillOnly, type DoctorStandingKind } from '$shared/state/doctor-standing';
+import {
+	DOCTOR_ACCOUNT_PAGES,
+	DOCTOR_TILL_PROVIDER_FORMS,
+	DOCTOR_TILL_SETTINGS_SECTIONS,
+	doctorAccountPagePath,
+	doctorAccountPath,
+	doctorFramePaths,
+	doctorMenuPath,
+	doctorTillNewItemPath,
+	doctorTillNewOfficeStepPath,
+	doctorTillNewSeriesPath,
+	doctorTillPath,
+	doctorTillProviderFormPath,
+	doctorTillSettingsPath,
+	doctorTillSettingsSectionPath,
+	doctorTillSetupPath,
+	doctorTodayPath,
+	isDoctorTillItemPage,
+	isDoctorTillOfficePage,
+	isDoctorTillSeriesPage
+} from '$modules/doctor-dashboard/lib/paths';
+
+/**
+ * 🔴 D-W61-1A (screen 95, U-247.1): the home of the doctor mode with the till's licence alone — the mark, the switch from
+ * the patient's side, the device's memory. Rewrites «— «Μενού» until screen 96 brings the tab «Ταμείο»» by D-W61-02 ·
+ * D-W61-B5 (card w61-w11, screen 96): his home is the tab «Ταμείο» now.
+ */
+export const doctorTillOnlyHomePath = doctorTillPath;
+
+/**
+ * 🔴 D-W61-1A: the doctor's pages of the till's licence alone, a CLOSED list — «Μενού», his «Ειδοποιήσεις» (screen 75,
+ * round 2: the ☰'s first row and the page's bell, as the application's) and «Λογαριασμός γιατρού» (94) with its three
+ * pages. Every other page of the doctor (`/doctor`, the calendar, the messages, the appointments, the patients, «Το προφίλ
+ * μου», every other section of «Ρυθμίσεις ιατρείου», «Ειδοποιήσεις και SMS» among them) leads to his home, a direct
+ * address too — a line of his notifications that opens one of them too. The till's own screens join here (96, 98–106):
+ * 🔴 D-W61-2H (screens 98 / 99) «Ρυθμίσεις ταμείου» and each of its sections; 🔴 D-W61-3E (screen 100, U-248.3) the three
+ * steps of «Νέο ιατρείο» under «Έδρα και ιατρεία» — he has no «Ρυθμίσεις ιατρείου», so a new office and an address are
+ * his from there; 🔴 D-W61-4E (screen 101) «Σύνδεση με τον πάροχο» (a section, above) and its two forms; 🔴 D-W61-59
+ * (screen 102) «Σειρές παραστατικών» (a section, above; its office rides in the search, not in the path); 🔴 D-W61-69
+ * (screen 103) its «Νέα σειρά» (the one or the other office in the search, too); 🔴 D-W61-78 (screen 104) «Είδη και τιμές»
+ * (a section, above); 🔴 D-W61-87 (screen 105) its «Νέο είδος»; 🔴 D-W61-A6 (screen 97) «Οδηγός πρώτης ρύθμισης»; 🔴
+ * D-W61-B5 (screen 96) the tab «Ταμείο», his home.
+ */
+export const DOCTOR_TILL_ONLY_PAGES: readonly string[] = [
+	doctorTillPath,
+	doctorMenuPath,
+	doctorFramePaths.notifications,
+	doctorAccountPath,
+	...DOCTOR_ACCOUNT_PAGES.map(doctorAccountPagePath),
+	doctorTillSettingsPath,
+	...DOCTOR_TILL_SETTINGS_SECTIONS.map(doctorTillSettingsSectionPath),
+	...(['find', 'confirm', 'pin'] as const).map(doctorTillNewOfficeStepPath),
+	...DOCTOR_TILL_PROVIDER_FORMS.map(doctorTillProviderFormPath),
+	doctorTillNewSeriesPath,
+	doctorTillNewItemPath,
+	doctorTillSetupPath
+];
+
+/**
+ * 🔴 D-W61-1A: a path of the site (before the language, no slash at its end) is a page of the till's licence alone — one
+ * of the closed list, or 🔴 (D-W61-39 / 3E) one office of «Έδρα και ιατρεία» and the steps of its address, 🔴 (D-W61-69)
+ * one series of «Σειρές παραστατικών» and its two taxes, 🔴 (D-W61-87) one item of «Είδη και τιμές» (an id in the path: the
+ * closed list of `readDoctorTillSettingsAddress`, never a look-alike). 🔴 D-W61-93: «Από τις υπηρεσίες μου» is NOT in his
+ * closed list (nothing of the profile is his); as a page under «Είδη και τιμές» it passes the frame, and its screen sends
+ * him back to the section (screen 104), not to his home.
+ */
+export function isDoctorTillOnlyPage(basePath: string): boolean {
+	return (
+		DOCTOR_TILL_ONLY_PAGES.includes(basePath) ||
+		isDoctorTillOfficePage(basePath) ||
+		isDoctorTillSeriesPage(basePath) ||
+		isDoctorTillItemPage(basePath)
+	);
+}
+
+/** 🔴 D-W61-1A: where the doctor mode opens — «Σήμερα», or for the till's licence alone its own home. */
+export function doctorHomePath(kind: DoctorStandingKind): string {
+	return isTillOnly(kind) ? doctorTillOnlyHomePath : doctorTodayPath;
+}

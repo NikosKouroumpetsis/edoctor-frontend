@@ -1,5 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import {
+	DOCTOR_TILL_PROVIDER_FORMS,
+	DOCTOR_TILL_SERIES_TAXES,
+	DOCTOR_TILL_SETTINGS_SECTIONS,
+	doctorTillFromServicesPath,
+	doctorTillItemPagePath,
+	doctorTillItemsPath,
+	doctorTillNewItemPath,
+	doctorTillNewSeriesPath,
+	doctorTillSeriesOfficeSearch,
+	doctorTillSeriesPagePath,
+	doctorTillSeriesPath,
+	doctorTillSeriesTaxPath,
+	isDoctorTillItemPage,
+	isDoctorTillSeriesPage,
+	readDoctorTillSeriesOffice,
+	doctorTillNewOfficeStepPath,
+	doctorTillOfficeAddressPath,
+	doctorTillOfficePath,
+	doctorTillOfficesPath,
+	doctorTillProviderFormPath,
+	doctorTillSettingsPath,
+	doctorTillSettingsSectionPath,
+	isDoctorTillBusinessPage,
+	isDoctorTillOfficePage,
+	isDoctorTillProviderFormPage,
+	isDoctorTillSettingsPage,
+	readDoctorTillSettingsAddress,
 	DOCTOR_BOOKING_RULES,
 	doctorBookingPath,
 	doctorBookingReturnSearch,
@@ -94,7 +121,10 @@ import {
 	doctorAccountPagePath,
 	doctorAccountPath,
 	doctorTermsUpcomingSearch,
-	isDoctorAccountPage
+	doctorTillPath,
+	doctorTillSetupPath,
+	isDoctorAccountPage,
+	isDoctorTillSetupPage
 } from '.';
 
 const OFFICE = '0193d000-0000-7000-8000-0000000000f2';
@@ -1639,5 +1669,495 @@ describe('screen 90 «Ημερολόγιο» (D-W53-82 / 84, card w53-w5)', () =
 			expect(isDoctorAccountPage(path), path).toBe(false);
 		}
 		expect(isDoctorMenuTab('/doctor/practice-settings/account/terms')).toBe(false);
+	});
+});
+
+describe('🔴 wave 6.1 · screens 98 / 99 «Ρυθμίσεις ταμείου» in the address (D-W61-2H)', () => {
+	// Widened by D-W61-39 (card w61-w3, screen 100): «Έδρα και ιατρεία» (`offices`) joins the closed list.
+	// Widened by D-W61-4D / 4E (card w61-w4, screen 101): «Σύνδεση με τον πάροχο» (`provider`) joins it, third.
+	// Widened by D-W61-59 (card w61-w5, screen 102): «Σειρές παραστατικών» (`series`) joins it, fourth.
+	// Widened by D-W61-78 (card w61-w7, screen 104): «Είδη και τιμές» (`items`) joins it, fifth.
+	it('🔴 D-W61-2H · D-W61-39: `/doctor/till-settings` the list, `/doctor/till-settings/business` «Στοιχεία επιχείρησης», `/doctor/till-settings/offices` «Έδρα και ιατρεία» (D-W61-08)', () => {
+		expect(doctorTillSettingsPath).toBe('/doctor/till-settings');
+		expect(DOCTOR_TILL_SETTINGS_SECTIONS).toEqual([
+			'business',
+			'offices',
+			'provider',
+			'series',
+			'items'
+		]);
+		expect(doctorTillSettingsSectionPath('offices')).toBe('/doctor/till-settings/offices');
+		expect(doctorTillSettingsSectionPath('business')).toBe('/doctor/till-settings/business');
+		expect(readDoctorTillSettingsAddress(undefined)).toEqual({ section: null });
+		expect(readDoctorTillSettingsAddress('')).toEqual({ section: null });
+		expect(readDoctorTillSettingsAddress('business')).toEqual({ section: 'business' });
+	});
+
+	// Widened by D-W61-39 (card w61-w3): `offices` left this list (its screen is here); its look-alikes stay in it.
+	// Widened by D-W61-4E (card w61-w4): `provider` left it too (screen 101); its look-alikes and a third word stay in it.
+	// Widened by D-W61-59 (card w61-w5): `series` left it too (screen 102); its look-alikes, an id or a word under it stay.
+	// Widened by D-W61-69 (card w61-w6): a series' id under it left it (screen 103); a word, a page it has not, another
+	// case and a level more stay.
+	// Widened by D-W61-78 (card w61-w7): `items` left it too (screen 104); its look-alikes, a word or an id under it stay.
+	// Widened by D-W61-87 (card w61-w8): `items/new` and an item's id left it (screen 105); another word, another case, a
+	// slash or a level more stay.
+	// Widened by D-W61-93 (card w61-w9): `items/from-services` has its page (screen 106, it was never in this list); its
+	// look-alikes, another case, a slash or a level more join it.
+	it('🔴 D-W61-2H · U-65.6 (negative): a section without its screen yet, a look-alike, another case, a slash more — none', () => {
+		for (const rest of [
+			'seriesx',
+			'Series',
+			'series/',
+			'series/x',
+			'series/New',
+			'series/new/',
+			'series/new/x',
+			'series/0199c000-0000-7000-8000-000000000101/',
+			'series/0199c000-0000-7000-8000-000000000101/x',
+			'series/0199c000-0000-7000-8000-000000000101/taxes',
+			'series/0199c000-0000-7000-8000-000000000101/taxes/x',
+			'series/0199c000-0000-7000-8000-000000000101/taxes/Fee',
+			'series/0199c000-0000-7000-8000-000000000101/tax/fee',
+			'series/0199c000-0000-7000-8000-000000000101/taxes/fee/x',
+			'series/new/taxes/fee',
+			'series?office=x',
+			'officesx',
+			'Offices',
+			'providerx',
+			'Provider',
+			'provider/',
+			'provider/x',
+			'provider/Connection',
+			'provider/connection/',
+			'provider/registry/x',
+			'provider/gsis',
+			'itemsx',
+			'Items',
+			'item',
+			'items/',
+			'items/x',
+			'items/New',
+			'items/new/',
+			'items/new/x',
+			'items/0199c000-0000-7000-8000-000000000101/',
+			'items/0199c000-0000-7000-8000-000000000101/x',
+			'items/0199c000-0000-7000-8000-00000000010',
+			'items?search=x',
+			'items/From-services',
+			'items/from-services/',
+			'items/from-services/x',
+			'items/fromservices',
+			'items/from_services',
+			'items/from-service',
+			'items/new/from-services',
+			'pay',
+			'businessx',
+			'Business',
+			'business/',
+			'business/x',
+			'/business',
+			'%3Cscript%3E'
+		]) {
+			expect(readDoctorTillSettingsAddress(rest), rest).toBeUndefined();
+		}
+	});
+
+	it('🔴 D-W61-2H · U-81.2: «Μενού» is the current tab on «Ρυθμίσεις ταμείου» and its section; «Στοιχεία επιχείρησης» alone is pushed over the tabs below 744 (its own bar); never a look-alike', () => {
+		for (const path of ['/doctor/till-settings', '/doctor/till-settings/business']) {
+			expect(isDoctorMenuTab(path), path).toBe(true);
+			expect(isDoctorTillSettingsPage(path), path).toBe(true);
+		}
+		expect(isDoctorTillBusinessPage('/doctor/till-settings/business')).toBe(true);
+		expect(isDoctorTillBusinessPage('/doctor/till-settings')).toBe(false);
+		for (const path of [
+			'/doctor/till-settingsx',
+			'/doctor/till-setting',
+			'/doctor/till-settings/x',
+			'/doctor/till-settings/business/x',
+			'/doctor/till',
+			'/till-settings',
+			'/doctor/practice-settings/till-settings'
+		]) {
+			expect(isDoctorMenuTab(path), path).toBe(false);
+			expect(isDoctorTillSettingsPage(path), path).toBe(false);
+			expect(isDoctorTillBusinessPage(path), path).toBe(false);
+		}
+	});
+});
+
+describe('🔴 wave 6.1 · screen 102 «Σειρές παραστατικών» in the address (D-W61-59)', () => {
+	it('🔴 D-W61-59: the section at `/doctor/till-settings/series`, its office in the search (`?office=<id>`, escaped) — «Μενού» the current tab, never pushed over the tabs (it keeps them, `m-multi.png`)', () => {
+		expect(doctorTillSettingsSectionPath('series')).toBe('/doctor/till-settings/series');
+		// Widened by D-W61-69 (card w61-w6): the section's address names no page under it (`page: null`).
+		expect(readDoctorTillSettingsAddress('series')).toEqual({ section: 'series', page: null });
+		const office = '0199c000-0000-7000-8000-000000000101';
+		expect(doctorTillSeriesOfficeSearch(office)).toBe(`?office=${office}`);
+		expect(doctorTillSeriesOfficeSearch('a&b=c')).toBe('?office=a%26b%3Dc');
+		const path = '/doctor/till-settings/series';
+		expect(isDoctorMenuTab(path)).toBe(true);
+		expect(isDoctorTillSettingsPage(path)).toBe(true);
+		expect(isDoctorTillBusinessPage(path)).toBe(false);
+		expect(isDoctorTillOfficePage(path)).toBe(false);
+		expect(isDoctorTillProviderFormPage(path)).toBe(false);
+	});
+
+	it('🔴 D-W61-59 · U-65.6: the office the search names — one server id, read back as written', () => {
+		const office = '0199c000-0000-7000-8000-000000000101';
+		expect(
+			readDoctorTillSeriesOffice(new URLSearchParams(doctorTillSeriesOfficeSearch(office)))
+		).toBe(office);
+		expect(readDoctorTillSeriesOffice(new URLSearchParams(`office=${office}&x=1`))).toBe(office);
+	});
+
+	it('(negative) U-65.6: none, a word, two offices, markup, another name — no office (the page shows its first)', () => {
+		const office = '0199c000-0000-7000-8000-000000000101';
+		for (const search of [
+			'',
+			'office=',
+			'office=x',
+			'office=%3Cscript%3E',
+			`office=${office}&office=${office}`,
+			`Office=${office}`,
+			`offices=${office}`,
+			`office=${office}x`
+		]) {
+			expect(readDoctorTillSeriesOffice(new URLSearchParams(search)), search).toBeNull();
+		}
+	});
+});
+
+describe('🔴 wave 6.1 · screen 104 «Είδη και τιμές» in the address (D-W61-78)', () => {
+	// Widened by D-W61-87 (card w61-w8): the section names no page under it (`page: null`); its pages are screen 105's.
+	it('🔴 D-W61-78: the section at `/doctor/till-settings/items` — the doctor’s, not an office’s (nothing in its search); «Μενού» the current tab, never pushed over the tabs (it keeps them, `m-list.png`)', () => {
+		expect(doctorTillSettingsSectionPath('items')).toBe('/doctor/till-settings/items');
+		expect(readDoctorTillSettingsAddress('items')).toEqual({ section: 'items', page: null });
+		const path = '/doctor/till-settings/items';
+		expect(isDoctorMenuTab(path)).toBe(true);
+		expect(isDoctorTillSettingsPage(path)).toBe(true);
+		expect(isDoctorTillBusinessPage(path)).toBe(false);
+		expect(isDoctorTillOfficePage(path)).toBe(false);
+		expect(isDoctorTillProviderFormPage(path)).toBe(false);
+		expect(isDoctorTillSeriesPage(path)).toBe(false);
+		expect(isDoctorTillItemPage(path)).toBe(false);
+		for (const other of [
+			'/doctor/till-settings/itemsx',
+			'/doctor/till-settings/items/x',
+			'/doctor/till-settings/Items',
+			'/doctor/practice-settings/items',
+			'/till-settings/items'
+		]) {
+			expect(isDoctorTillSettingsPage(other), other).toBe(false);
+		}
+	});
+});
+
+describe('🔴 wave 6.1 · screen 105 «Το είδος» in the address (D-W61-87)', () => {
+	const ID = '0199c000-0000-7000-8000-000000000301';
+
+	it('🔴 D-W61-87: «Νέο είδος» and one item — each its own address under «Είδη και τιμές», nothing in their search', () => {
+		expect(doctorTillItemsPath).toBe('/doctor/till-settings/items');
+		expect(doctorTillNewItemPath).toBe('/doctor/till-settings/items/new');
+		expect(doctorTillItemPagePath(ID)).toBe(`/doctor/till-settings/items/${ID}`);
+		expect(readDoctorTillSettingsAddress('items/new')).toEqual({
+			section: 'items',
+			page: { kind: 'new' }
+		});
+		expect(readDoctorTillSettingsAddress(`items/${ID}`)).toEqual({
+			section: 'items',
+			page: { kind: 'item', itemId: ID }
+		});
+		// U-65.6: an id with a path in it is one segment.
+		expect(doctorTillItemPagePath('a/b')).toBe('/doctor/till-settings/items/a%2Fb');
+	});
+
+	it('🔴 D-W61-87 · U-81.2 (`105-item/shots/m-open.png`, `m-new.png`: no capsule): «Μενού» the current tab on both; the pages UNDER the section are pushed over the tabs below 744, the section keeps them; never a look-alike', () => {
+		for (const path of [doctorTillNewItemPath, doctorTillItemPagePath(ID)]) {
+			expect(isDoctorMenuTab(path), path).toBe(true);
+			expect(isDoctorTillSettingsPage(path), path).toBe(true);
+			expect(isDoctorTillItemPage(path), path).toBe(true);
+			expect(isDoctorTillSeriesPage(path), path).toBe(false);
+			expect(isDoctorTillOfficePage(path), path).toBe(false);
+		}
+		expect(isDoctorTillItemPage(doctorTillItemsPath)).toBe(false);
+		for (const other of [
+			'/doctor/till-settings/items/x',
+			'/doctor/till-settings/items/New',
+			`/doctor/till-settings/items/${ID}/x`,
+			`/doctor/till-settings/series/${ID}`,
+			`/doctor/practice-settings/items/${ID}`,
+			'/till-settings/items/new'
+		]) {
+			expect(isDoctorTillItemPage(other), other).toBe(false);
+		}
+	});
+});
+
+describe('🔴 wave 6.1 · screen 106 «Από τις υπηρεσίες μου» in the address (D-W61-93)', () => {
+	it('🔴 D-W61-93: its own address under «Είδη και τιμές», nothing in its search', () => {
+		expect(doctorTillFromServicesPath).toBe('/doctor/till-settings/items/from-services');
+		expect(readDoctorTillSettingsAddress('items/from-services')).toEqual({
+			section: 'items',
+			page: { kind: 'from-services' }
+		});
+	});
+
+	it('🔴 D-W61-93 · U-81.2 (`106-from-services/shots/m-open.png`: no capsule): «Μενού» the current tab; a page UNDER the section, pushed over the tabs below 744; never a look-alike', () => {
+		const path = doctorTillFromServicesPath;
+		expect(isDoctorMenuTab(path)).toBe(true);
+		expect(isDoctorTillSettingsPage(path)).toBe(true);
+		expect(isDoctorTillItemPage(path)).toBe(true);
+		expect(isDoctorTillSeriesPage(path)).toBe(false);
+		expect(isDoctorTillOfficePage(path)).toBe(false);
+		for (const other of [
+			'/doctor/till-settings/items/from-services/x',
+			'/doctor/till-settings/items/From-services',
+			'/doctor/till-settings/series/from-services',
+			'/doctor/practice-settings/items/from-services',
+			'/till-settings/items/from-services'
+		]) {
+			expect(isDoctorTillItemPage(other), other).toBe(false);
+			expect(isDoctorTillSettingsPage(other), other).toBe(false);
+		}
+	});
+});
+
+describe('🔴 wave 6.1 · screen 97 «Οδηγός πρώτης ρύθμισης» in the address (D-W61-A6, card w61-w10)', () => {
+	it('🔴 D-W61-A6: ONE address, its steps in the page’s memory; never a page of «Ρυθμίσεις ταμείου» or of the «Μενού» tab', () => {
+		expect(doctorTillSetupPath).toBe('/doctor/till-setup');
+		expect(isDoctorTillSetupPage('/doctor/till-setup')).toBe(true);
+		expect(isDoctorTillSettingsPage('/doctor/till-setup')).toBe(false);
+		expect(isDoctorMenuTab('/doctor/till-setup')).toBe(false);
+		expect(doctorTillPath).toBe('/doctor/till');
+	});
+
+	it('🔴 D-W61-A6 (negative): a look-alike, a word under it, another case or another section’s word is not the wizard', () => {
+		for (const other of [
+			'/doctor/till-setupx',
+			'/doctor/till-setup/business',
+			'/doctor/Till-setup',
+			'/doctor/till-settings/setup',
+			'/doctor/practice-settings/till-setup',
+			'/till-setup'
+		]) {
+			expect(isDoctorTillSetupPage(other), other).toBe(false);
+		}
+	});
+});
+
+describe('🔴 wave 6.1 · screen 103 «Η σειρά» in the address (D-W61-69)', () => {
+	const ID = '0199c000-0000-7000-8000-000000000201';
+
+	it('🔴 D-W61-69: «Νέα σειρά» (its office in the search, as the list’s), one series and each of its two taxes — each its own address under the section', () => {
+		expect(doctorTillSeriesPath).toBe('/doctor/till-settings/series');
+		expect(doctorTillNewSeriesPath).toBe('/doctor/till-settings/series/new');
+		expect(doctorTillSeriesPagePath(ID)).toBe(`/doctor/till-settings/series/${ID}`);
+		expect(DOCTOR_TILL_SERIES_TAXES).toEqual(['withholding', 'fee']);
+		expect(doctorTillSeriesTaxPath(ID, 'withholding')).toBe(
+			`/doctor/till-settings/series/${ID}/taxes/withholding`
+		);
+		expect(doctorTillSeriesTaxPath(ID, 'fee')).toBe(`/doctor/till-settings/series/${ID}/taxes/fee`);
+		expect(readDoctorTillSettingsAddress('series/new')).toEqual({
+			section: 'series',
+			page: { kind: 'new' }
+		});
+		expect(readDoctorTillSettingsAddress(`series/${ID}`)).toEqual({
+			section: 'series',
+			page: { kind: 'series', seriesId: ID, tax: null }
+		});
+		expect(readDoctorTillSettingsAddress(`series/${ID}/taxes/withholding`)).toEqual({
+			section: 'series',
+			page: { kind: 'series', seriesId: ID, tax: 'withholding' }
+		});
+		expect(readDoctorTillSettingsAddress(`series/${ID}/taxes/fee`)).toEqual({
+			section: 'series',
+			page: { kind: 'series', seriesId: ID, tax: 'fee' }
+		});
+		// U-65.6: an id with a path in it is one segment.
+		expect(doctorTillSeriesPagePath('a/b')).toBe('/doctor/till-settings/series/a%2Fb');
+	});
+
+	it('🔴 D-W61-69 · U-81.2 (`m-open.png`, `m-new.png`, `m-tax.png`: no capsule): «Μενού» the current tab on all; the pages UNDER the section are pushed over the tabs below 744, the section keeps them; never a look-alike', () => {
+		for (const path of [
+			doctorTillNewSeriesPath,
+			doctorTillSeriesPagePath(ID),
+			doctorTillSeriesTaxPath(ID, 'withholding'),
+			doctorTillSeriesTaxPath(ID, 'fee')
+		]) {
+			expect(isDoctorMenuTab(path), path).toBe(true);
+			expect(isDoctorTillSettingsPage(path), path).toBe(true);
+			expect(isDoctorTillSeriesPage(path), path).toBe(true);
+			expect(isDoctorTillOfficePage(path), path).toBe(false);
+			expect(isDoctorTillProviderFormPage(path), path).toBe(false);
+		}
+		for (const path of [
+			doctorTillSeriesPath,
+			'/doctor/till-settings/series/x',
+			'/doctor/till-settings/series/new/x',
+			`/doctor/till-settings/series/${ID}/taxes`,
+			`/doctor/till-settings/series/${ID}/taxes/vat`,
+			`/doctor/till-settings/offices/${ID}`,
+			`/doctor/practice-settings/series/${ID}`,
+			`/till-settings/series/${ID}`
+		]) {
+			expect(isDoctorTillSeriesPage(path), path).toBe(false);
+		}
+	});
+});
+
+describe('🔴 wave 6.1 · screen 101 «Σύνδεση με τον πάροχο» in the address (D-W61-4D, D-W61-4E)', () => {
+	it('🔴 D-W61-4E: the section, and its two forms at addresses of their own — «Στοιχεία σύνδεσης», «Κωδικοί μητρώου ΑΑΔΕ»', () => {
+		expect(doctorTillSettingsSectionPath('provider')).toBe('/doctor/till-settings/provider');
+		expect(DOCTOR_TILL_PROVIDER_FORMS).toEqual(['connection', 'registry']);
+		expect(doctorTillProviderFormPath('connection')).toBe(
+			'/doctor/till-settings/provider/connection'
+		);
+		expect(doctorTillProviderFormPath('registry')).toBe('/doctor/till-settings/provider/registry');
+		expect(readDoctorTillSettingsAddress('provider')).toEqual({ section: 'provider', form: null });
+		expect(readDoctorTillSettingsAddress('provider/connection')).toEqual({
+			section: 'provider',
+			form: 'connection'
+		});
+		expect(readDoctorTillSettingsAddress('provider/registry')).toEqual({
+			section: 'provider',
+			form: 'registry'
+		});
+	});
+
+	it('🔴 D-W61-4E · U-81.2 (D-W61-3H’s lesson): «Μενού» the current tab on all three; only the two FORMS are pushed over the tabs below 744 — the page of the state keeps them; never a look-alike', () => {
+		for (const path of [
+			'/doctor/till-settings/provider',
+			'/doctor/till-settings/provider/connection',
+			'/doctor/till-settings/provider/registry'
+		]) {
+			expect(isDoctorMenuTab(path), path).toBe(true);
+			expect(isDoctorTillSettingsPage(path), path).toBe(true);
+			expect(isDoctorTillBusinessPage(path), path).toBe(false);
+			expect(isDoctorTillOfficePage(path), path).toBe(false);
+		}
+		expect(isDoctorTillProviderFormPage('/doctor/till-settings/provider')).toBe(false);
+		expect(isDoctorTillProviderFormPage('/doctor/till-settings/provider/connection')).toBe(true);
+		expect(isDoctorTillProviderFormPage('/doctor/till-settings/provider/registry')).toBe(true);
+		for (const path of [
+			'/doctor/till-settings/providerx',
+			'/doctor/till-settings/provider/x',
+			'/doctor/till-settings/provider/connection/x',
+			'/doctor/till-settings/business',
+			'/doctor/till-settings/offices',
+			'/doctor/practice-settings/provider/connection',
+			'/till-settings/provider/registry'
+		]) {
+			expect(isDoctorTillProviderFormPage(path), path).toBe(false);
+		}
+	});
+});
+
+describe('🔴 wave 6.1 · screen 100 «Έδρα και ιατρεία» in the address (D-W61-39, D-W61-3E)', () => {
+	const ID = '0193d000-0000-7000-8000-000000000100';
+
+	it('🔴 D-W61-39 / 3E: the section, one office, and screen 86’s three steps — of «Νέο ιατρείο» and of an office’s address — under the till’s own address', () => {
+		expect(doctorTillOfficesPath).toBe('/doctor/till-settings/offices');
+		expect(doctorTillOfficePath(ID)).toBe(`/doctor/till-settings/offices/${ID}`);
+		expect(doctorTillNewOfficeStepPath('find')).toBe('/doctor/till-settings/offices/new');
+		expect(doctorTillNewOfficeStepPath('confirm')).toBe(
+			'/doctor/till-settings/offices/new/confirm'
+		);
+		expect(doctorTillNewOfficeStepPath('pin')).toBe('/doctor/till-settings/offices/new/pin');
+		expect(doctorTillOfficeAddressPath(ID, 'confirm')).toBe(
+			`/doctor/till-settings/offices/${ID}/address`
+		);
+		expect(doctorTillOfficeAddressPath(ID, 'find')).toBe(
+			`/doctor/till-settings/offices/${ID}/address/search`
+		);
+		expect(doctorTillOfficeAddressPath(ID, 'pin')).toBe(
+			`/doctor/till-settings/offices/${ID}/address/pin`
+		);
+		expect(readDoctorTillSettingsAddress('offices')).toEqual({
+			section: 'offices',
+			officeId: null,
+			step: null
+		});
+		expect(readDoctorTillSettingsAddress(`offices/${ID}`)).toEqual({
+			section: 'offices',
+			officeId: ID,
+			step: null
+		});
+		expect(readDoctorTillSettingsAddress('offices/new')).toEqual({
+			section: 'offices',
+			officeId: null,
+			step: 'find'
+		});
+		expect(readDoctorTillSettingsAddress('offices/new/confirm')?.section).toBe('offices');
+		expect(readDoctorTillSettingsAddress('offices/new/pin')).toEqual({
+			section: 'offices',
+			officeId: null,
+			step: 'pin'
+		});
+		expect(readDoctorTillSettingsAddress(`offices/${ID}/address`)).toEqual({
+			section: 'offices',
+			officeId: ID,
+			step: 'confirm'
+		});
+		expect(readDoctorTillSettingsAddress(`offices/${ID}/address/search`)).toEqual({
+			section: 'offices',
+			officeId: ID,
+			step: 'find'
+		});
+		expect(readDoctorTillSettingsAddress(`offices/${ID}/address/pin`)).toEqual({
+			section: 'offices',
+			officeId: ID,
+			step: 'pin'
+		});
+	});
+
+	it('🔴 D-W61-39 · U-65.6 (negative): a word in an id’s place, a page an office of the till does not have, a step out of the list, another case, a slash more — none (a 404)', () => {
+		for (const rest of [
+			'offices/',
+			'offices/x',
+			'offices/new/x',
+			'offices/new/find',
+			'offices/new/confirm/x',
+			'offices/New',
+			`offices/${ID}/`,
+			`offices/${ID}/photos`,
+			`offices/${ID}/hours`,
+			`offices/${ID}/address/confirm`,
+			`offices/${ID}/address/search/x`,
+			`offices/${ID}/Address`,
+			`offices/${ID}/x/y/z`,
+			'offices/%3Cscript%3E',
+			'offices/../business'
+		]) {
+			expect(readDoctorTillSettingsAddress(rest), rest).toBeUndefined();
+		}
+	});
+
+	it('🔴 D-W61-39 · U-81.2: «Μενού» stays the current tab on every page of the section; one office and the steps of an address are pushed over the tabs below 744, the section itself keeps the capsule; never a look-alike', () => {
+		for (const path of [
+			doctorTillOfficesPath,
+			doctorTillOfficePath(ID),
+			doctorTillNewOfficeStepPath('find'),
+			doctorTillOfficeAddressPath(ID, 'pin')
+		]) {
+			expect(isDoctorMenuTab(path), path).toBe(true);
+			expect(isDoctorTillSettingsPage(path), path).toBe(true);
+			expect(isDoctorTillBusinessPage(path), path).toBe(false);
+		}
+		expect(isDoctorTillOfficePage(doctorTillOfficesPath)).toBe(false);
+		for (const path of [
+			doctorTillOfficePath(ID),
+			doctorTillNewOfficeStepPath('confirm'),
+			doctorTillOfficeAddressPath(ID, 'confirm')
+		]) {
+			expect(isDoctorTillOfficePage(path), path).toBe(true);
+		}
+		for (const path of [
+			'/doctor/till-settings/officesx',
+			'/doctor/till-settings/offices/x',
+			`/doctor/practice-settings/offices/${ID}`,
+			'/doctor/practice-settings/offices/new',
+			'/doctor/till-settings/business'
+		]) {
+			expect(isDoctorTillOfficePage(path), path).toBe(false);
+		}
 	});
 });

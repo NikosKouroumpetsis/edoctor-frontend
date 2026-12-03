@@ -31,17 +31,19 @@
 		</script>
 		<script nonce="%sveltekit.nonce%">
 			/* D-W51-19 (wave 5.1, screen 64): before the first paint, what this device remembers of the account's doctor
-			   standing — a licence of the marketplace marks <html data-doctor-mode> (the bar's «Λειτουργία γιατρού»), and one
-			   that left in the doctor's mode opens the doctor's «Σήμερα» from the bare home. Nothing of the person. */
+			   standing — a licence (U-247.1: of the marketplace, or of the till alone) marks <html data-doctor-mode> (the bar's
+			   «Λειτουργία γιατρού»), and one that left in the doctor's mode opens the doctor's «Σήμερα» from the bare home
+			   (D-W61-1A · D-W61-B5: the till's licence alone, his «Ταμείο»). Nothing of the person. */
 			(() => {
 				try {
 					const hint = JSON.parse(localStorage.getItem('%edoctor.doctor-mode.key%') || 'null');
-					if (!hint || hint.v !== 1 || hint.kind !== 'doctor') return;
+					if (!hint || hint.v !== 1 || (hint.kind !== 'doctor' && hint.kind !== 'payments')) return;
 					document.documentElement.dataset.doctorMode = 'doctor';
 					if (hint.lastMode !== 'DOCTOR' || location.search || location.hash) return;
+					const home = hint.kind === 'payments' ? '/doctor/till' : '/doctor';
 					const path = location.pathname.replace(/\/+$/, '');
-					if (path === '') location.replace('/doctor');
-					else if (path === '/en') location.replace('/en/doctor');
+					if (path === '') location.replace(home);
+					else if (path === '/en') location.replace('/en' + home);
 				} catch {
 					return;
 				}

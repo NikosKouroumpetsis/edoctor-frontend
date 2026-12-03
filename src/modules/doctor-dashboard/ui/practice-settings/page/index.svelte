@@ -9,6 +9,7 @@
 	import { breakpoints } from '$shared/design/tokens';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { browser } from '$app/environment';
+	import { getDoctorStandingOptional } from '$shared/state/doctor-standing';
 	import { SplitView } from '$shared/ui/templates/split-view';
 	import {
 		doctorOfficePhotoSource,
@@ -143,6 +144,10 @@
 	// 🔴 D-W53-108.1 (screen 94): the page of «Λογαριασμός γιατρού» the address names, `null` the hub.
 	const accountPage = $derived(address.section === 'account' ? address.page : null);
 	const accountHref = $derived(href(doctorAccountPath));
+	// 🔴 D-W61-1B (screen 95): the till's licence alone reads «Λογαριασμός γιατρού» alone — none of the practice's sections
+	// (the frame sends every other one to his «Μενού»), its «‹» below 950 back to that «Μενού».
+	const standing = getDoctorStandingOptional();
+	const accountAlone = $derived((standing?.tillOnly ?? false) && address.section === 'account');
 	// 🔴 D-W53-100.3 (U-65.6): the return from the provider — its message kept by the page once read, and its words out of
 	// the address at once (the hub's own address in place of this entry, `replaceState: true`: the drafts' rule, U-112.2,
 	// no shallow entry of ours); the message goes when the hub does.
@@ -302,6 +307,26 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
+{#snippet account(settings: string)}
+	<!-- 🔴 D-W53-108 (screen 94): the hub and its three pages, each its own memory; the terms' row leads to the legal page
+	     of the doctors' terms (its «Αποδέχομαι» composed there by its screen, D-W53-108.7). -->
+	{#key accountPage ?? ''}
+		<DoctorAccount
+			{locale}
+			page={accountPage}
+			links={{
+				settings,
+				hub: accountHref,
+				page: (page) => href(doctorAccountPagePath(page)),
+				help: `${href(doctorFramePaths.help)}${doctorHelpContactHash}`,
+				terms: href(doctorFramePaths.terms),
+				termsUpcoming: `${href(doctorFramePaths.terms)}${doctorTermsUpcomingSearch}`
+			}}
+			onHub={toAccountHub}
+		/>
+	{/key}
+{/snippet}
+
 {#snippet menu()}
 	<Menu
 		{locale}
@@ -319,211 +344,210 @@
      three steps of «Νέο ιατρείο» in its place; since screen 88 «Ασφαλιστικοί φορείς και ΕΟΠΥΥ»; since screen 91
      «Ρυθμίσεις κρατήσεων» and the page of each rule; since screen 92 «Σύνδεση ημερολογίου» and the two pages of each
      connection; since screen 93 «Ειδοποιήσεις και SMS» and its «Ιστορικό SMS»; since screen 94 «Λογαριασμός γιατρού» and
-     its three pages. -->
-<main data-testid="doctor-practice-settings" data-section={shown ?? undefined}>
-	<SplitView
-		list={menu}
-		widths="menu"
-		centred
-		open={paneOpen}
-		data-testid="doctor-practice-settings-split"
-	>
-		{#if shown === 'offices'}
-			{#if officeId !== null}
-				<!-- 🔴 D-W53-40 (screen 87): one office and its pages, each its own memory. -->
-				{#key officeId}
-					{#if officePage === null}
-						<DoctorOffice
-							{locale}
-							{officeId}
-							links={{
-								offices: officesHref,
-								page: officePageHref,
-								appointments: `${href(doctorAppointmentsPath)}${doctorAppointmentsSearch('upcoming', officeId)}`,
-								hours: href(doctorHoursOfficePath(officeId))
-							}}
-							onDeleted={toOffices}
-							onGone={toOffices}
-							onWrite={onOfficeWrite}
-						/>
-					{:else if officePage.view === 'photos' && officePage.cropId === null && photoSource}
-						<DoctorPhotos
-							{locale}
-							source={photoSource}
-							kind="office"
-							eyebrow={street}
-							links={{
-								profile: officeHref,
-								crop: (imageId) => officePageHref({ view: 'photos', cropId: imageId }),
-								practiceSettings: null
-							}}
-							onWrite={onOfficeWrite}
-						/>
-					{:else if officePage.view === 'photos' && officePage.cropId !== null && photoSource}
-						<DoctorPhotoCrop
-							{locale}
-							imageId={officePage.cropId}
-							source={photoSource}
-							photosHref={officePageHref({ view: 'photos', cropId: null })}
-							onClose={() =>
-								void goto(officePageHref({ view: 'photos', cropId: null }), {
-									replaceState: true
-								})}
-							onWrite={onOfficeWrite}
-						/>
-					{:else if officePage.view === 'address'}
-						<DoctorNewOffice
-							{locale}
-							step={officePage.step}
-							links={{
-								offices: officeHref,
-								step: (next: DoctorOfficeAddressStep) =>
-									officePageHref({ view: 'address', step: next })
-							}}
-							onAdded={() => {}}
-							edit={{ officeId, onSaved: () => toOffice(true), onWrite: onOfficeWrite }}
-						/>
-					{:else if officePage.view !== 'photos'}
-						<DoctorOfficeEdit
-							{locale}
-							{officeId}
-							page={officePage.view}
-							{officeHref}
-							{phone}
-							onClose={() => toOffice()}
-							onGone={toOffices}
-							onWrite={onOfficeWrite}
-						/>
-					{/if}
+     its three pages. 🔴 D-W61-1B (screen 95): the till's licence alone, «Λογαριασμός γιατρού» alone — no list, no
+     `SplitView`: below 950 the page of its own, from 950 in the MIDDLE of the page's frame at the right column's width
+     (U-215.3, U-167; no «‹» there, U-217). -->
+{#if accountAlone}
+	<main data-testid="doctor-practice-settings" data-section="account" data-alone="true">
+		<div
+			data-testid="doctor-practice-settings-alone"
+			class="split:mx-auto split:w-full split:max-w-wide split:px-pane-inset split:pt-section split:pb-pane-inset-lg laptop:pt-reading-gap"
+		>
+			<div class="split:mx-auto split:w-full split:max-w-split-solo">
+				{@render account(href(doctorMenuPath))}
+			</div>
+		</div>
+	</main>
+{:else}
+	<main data-testid="doctor-practice-settings" data-section={shown ?? undefined}>
+		<SplitView
+			list={menu}
+			widths="menu"
+			centred
+			open={paneOpen}
+			data-testid="doctor-practice-settings-split"
+		>
+			{#if shown === 'offices'}
+				{#if officeId !== null}
+					<!-- 🔴 D-W53-40 (screen 87): one office and its pages, each its own memory. -->
+					{#key officeId}
+						{#if officePage === null}
+							<DoctorOffice
+								{locale}
+								{officeId}
+								links={{
+									offices: officesHref,
+									page: officePageHref,
+									appointments: `${href(doctorAppointmentsPath)}${doctorAppointmentsSearch('upcoming', officeId)}`,
+									hours: href(doctorHoursOfficePath(officeId))
+								}}
+								onDeleted={toOffices}
+								onGone={toOffices}
+								onWrite={onOfficeWrite}
+							/>
+						{:else if officePage.view === 'photos' && officePage.cropId === null && photoSource}
+							<DoctorPhotos
+								{locale}
+								source={photoSource}
+								kind="office"
+								eyebrow={street}
+								links={{
+									profile: officeHref,
+									crop: (imageId) => officePageHref({ view: 'photos', cropId: imageId }),
+									practiceSettings: null
+								}}
+								onWrite={onOfficeWrite}
+							/>
+						{:else if officePage.view === 'photos' && officePage.cropId !== null && photoSource}
+							<DoctorPhotoCrop
+								{locale}
+								imageId={officePage.cropId}
+								source={photoSource}
+								photosHref={officePageHref({ view: 'photos', cropId: null })}
+								onClose={() =>
+									void goto(officePageHref({ view: 'photos', cropId: null }), {
+										replaceState: true
+									})}
+								onWrite={onOfficeWrite}
+							/>
+						{:else if officePage.view === 'address'}
+							<DoctorNewOffice
+								{locale}
+								step={officePage.step}
+								links={{
+									offices: officeHref,
+									step: (next: DoctorOfficeAddressStep) =>
+										officePageHref({ view: 'address', step: next })
+								}}
+								onAdded={() => {}}
+								edit={{ officeId, onSaved: () => toOffice(true), onWrite: onOfficeWrite }}
+							/>
+						{:else if officePage.view !== 'photos'}
+							<DoctorOfficeEdit
+								{locale}
+								{officeId}
+								page={officePage.view}
+								{officeHref}
+								{phone}
+								onClose={() => toOffice()}
+								onGone={toOffices}
+								onWrite={onOfficeWrite}
+							/>
+						{/if}
+					{/key}
+				{:else if step !== null}
+					<!-- One flow for the three steps: its address lives in its memory while the steps change (D-W53-22). -->
+					<DoctorNewOffice
+						{locale}
+						{step}
+						links={{
+							offices: officesHref,
+							step: (next) => href(doctorNewOfficeStepPath(next))
+						}}
+						{onAdded}
+					/>
+				{:else}
+					<DoctorOffices
+						{locale}
+						{added}
+						links={{
+							settings: href(doctorPracticeSettingsPath),
+							newOffice: href(doctorNewOfficeStepPath('find')),
+							office: (id) => href(doctorOfficePath(id))
+						}}
+					/>
+				{/if}
+			{:else if shown === 'hours'}
+				<!-- 🔴 D-W53-67 / 68 (screen 89): the hours of one office and their pages, each its own memory; the office's box
+			     and the appointments left out are windows over them, no address. -->
+				{#key hoursKey}
+					<DoctorHours
+						{locale}
+						officeId={hoursOffice}
+						page={hoursPage}
+						links={{
+							settings:
+								calendarHref && hoursPage === null
+									? calendarHref
+									: toBooking && hoursPage === null
+										? bookingHref
+										: href(doctorPracticeSettingsPath),
+							hub: (id) => `${href(doctorHoursOfficePath(id))}${calendarSearch}`,
+							page: (id, page) => `${href(doctorHoursPagePath(id, page))}${hubPageSearch}`,
+							appointment: (id) => href(doctorAppointmentPath(id)),
+							officePhone: (id) => href(doctorOfficePagePath(id, { view: 'reach' })),
+							back: toCalendar && calendarHref ? calendarHref : undefined
+						}}
+						onHub={toHours}
+						onPick={(id) => toHours(id, true)}
+						onGone={() => void goto(href(doctorHoursPath), { replaceState: true })}
+						onWrite={onOfficeWrite}
+					/>
 				{/key}
-			{:else if step !== null}
-				<!-- One flow for the three steps: its address lives in its memory while the steps change (D-W53-22). -->
-				<DoctorNewOffice
+			{:else if shown === 'booking'}
+				<!-- 🔴 D-W53-90 … 92 (screen 91): the hub and the page of each rule, each its own memory; «λείπει» leads to the
+			     account's mobile (screen 57's flow, composed by the screen) and to the hours, each with its way back here. -->
+				{#key bookingRule ?? ''}
+					<DoctorBooking
+						{locale}
+						rule={bookingRule}
+						links={{
+							settings: href(doctorPracticeSettingsPath),
+							hub: bookingHref,
+							rule: (rule) => href(doctorBookingRulePath(rule)),
+							hours: `${href(doctorHoursPath)}${doctorBookingReturnSearch}`,
+							phone: accountPhone ?? href(doctorFramePaths.accountSettings)
+						}}
+						onHub={toBookingHub}
+						onWrite={onOfficeWrite}
+					/>
+				{/key}
+			{:else if shown === 'calendar-sync'}
+				<!-- 🔴 D-W53-100 (screen 92): the hub and the two pages of each connection, each its own memory; «Σύνδεση» takes
+			     the whole page to the provider and back to the hub's own address (D-W53-100.3). -->
+				{#key calendarChoice ? doctorCalendarSyncChoicePath(calendarChoice) : ''}
+					<DoctorCalendarSync
+						{locale}
+						choice={calendarChoice}
+						links={{
+							settings: href(doctorPracticeSettingsPath),
+							hub: calendarSyncHref,
+							choice: (next) => href(doctorCalendarSyncChoicePath(next))
+						}}
+						outcome={calendarChoice === null ? calendarOutcome : null}
+						onHub={toCalendarSyncHub}
+						{leave}
+					/>
+				{/key}
+			{:else if shown === 'notifications'}
+				<!-- 🔴 D-W53-104 (screen 93): the page and «Ιστορικό SMS», each its own memory; «Οι ειδοποιήσεις σας» are the doctor's
+			     own rows of the centre, composed by the screen from the notifications module (`notifications`). -->
+				{#key notificationsPage ?? ''}
+					<DoctorNotifications
+						{locale}
+						page={notificationsPage}
+						links={{
+							settings: href(doctorPracticeSettingsPath),
+							hub: href(doctorNotificationSettingsPath),
+							history: href(doctorSmsHistoryPath),
+							help: `${href(doctorFramePaths.help)}${doctorHelpContactHash}`
+						}}
+						yours={notifications}
+					/>
+				{/key}
+			{:else if shown === 'account'}
+				{@render account(href(doctorPracticeSettingsPath))}
+			{:else if shown === 'insurers'}
+				<!-- 🔴 D-W53-57 / 58 (screen 88); 🔴 D-W53-59: «Σε ποια ιατρεία;» is its own sheet / window, no address. -->
+				<DoctorInsurers
 					{locale}
-					{step}
-					links={{
-						offices: officesHref,
-						step: (next) => href(doctorNewOfficeStepPath(next))
-					}}
-					{onAdded}
-				/>
-			{:else}
-				<DoctorOffices
-					{locale}
-					{added}
 					links={{
 						settings: href(doctorPracticeSettingsPath),
-						newOffice: href(doctorNewOfficeStepPath('find')),
-						office: (id) => href(doctorOfficePath(id))
+						help: href(doctorFramePaths.help)
 					}}
+					onClose={closeInsurers}
 				/>
 			{/if}
-		{:else if shown === 'hours'}
-			<!-- 🔴 D-W53-67 / 68 (screen 89): the hours of one office and their pages, each its own memory; the office's box
-			     and the appointments left out are windows over them, no address. -->
-			{#key hoursKey}
-				<DoctorHours
-					{locale}
-					officeId={hoursOffice}
-					page={hoursPage}
-					links={{
-						settings:
-							calendarHref && hoursPage === null
-								? calendarHref
-								: toBooking && hoursPage === null
-									? bookingHref
-									: href(doctorPracticeSettingsPath),
-						hub: (id) => `${href(doctorHoursOfficePath(id))}${calendarSearch}`,
-						page: (id, page) => `${href(doctorHoursPagePath(id, page))}${hubPageSearch}`,
-						appointment: (id) => href(doctorAppointmentPath(id)),
-						officePhone: (id) => href(doctorOfficePagePath(id, { view: 'reach' })),
-						back: toCalendar && calendarHref ? calendarHref : undefined
-					}}
-					onHub={toHours}
-					onPick={(id) => toHours(id, true)}
-					onGone={() => void goto(href(doctorHoursPath), { replaceState: true })}
-					onWrite={onOfficeWrite}
-				/>
-			{/key}
-		{:else if shown === 'booking'}
-			<!-- 🔴 D-W53-90 … 92 (screen 91): the hub and the page of each rule, each its own memory; «λείπει» leads to the
-			     account's mobile (screen 57's flow, composed by the screen) and to the hours, each with its way back here. -->
-			{#key bookingRule ?? ''}
-				<DoctorBooking
-					{locale}
-					rule={bookingRule}
-					links={{
-						settings: href(doctorPracticeSettingsPath),
-						hub: bookingHref,
-						rule: (rule) => href(doctorBookingRulePath(rule)),
-						hours: `${href(doctorHoursPath)}${doctorBookingReturnSearch}`,
-						phone: accountPhone ?? href(doctorFramePaths.accountSettings)
-					}}
-					onHub={toBookingHub}
-					onWrite={onOfficeWrite}
-				/>
-			{/key}
-		{:else if shown === 'calendar-sync'}
-			<!-- 🔴 D-W53-100 (screen 92): the hub and the two pages of each connection, each its own memory; «Σύνδεση» takes
-			     the whole page to the provider and back to the hub's own address (D-W53-100.3). -->
-			{#key calendarChoice ? doctorCalendarSyncChoicePath(calendarChoice) : ''}
-				<DoctorCalendarSync
-					{locale}
-					choice={calendarChoice}
-					links={{
-						settings: href(doctorPracticeSettingsPath),
-						hub: calendarSyncHref,
-						choice: (next) => href(doctorCalendarSyncChoicePath(next))
-					}}
-					outcome={calendarChoice === null ? calendarOutcome : null}
-					onHub={toCalendarSyncHub}
-					{leave}
-				/>
-			{/key}
-		{:else if shown === 'notifications'}
-			<!-- 🔴 D-W53-104 (screen 93): the page and «Ιστορικό SMS», each its own memory; «Οι ειδοποιήσεις σας» are the doctor's
-			     own rows of the centre, composed by the screen from the notifications module (`notifications`). -->
-			{#key notificationsPage ?? ''}
-				<DoctorNotifications
-					{locale}
-					page={notificationsPage}
-					links={{
-						settings: href(doctorPracticeSettingsPath),
-						hub: href(doctorNotificationSettingsPath),
-						history: href(doctorSmsHistoryPath),
-						help: `${href(doctorFramePaths.help)}${doctorHelpContactHash}`
-					}}
-					yours={notifications}
-				/>
-			{/key}
-		{:else if shown === 'account'}
-			<!-- 🔴 D-W53-108 (screen 94): the hub and its three pages, each its own memory; the terms' row leads to the legal page
-			     of the doctors' terms (its «Αποδέχομαι» composed there by its screen, D-W53-108.7). -->
-			{#key accountPage ?? ''}
-				<DoctorAccount
-					{locale}
-					page={accountPage}
-					links={{
-						settings: href(doctorPracticeSettingsPath),
-						hub: accountHref,
-						page: (page) => href(doctorAccountPagePath(page)),
-						help: `${href(doctorFramePaths.help)}${doctorHelpContactHash}`,
-						terms: href(doctorFramePaths.terms),
-						termsUpcoming: `${href(doctorFramePaths.terms)}${doctorTermsUpcomingSearch}`
-					}}
-					onHub={toAccountHub}
-				/>
-			{/key}
-		{:else if shown === 'insurers'}
-			<!-- 🔴 D-W53-57 / 58 (screen 88); 🔴 D-W53-59: «Σε ποια ιατρεία;» is its own sheet / window, no address. -->
-			<DoctorInsurers
-				{locale}
-				links={{
-					settings: href(doctorPracticeSettingsPath),
-					help: href(doctorFramePaths.help)
-				}}
-				onClose={closeInsurers}
-			/>
-		{/if}
-	</SplitView>
-</main>
+		</SplitView>
+	</main>
+{/if}

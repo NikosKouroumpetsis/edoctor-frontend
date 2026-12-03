@@ -9,7 +9,10 @@
 		locale,
 		hasUnread = false
 	}: {
-		/** «Σήμερα · Ημερολόγιο · Μηνύματα» (🔴 D-W53-82: the calendar since screen 90; D-W51-04: no «Ταμείο» on the web). */
+		/**
+		 * «Σήμερα · Ημερολόγιο · Μηνύματα» (🔴 D-W53-82: the calendar since screen 90); 🔴 D-W61-B5 (screen 96): «Ταμείο»
+		 * after «Ημερολόγιο» with a licence of the till, «Ταμείο» alone with the till's licence alone.
+		 */
 		links: DoctorFrameLink[];
 		locale: SupportedLocale;
 		/** A conversation with a patient is unread: the dot beside «Μηνύματα» (U-84 Π5; D-W51-77: the doctor's side only). */
