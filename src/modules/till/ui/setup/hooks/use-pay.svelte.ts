@@ -4,8 +4,8 @@ import { readTillPaymentMethodsFailure } from '$modules/till/api/failure';
 import { tillQueryKeys } from '$modules/till/api/keys';
 import { setTillPaymentMethods } from '$modules/till/api/payment-methods';
 import { tillWriteFailureText } from '$modules/till/lib/business';
+import { tillMenuWorks } from '$modules/till/lib/pay-methods';
 import {
-	isTillSetupMenuOffered,
 	tillSetupMenuPlan,
 	tillSetupMoreOpen,
 	tillSetupWaysChanged,
@@ -21,9 +21,10 @@ import type { TillSetup } from './use-setup.svelte';
  * Wave 6.1 · screen 97, step 6 «Πώς πληρώνουν στο ταμείο;» (D-W61-AC, D-W61-AG, D-W61-A2, U-248; `setup.js` `pay`,
  * `VALID.pay`, `data-more`): the ways of payment of the till, ONE choice for every office with a till.
  * - Where it starts: a stored menu's ways (the seat's), else what the profile declares, else «Μετρητά».
- * - «Ολοκλήρωση» stores the COMPLETE menu of each office whose menu offers nothing yet, or of every one when the doctor
- *   changed the choice (ONE `PUT` per office): a card or IRIS without a terminal stays chosen but is stored only when its
- *   terminal is there — «Μετρητά» with it until then (D-W61-AG), and the end says where it is set.
+ * - «Ολοκλήρωση» stores the COMPLETE menu of each office nobody stored one for yet or 🔴 (D-W62-1A) whose menu has no way
+ *   that works (`tillMenuWorks`, 96's and 120's rule), or of every one when the doctor changed the choice (ONE `PUT` per
+ *   office): a card or IRIS without a terminal stays chosen but is stored only when its terminal is there (🔴 D-W62-1D:
+ *   `configured` of the checkout's menu) — «Μετρητά» with it until then (D-W61-AG), and the end says where it is set.
  * - At least one way (`setup.js` `VALID.pay`); every refusal in the till's settings' words.
  */
 export function useTillSetupPay(options: {
@@ -34,6 +35,7 @@ export function useTillSetupPay(options: {
 
 	const officeIds = $derived(options.setup().tills.map((till) => till.officeId));
 	const menus = $derived(options.setup().payments);
+	const working = $derived(options.setup().menus);
 	const start = $derived<TillSetupWay[]>(
 		tillSetupWaysStart(menus && officeIds.length > 0 ? (menus[officeIds[0]] ?? null) : null)
 	);
@@ -45,7 +47,7 @@ export function useTillSetupPay(options: {
 
 	return {
 		get loaded() {
-			return menus !== undefined;
+			return menus !== undefined && working !== undefined;
 		},
 		get ways() {
 			return ways;
@@ -56,7 +58,7 @@ export function useTillSetupPay(options: {
 		},
 		/** 🔴 D-W61-AC (`setup.js` `VALID.pay`): at least one way. */
 		get ready() {
-			return menus !== undefined && ways.length > 0;
+			return menus !== undefined && working !== undefined && ways.length > 0;
 		},
 		get saving() {
 			return saving;
@@ -75,14 +77,20 @@ export function useTillSetupPay(options: {
 		},
 		/** «Ολοκλήρωση»: the menus stored (each office with its own); `true` once every one is. */
 		async save(): Promise<boolean> {
-			if (saving || !menus || ways.length === 0) return false;
+			if (saving || !menus || !working || ways.length === 0) return false;
 			const changed = tillSetupWaysChanged(start, ways);
 			const writes = officeIds
 				.map((officeId) => ({ officeId, menu: menus[officeId] ?? null }))
-				.filter(({ menu }) => changed || !isTillSetupMenuOffered(menu?.rows ?? []))
-				.map(({ officeId, menu }) => ({ officeId, rows: tillSetupMenuPlan(menu, ways) }));
+				.filter(
+					({ officeId, menu }) =>
+						changed || !menu?.rows.length || !tillMenuWorks(working[officeId] ?? [])
+				)
+				.map(({ officeId, menu }) => ({
+					officeId,
+					rows: tillSetupMenuPlan(menu, working[officeId] ?? null, ways)
+				}));
 			options.setup().cardUnstored = officeIds.some((officeId) =>
-				tillSetupWaysUnstored(menus[officeId] ?? null, ways)
+				tillSetupWaysUnstored(working[officeId] ?? null, ways)
 			);
 			if (writes.some((write) => write.rows.length === 0)) return false;
 			if (writes.length === 0) return true;

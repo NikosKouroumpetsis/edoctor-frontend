@@ -67,8 +67,8 @@
 - Icons: the kit draws the application's Ionicons from local SVG paths in
   `src/shared/ui/icons/ionicon` (no package, U-03.3); older screens still use
   Icones through `unplugin-icons` and Iconify icon JSON packages.
-- Storybook viewports (`.storybook/preview.ts`): `z375`, `z744`, `z950`, `z1128`,
-  `z1440`, `z1920`, chosen per story with `globals: { viewport: { value: 'z744' } }`
+- Storybook viewports (`.storybook/preview.ts`): `z375`, `z402`, `z744`, `z950`, `z1128`,
+  `z1440`, `z1920`, `z2560`, chosen per story with `globals: { viewport: { value: 'z744' } }`
   or in the URL (`globals=viewport:z744;theme:dark`).
 
 ## Component workshop (Storybook)
@@ -89,7 +89,12 @@
 - Scope: every component under `src/shared/ui/**` (primitives, molecules,
   organisms, templates) plus a `Showcases/Registration form`. Doctor-specific
   components under `src/modules/doctors/**` are intentionally excluded (the
-  stories glob is scoped to `src/shared/ui/**`).
+  kit's glob is scoped to `src/shared/ui/**`). 🔴 D-W62-CA (wave 6.2): a second
+  glob, `src/modules/till/ui/**`, holds the till's PAGES whose live check on the
+  web is their Storybook — screen 113 «Κάρτα σε εξέλιξη» (`Till/113 Card In
+Progress`: its view component with the sample payments of `run.sample.ts`,
+  every state, fixed counts), because the test server has no payment that runs
+  and no provider is ever called. No other module has stories.
 - Commands: `bun run storybook` (dev server on port 6006) and
   `bun run build-storybook` (static build to `storybook-static/`, git-ignored).
 - Not yet wired: browser-mode story tests via `@storybook/addon-vitest` (would

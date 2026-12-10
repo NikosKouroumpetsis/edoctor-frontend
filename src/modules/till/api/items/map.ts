@@ -6,6 +6,10 @@ import {
 	TILL_ITEMS_PAGE_ROWS
 } from '$modules/till/config';
 import type {
+	TillAmountItem,
+	TillAmountItemSavedView,
+	TillAmountItemSource,
+	TillAmountItemView,
 	TillItemArchivedView,
 	TillItemCatalogueCode,
 	TillItemCatalogueEntry,
@@ -414,4 +418,20 @@ export function mapTillItemsFromServices(
 ): TillItemFacts[] {
 	const rows = Array.isArray(view) ? view.slice(0, TILL_FROM_SERVICES_MAX_ROWS) : [];
 	return mergeTillItems([], rows.map(mapTillItem));
+}
+
+const AMOUNT_SOURCES: readonly TillAmountItemSource[] = ['SAVED', 'FIRST_SERVICE'];
+
+/**
+ * 🔴 D-W62-70 · U-272: the item «Ποσό» opens with, as the list shows it, and where it comes from — an answer that is no
+ * active item (none, archived, broken) is `NONE` with no item.
+ */
+export function mapTillAmountItem(
+	view: TillAmountItemView | TillAmountItemSavedView | null | undefined
+): TillAmountItem {
+	const row = record(view);
+	const item = mapTillItem(row?.item as TillItemView | null | undefined);
+	const source = AMOUNT_SOURCES.find((known) => known === row?.source);
+	if (!item || item.archivedAt !== null || !source) return { item: null, source: 'NONE' };
+	return { item, source };
 }

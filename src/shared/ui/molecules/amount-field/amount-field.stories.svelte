@@ -32,3 +32,12 @@
 	name="With Error"
 	args={{ value: '75,505', error: 'Γράψτε ένα ποσό με έως δύο δεκαδικά.' }}
 />
+
+<!-- `size="lg"`: the amount alone on its page — the whole column, its name over the figure, no sign of its own. -->
+<Story name="Large" args={{ size: 'lg', label: 'Ποσό (€)', symbol: '', value: '80' }}>
+	{#snippet template(args)}
+		<div class="w-full max-w-form">
+			<AmountField {...args} />
+		</div>
+	{/snippet}
+</Story>

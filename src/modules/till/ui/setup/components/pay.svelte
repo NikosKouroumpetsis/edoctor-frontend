@@ -102,7 +102,7 @@
 <!-- 🔴 Wave 6.1 · screen 97, step 6 «Πώς πληρώνουν στο ταμείο;» (D-W61-AC, D-W61-AG; `setup.js` `pay`, `97-setup/shots/
      m-pay.png`, `m-pay-more.png`, `w-pay-1440.png`): the sign-up's cards one under the other (U-112), each with its glyph —
      «Μετρητά», «Κάρτα» with where its terminal is set, «IRIS»; «Περισσότεροι τρόποι» (underlined) adds «Κατάθεση σε
-     τράπεζα», «Επιταγή», «Επί πιστώσει»; at least one; «Ξεκινήσαμε από όσα δηλώσατε…»; «Ολοκλήρωση». No colour under the
+     λογαριασμό» (D-W62-1B), «Επιταγή», «Επί πιστώσει»; at least one; «Ξεκινήσαμε από όσα δηλώσατε…»; «Ολοκλήρωση». No colour under the
      pointer (U-100). -->
 <Frame
 	{setup}

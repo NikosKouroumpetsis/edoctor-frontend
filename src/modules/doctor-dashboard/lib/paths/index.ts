@@ -246,9 +246,38 @@ export function doctorNewAppointmentSearch(input: {
 
 /**
  * 🔴 D-W51-73 (screen 73, the application's `/doctor/patients`): «Οι ασθενείς μου» — the list, from the row of the
- * doctor's «Μενού»; a page under the tab «Μενού» (U-81.2: as the application's, inside its tab).
+ * doctor's «Μενού»; a page under the tab «Μενού» (U-81.2: as the application's, inside its tab). 🔴 D-W62-44 (wave 6.2,
+ * screen 118, U-287): the page is «Πελατολόγιο», this address its pill «Ασθενείς».
  */
 export const doctorPatientsPath = '/doctor/patients';
+
+/**
+ * 🔴 D-W62-45 · D-W62-47 (screen 118, U-286 / U-287): «Πελατολόγιο» at its pill «Επιχειρήσεις» — the businesses the doctor
+ * invoices, with a licence of the till only (the till's licence alone has this page and not the patients'); also the door
+ * of «Ρυθμίσεις ταμείου» (D-W62-46). 🔴 D-W62-58 (screen 119): a business's own pages are under it.
+ */
+export const doctorPatientsBusinessesPath = `${doctorPatientsPath}/businesses`;
+
+// 🔴 D-W62-58: the word of «Νέος πελάτης» under the businesses (never a server id: an id is a uuid).
+const NEW_BUSINESS = 'new';
+
+/** 🔴 D-W62-58 (screen 119): «Νέος πελάτης» — `/doctor/patients/businesses/new`. */
+export const doctorPatientsNewBusinessPath = `${doctorPatientsBusinessesPath}/${NEW_BUSINESS}`;
+
+/** 🔴 D-W62-58 (screen 119): a page of change of a business's card (U-102: a page) — «Επικοινωνία», «Στοιχεία τιμολογίου». */
+export type DoctorBusinessStep = 'contact' | 'edit';
+
+const BUSINESS_STEPS: readonly DoctorBusinessStep[] = ['contact', 'edit'];
+
+/** 🔴 D-W62-58: `/doctor/patients/businesses/<traderId>` — from 1128 beside the list, below it a page of its own. */
+export function doctorPatientsBusinessPath(traderId: string): string {
+	return `${doctorPatientsBusinessesPath}/${encodeURIComponent(traderId)}`;
+}
+
+/** 🔴 D-W62-58: `/doctor/patients/businesses/<traderId>/contact|edit` — beside the list from 1128, below it alone. */
+export function doctorPatientsBusinessStepPath(traderId: string, step: DoctorBusinessStep): string {
+	return `${doctorPatientsBusinessPath(traderId)}/${step}`;
+}
 
 /** 🔴 D-W51-63: the key of one patient of the doctor — an account, a relative, the doctor's own record — by a server id. */
 export type DoctorPatientAddressKey = DoctorNewAppointmentPatientKey;
@@ -271,20 +300,48 @@ export function doctorPatientStepPath(
 	return `${doctorPatientPath(key)}/${step}`;
 }
 
-/** What `/doctor/patients/[...path]` shows: the list, or one patient's card (screen 73) and what a record's card opens. */
+/**
+ * What `/doctor/patients/[...path]` shows: the list, or one patient's card (screen 73) and what a record's card opens; 🔴
+ * D-W62-47 (screen 118) or the businesses of «Πελατολόγιο».
+ */
 export type DoctorPatientsAddress =
 	| { view: 'list' }
-	| { view: 'card'; key: DoctorPatientAddressKey; step: DoctorPatientStep | null };
+	| { view: 'card'; key: DoctorPatientAddressKey; step: DoctorPatientStep | null }
+	| { view: 'businesses' }
+	| { view: 'business'; traderId: string; step: DoctorBusinessStep | null }
+	| { view: 'new-business' };
+
+// 🔴 D-W62-47: the one word of the businesses under `/doctor/patients`.
+const BUSINESSES = 'businesses';
+
+/**
+ * 🔴 D-W62-58 / U-65.6: the rest under `businesses/` read against a closed list — `new`, `<traderId>` (a server id), its
+ * `contact` / `edit`; anything else (another word, a slash more, an id that is not the server's) is `undefined`.
+ */
+function readBusinessAddress(rest: string): DoctorPatientsAddress | undefined {
+	const [first = '', step, ...deeper] = rest.split('/');
+	if (deeper.length > 0) return undefined;
+	if (first === NEW_BUSINESS) return step === undefined ? { view: 'new-business' } : undefined;
+	if (!isUuid(first)) return undefined;
+	if (step === undefined) return { view: 'business', traderId: first, step: null };
+	const known = BUSINESS_STEPS.find((candidate) => candidate === step);
+	return known ? { view: 'business', traderId: first, step: known } : undefined;
+}
 
 /**
  * 🔴 D-W51-73 / U-65.6: the route's rest read against a closed list — `''` the list, `<kind>/<id>` a card (`kind` one of
- * `account | relative | record`, `id` a server id), `record/<id>/edit|merge` the two screens of a record; anything else
- * (another word, a step of an account or a relative, a slash more, an id that is not the server's) is `undefined`, a 404.
+ * `account | relative | record`, `id` a server id), `record/<id>/edit|merge` the two screens of a record; 🔴 D-W62-47
+ * (screen 118) `businesses` alone, the businesses; 🔴 D-W62-58 (screen 119) `businesses/new`, `businesses/<traderId>` and its
+ * `contact` / `edit`; anything else (another word, a step of an account or a relative, a slash more, an id that is not
+ * the server's) is `undefined`, a 404.
  */
 export function readDoctorPatientsAddress(
 	rest: string | undefined
 ): DoctorPatientsAddress | undefined {
 	if (!rest) return { view: 'list' };
+	if (rest === BUSINESSES) return { view: 'businesses' };
+	if (rest.startsWith(`${BUSINESSES}/`))
+		return readBusinessAddress(rest.slice(BUSINESSES.length + 1));
 	const [kindWord, id = '', step, ...deeper] = rest.split('/');
 	const kind = PATIENT_KINDS.find((candidate) => candidate === kindWord);
 	if (!kind || !isUuid(id) || deeper.length > 0) return undefined;
@@ -881,7 +938,8 @@ export const doctorTermsUpcomingSearch = '?edition=upcoming';
  * sections join one screen at a time (D-W61-08): since screen 99 «Στοιχεία επιχείρησης» (`business`); 🔴 since screen 100
  * (D-W61-39) «Έδρα και ιατρεία» (`offices`); 🔴 since screen 101 (D-W61-4D) «Σύνδεση με τον πάροχο» (`provider`); 🔴 since
  * screen 102 (D-W61-59) «Σειρές παραστατικών» (`series`), 🔴 since screen 103 (D-W61-69) with the pages under it; 🔴 since
- * screen 104 (D-W61-78) «Είδη και τιμές» (`items`), 🔴 since screen 105 (D-W61-87) with the pages under it.
+ * screen 104 (D-W61-78) «Είδη και τιμές» (`items`), 🔴 since screen 105 (D-W61-87) with the pages under it; 🔴 since screen
+ * 120 (D-W62-14, wave 6.2) «Τρόποι πληρωμής» (`pay`); 🔴 since screen 121 (D-W62-2D) «Τερματικά καρτών» (`terminals`).
  */
 export const doctorTillSettingsPath = '/doctor/till-settings';
 export const DOCTOR_TILL_SETTINGS_SECTIONS = [
@@ -889,7 +947,9 @@ export const DOCTOR_TILL_SETTINGS_SECTIONS = [
 	'offices',
 	'provider',
 	'series',
-	'items'
+	'items',
+	'pay',
+	'terminals'
 ] as const;
 export type DoctorTillSettingsSection = (typeof DOCTOR_TILL_SETTINGS_SECTIONS)[number];
 
@@ -941,7 +1001,9 @@ export function doctorTillProviderFormPath(form: DoctorTillProviderForm): string
 /**
  * 🔴 D-W61-59 (screen 102): the office whose series «Σειρές παραστατικών» shows rides in the section's address as its
  * search (`/doctor/till-settings/series?office=<id>`), so it stays through a reload and «πίσω». The office's server id only
- * (the `doctorTermsUpcomingSearch` way: a search built with the paths, never by a page).
+ * (the `doctorTermsUpcomingSearch` way: a search built with the paths, never by a page). 🔴 D-W62-14 (screen 120): the same
+ * search names the office of «Τρόποι πληρωμής» (`/doctor/till-settings/pay?office=<id>`), «όπως η 102»; 🔴 D-W62-2D (screen
+ * 121) and of «Τερματικά καρτών» (`/doctor/till-settings/terminals?office=<id>`).
  */
 export const DOCTOR_TILL_SERIES_OFFICE_PARAM = 'office';
 
@@ -984,6 +1046,42 @@ export function doctorTillSeriesTaxPath(seriesId: string, tax: DoctorTillSeriesT
 }
 
 /**
+ * 🔴 D-W62-14 (wave 6.2, screen 120): «Τρόποι πληρωμής» — one page, its office in the search (`doctorTillSeriesOfficeSearch`),
+ * nothing under it.
+ */
+export const doctorTillPayPath = doctorTillSettingsSectionPath('pay');
+
+/**
+ * 🔴 D-W62-2D (wave 6.2, screen 121): «Τερματικά καρτών» — one page, its office in the search (`doctorTillSeriesOfficeSearch`).
+ * 🔴 D-W62-38 (screen 122): under it the WebECR pages — «Νέο τερματικό WebECR» (`…/terminals/webecr/new`, Step 1), one
+ * terminal's page (`…/terminals/webecr/<id>`, its server id) and its «Ενεργοποίηση» (`…/<id>/activate`, Step 2) and
+ * «Διόρθωση στοιχείων» (`…/<id>/correct`); the office of 121 rides in their search too.
+ */
+export const doctorTillTerminalsPath = doctorTillSettingsSectionPath('terminals');
+const WEBECR_WORD = 'webecr';
+const NEW_WEBECR_WORD = 'new';
+export const DOCTOR_TILL_WEBECR_STEPS = ['activate', 'correct'] as const;
+export type DoctorTillWebEcrStep = (typeof DOCTOR_TILL_WEBECR_STEPS)[number];
+
+/** 🔴 D-W62-38: `/doctor/till-settings/terminals/webecr/new` — «Νέο τερματικό WebECR» (the office: its search). */
+export const doctorTillNewWebEcrPath = `${doctorTillTerminalsPath}/${WEBECR_WORD}/${NEW_WEBECR_WORD}`;
+
+/** 🔴 D-W62-38: `/doctor/till-settings/terminals/webecr/<id>` — one WebECR terminal's page. */
+export function doctorTillWebEcrPath(terminalId: string): string {
+	return `${doctorTillTerminalsPath}/${WEBECR_WORD}/${encodeURIComponent(terminalId)}`;
+}
+
+/** 🔴 D-W62-38: `/doctor/till-settings/terminals/webecr/<id>/<activate|correct>` — a terminal's Step 2 or correction. */
+export function doctorTillWebEcrStepPath(terminalId: string, step: DoctorTillWebEcrStep): string {
+	return `${doctorTillWebEcrPath(terminalId)}/${step}`;
+}
+
+/** 🔴 D-W62-38: a page under «Τερματικά καρτών» — a new WebECR terminal, or one terminal and (`step`) a step of it. */
+export type DoctorTillWebEcrPage =
+	| { kind: 'new' }
+	| { kind: 'terminal'; terminalId: string; step: DoctorTillWebEcrStep | null };
+
+/**
  * 🔴 D-W61-87 (screen 105): under «Είδη και τιμές» the page of a new item (`…/items/new`) and the page of one item
  * (`…/items/<id>`, its server id) — the doctor's, never an office's: nothing in their search. 🔴 D-W61-93 (screen 106):
  * «Από τις υπηρεσίες μου» (`…/items/from-services`), one item for each service of the profile without one.
@@ -1020,11 +1118,15 @@ export type DoctorTillSeriesPage =
  * address (`step`): of «Νέο ιατρείο» without an office, of «Αλλαγή διεύθυνσης» with one. 🔴 D-W61-4E: «Σύνδεση με τον
  * πάροχο» itself (`form: null`, the page of the provider's state) or one of its two forms. 🔴 D-W61-59: «Σειρές
  * παραστατικών» (`page: null`; its office in the search, never in the path); 🔴 D-W61-69: a page under it. 🔴 D-W61-78:
- * «Είδη και τιμές» (`page: null`; the doctor's, not an office's: nothing in its search); 🔴 D-W61-87: a page under it.
+ * «Είδη και τιμές» (`page: null`; the doctor's, not an office's: nothing in its search); 🔴 D-W61-87: a page under it. 🔴
+ * D-W62-14: «Τρόποι πληρωμής» (its office in the search, never in the path). 🔴 D-W62-2D: «Τερματικά καρτών» (the same;
+ * `page: null`); 🔴 D-W62-38: a WebECR page under it.
  */
 export type DoctorTillSettingsAddress =
 	| { section: null }
 	| { section: 'business' }
+	| { section: 'pay' }
+	| { section: 'terminals'; page: DoctorTillWebEcrPage | null }
 	| { section: 'items'; page: DoctorTillItemPage | null }
 	| { section: 'offices'; officeId: string | null; step: DoctorNewOfficeStep | null }
 	| { section: 'provider'; form: DoctorTillProviderForm | null }
@@ -1063,6 +1165,29 @@ function readTillItemsWords(
 	if (first === NEW_ITEM_WORD) return { section: 'items', page: { kind: 'new' } };
 	if (first === FROM_SERVICES_WORD) return { section: 'items', page: { kind: 'from-services' } };
 	return isUuid(first) ? { section: 'items', page: { kind: 'item', itemId: first } } : undefined;
+}
+
+/**
+ * 🔴 D-W62-38: what the words under `terminals` name — the section, `webecr/new`, `webecr/<id>` (a server id) and
+ * `webecr/<id>/activate|correct`; else `undefined`.
+ */
+function readTillTerminalsWords(
+	words: readonly string[]
+): Extract<DoctorTillSettingsAddress, { section: 'terminals' }> | undefined {
+	const [first, second, third, ...deeper] = words;
+	if (first === undefined) return { section: 'terminals', page: null };
+	if (first !== WEBECR_WORD || second === undefined || deeper.length > 0) return undefined;
+	if (second === NEW_WEBECR_WORD) {
+		return third === undefined ? { section: 'terminals', page: { kind: 'new' } } : undefined;
+	}
+	if (!isUuid(second)) return undefined;
+	if (third === undefined) {
+		return { section: 'terminals', page: { kind: 'terminal', terminalId: second, step: null } };
+	}
+	const step = DOCTOR_TILL_WEBECR_STEPS.find((word) => word === third);
+	return step
+		? { section: 'terminals', page: { kind: 'terminal', terminalId: second, step } }
+		: undefined;
 }
 
 /** 🔴 D-W61-4E: what the words under `provider` name — the section, or one of its two forms; else `undefined`. */
@@ -1112,15 +1237,19 @@ function readTillOfficesWords(
  * `provider`, `provider/connection`, `provider/registry`; 🔴 (screen 102, D-W61-59) `series`; 🔴 (screen 103, D-W61-69)
  * `series/new`, `series/<id>` (a server id) and `series/<id>/taxes/withholding|fee`; 🔴 (screen 104, D-W61-78) `items`;
  * 🔴 (screen 105, D-W61-87) `items/new` and `items/<id>` (a server id); 🔴 (screen 106, D-W61-93) `items/from-services`;
- * anything else (a section without its screen yet, a look-alike, another case, a word in an id's place, a slash more) is
- * `undefined`, a 404.
+ * 🔴 (screen 120, D-W62-14) `pay`, nothing under it; 🔴 (screen 121, D-W62-2D) `terminals`; 🔴 (screen 122, D-W62-38)
+ * `terminals/webecr/new`, `terminals/webecr/<id>` (a server id) and `terminals/webecr/<id>/activate|correct`; anything else
+ * (a section without its screen yet, a look-alike, another case, a word in an id's place, a slash more) is `undefined`, a
+ * 404.
  */
 export function readDoctorTillSettingsAddress(
 	rest: string | undefined
 ): DoctorTillSettingsAddress | undefined {
 	if (!rest) return { section: null };
 	if (rest === 'business') return { section: 'business' };
+	if (rest === 'pay') return { section: 'pay' };
 	const [section, ...words] = rest.split('/');
+	if (section === 'terminals') return readTillTerminalsWords(words);
 	if (section === 'offices') return readTillOfficesWords(words);
 	if (section === 'series') return readTillSeriesWords(words);
 	if (section === 'items') return readTillItemsWords(words);
@@ -1162,6 +1291,113 @@ export function isDoctorTillTab(basePath: string): boolean {
 	return basePath === doctorTillPath;
 }
 
+export const doctorTillSalePath = '/doctor/till-sale';
+
+/**
+ * 🔴 D-W62-66: `/doctor/till-sale/<cartId>` — screen 107 «Νέα απόδειξη» of one open receipt (its server id, escaped), a
+ * sister of «Ρυθμίσεις ταμείου», never under the tab; 🔴 D-W62-09: nothing of 96 leads here until 115.
+ */
+export function doctorTillSaleCartPath(cartId: string): string {
+	return `${doctorTillSalePath}/${encodeURIComponent(cartId)}`;
+}
+
+/** 🔴 D-W62-75: `/doctor/till-sale/<cartId>/add` — screen 108 «Προσθήκη στην απόδειξη» of the same receipt. */
+export function doctorTillSaleAddPath(cartId: string): string {
+	return `${doctorTillSaleCartPath(cartId)}/add`;
+}
+
+/** 🔴 D-W62-84: `/doctor/till-sale/<cartId>/line/<n>` — screen 109 «Η γραμμή», one line of the same receipt by its number. */
+export function doctorTillSaleLinePath(cartId: string, lineNumber: number): string {
+	return `${doctorTillSaleCartPath(cartId)}/line/${Math.trunc(lineNumber)}`;
+}
+
+/**
+ * 🔴 D-W62-A7: `/doctor/till-sale/<cartId>/customer` — screen 111 «Πελάτης» of the same receipt («Επιχείρηση» with
+ * `?tab=business`); `…/customer/new` its new customer by tax number. The tax number never travels in an address.
+ */
+export function doctorTillSaleCustomerPath(cartId: string, step: 'list' | 'new' = 'list'): string {
+	const list = `${doctorTillSaleCartPath(cartId)}/customer`;
+	return step === 'new' ? `${list}/new` : list;
+}
+
+/** 🔴 D-W62-B7: `/doctor/till-sale/<cartId>/pay` — screen 112 «Πληρωμή» of the same receipt. */
+export function doctorTillSalePayPath(cartId: string): string {
+	return `${doctorTillSaleCartPath(cartId)}/pay`;
+}
+
+/**
+ * 🔴 D-W62-C5 (card w62-w12): `/doctor/till-sale/<cartId>/payments/<attemptId>` — screen 113 «Κάρτα σε εξέλιξη», one payment
+ * of the same receipt by its server id (escaped); 114 will live at the same address. The id is the only fact of the
+ * payment the address (or anything kept by the browser) ever holds (D-W62-CB).
+ */
+export function doctorTillSaleRunPath(cartId: string, attemptId: string): string {
+	return `${doctorTillSaleCartPath(cartId)}/payments/${encodeURIComponent(attemptId)}`;
+}
+
+/**
+ * 🔴 D-W62-E4 (card w62-w14, screen 115 «Εκδόθηκε»): `/doctor/till-sale/done/<documentId>` — the issued receipt by its
+ * document's server id (escaped), never a receipt that is still open: the end of a sale has no `<cartId>`.
+ */
+export function doctorTillSaleDonePath(documentId: string): string {
+	return `${doctorTillSalePath}/done/${encodeURIComponent(documentId)}`;
+}
+
+export type DoctorTillSaleAddress =
+	| { page: 'cart' | 'add' | 'customer' | 'customer-new' | 'pay'; cartId: string }
+	| { page: 'line'; cartId: string; lineNumber: number }
+	| { page: 'run'; cartId: string; attemptId: string }
+	| { page: 'done'; documentId: string };
+
+const SALE_LINE_NUMBER = /^[1-9]\d{0,5}$/u;
+
+/**
+ * 🔴 D-W62-66 · D-W62-75 · D-W62-84 · D-W62-A7 · D-W62-B7 · D-W62-C5 · D-W62-E4 · U-65.6: the route's rest against a closed
+ * list — `<cartId>`, `…/add`, `…/line/<n>` (a whole number from 1, no leading zero, six digits at most), `…/customer`,
+ * `…/customer/new`, `…/pay`, `…/payments/<attemptId>` (a server id) and `done/<documentId>` (115, a server id); anything
+ * else (a look-alike, a word, 0, a decimal, a slash more) is a 404.
+ */
+export function readDoctorTillSaleAddress(
+	rest: string | undefined
+): DoctorTillSaleAddress | undefined {
+	if (!rest) return undefined;
+	const [cartId, page, number, ...more] = rest.split('/');
+	if (cartId === 'done') {
+		return page !== undefined && isUuid(page) && number === undefined
+			? { page: 'done', documentId: page }
+			: undefined;
+	}
+	if (!isUuid(cartId) || more.length > 0) return undefined;
+	if (page === 'payments') {
+		return number !== undefined && isUuid(number)
+			? { page: 'run', cartId, attemptId: number }
+			: undefined;
+	}
+	if (page === 'line') {
+		return number !== undefined && SALE_LINE_NUMBER.test(number)
+			? { page: 'line', cartId, lineNumber: Number(number) }
+			: undefined;
+	}
+	if (page === 'customer') {
+		if (number === undefined) return { page: 'customer', cartId };
+		return number === 'new' ? { page: 'customer-new', cartId } : undefined;
+	}
+	if (number !== undefined) return undefined;
+	if (page === undefined) return { page: 'cart', cartId };
+	if (page === 'pay') return { page: 'pay', cartId };
+	return page === 'add' ? { page: 'add', cartId } : undefined;
+}
+
+/**
+ * 🔴 D-W62-66 · U-81.2 (`sale.js:1766` `noTabs`): a page of the sale, never a look-alike — the till's licence only (the
+ * frame's gate), «Ταμείο» the current tab from 744, no capsule below it; 🔴 D-W62-E4: 115 «Εκδόθηκε» too.
+ */
+export function isDoctorTillSalePage(basePath: string): boolean {
+	return (
+		basePath.startsWith(`${doctorTillSalePath}/`) &&
+		readDoctorTillSaleAddress(basePath.slice(doctorTillSalePath.length + 1)) !== undefined
+	);
+}
+
 /**
  * 🔴 D-W61-01 · D-W61-2H: a page of «Ρυθμίσεις ταμείου» (the list or one of its sections, never a look-alike) — the till's
  * pages, open only with a licence of the till (the frame's gate).
@@ -1178,6 +1414,15 @@ export function isDoctorTillSettingsPage(basePath: string): boolean {
  */
 export function isDoctorTillBusinessPage(basePath: string): boolean {
 	return tillSettingsAddressOf(basePath)?.section === 'business';
+}
+
+/**
+ * 🔴 D-W62-14 · U-81.2 (`120-pay-methods/shots/m-pay.png`: no capsule; `till.js` `noTabs` «K.sec === 'pay'»): «Τρόποι
+ * πληρωμής» is pushed over the tabs below 744, its own «Άκυρο · Αποθήκευση» at the bottom (99's way). With an ended
+ * licence there is no bar and it keeps the tabs (`m-expired.png`): the frame reads that part.
+ */
+export function isDoctorTillPayPage(basePath: string): boolean {
+	return tillSettingsAddressOf(basePath)?.section === 'pay';
 }
 
 /**
@@ -1224,6 +1469,27 @@ export function isDoctorTillSeriesPage(basePath: string): boolean {
 export function isDoctorTillItemPage(basePath: string): boolean {
 	const address = tillSettingsAddressOf(basePath);
 	return address?.section === 'items' && address.page !== null;
+}
+
+/**
+ * 🔴 D-W62-38: a WebECR page under «Τερματικά καρτών» (a new terminal, a terminal, one of its steps) — the till's licence
+ * alone's too (`lib/till-only`). Never a look-alike.
+ */
+export function isDoctorTillWebEcrPage(basePath: string): boolean {
+	const address = tillSettingsAddressOf(basePath);
+	return address?.section === 'terminals' && address.page !== null;
+}
+
+/**
+ * 🔴 D-W62-38 · U-81.2 (`122-webecr/shots/m-new.png`, `m-code.png`, `m-edit.png`: no capsule; `m-view.png`: the capsule;
+ * `sale.js:1766` `noTabs`): «Νέο τερματικό WebECR», «Ενεργοποίηση» and «Διόρθωση στοιχείων» — each with its «Άκυρο ·
+ * Συνέχεια» / «Αργότερα · Ενεργοποίηση» / «Άκυρο · Αποθήκευση» at the bottom — are pushed over the tabs below 744; the
+ * terminal's page keeps them, as 121. With an ended licence there is none of them: the frame reads that part.
+ */
+export function isDoctorTillWebEcrStepPage(basePath: string): boolean {
+	const address = tillSettingsAddressOf(basePath);
+	if (address?.section !== 'terminals' || address.page === null) return false;
+	return address.page.kind === 'new' || address.page.step !== null;
 }
 
 /** The page under an office's hours its words name, `null` the hours themselves, `undefined` for any other. */
@@ -1531,6 +1797,35 @@ export function isDoctorLanguagesStepPage(basePath: string): boolean {
 export function isDoctorServicePage(basePath: string): boolean {
 	const address = profileAddressOf(basePath);
 	return address?.section === 'services' && address.page !== null;
+}
+
+/** The address of «Πελατολόγιο» a path under `/doctor/patients/` names, `undefined` for any other path. */
+function patientsAddressOf(basePath: string): DoctorPatientsAddress | undefined {
+	return basePath.startsWith(`${doctorPatientsPath}/`)
+		? readDoctorPatientsAddress(basePath.slice(doctorPatientsPath.length + 1))
+		: undefined;
+}
+
+/**
+ * 🔴 D-W62-45 · D-W62-47 (screen 118): whether `basePath` is «Πελατολόγιο» at «Επιχειρήσεις» — a page of the till's licence
+ * (none without one: the doctor's home instead), the pages of «Πελατολόγιο» of the till's licence alone. 🔴 D-W62-58
+ * (screen 119): and every page of a business under it — its card, its two pages of change, «Νέος πελάτης» (the closed list
+ * of `readDoctorPatientsAddress`, never a look-alike).
+ */
+export function isDoctorPatientsBusinessesPage(basePath: string): boolean {
+	const view = patientsAddressOf(basePath)?.view;
+	return view === 'businesses' || view === 'business' || view === 'new-business';
+}
+
+/**
+ * 🔴 D-W62-58 · U-81.2: whether `basePath` is a page of change of a business («Επικοινωνία», «Στοιχεία τιμολογίου») or
+ * «Νέος πελάτης» — pushed over the tabs below 744, as a record's «Στοιχεία ασθενή» (its own bar at the bottom).
+ */
+export function isDoctorBusinessStepPage(basePath: string): boolean {
+	const address = patientsAddressOf(basePath);
+	return (
+		address?.view === 'new-business' || (address?.view === 'business' && address.step !== null)
+	);
 }
 
 /**

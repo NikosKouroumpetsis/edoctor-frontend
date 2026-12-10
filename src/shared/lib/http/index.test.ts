@@ -137,6 +137,42 @@ describe('the session’s requests (U-80.1 Ε6)', () => {
 	});
 });
 
+describe('🔴 D-W62-BD: the one extra header of a session call — `Idempotency-Key` (wave 6.2, screen 112)', () => {
+	it('D-W62-BD: a write names its key in the header only, never in the body or the address; without one no header', async () => {
+		const spy = vi.fn(async () => answer(200, { status: 'success', data: { cartId: 'c' } }));
+		vi.stubGlobal('fetch', spy);
+		const key = 'till-sale:0199a0d0-0000-7000-8000-0000000000d1:4f1c2b3a';
+		await httpSessionPost('/erp-cart/carts/c/checkout', {
+			body: { payment: { method: 'cash' } },
+			idempotencyKey: key
+		});
+		const [url, init] = spy.mock.calls[0] as unknown as [string, RequestInit];
+		expect(new Headers(init.headers).get('Idempotency-Key')).toBe(key);
+		expect(init.credentials).toBe('include');
+		expect(url).not.toContain(key);
+		expect(String(init.body)).not.toContain(key);
+		await httpSessionPost('/erp-cart/carts/c/lines', { body: {} });
+		const [, plain] = spy.mock.calls[1] as unknown as [string, RequestInit];
+		expect(new Headers(plain.headers).has('Idempotency-Key')).toBe(false);
+	});
+
+	it('(negative) D-W62-BD: a key of another shape — a space, a line break, a Greek word, too short or too long — is no request at all', async () => {
+		const spy = stubFetch(answer(200, { status: 'success', data: null }));
+		for (const key of [
+			'short',
+			'a key with spaces',
+			'till-sale:1\r\nX-Evil: 1',
+			'κλειδί-πληρωμής',
+			'k'.repeat(129)
+		]) {
+			await expect(
+				httpSessionPost('/erp-cart/carts/c/checkout', { body: {}, idempotencyKey: key })
+			).rejects.toMatchObject({ status: 0, message: 'Invalid idempotency key' });
+		}
+		expect(spy).not.toHaveBeenCalled();
+	});
+});
+
 describe('the writes that name everything in their address (U-85)', () => {
 	it('U-65.6: a `PUT` without a body sends none and no content type, with the cookies', async () => {
 		const spy = stubFetch(answer(200, { status: 'ok', data: { doctorId: 'd' } }));

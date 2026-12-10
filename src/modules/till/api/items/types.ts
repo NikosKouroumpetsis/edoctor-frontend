@@ -206,3 +206,11 @@ export type TillItemsFromServicesInput = {
 	rows: TillItemFromService[];
 	vatExemption: number | null;
 };
+
+export type TillAmountItemView = ApiResponseData<'getErpItemAmountItem', 200>;
+export type TillAmountItemSavedView = ApiResponseData<'putErpItemAmountItem', 200>;
+export type TillAmountItemBody = ApiRequestBody<'putErpItemAmountItem'>;
+
+export type TillAmountItemSource = 'SAVED' | 'FIRST_SERVICE' | 'NONE';
+
+export type TillAmountItem = { item: TillItemFacts | null; source: TillAmountItemSource };

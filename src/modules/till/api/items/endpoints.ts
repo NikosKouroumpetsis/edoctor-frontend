@@ -2,10 +2,12 @@ import {
 	httpSessionDelete,
 	httpSessionGet,
 	httpSessionPatch,
-	httpSessionPost
+	httpSessionPost,
+	httpSessionPut
 } from '$shared/lib/http';
 import { TILL_ITEMS_MAX_PAGES, TILL_ITEMS_PAGE_ROWS } from '$modules/till/config';
 import {
+	mapTillAmountItem,
 	mapTillItem,
 	mapTillItemCatalogue,
 	mapTillItemDefaults,
@@ -23,6 +25,10 @@ import {
 	toTillItemUpdateBody
 } from './map';
 import type {
+	TillAmountItem,
+	TillAmountItemBody,
+	TillAmountItemSavedView,
+	TillAmountItemView,
 	TillItemArchivedView,
 	TillItemCatalogueEntry,
 	TillItemCatalogueView,
@@ -224,5 +230,20 @@ export async function createTillItemsFromServices(
 		await httpSessionPost<TillItemsFromServicesView>(`${TILL_ITEMS_PATH}/actions/from-services`, {
 			body: toTillItemsFromServicesBody(input)
 		})
+	);
+}
+
+/** 🔴 D-W62-70 · U-272: the item «Ποσό» of the session's own doctor opens with (`NONE`: none), with the cookies. */
+export async function getTillAmountItem(signal?: AbortSignal): Promise<TillAmountItem> {
+	return mapTillAmountItem(
+		await httpSessionGet<TillAmountItemView>(`${TILL_ITEMS_PATH}/amount-item`, { signal })
+	);
+}
+
+/** 🔴 D-W62-78 «Να ανοίγει πάντα με αυτό το είδος»: `PUT …/amount-item` with the item's id alone — what it saves. */
+export async function saveTillAmountItem(itemId: string): Promise<TillAmountItem> {
+	const body: TillAmountItemBody = { itemId };
+	return mapTillAmountItem(
+		await httpSessionPut<TillAmountItemSavedView>(`${TILL_ITEMS_PATH}/amount-item`, { body })
 	);
 }

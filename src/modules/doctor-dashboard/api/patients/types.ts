@@ -36,7 +36,7 @@ export type DoctorPatientFacts = {
  * from today on (`request` for a `pending` one) and how many times the patient did not come.
  */
 export type DoctorPatientRowFacts = DoctorPatientFacts & {
-	next: { startTime: string; request: boolean } | null;
+	next: { startTime: string; request: boolean; arrived?: boolean } | null;
 	noShows: number;
 };
 

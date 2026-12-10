@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { isUuid } from '.';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { isUuid, newUuid } from '.';
 
 describe('shared::lib::ids', () => {
 	it('a server id passes, in either case', () => {
@@ -23,5 +23,23 @@ describe('shared::lib::ids', () => {
 		'0'.repeat(600)
 	])('🔴 U-65.6 (negative): %j is no id', (value) => {
 		expect(isUuid(value)).toBe(false);
+	});
+});
+
+describe('shared::lib::ids · newUuid (U-84, D-W62-BD)', () => {
+	afterEach(() => vi.unstubAllGlobals());
+
+	it('a v4 the server reads as an id, another each time', () => {
+		const first = newUuid();
+		expect(isUuid(first)).toBe(true);
+		expect(first).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u);
+		expect(newUuid()).not.toBe(first);
+	});
+
+	it('without `randomUUID` (no secure context) still a v4', () => {
+		vi.stubGlobal('crypto', { getRandomValues: (bytes: Uint8Array) => bytes.fill(171) });
+		expect(newUuid()).toMatch(
+			/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u
+		);
 	});
 });

@@ -1,3 +1,4 @@
+import { createRawSnippet } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { focusManager, QueryClient } from '@tanstack/svelte-query';
@@ -10,6 +11,7 @@ import {
 	TODAY_DAY,
 	TODAY_NOW
 } from '$modules/doctor-dashboard/api/appointments/doctor-appointment.sample';
+import type { DoctorAppointmentReceiptSlot } from '$modules/doctor-dashboard/lib/receipt';
 import Harness from './today.harness.svelte';
 
 /*
@@ -697,5 +699,35 @@ describe('🔴 D-W51-23 · D-W51-24 · the page’s clocks', () => {
 				'2026-11-13T22:00:00.000Z'
 			)
 		);
+	});
+});
+
+describe('🔴 D-W62-G7 · «Απόδειξη» on a card of «Ολοκληρώθηκαν σήμερα» (card w62-w16, screen 117)', () => {
+	const NONE = { state: 'NONE' as const, cartId: null, startedAt: null, document: null };
+	const receipt = createRawSnippet((slot: () => DoctorAppointmentReceiptSlot) => ({
+		render: () => `<p data-testid="slot" data-id="${slot().id}">${slot().receipt.state}</p>`
+	}));
+
+	it('D-W62-G7: the completed card with a receipt read takes the screen’s «Απόδειξη» in the place of its answers; a cancelled one, a visit still ahead, one without a receipt read — none', async () => {
+		serve({
+			...FULL,
+			day: [
+				{ ...TODAY_DAY.d1, receipt: NONE },
+				{ ...TODAY_DAY.d2, receipt: NONE },
+				{ ...TODAY_DAY.n1, receipt: NONE },
+				TODAY_DAY.o1
+			]
+		});
+		const toasts = new ToastState();
+		const client = new QueryClient({
+			defaultOptions: { queries: { retry: false, gcTime: Infinity } }
+		});
+		render(Harness, { props: { standing: standingWith(), toasts, client, receipt } });
+		await ready();
+		const slots = await screen.findAllByTestId('slot');
+		expect(slots.map((slot) => slot.dataset.id)).toEqual(['d1']);
+		expect(within(cardOf('d1')).getByTestId('slot')).toHaveTextContent('none');
+		expect(within(cardOf('d2')).queryByTestId('slot')).toBeNull();
+		expect(within(cardOf('n1')).queryByTestId('slot')).toBeNull();
 	});
 });

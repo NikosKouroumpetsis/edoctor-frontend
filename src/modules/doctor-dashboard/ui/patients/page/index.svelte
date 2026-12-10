@@ -7,9 +7,11 @@
 	import { isPlainClick, useHistorySteps } from '$shared/lib/navigation';
 	import { nearEnd } from '$shared/lib/near-end';
 	import { cn } from '$shared/lib/utils';
+	import { getDoctorStandingOptional } from '$shared/state/doctor-standing';
 	import { EmptyState } from '$shared/ui/molecules/empty-state';
 	import { InlineNotice } from '$shared/ui/molecules/inline-notice';
 	import { PersonRows, type PersonRow } from '$shared/ui/molecules/person-rows';
+	import { PillTabs } from '$shared/ui/molecules/pill-tabs';
 	import { SearchField } from '$shared/ui/molecules/search-field';
 	import { StateGlyph } from '$shared/ui/molecules/state-glyph';
 	import { IconButton } from '$shared/ui/primitives/icon-button';
@@ -20,12 +22,43 @@
 	import { useDoctorPatients } from '../hooks';
 	import type { DoctorPatientsProps } from '../types';
 
-	let { locale, address, links, pane }: DoctorPatientsProps = $props();
+	let {
+		locale,
+		address,
+		links,
+		pane,
+		businesses,
+		businessesListed = false
+	}: DoctorPatientsProps = $props();
 
 	const options = $derived({ locale });
-	const list = useDoctorPatients({ locale: () => locale });
+	// 🔴 D-W62-45 · D-W62-47 (screen 118): the address names the businesses of «Πελατολόγιο» — the patients are not read;
+	// 🔴 D-W62-58 (screen 119) one business, its pages, «Νέος πελάτης» too (the list of businesses beside them).
+	const onBusinesses = $derived(
+		address.view === 'businesses' || address.view === 'business' || address.view === 'new-business'
+	);
+	const list = useDoctorPatients({ locale: () => locale, read: () => !onBusinesses });
+	// 🔴 D-W62-44 (U-173: one word): «Πελατολόγιο», the title, the menu's row and the way back from a card.
 	const title = $derived(m.doctor_patients_title({}, options));
 	const listId = $props.id();
+	// 🔴 D-W62-45 (U-287.1, `sw.js` `ptsPage` `pills`): «Ασθενείς · Επιχειρήσεις» (the solid pills of screen 66) for a
+	// doctor with the marketplace AND a licence of the till (an ended one too); the marketplace alone has its patients and
+	// no pill, the till's licence alone its businesses and no pill.
+	const standing = getDoctorStandingOptional();
+	const withPills = $derived(
+		(standing?.kind ?? 'none') === 'doctor' && (standing?.hasTill ?? false)
+	);
+	const pills = $derived([
+		{ value: 'patients', label: m.doctor_appointments_patients_pills_patients({}, options) },
+		{ value: 'businesses', label: m.doctor_appointments_patients_pills_businesses({}, options) }
+	]);
+	// 🔴 D-W62-47: a pill is an address (the calendar's way, `replaceState`): a reload, «back» and a copied link agree.
+	function choosePill(value: string) {
+		const next = value === 'businesses' ? links.businesses : links.list;
+		// The screen's address, already resolved (a module knows no route).
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		void goto(next, { replaceState: true, noScroll: true, keepFocus: true });
+	}
 
 	// 🔴 D-W51-73 (67's way, D-W51-36): from 1128 the first patient opens beside the list, in place of the list's own
 	// address — never below 1128, where the list is the page.
@@ -33,14 +66,20 @@
 	const OPEN_IN_PLACE = { replaceState: true, noScroll: true, keepFocus: true };
 	const openId = $derived(address.view === 'card' ? doctorPatientKeyOf(address.key) : null);
 	const openStep = $derived(address.view === 'card' ? address.step : null);
-	const paneOpen = $derived(address.view !== 'list');
+	// 🔴 D-W62-58: a business's card, its pages and «Νέος πελάτης» open on the right as a patient's card does.
+	const paneOpen = $derived(
+		address.view === 'card' || address.view === 'business' || address.view === 'new-business'
+	);
 	// In the same paint as the rows: the two columns and the card's wait on the right, never the list centred first.
-	const opening = $derived(!paneOpen && wide.current && list.first !== undefined);
-	// 🔴 U-139.1: nothing for the right (a wait, a failure, no patient) ⇒ from 1128 ONE column in the middle.
-	const solo = $derived(!opening && !paneOpen);
+	const opening = $derived(!paneOpen && !onBusinesses && wide.current && list.first !== undefined);
+	// 🔴 U-139.1: nothing for the right (a wait, a failure, no patient) ⇒ from 1128 ONE column in the middle. 🔴 D-W62-58
+	// (the end of D-W62-47): beside a list WITH businesses and none chosen, the right column says «Διαλέξτε μια επιχείρηση
+	// από τη λίστα.» (the screen's `pane`); a list without one (a wait, a failure, none yet) stays one column.
+	const choosing = $derived(address.view === 'businesses' && businessesListed);
+	const solo = $derived(!opening && !paneOpen && !choosing);
 	$effect(() => {
 		const first = list.first;
-		if (paneOpen || !first || !wide.current) return;
+		if (paneOpen || onBusinesses || !first || !wide.current) return;
 		// The screen's address, already resolved (a module knows no route).
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		untrack(() => void goto(links.card(first.key), OPEN_IN_PLACE));
@@ -115,11 +154,14 @@
      the search (40 at most, quiet a moment; U-65.6), the 55's rows one under the other (U-112) — the next visit or the
      visits, «Το κλείνει: …», «Χωρίς λογαριασμό eDoctor» — and «Οι υπόλοιποι φορτώνουν καθώς κυλάτε.» while the server
      has more; with nobody yet «Δεν έχετε ακόμη ασθενείς» and «Νέο ραντεβού». Every word a text node. 🔴 U-215.3
-     (D-W52-11, `sw.css:171`): beside a patient's card the column starts under the bar's mark, 48 from the frame's edge. -->
+     (D-W52-11, `sw.css:171`): beside a patient's card the column starts under the bar's mark, 48 from the frame's edge.
+     🔴 Wave 6.2 · screen 118 (D-W62-44 … 47; `sw.js` `ptsPage`, `118-customers/shots/m-list.png`, `m-pts.png`): the title
+     «Πελατολόγιο», under it «Ασθενείς · Επιχειρήσεις» (marketplace and till) — each an address — and at «Επιχειρήσεις» the
+     till's list the screen composes in the place of the patients' lead, search and rows. -->
 {#snippet column()}
 	<main
 		data-testid="doctor-patients"
-		data-view={list.view}
+		data-view={onBusinesses ? 'businesses' : list.view}
 		class={cn(
 			'mx-auto flex w-full max-w-content flex-col px-gutter-sm pt-3 pb-section tablet:pt-section laptop:max-w-none laptop:pb-pane-inset-lg',
 			!solo && 'laptop:pl-pane-inset'
@@ -141,7 +183,21 @@
 		>
 			{title}
 		</h1>
-		{#if list.view !== 'empty'}
+		{#if withPills}
+			<PillTabs
+				variant="solid"
+				tabs={pills}
+				value={onBusinesses ? 'businesses' : 'patients'}
+				onChange={choosePill}
+				aria-label={title}
+				testId="doctor-patients-pills"
+				testIdPrefix="doctor-patients-pill"
+				class="mt-3 mb-3"
+			/>
+		{/if}
+		{#if onBusinesses}
+			{@render businesses?.()}
+		{:else if list.view !== 'empty'}
 			<p class="mb-4 text-body-sm text-muted-foreground" data-testid="doctor-patients-lead">
 				{m.doctor_patients_lead({}, options)}
 			</p>
@@ -161,7 +217,9 @@
 			/>
 		{/if}
 
-		{#if list.view === 'failed'}
+		{#if onBusinesses}
+			<!-- 🔴 D-W62-45: the businesses above — nothing of the patients. -->
+		{:else if list.view === 'failed'}
 			<InlineNotice
 				variant="danger"
 				message={m.doctor_new_search_failed({}, options)}

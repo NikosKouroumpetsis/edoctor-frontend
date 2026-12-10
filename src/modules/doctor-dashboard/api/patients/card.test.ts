@@ -127,7 +127,12 @@ describe('D-W51-64 · «Οι ασθενείς μου», page after page, as FACT
 		expect(
 			mapDoctorPatientPage({ items: [{ ...row, next: { ...row.next, status: 'pending' } }] })
 				.items[0]?.next
-		).toEqual({ startTime: '2026-11-16T09:00:00.000Z', request: true });
+		).toEqual({ startTime: '2026-11-16T09:00:00.000Z', request: true, arrived: false });
+		// D-W62-A8 (card w62-w10, screen 111): `checked_in` is a patient who arrived («Σήμερα {ώρα} · Έφτασε»).
+		expect(
+			mapDoctorPatientPage({ items: [{ ...row, next: { ...row.next, status: 'checked_in' } }] })
+				.items[0]?.next
+		).toEqual({ startTime: '2026-11-16T09:00:00.000Z', request: false, arrived: true });
 	});
 
 	it('U-65.6 (negative): a cursor out of the contract’s alphabet is none; a next visit without an instant is none; a count that is no whole number is 0; each person once', () => {

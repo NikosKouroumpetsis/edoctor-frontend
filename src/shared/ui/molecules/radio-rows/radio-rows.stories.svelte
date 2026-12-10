@@ -26,6 +26,9 @@
 
 <Story name="Framed Below 744 Only" args={{ frame: 'phone' }} />
 
+<!-- Never framed: rows inside a card that frames them («Ναι · −72,00 €» / «Όχι» of an invoice's tax). -->
+<Story name="Unframed" args={{ frame: 'none', value: 'emergency' }} />
+
 <!-- Every label 15/600 in a row of 64 (`.w-chkrow`): the choices of a rule in words (screen 91). -->
 <Story
 	name="Strong"

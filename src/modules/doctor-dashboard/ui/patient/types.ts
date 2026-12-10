@@ -1,3 +1,4 @@
+import type { Snippet } from 'svelte';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import type { DoctorPatientAppointmentsSection } from '$modules/doctor-dashboard/api/patients';
 import type {
@@ -21,11 +22,15 @@ export type DoctorPatientLinks = {
 	step: (step: DoctorPatientStep) => string;
 };
 
-/** Screen 73's card (D-W51-73, D-W51-75): the page's language, the patient the address names, where it leads. */
+/**
+ * Screen 73's card (D-W51-73, D-W51-75): the page's language, the patient the address names, where it leads; 🔴 D-W62-5F
+ * (screen 119) the business the patient also is, composed by the screen (another module's, the till's) under «Στοιχεία».
+ */
 export type DoctorPatientProps = {
 	locale: SupportedLocale;
 	patientKey: DoctorPatientAddressKey;
 	links: DoctorPatientLinks;
+	business?: Snippet;
 };
 
 /** What the card draws: its wait, the card, a patient not the doctor's (the one 404, D-W51-63), a read that failed. */

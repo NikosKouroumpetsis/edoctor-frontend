@@ -77,6 +77,34 @@ describe('routes/doctor/(dashboard)/till-settings/[...path] load (wave 6.1, D-W6
 		});
 	});
 
+	it('🔴 D-W62-14 (card w62-w1, screen 120): «Τρόποι πληρωμής» — its office rides in the search, never in the path', () => {
+		expect(run('pay')).toEqual({ address: { section: 'pay' } });
+	});
+
+	// Widened by D-W62-38 (card w62-w3): the section names no WebECR page under it (`page: null`).
+	it('🔴 D-W62-2D (card w62-w2, screen 121): «Τερματικά καρτών» — its office rides in the search, never in the path', () => {
+		expect(run('terminals')).toEqual({ address: { section: 'terminals', page: null } });
+	});
+
+	it('🔴 D-W62-38 (card w62-w3, screen 122): «Νέο τερματικό WebECR», one terminal (a server id) and its «Ενεργοποίηση» / «Διόρθωση στοιχείων» — nothing in their path but their words', () => {
+		const id = '0193d000-0000-7000-8000-000000000100';
+		expect(run('terminals/webecr/new')).toEqual({
+			address: { section: 'terminals', page: { kind: 'new' } }
+		});
+		expect(run(`terminals/webecr/${id}`)).toEqual({
+			address: { section: 'terminals', page: { kind: 'terminal', terminalId: id, step: null } }
+		});
+		expect(run(`terminals/webecr/${id}/activate`)).toEqual({
+			address: {
+				section: 'terminals',
+				page: { kind: 'terminal', terminalId: id, step: 'activate' }
+			}
+		});
+		expect(run(`terminals/webecr/${id}/correct`)).toEqual({
+			address: { section: 'terminals', page: { kind: 'terminal', terminalId: id, step: 'correct' } }
+		});
+	});
+
 	it('🔴 D-W61-2H · D-W61-08 / U-65.6 (negative): anything out of the closed list is a 404 — a section without its screen yet, a look-alike, another case, a slash more, a page under it', () => {
 		// Widened by D-W61-39 (card w61-w3): `offices` has its screen now; an unknown office's shape, a page it lacks stay out.
 		// Widened by D-W61-4E (card w61-w4): `provider` has its screen now; a form it lacks, a level more, another case stay out.
@@ -119,6 +147,28 @@ describe('routes/doctor/(dashboard)/till-settings/[...path] load (wave 6.1, D-W6
 			'items/from-services/x',
 			'items/From-services',
 			'items/fromservices',
+			// Widened by D-W62-14 (card w62-w1): `pay` has its page now (screen 120); its look-alikes stay out.
+			'payx',
+			'Pay',
+			'pay/',
+			'pay/x',
+			'pay/0193d000-0000-7000-8000-000000000100',
+			// Widened by D-W62-2D (card w62-w2): `terminals` has its page now (screen 121, it left this list); its look-alikes
+			// and a word under it (122's pages join with their screen) stay out.
+			'terminalsx',
+			'Terminals',
+			'terminals/',
+			'terminals/x',
+			'terminals/webecr',
+			'terminals/0193d000-0000-7000-8000-000000000100',
+			// Widened by D-W62-38 (card w62-w3): 122's pages have their page now (`webecr/new`, `webecr/<id>[/activate|/correct]`
+			// left this list); a word alone, another case, a word in an id's place, a step it lacks and a level more stay out.
+			'terminals/webecr/',
+			'terminals/WebECR/new',
+			'terminals/webecr/new/x',
+			'terminals/webecr/x',
+			'terminals/webecr/0193d000-0000-7000-8000-000000000100/provision',
+			'terminals/webecr/0193d000-0000-7000-8000-000000000100/activate/x',
 			'businessx',
 			'Business',
 			'business/',

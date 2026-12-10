@@ -214,8 +214,22 @@ export type HttpSessionOptions = {
 	params?: HttpQueryParams;
 	/** The JSON body of a write. */
 	body?: unknown;
+	idempotencyKey?: string;
 	signal?: AbortSignal;
 };
+
+const IDEMPOTENCY_KEY = /^[A-Za-z0-9:._-]{8,128}$/u;
+
+/**
+ * 🔴 D-W62-BD (screen 112): the ONE extra header a session call may carry — `Idempotency-Key`, the reservation of a write
+ * that must never run twice. Letters, digits and `:._-`, 8 to 128 (the key this site mints, never a word of a person's);
+ * a key of another shape is refused before a request leaves.
+ */
+function idempotencyHeader(key: string | undefined, url: string): Record<string, string> {
+	if (key === undefined) return {};
+	if (!IDEMPOTENCY_KEY.test(key)) throw new ApiError('Invalid idempotency key', 0, url);
+	return { 'Idempotency-Key': key };
+}
 
 // A refusal's facts are a handful of plain values: more keys, or a longer word, is no answer of the contract's.
 const MAX_DETAIL_KEYS = 16;
@@ -284,6 +298,7 @@ async function sessionBody<R>(
 	const url = buildUrl(path, options.params);
 	// A `PUT` or a `DELETE` that names everything in its address sends no body at all (the API refuses one, U-65.6).
 	const sendsBody = method === 'POST' || options.body !== undefined;
+	const reservation = idempotencyHeader(options.idempotencyKey, url);
 	let response: Response;
 
 	try {
@@ -294,7 +309,8 @@ async function sessionBody<R>(
 			headers: {
 				Accept: 'application/json',
 				...requestLanguageHeaders(),
-				...(sendsBody ? { 'Content-Type': 'application/json' } : {})
+				...(sendsBody ? { 'Content-Type': 'application/json' } : {}),
+				...reservation
 			},
 			...(sendsBody ? { body: JSON.stringify(options.body ?? {}) } : {}),
 			signal: options.signal

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { RunningLine } from '$shared/ui/primitives/running-line';
 
 	let {
 		open,
@@ -32,9 +33,6 @@
 			<span aria-hidden="true" class="animate-mode-in">{@render mark()}</span>
 		{/if}
 		<p class="animate-mode-in-late text-title-lg font-semibold tracking-tight">{label}</p>
-		<span aria-hidden="true" class="relative h-1 w-cta-w overflow-hidden rounded-full bg-chip">
-			<span class="absolute inset-y-0 left-0 w-2/5 animate-mode-run rounded-full bg-foreground"
-			></span>
-		</span>
+		<RunningLine class="w-cta-w rounded-full" />
 	</div>
 {/if}

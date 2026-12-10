@@ -5,6 +5,8 @@
 	let {
 		description,
 		line,
+		lead,
+		leadStrong = true,
 		price,
 		priced = true,
 		archived = false,
@@ -16,6 +18,10 @@
 		description: string;
 		/** Its line: the VAT and what the profile says of it, or what an archived one is. */
 		line: string;
+		/** 🔴 D-W62-76 (`sale.js:731`): what leads the line — the price, or «Τιμή στην απόδειξη». */
+		lead?: string;
+		/** The lead in the foreground's strong figures (a price); `false` muted as the line (words in its place). */
+		leadStrong?: boolean;
 		/** Its final price, or «Τιμή στην απόδειξη» (none for an archived one: its line says it). */
 		price?: string;
 		/** `false`: no price, the words «Τιμή στην απόδειξη» in their place (`.k-iamt.none`). */
@@ -28,6 +34,10 @@
 		href?: string;
 		testId: string;
 	} = $props();
+
+	const leadClass = $derived(
+		leadStrong ? 'font-semibold text-foreground tabular-nums' : 'font-normal text-muted-foreground'
+	);
 </script>
 
 {#snippet words()}
@@ -38,7 +48,7 @@
 			>{description}</span
 		>
 		<span data-slot="till-item-line" class="text-body-sm break-words text-muted-foreground"
-			>{line}</span
+			>{#if lead}<b data-slot="till-item-lead" class={leadClass}>{lead}</b> · {line}{:else}{line}{/if}</span
 		>
 	</span>
 	{#if price}

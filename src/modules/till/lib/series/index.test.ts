@@ -29,6 +29,7 @@ const series = (id: string, extra: Partial<TillSeriesFacts> = {}): TillSeriesFac
 	isCredit: false,
 	isDefault: true,
 	isStart: false,
+	serviceOnly: true,
 	nextNumber: 1,
 	busy: false,
 	createdAt: '2026-11-01T10:00:00.000Z',

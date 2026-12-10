@@ -1,17 +1,15 @@
 import { httpSessionGet } from '$shared/lib/http';
 import {
-	TILL_DOCUMENTS_APPOINTMENT_IDS_MAX,
-	TILL_DOCUMENTS_LIST_MAX,
 	TILL_HOME_APPOINTMENTS_LIMIT,
 	TILL_HOME_ATTENTION_ROWS,
-	TILL_HOME_LATEST_ROWS
+	TILL_HOME_LATEST_ROWS,
+	TILL_HOME_UNBILLED_STATUSES
 } from '$modules/till/config';
 import {
 	mapTillAttention,
-	mapTillBilledAppointments,
-	mapTillCompletedAppointments,
 	mapTillDayTakings,
-	mapTillReceipts
+	mapTillReceipts,
+	mapTillUnbilledAppointments
 } from './map';
 import type {
 	TillAppointmentsView,
@@ -87,10 +85,10 @@ export async function getTillReceipts(
 }
 
 /**
- * 🔴 D-W61-B1 (screen 96 «Ραντεβού χωρίς απόδειξη», `w61-b11` §2): the doctor's side's completed appointments of one office
- * on `day` (one page of 100, the server's largest), then their documents — 50 ids a read, the contract's most — and those
- * with none. «Έχει απόδειξη» is any document of it that is not canceled (the list hides those; a rejected one waits in
- * «Θέλουν προσοχή»). Only server ids ever go into an address.
+ * 🔴 D-W61-B1 · 🔴 D-W62-G5 · G7 · U-270.1 (screen 96 «Ραντεβού χωρίς απόδειξη», screen 117): ONE read — the doctor's side's
+ * appointments of one office on `day` that arrived or were completed (`status=checked_in,completed`, the server's list of
+ * values; one page of 100, its largest), each with the server's `receipt`; those with none issued. Only server ids ever go
+ * into an address; nothing is written.
  */
 export async function getTillUnbilled(
 	officeId: string,
@@ -98,11 +96,11 @@ export async function getTillUnbilled(
 	signal?: AbortSignal
 ): Promise<TillUnbilledFacts[]> {
 	const midnight = Date.parse(`${day}T00:00:00Z`);
-	const appointments = mapTillCompletedAppointments(
+	return mapTillUnbilledAppointments(
 		await httpSessionGet<TillAppointmentsView>(TILL_APPOINTMENTS_PATH, {
 			params: {
 				as: 'doctor',
-				status: 'completed',
+				status: TILL_HOME_UNBILLED_STATUSES,
 				officeId,
 				from: new Date(midnight - WINDOW_BEFORE_HOURS * HOUR_IN_MS).toISOString(),
 				to: new Date(midnight + WINDOW_AFTER_HOURS * HOUR_IN_MS).toISOString(),
@@ -113,17 +111,4 @@ export async function getTillUnbilled(
 		}),
 		day
 	);
-	const billed = new Set<string>();
-	for (let start = 0; start < appointments.length; start += TILL_DOCUMENTS_APPOINTMENT_IDS_MAX) {
-		const ids = appointments.slice(start, start + TILL_DOCUMENTS_APPOINTMENT_IDS_MAX);
-		const page = await httpSessionGet<TillDocumentsView>(TILL_DOCUMENTS_PATH, {
-			params: {
-				appointmentIds: ids.map((appointment) => appointment.id).join(','),
-				limit: TILL_DOCUMENTS_LIST_MAX
-			},
-			signal
-		});
-		for (const id of mapTillBilledAppointments(page)) billed.add(id);
-	}
-	return appointments.filter((appointment) => !billed.has(appointment.id));
 }

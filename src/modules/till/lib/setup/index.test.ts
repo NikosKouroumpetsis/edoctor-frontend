@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TillBranchFacts } from '$modules/till/api/branches';
 import type { TillItemCatalogueEntry, TillProfileServiceChoice } from '$modules/till/api/items';
-import type { TillPaymentMethodsFacts } from '$modules/till/api/payment-methods';
+import type { TillOfficeMenuRow, TillPaymentMethodsFacts } from '$modules/till/api/payment-methods';
 import type { TillProviderFacts } from '$modules/till/api/provider';
 import type { TillSeriesFacts } from '$modules/till/api/series';
 import { joinTillOffices, type TillOfficePlace } from '$modules/till/lib/offices';
@@ -95,6 +95,7 @@ const series = (myDataType: string, extra: Partial<TillSeriesFacts> = {}): TillS
 		isCredit: false,
 		isDefault: true,
 		isStart: false,
+		serviceOnly: false,
 		nextNumber: 1,
 		busy: false,
 		createdAt: `2026-11-01T10:00:0${made % 10}.000Z`,
@@ -108,13 +109,31 @@ const MENU: TillPaymentMethodsFacts = {
 	rows: [{ method: 'cash', provider: null, priority: 1, enabled: true }],
 	profile: ['cash', 'pos', 'iris']
 };
+/** 🔴 D-W62-1A: a menu as the checkout computes it (`bundle.office.paymentMethods`) — «Μετρητά» works. */
+const WORKS: TillOfficeMenuRow[] = [
+	{ method: 'cash', provider: null, priority: 1, enabled: true, configured: true }
+];
+/** `demo-doctor-both-counsellor`'s second office: only a card, its terminal gone — it OFFERS a way, none works. */
+const CARD_ONLY: TillOfficeMenuRow[] = [
+	{ method: 'pos', provider: 'viva', priority: 1, enabled: true, configured: false },
+	{ method: 'cash', provider: null, priority: -1, enabled: true, configured: true }
+];
+/** 🔴 D-W62-1E: an office of the readiness — its till (`branchExists`) and whether its menu works. */
+const fact = (officeId: string, payWorks: boolean, till = true) => ({
+	officeId,
+	till,
+	series: till ? 6 : 0,
+	payWorks
+});
 const DONE: TillSetupReads = {
 	issuer: true,
 	branches: [branch(KIFISIAS.id, 0)],
 	provider: PROVIDER,
 	series: { [KIFISIAS.id]: SIX() },
 	items: 3,
-	payments: { [KIFISIAS.id]: MENU }
+	payments: { [KIFISIAS.id]: MENU },
+	menus: { [KIFISIAS.id]: WORKS },
+	offices: [fact(KIFISIAS.id, true)]
 };
 
 describe('🔴 D-W61-A3 · the first step missing (`w61-b10` §4)', () => {
@@ -140,25 +159,24 @@ describe('🔴 D-W61-A3 · the first step missing (`w61-b10` §4)', () => {
 		],
 		['an office without its six', { series: { [KIFISIAS.id]: SIX().slice(0, 5) } }, 'series'],
 		['no item', { items: 0 }, 'items'],
+		// Rewrites «D-W62-1A: a menu in which no way works / … switched off or hidden / no menu ⇒ pay» (each till's menu read
+		// from its bundle) by D-W62-1E (card w62-w1 γύρος 4): the step is the server's readiness — ONE office with a till
+		// whose menu works (96's ✓); the menus no longer judge it.
 		[
-			'a menu that offers nothing',
-			{ payments: { [KIFISIAS.id]: { rows: [], profile: ['cash'] } } },
+			'🔴 D-W62-1E: the office with a till takes no payment (its menu works nowhere)',
+			{ offices: [fact(KIFISIAS.id, false)] },
 			'pay'
 		],
 		[
-			'a menu whose rows are switched off or hidden',
-			{
-				payments: {
-					[KIFISIAS.id]: {
-						rows: [
-							{ method: 'cash', provider: null, priority: -1, enabled: true },
-							{ method: 'check', provider: null, priority: 2, enabled: false }
-						],
-						profile: []
-					}
-				}
-			},
+			'🔴 D-W62-1E: no office with a till — a menu that works by «Μετρητά» (D-63) counts for nothing',
+			{ offices: [fact(KIFISIAS.id, true, false)] },
 			'pay'
+		],
+		['🔴 D-W62-1E: the readiness names no office', { offices: [] }, 'pay'],
+		[
+			'🔴 D-W62-1E: a menu read that works nowhere does not hold back an office that takes payment',
+			{ menus: { [KIFISIAS.id]: CARD_ONLY } },
+			'done'
 		],
 		['everything there', {}, 'done']
 	])('D-W61-A3: %s ⇒ %s', (_, change, expected) => {
@@ -169,6 +187,8 @@ describe('🔴 D-W61-A3 · the first step missing (`w61-b10` §4)', () => {
 		expect(tillSetupFirstMissing({ ...DONE, issuer: undefined })).toBeNull();
 		expect(tillSetupFirstMissing({ ...DONE, provider: undefined })).toBeNull();
 		expect(tillSetupFirstMissing({ ...DONE, payments: undefined })).toBeNull();
+		expect(tillSetupFirstMissing({ ...DONE, menus: undefined })).toBeNull();
+		expect(tillSetupFirstMissing({ ...DONE, offices: undefined })).toBeNull();
 		// No issuer: the first step is known whatever else is still on its way.
 		expect(
 			tillSetupFirstMissing({
@@ -177,26 +197,77 @@ describe('🔴 D-W61-A3 · the first step missing (`w61-b10` §4)', () => {
 				provider: undefined,
 				series: undefined,
 				items: undefined,
-				payments: undefined
+				payments: undefined,
+				menus: undefined,
+				offices: undefined
 			})
 		).toBe('business');
 	});
 
-	it('D-W61-A3: two offices — the second without its six, or without a menu, is missing too', () => {
+	// Rewrites «… or without a menu, is missing too» (every till's menu) by D-W62-1E (card w62-w1 γύρος 4): the ways of
+	// payment are missing only while NO office with a till takes payment.
+	it('D-W61-A3 · D-W62-1E: two offices — the second without its six is missing too; the ways only while neither takes payment', () => {
 		const two: TillSetupReads = {
 			...DONE,
 			branches: [branch(KIFISIAS.id, 0), branch(PATISION.id, 1)],
 			series: { [KIFISIAS.id]: SIX(), [PATISION.id]: [] },
-			payments: { [KIFISIAS.id]: MENU, [PATISION.id]: MENU }
+			payments: { [KIFISIAS.id]: MENU, [PATISION.id]: MENU },
+			menus: { [KIFISIAS.id]: WORKS, [PATISION.id]: WORKS },
+			offices: [fact(KIFISIAS.id, true), fact(PATISION.id, true)]
 		};
 		expect(tillSetupFirstMissing(two)).toBe('series');
+		const six = { [KIFISIAS.id]: SIX(), [PATISION.id]: SIX() };
 		expect(
 			tillSetupFirstMissing({
 				...two,
-				series: { [KIFISIAS.id]: SIX(), [PATISION.id]: SIX() },
-				payments: { [KIFISIAS.id]: MENU }
+				series: six,
+				offices: [fact(KIFISIAS.id, false), fact(PATISION.id, false)]
 			})
 		).toBe('pay');
+	});
+
+	// Rewrites «D-W62-1A (both ways): judged by what works — the second of two offices does not work ⇒ missing» by D-W62-1E
+	// (card w62-w1 γύρος 4): one office with a till that takes payment is enough (96's ✓, the server's readiness).
+	it('🔴 D-W62-1E (both ways): the step is the readiness — one office with a till that takes payment is enough; none ⇒ missing', () => {
+		const offered: TillPaymentMethodsFacts = {
+			rows: [{ method: 'pos', provider: 'viva', priority: 1, enabled: true }],
+			profile: []
+		};
+		const both = {
+			...DONE,
+			branches: [branch(KIFISIAS.id, 0), branch(PATISION.id, 1)],
+			series: { [KIFISIAS.id]: SIX(), [PATISION.id]: SIX() },
+			payments: { [KIFISIAS.id]: MENU, [PATISION.id]: offered },
+			menus: { [KIFISIAS.id]: WORKS, [PATISION.id]: CARD_ONLY }
+		};
+		// `both-counsellor`: the seat takes payment, the second office (a card without its terminal) does not ⇒ done.
+		expect(
+			tillSetupFirstMissing({
+				...both,
+				offices: [fact(KIFISIAS.id, true), fact(PATISION.id, false)]
+			})
+		).toBe('done');
+		// Only the second office takes payment ⇒ done too.
+		expect(
+			tillSetupFirstMissing({
+				...both,
+				offices: [fact(KIFISIAS.id, false), fact(PATISION.id, true)]
+			})
+		).toBe('done');
+		// Neither ⇒ the step is missing.
+		expect(
+			tillSetupFirstMissing({
+				...both,
+				offices: [fact(KIFISIAS.id, false), fact(PATISION.id, false)]
+			})
+		).toBe('pay');
+		// Nothing stored yet, the office's till takes payment by «Μετρητά» (D-63, R2-2 accepted) ⇒ the end opens.
+		expect(
+			tillSetupFirstMissing({
+				...DONE,
+				payments: { [KIFISIAS.id]: { rows: [], profile: ['cash', 'pos', 'iris'] } }
+			})
+		).toBe('done');
 	});
 });
 
@@ -508,14 +579,23 @@ describe('🔴 D-W61-AC · D-W61-AG · D-W61-A2 · step 6, the ways of payment',
 		expect(tillSetupWaysChanged(['cash'], ['cash', 'check'])).toBe(true);
 	});
 
-	it('🔴 D-W61-AG: a card or IRIS without a terminal — not stored, «Μετρητά» with it, the end says where it is set', () => {
+	// Rewrites the source of «without a terminal» by D-W62-1D (card w62-w1 γύρος 3): `configured` of the menu as the checkout
+	// computes it (`working`, 120's rule), no longer «a stored row names a provider»; the meaning of D-W61-AG is the same.
+	it('🔴 D-W61-AG · D-W62-1D: a card or IRIS without a terminal — not stored, «Μετρητά» with it, the end says where it is set', () => {
 		const fresh: TillPaymentMethodsFacts = { rows: [], profile: ['cash', 'pos', 'iris'] };
-		expect(tillSetupMenuPlan(fresh, ['pos', 'iris'])).toEqual([
+		// Nothing stored: «Μετρητά» by default (D-63), the card and IRIS of Viva not set up.
+		const working: TillOfficeMenuRow[] = [
+			...WORKS,
+			{ method: 'pos', provider: 'viva', priority: -1, enabled: true, configured: false },
+			{ method: 'iris', provider: 'viva', priority: -1, enabled: true, configured: false }
+		];
+		expect(tillSetupMenuPlan(fresh, working, ['pos', 'iris'])).toEqual([
 			{ method: 'cash', provider: null, enabled: true, priority: 1 }
 		]);
-		expect(tillSetupWaysUnstored(fresh, ['pos'])).toBe(true);
-		expect(tillSetupWaysUnstored(fresh, ['cash', 'check'])).toBe(false);
-		expect(tillSetupMenuPlan(fresh, ['cash', 'deposit', 'check', 'credit'])).toEqual([
+		expect(tillSetupWaysUnstored(working, ['pos'])).toBe(true);
+		expect(tillSetupWaysUnstored(null, ['iris'])).toBe(true);
+		expect(tillSetupWaysUnstored(working, ['cash', 'check'])).toBe(false);
+		expect(tillSetupMenuPlan(fresh, working, ['cash', 'deposit', 'check', 'credit'])).toEqual([
 			{ method: 'cash', provider: null, enabled: true, priority: 1 },
 			{ method: 'deposit', provider: null, enabled: true, priority: 2 },
 			{ method: 'check', provider: null, enabled: true, priority: 3 },
@@ -523,7 +603,7 @@ describe('🔴 D-W61-AC · D-W61-AG · D-W61-A2 · step 6, the ways of payment',
 		]);
 	});
 
-	it('D-W61-A2: a stored terminal stays, switched by its card; a way the step does not show stays as stored', () => {
+	it('D-W61-A2 · D-W62-1D: a terminal set up stays, switched by its card; a way the step does not show stays as stored', () => {
 		const stored: TillPaymentMethodsFacts = {
 			rows: [
 				{ method: 'pos', provider: 'viva', priority: 1, enabled: true },
@@ -531,15 +611,51 @@ describe('🔴 D-W61-AC · D-W61-AG · D-W61-A2 · step 6, the ways of payment',
 			],
 			profile: []
 		};
-		expect(tillSetupWaysUnstored(stored, ['pos'])).toBe(false);
-		expect(tillSetupMenuPlan(stored, ['cash'])).toEqual([
+		const working: TillOfficeMenuRow[] = [
+			{ method: 'pos', provider: 'viva', priority: 1, enabled: true, configured: true },
+			{ method: 'web-banking', provider: null, priority: 2, enabled: false, configured: true }
+		];
+		expect(tillSetupWaysUnstored(working, ['pos'])).toBe(false);
+		expect(tillSetupMenuPlan(stored, working, ['cash'])).toEqual([
 			{ method: 'cash', provider: null, enabled: true, priority: 1 },
 			{ method: 'pos', provider: 'viva', enabled: false, priority: 2 },
 			{ method: 'web-banking', provider: null, enabled: false, priority: 3 }
 		]);
 	});
 
+	it('🔴 D-W62-1D (`w62-w1` R2-4): the seat stored only a card, its terminal went — «Ολοκλήρωση» unchanged sends «Μετρητά» too (no 422), the end says where the terminal is set', () => {
+		const stored: TillPaymentMethodsFacts = {
+			rows: [{ method: 'pos', provider: 'viva', priority: 1, enabled: true }],
+			profile: []
+		};
+		// The step starts from what the stored menu offers: «Κάρτα».
+		expect(tillSetupWaysStart(stored)).toEqual(['pos']);
+		expect(tillSetupWaysUnstored(CARD_ONLY, ['pos'])).toBe(true);
+		expect(tillSetupMenuPlan(stored, CARD_ONLY, ['pos'])).toEqual([
+			{ method: 'cash', provider: null, enabled: true, priority: 1 }
+		]);
+	});
+
+	it('🔴 D-W62-1D (negative): a provider on a stored row is no terminal — and a terminal set up needs no stored row', () => {
+		const viva: TillPaymentMethodsFacts = {
+			rows: [{ method: 'pos', provider: 'viva', priority: 1, enabled: true }],
+			profile: []
+		};
+		// A stored provider whose terminal is not set up: not stored again, «Μετρητά» with the card.
+		expect(tillSetupMenuPlan(viva, CARD_ONLY, ['cash', 'pos'])).toEqual([
+			{ method: 'cash', provider: null, enabled: true, priority: 1 }
+		]);
+		// Nothing stored yet, the office's Viva set up (the bundle's default row): the card is stored, no «Μετρητά» added.
+		const setUp: TillOfficeMenuRow[] = [
+			{ method: 'pos', provider: 'viva', priority: 2, enabled: true, configured: true }
+		];
+		expect(tillSetupWaysUnstored(setUp, ['pos'])).toBe(false);
+		expect(tillSetupMenuPlan({ rows: [], profile: ['pos'] }, setUp, ['pos'])).toEqual([
+			{ method: 'pos', provider: 'viva', enabled: true, priority: 1 }
+		]);
+	});
+
 	it('D-W61-A2 (negative): nothing chosen offers nothing — no menu at all (the server would answer 422)', () => {
-		expect(tillSetupMenuPlan({ rows: [], profile: [] }, [])).toEqual([]);
+		expect(tillSetupMenuPlan({ rows: [], profile: [] }, null, [])).toEqual([]);
 	});
 });

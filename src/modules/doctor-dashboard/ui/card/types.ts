@@ -1,5 +1,7 @@
+import type { Snippet } from 'svelte';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import type { DoctorAppointmentOutcome } from '$modules/doctor-dashboard/api/appointments';
+import type { DoctorAppointmentReceiptSlot } from '$modules/doctor-dashboard/lib/receipt';
 import type { DoctorTodayCard, DoctorTodayGroup } from '$modules/doctor-dashboard/lib/today';
 
 /**
@@ -28,4 +30,10 @@ export type DoctorCardProps = {
 	selected?: boolean;
 	/** From 1128 it opens beside the list: the page keeps its scroll and the card its focus. */
 	inPlace?: boolean;
+	/**
+	 * 🔴 D-W62-G7 (screen 117): the screen's «Απόδειξη» of the card, drawn under its answers with `receiptSlot` (a card of
+	 * «Ολοκληρώθηκαν σήμερα» that shows its receipt; none elsewhere).
+	 */
+	receipt?: Snippet<[DoctorAppointmentReceiptSlot]>;
+	receiptSlot?: DoctorAppointmentReceiptSlot | null;
 };

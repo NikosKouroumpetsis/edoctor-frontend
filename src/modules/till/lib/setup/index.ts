@@ -14,11 +14,13 @@ import type {
 	TillProfileServiceChoice
 } from '$modules/till/api/items';
 import type {
+	TillOfficeMenuRow,
 	TillPaymentMethod,
 	TillPaymentMethodRow,
 	TillPaymentMethodsFacts
 } from '$modules/till/api/payment-methods';
 import type { TillProviderFacts } from '$modules/till/api/provider';
+import type { TillReadinessOffice } from '$modules/till/api/readiness';
 import type {
 	TillSeriesFacts,
 	TillSeriesKind,
@@ -27,6 +29,7 @@ import type {
 import { TILL_PAYMENT_METHODS_MAX_ROWS, TILL_SERIES_START_MAX } from '$modules/till/config';
 import { tillItemPriceCents } from '$modules/till/lib/item-form';
 import { tillBranchNumberTyped, type TillOffice } from '$modules/till/lib/offices';
+import { isTillPayOfficeWorking } from '$modules/till/lib/pay-methods';
 
 /*
  * Wave 6.1 · screen 97 «Οδηγός πρώτης ρύθμισης» (U-245.4, U-248, U-253, U-247.1; D-W61-A3, D-W61-A6 … AG; `review/wave6/
@@ -90,7 +93,10 @@ export function tillSetupPrevious(step: TillSetupStep): TillSetupStep | null {
 /**
  * 🔴 D-W61-A3 (`w61-b10` §4): what the first set-up reads to know where it starts — each `undefined` while it is not
  * answered: whether the issuer exists, the offices' tills, the provider's account (`null` none), the active series of
- * each office with a till, how many active items the doctor has, the menu of payment of each office with a till.
+ * each office with a till, how many active items the doctor has, the menu of payment of each office with a till as
+ * stored with what its profile declares (where step 6 starts) and as the checkout computes it (`menus`, the bundle's rows
+ * with `configured`: what step 6 writes, D-W62-1D), and 🔴 D-W62-1E each office's till as the server's readiness tells it
+ * (`offices`: whether an office with a till takes payment).
  */
 export type TillSetupReads = {
 	issuer: boolean | undefined;
@@ -99,6 +105,8 @@ export type TillSetupReads = {
 	series: Readonly<Record<string, readonly TillSeriesFacts[]>> | undefined;
 	items: number | undefined;
 	payments: Readonly<Record<string, TillPaymentMethodsFacts>> | undefined;
+	menus: Readonly<Record<string, readonly TillOfficeMenuRow[]>> | undefined;
+	offices: readonly TillReadinessOffice[] | undefined;
 };
 
 /** 🔴 D-W61-A3: the tills of the doctor's offices that are his now (a seat that waits for an office has none), the seat first. */
@@ -123,7 +131,10 @@ export function isTillSetupSeriesComplete(list: readonly TillSeriesFacts[]): boo
 	return TILL_SETUP_SERIES_KINDS.every((kind) => list.some((series) => series.myDataType === kind));
 }
 
-/** 🔴 D-W61-A3 · U-248: a menu offers a way — a row switched on at a visible place (`w61-b10` §4). */
+/**
+ * 🔴 D-W61-AC · U-248: a stored menu offers a way — a row switched on at a visible place: where step 6 starts and a body it
+ * never sends without one. Whether the step is done is NOT this (🔴 D-W62-1E: the readiness, 96's ✓).
+ */
 export function isTillSetupMenuOffered(rows: readonly TillPaymentMethodRow[]): boolean {
 	return rows.some((row) => row.enabled && row.priority >= 1);
 }
@@ -131,7 +142,9 @@ export function isTillSetupMenuOffered(rows: readonly TillPaymentMethodRow[]): b
 /**
  * 🔴 D-W61-A3 (`w61-b10` §4 «ποια ανάγνωση λέει έγινε»): the FIRST step that is missing — no issuer; no till with its tax
  * office, or no seat among them; no provider whose last check passed; an office of a till without the six kinds; no
- * item; an office of a till whose menu offers nothing — else the end. `null` while a read it needs is not answered.
+ * item; 🔴 D-W62-1E (replaces D-W62-1A's «every till's menu works») no office with a till that takes payment, as the
+ * server's readiness says (`isTillPayOfficeWorking`, 96's ✓) — else the end. `null` while a read it needs is not answered
+ * (step 6's own reads too: it never opens without them).
  */
 export function tillSetupFirstMissing(reads: TillSetupReads): TillSetupView | null {
 	if (reads.issuer === undefined) return null;
@@ -153,11 +166,10 @@ export function tillSetupFirstMissing(reads: TillSetupReads): TillSetupView | nu
 		return 'series';
 	if (reads.items === undefined) return null;
 	if (reads.items === 0) return 'items';
-	if (reads.payments === undefined) return null;
-	const payments = reads.payments;
-	if (tills.some((till) => !isTillSetupMenuOffered(payments[till.officeId]?.rows ?? []))) {
-		return 'pay';
+	if (reads.payments === undefined || reads.menus === undefined || reads.offices === undefined) {
+		return null;
 	}
+	if (!reads.offices.some(isTillPayOfficeWorking)) return 'pay';
 	return 'done';
 }
 
@@ -627,14 +639,18 @@ export type TillSetupWay = Extract<
 export const TILL_SETUP_WAYS: readonly TillSetupWay[] = ['cash', 'pos', 'iris'];
 export const TILL_SETUP_MORE_WAYS: readonly TillSetupWay[] = ['deposit', 'check', 'credit'];
 const ALL_WAYS: readonly TillSetupWay[] = [...TILL_SETUP_WAYS, ...TILL_SETUP_MORE_WAYS];
-// 🔴 D-W61-AG: a card and IRIS are stored only with the provider of a terminal (`pos:none` is not stored).
+// 🔴 D-W61-AG: a card and IRIS are stored only with a terminal set up for the office (🔴 D-W62-1D: the bundle's `configured`).
 const TERMINAL_WAYS: readonly TillSetupWay[] = ['pos', 'iris'];
 
 const isWay = (method: TillPaymentMethod): method is TillSetupWay =>
 	(ALL_WAYS as readonly string[]).includes(method);
 
-/** A stored row of a card or IRIS with the provider of its terminal. */
-const hasTerminal = (row: TillPaymentMethodRow) => row.provider !== null && row.provider !== 'none';
+/**
+ * 🔴 D-W62-1D (120's rule): a pair of a card or IRIS whose terminal is set up for the office — `configured` of the menu as
+ * the checkout computes it, never whether a stored row names a provider (a terminal that went keeps its stored row).
+ */
+const hasTerminal = (row: TillOfficeMenuRow, way: TillSetupWay) =>
+	row.method === way && row.configured;
 
 /**
  * 🔴 D-W61-AC · U-248 (`97-setup.html` γύρος 2: «αν δεν έχουν δηλωθεί τρόποι πληρωμής, ξεκινά με τα μετρητά»): where the
@@ -667,38 +683,38 @@ export function tillSetupWaysChanged(
 }
 
 /**
- * 🔴 D-W61-AG: a card or IRIS chosen that the office cannot store yet (no terminal of it) — the end says «Συνδέστε το
- * τερματικό καρτών ή το κινητό σας…».
+ * 🔴 D-W61-AG · D-W62-1D: a card or IRIS chosen that the office cannot store yet — no pair of it set up in the menu as the
+ * checkout computes it (`working`, the bundle's rows) — the end says «Συνδέστε το τερματικό καρτών ή το κινητό σας…».
  */
 export function tillSetupWaysUnstored(
-	menu: TillPaymentMethodsFacts | null,
+	working: readonly TillOfficeMenuRow[] | null,
 	ways: readonly TillSetupWay[]
 ): boolean {
 	return TERMINAL_WAYS.some(
-		(way) =>
-			ways.includes(way) &&
-			!(menu?.rows ?? []).some((row) => row.method === way && hasTerminal(row))
+		(way) => ways.includes(way) && !(working ?? []).some((row) => hasTerminal(row, way))
 	);
 }
 
 /**
  * 🔴 D-W61-AC · D-W61-AG · D-W61-A2: the COMPLETE menu «Ολοκλήρωση» stores for one office — in the order of the cards: «Μετρητά»;
- * each stored card / IRIS with its terminal, switched on or off by its card; «Κατάθεση», «Επιταγή», «Επί πιστώσει» when
- * chosen; and «Μετρητά» whenever a card or IRIS is chosen without a terminal (the till opens with cash until it is set,
- * `97-setup.html` «Κάρτα χωρίς τερματικό»). A stored way the step does not show stays as it is, after them. Each row at its
- * own place from 1, 18 at most; `[]` while nothing would be offered.
+ * each card / IRIS pair whose terminal is set up (🔴 D-W62-1D: `configured` of `working`, the menu as the checkout computes
+ * it, in its order), switched on or off by its card; «Κατάθεση», «Επιταγή», «Επί πιστώσει» when chosen; and «Μετρητά»
+ * whenever a card or IRIS is chosen without a terminal (the till opens with cash until it is set, `97-setup.html` «Κάρτα
+ * χωρίς τερματικό»). A stored way the step does not show stays as it is, after them. Each row at its own place from 1,
+ * 19 at most (`TILL_PAYMENT_METHODS_MAX_ROWS`); `[]` while nothing would be offered.
  */
 export function tillSetupMenuPlan(
 	menu: TillPaymentMethodsFacts | null,
+	working: readonly TillOfficeMenuRow[] | null,
 	ways: readonly TillSetupWay[]
 ): TillPaymentMethodRow[] {
 	const stored = menu?.rows ?? [];
-	const cash = ways.includes('cash') || tillSetupWaysUnstored(menu, ways);
+	const cash = ways.includes('cash') || tillSetupWaysUnstored(working, ways);
 	const rows: Omit<TillPaymentMethodRow, 'priority'>[] = [];
 	if (cash) rows.push({ method: 'cash', provider: null, enabled: true });
 	for (const way of TERMINAL_WAYS) {
-		for (const row of stored) {
-			if (row.method === way && hasTerminal(row)) {
+		for (const row of working ?? []) {
+			if (hasTerminal(row, way)) {
 				rows.push({ method: way, provider: row.provider, enabled: ways.includes(way) });
 			}
 		}

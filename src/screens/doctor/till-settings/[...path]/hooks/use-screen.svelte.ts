@@ -17,6 +17,7 @@ import { buildDoctorOfficeCard, doctorOfficePlace } from '$modules/doctor-dashbo
 import {
 	doctorAccountPath,
 	doctorMenuPath,
+	doctorPatientsBusinessesPath,
 	doctorProfileServicesPath,
 	doctorTillFromServicesPath,
 	doctorTillItemPagePath,
@@ -26,7 +27,10 @@ import {
 	doctorTillOfficeAddressPath,
 	doctorTillOfficePath,
 	doctorTillOfficesPath,
+	doctorTillPayPath,
+	doctorTillTerminalsPath,
 	doctorTillNewSeriesPath,
+	doctorTillNewWebEcrPath,
 	doctorTillProviderFormPath,
 	doctorTillSeriesOfficeSearch,
 	doctorTillSeriesPagePath,
@@ -34,6 +38,8 @@ import {
 	doctorTillSeriesTaxPath,
 	doctorTillSettingsPath,
 	doctorTillSettingsSectionPath,
+	doctorTillWebEcrPath,
+	doctorTillWebEcrStepPath,
 	readDoctorTillSeriesOffice,
 	type DoctorNewOfficeStep,
 	type DoctorTillSettingsSection
@@ -44,6 +50,7 @@ import { tillIssuerQuery } from '$modules/till/api/issuer';
 import { tillBusinessPrefill } from '$modules/till/lib/business';
 import type { TillOfficePlace } from '$modules/till/lib/offices';
 import type { TillSettingsSectionId } from '$modules/till/lib/settings';
+import type { TillWebEcrPage } from '$modules/till/lib/webecr';
 import type { TillItemsPage } from '$modules/till/ui/items';
 import type { TillSeriesPage } from '$modules/till/ui/series';
 import type { TillSettingsLinks } from '$modules/till/ui/settings';
@@ -55,14 +62,18 @@ const ADDRESS_OF: Record<TillSettingsSectionId, DoctorTillSettingsSection> = {
 	offices: 'offices',
 	provider: 'provider',
 	series: 'series',
-	items: 'items'
+	items: 'items',
+	pay: 'pay',
+	terminals: 'terminals'
 };
 const SECTION_OF: Record<DoctorTillSettingsSection, TillSettingsSectionId> = {
 	business: 'business',
 	offices: 'offices',
 	provider: 'provider',
 	series: 'series',
-	items: 'items'
+	items: 'items',
+	pay: 'pay',
+	terminals: 'terminals'
 };
 
 /** 🔴 D-W61-3E: the steps of an address the address names — of «Νέο ιατρείο», or of one office's «Αλλαγή διεύθυνσης». */
@@ -91,6 +102,11 @@ export type DoctorTillOfficeFlow =
  *   section), one item — and each one's address;
  * - 🔴 D-W61-93 (screen 106): «Από τις υπηρεσίες μου» (never with an ended licence nor for the till's licence alone: back
  *   to the section), and «Υπηρεσίες και τιμές» of the profile (screen 83) for a profile without services;
+ * - 🔴 D-W62-14 (screen 120): the office of «Τρόποι πληρωμής» its search names (`?office=<id>`, 102's search) and the
+ *   doctor's offices (screen 86's read, as 102's), and the section's address with one office; 🔴 D-W62-2D (screen 121)
+ *   the same for «Τερματικά καρτών»; 🔴 D-W62-38 (screen 122) its WebECR page the address names — «Νέο τερματικό WebECR»,
+ *   one terminal, its «Ενεργοποίηση» / «Διόρθωση στοιχείων» (never with an ended licence: back to 121 / the terminal) — and
+ *   each one's address with 121's office in its search;
  * - a write of the till makes the doctor's readiness old («Σήμερα», «Ρυθμίσεις κρατήσεων»); a written office its public
  *   page (the `doctor` module's root of reads, as in «Ρυθμίσεις ιατρείου»).
  */
@@ -98,6 +114,9 @@ export function useDoctorTillSettingsScreen(data: () => DoctorTillSettingsScreen
 	const client = useQueryClient();
 	const locale = $derived<SupportedLocale>(getPageLocale(page.url));
 	const href = (path: string) => resolve(localizeHref(path, { locale }) as Pathname);
+	// 🔴 D-W62-38: a WebECR page's address with 121's office in its search (102's), when there is one.
+	const withOffice = (path: string, officeId: string | null) =>
+		officeId ? `${path}${doctorTillSeriesOfficeSearch(officeId)}` : path;
 	const address = $derived(data().address);
 	const section = $derived.by((): TillSettingsSectionId | null => {
 		const word = address.section;
@@ -110,6 +129,24 @@ export function useDoctorTillSettingsScreen(data: () => DoctorTillSettingsScreen
 	const seriesOffice = $derived(
 		address.section === 'series' ? readDoctorTillSeriesOffice(page.url.searchParams) : null
 	);
+	// 🔴 D-W62-14: the office «Τρόποι πληρωμής» shows, the same search (the module checks it is the doctor's).
+	const payOffice = $derived(
+		address.section === 'pay' ? readDoctorTillSeriesOffice(page.url.searchParams) : null
+	);
+	// 🔴 D-W62-2D: the office «Τερματικά καρτών» shows, the same search.
+	const terminalsOffice = $derived(
+		address.section === 'terminals' ? readDoctorTillSeriesOffice(page.url.searchParams) : null
+	);
+	// 🔴 D-W62-38: the WebECR page under «Τερματικά καρτών» the address names (`null` the section, 121).
+	const terminalsPage = $derived.by((): TillWebEcrPage | null => {
+		if (address.section !== 'terminals' || address.page === null) return null;
+		const under = address.page;
+		if (under.kind === 'new') return { kind: 'new' };
+		const terminalId = under.terminalId;
+		return under.step === null
+			? { kind: 'terminal', terminalId }
+			: { kind: under.step, terminalId };
+	});
 	// 🔴 D-W61-69: the page under «Σειρές παραστατικών» the address names (`null` the section).
 	const seriesPage = $derived.by((): TillSeriesPage | null => {
 		if (address.section !== 'series' || address.page === null) return null;
@@ -144,7 +181,13 @@ export function useDoctorTillSettingsScreen(data: () => DoctorTillSettingsScreen
 	// (D-W61-5A) «Σειρές παραστατικών».
 	const offices = createQuery(() => ({
 		...doctorOfficeCardsQuery(),
-		enabled: browser && (firstTime || (onOffices && flow === null) || section === 'series')
+		enabled:
+			browser &&
+			(firstTime ||
+				(onOffices && flow === null) ||
+				section === 'series' ||
+				section === 'pay' ||
+				section === 'terminals')
 	}));
 	const mainOffice = $derived.by(() => {
 		const cards = offices.data ?? [];
@@ -198,7 +241,14 @@ export function useDoctorTillSettingsScreen(data: () => DoctorTillSettingsScreen
 		newItem: href(doctorTillNewItemPath),
 		itemPage: (id) => href(doctorTillItemPagePath(id)),
 		fromServices: href(doctorTillFromServicesPath),
-		profileServices: href(doctorProfileServicesPath)
+		profileServices: href(doctorProfileServicesPath),
+		payOffice: (id) => `${href(doctorTillPayPath)}${doctorTillSeriesOfficeSearch(id)}`,
+		terminalsOffice: (id) => `${href(doctorTillTerminalsPath)}${doctorTillSeriesOfficeSearch(id)}`,
+		newWebEcr: (id) => withOffice(href(doctorTillNewWebEcrPath), id),
+		webEcr: (id, office) => withOffice(href(doctorTillWebEcrPath(id)), office),
+		webEcrStep: (id, step, office) => withOffice(href(doctorTillWebEcrStepPath(id, step)), office),
+		// 🔴 D-W62-46: the door of «Πελατολόγιο» — the doctor's page at its businesses (screen 118).
+		customers: href(doctorPatientsBusinessesPath)
 	});
 
 	// 🔴 D-W61-3E (U-248.3): the steps of an address are the till's licence alone's, and never with an ended licence (no
@@ -214,6 +264,22 @@ export function useDoctorTillSettingsScreen(data: () => DoctorTillSettingsScreen
 		if (seriesPage?.kind !== 'new' || !readOnly || !standing?.known) return;
 		const to = seriesOffice ? links.seriesOffice(seriesOffice) : href(doctorTillSeriesPath);
 		// The section's address with its office, resolved above in the page's language.
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		untrack(() => void goto(to, { replaceState: true }));
+	});
+
+	// 🔴 D-W62-01 · D-W62-38: with an ended licence there is no Step 1, no «Ενεργοποίηση», no «Διόρθωση στοιχείων» — Step 1's
+	// address goes back to 121, a step's to its terminal's page, with the office they named.
+	$effect(() => {
+		const under = terminalsPage;
+		if (!under || under.kind === 'terminal' || !readOnly || !standing?.known) return;
+		const to =
+			under.kind === 'new'
+				? terminalsOffice
+					? links.terminalsOffice(terminalsOffice)
+					: href(doctorTillTerminalsPath)
+				: links.webEcr(under.terminalId, terminalsOffice);
+		// The section's or the terminal's address, resolved above in the page's language.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		untrack(() => void goto(to, { replaceState: true }));
 	});
@@ -254,6 +320,18 @@ export function useDoctorTillSettingsScreen(data: () => DoctorTillSettingsScreen
 		/** 🔴 D-W61-59: the office «Σειρές παραστατικών»'s search names (`null` none). */
 		get seriesOffice() {
 			return seriesOffice;
+		},
+		/** 🔴 D-W62-14: the office «Τρόποι πληρωμής»'s search names (`null` none). */
+		get payOffice() {
+			return payOffice;
+		},
+		/** 🔴 D-W62-2D: the office «Τερματικά καρτών»'s search names (`null` none). */
+		get terminalsOffice() {
+			return terminalsOffice;
+		},
+		/** 🔴 D-W62-38: the WebECR page under «Τερματικά καρτών» the address names (`null` 121 itself). */
+		get terminalsPage() {
+			return terminalsPage;
 		},
 		/** 🔴 D-W61-69: the page under «Σειρές παραστατικών» the address names (`null` the section). */
 		get seriesPage() {

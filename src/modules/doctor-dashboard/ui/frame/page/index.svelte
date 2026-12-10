@@ -25,6 +25,7 @@
 		doctorFramePaths,
 		doctorMenuPath,
 		doctorTodayPath,
+		doctorPatientsBusinessesPath,
 		doctorPatientsPath,
 		doctorProfilePath,
 		doctorReviewsPath,
@@ -50,6 +51,8 @@
 		isDoctorMenuTab,
 		isDoctorMessagesPushedPage,
 		isDoctorMessagesTab,
+		isDoctorBusinessStepPage,
+		isDoctorPatientsBusinessesPage,
 		isDoctorPatientStepPage,
 		isDoctorPhotoCropPage,
 		isDoctorProfilePreviewPage,
@@ -59,11 +62,14 @@
 		isDoctorTillBusinessPage,
 		isDoctorTillItemPage,
 		isDoctorTillOfficePage,
+		isDoctorTillPayPage,
 		isDoctorTillProviderFormPage,
+		isDoctorTillSalePage,
 		isDoctorTillSeriesPage,
 		isDoctorTillSettingsPage,
 		isDoctorTillSetupPage,
 		isDoctorTillTab,
+		isDoctorTillWebEcrStepPage,
 		isDoctorTodayTab
 	} from '$modules/doctor-dashboard/lib/paths';
 	import { doctorHomePath, isDoctorTillOnlyPage } from '$modules/doctor-dashboard/lib/till-only';
@@ -99,7 +105,9 @@
 	 * the sign-in, or signs out here, goes home too. A read that got no answer says so, with «Δοκιμάστε ξανά». 🔴 D-W61-1A:
 	 * the till's licence alone, on a page of the doctor that is not his (a direct address too), goes to his home (`away`).
 	 * 🔴 D-W61-01 · D-W61-2H: a page of «Ρυθμίσεις ταμείου» without a licence of the till goes to the doctor's home too;
-	 * 🔴 D-W61-A6: so does «Οδηγός πρώτης ρύθμισης» (screen 97); 🔴 D-W61-B5: and the tab «Ταμείο» (screen 96).
+	 * 🔴 D-W61-A6: so does «Οδηγός πρώτης ρύθμισης» (screen 97); 🔴 D-W61-B5: and the tab «Ταμείο» (screen 96); 🔴 D-W62-45
+	 * (screen 118): and «Πελατολόγιο» at «Επιχειρήσεις» (the businesses are the till's, U-287); 🔴 D-W62-58 (screen 119) and
+	 * every page of a business under it.
 	 */
 	const gate = $derived.by(() => {
 		const status = session?.status ?? 'guest';
@@ -110,7 +118,9 @@
 		const tillPage =
 			isDoctorTillTab(basePath) ||
 			isDoctorTillSettingsPage(basePath) ||
-			isDoctorTillSetupPage(basePath);
+			isDoctorTillSetupPage(basePath) ||
+			isDoctorTillSalePage(basePath) ||
+			isDoctorPatientsBusinessesPage(basePath);
 		if (tillPage && !standing.hasTill) return 'away' as const;
 		return standing.tillOnly && !isDoctorTillOnlyPage(basePath)
 			? ('away' as const)
@@ -180,9 +190,15 @@
 	// an ended licence (D-W61-6H); «Σειρές παραστατικών» itself keeps the tabs.
 	// 🔴 D-W61-87: and the pages of screen 105 (a new item, an item) with their «Άκυρο · …» — not with an ended licence
 	// (D-W61-8B); «Είδη και τιμές» itself keeps the tabs.
+	// 🔴 D-W62-14: and «Τρόποι πληρωμής» of screen 120 with its «Άκυρο · Αποθήκευση» (99's way) — not with an ended licence.
+	// 🔴 D-W62-38: and screen 122's «Νέο τερματικό WebECR», «Ενεργοποίηση» and «Διόρθωση στοιχείων» with their bars (never
+	// with an ended licence); the terminal's page keeps the tabs, as 121.
+	// 🔴 D-W62-58: and screen 119's «Νέος πελάτης» and the two pages of change of a business with their bars (as a record's
+	// «Στοιχεία ασθενή»); the business's card keeps the tabs, as 73's.
 	const pushed = $derived(
 		isDoctorAppointmentStepPage(basePath) ||
 			isDoctorPatientStepPage(basePath) ||
+			isDoctorBusinessStepPage(basePath) ||
 			isDoctorMessagesPushedPage(basePath) ||
 			isDoctorProfilePreviewPage(basePath) ||
 			isDoctorPhotoCropPage(basePath) ||
@@ -201,11 +217,14 @@
 			isDoctorSmsHistoryPage(basePath) ||
 			isDoctorAccountPage(basePath) ||
 			isDoctorCalendarPushedPage(basePath) ||
+			isDoctorTillSalePage(basePath) ||
 			((isDoctorTillBusinessPage(basePath) ||
 				isDoctorTillOfficePage(basePath) ||
 				isDoctorTillProviderFormPage(basePath) ||
 				isDoctorTillSeriesPage(basePath) ||
-				isDoctorTillItemPage(basePath)) &&
+				isDoctorTillItemPage(basePath) ||
+				isDoctorTillPayPage(basePath) ||
+				isDoctorTillWebEcrStepPage(basePath)) &&
 				!(standing?.tillReadOnly ?? false))
 	);
 	// 🔴 D-W61-A6 · U-81.2 (screen 97, `97-setup/shots/m-*.png`, `w-*-1440.png`): «Οδηγός πρώτης ρύθμισης» draws the steps' own
@@ -217,7 +236,7 @@
 	// 🔴 D-W51-85: «Μηνύματα» is the current tab on the doctor's messages and under them.
 	const messagesCurrent = $derived(isDoctorMessagesTab(basePath));
 	// 🔴 D-W61-B5 (screen 96): «Ταμείο» is the current tab on its own page; it is a tab only with a licence of the till.
-	const tillCurrent = $derived(isDoctorTillTab(basePath));
+	const tillCurrent = $derived(isDoctorTillTab(basePath) || isDoctorTillSalePage(basePath));
 	const hasTill = $derived(standing?.hasTill ?? false);
 	// 🔴 D-W51-73: «Μενού» stays the current tab on «Οι ασθενείς μου» and what is under it (it opens inside the tab).
 	// 🔴 D-W52-22: and on «Το προφίλ μου» (screen 77), a row of the «Μενού» — never a tab of its own (U-186.2).
@@ -324,6 +343,7 @@
 		notifications: doctorFramePaths.notifications,
 		profile: doctorProfilePath,
 		patients: doctorPatientsPath,
+		businesses: doctorPatientsBusinessesPath,
 		reviews: doctorReviewsPath,
 		articles: doctorArticlesPath,
 		'practice-settings': doctorPracticeSettingsPath,

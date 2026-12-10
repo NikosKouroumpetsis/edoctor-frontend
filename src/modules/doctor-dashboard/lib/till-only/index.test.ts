@@ -30,6 +30,7 @@ describe('the doctor mode of the till’s licence alone (wave 6.1, screen 95, U-
 	// Widened by D-W61-78 (card w61-w7, screen 104): «Είδη και τιμές» (a section).
 	// Widened by D-W61-87 (card w61-w8, screen 105): its «Νέο είδος» (one item's page is read by the closed list, below).
 	// Widened by D-W61-B5 (card w61-w11, screen 96): the tab «Ταμείο», his home, first.
+	// Widened by D-W62-14 (card w62-w1, screen 120): «Τρόποι πληρωμής» (a section; its office in the search).
 	it('🔴 D-W61-1A: the closed list — «Μενού», his «Ειδοποιήσεις», «Λογαριασμός γιατρού» and its three pages, «Ρυθμίσεις ταμείου» and its sections, the steps of «Νέο ιατρείο» of «Έδρα και ιατρεία», nothing else (the till’s screens add their own lines)', () => {
 		// 🔴 D-W61-93 (card w61-w9, negative): «Από τις υπηρεσίες μου» never joins it (nothing of the profile is his).
 		expect(DOCTOR_TILL_ONLY_PAGES).not.toContain('/doctor/till-settings/items/from-services');
@@ -47,6 +48,9 @@ describe('the doctor mode of the till’s licence alone (wave 6.1, screen 95, U-
 			'/doctor/till-settings/provider',
 			'/doctor/till-settings/series',
 			'/doctor/till-settings/items',
+			'/doctor/till-settings/pay',
+			// Widened by D-W62-2D (card w62-w2): «Τερματικά καρτών» (screen 121), a section of «Ρυθμίσεις ταμείου».
+			'/doctor/till-settings/terminals',
 			'/doctor/till-settings/offices/new',
 			'/doctor/till-settings/offices/new/confirm',
 			'/doctor/till-settings/offices/new/pin',
@@ -54,8 +58,16 @@ describe('the doctor mode of the till’s licence alone (wave 6.1, screen 95, U-
 			'/doctor/till-settings/provider/registry',
 			'/doctor/till-settings/series/new',
 			'/doctor/till-settings/items/new',
+			// Widened by D-W62-38 (card w62-w3): «Νέο τερματικό WebECR» (screen 122; one terminal's page and its two steps are
+			// read by the closed list, below).
+			'/doctor/till-settings/terminals/webecr/new',
 			// Widened by D-W61-A6 (card w61-w10): «Οδηγός πρώτης ρύθμισης» — the till's licence alone sets his till up too.
-			'/doctor/till-setup'
+			'/doctor/till-setup',
+			// Widened by D-W62-45 (wave 6.2, card w62-w4, screen 118; U-287.1): «Πελατολόγιο» at «Επιχειρήσεις» — his
+			// businesses, the ONE address of «Πελατολόγιο» that is his (no patient, ever).
+			'/doctor/patients/businesses',
+			// Widened by D-W62-58 (card w62-w5, screen 119): «Νέος πελάτης» under it (a card and its pages: by their id).
+			'/doctor/patients/businesses/new'
 		]);
 	});
 
@@ -68,6 +80,40 @@ describe('the doctor mode of the till’s licence alone (wave 6.1, screen 95, U-
 		['/doctor/till/x', false],
 		['/doctor/Till', false],
 		['/en/doctor/till', false],
+		// D-W62-66 (card w62-w6, screen 107): «Νέα απόδειξη» of one receipt — he sells too; the sale without a receipt, its
+		// look-alikes and a page that comes with its screen never.
+		[`/doctor/till-sale/${ID}`, true],
+		['/doctor/till-sale', false],
+		['/doctor/till-sale/x', false],
+		// D-W62-75 (card w62-w7, screen 108): «Προσθήκη στην απόδειξη» of the same receipt — he sells there too.
+		[`/doctor/till-sale/${ID}/add`, true],
+		[`/doctor/till-sale/${ID}/add/x`, false],
+		// D-W62-84 (card w62-w8, screen 109): «Η γραμμή» of the same receipt — he sells there too; its look-alikes never.
+		[`/doctor/till-sale/${ID}/line/1`, true],
+		[`/doctor/till-sale/${ID}/line/0`, false],
+		[`/doctor/till-sale/${ID}/line/x`, false],
+		[`/doctor/till-sale/${ID}/line/1/y`, false],
+		// D-W62-A7 (card w62-w10, screen 111): «Πελάτης» and its new customer — he sells there too; look-alikes never.
+		[`/doctor/till-sale/${ID}/customer`, true],
+		[`/doctor/till-sale/${ID}/customer/new`, true],
+		[`/doctor/till-sale/${ID}/customer/x`, false],
+		[`/doctor/till-sale/${ID}/customers`, false],
+		// D-W62-B7 (card w62-w11, screen 112): «Πληρωμή» of the same receipt — he sells there too; look-alikes never.
+		[`/doctor/till-sale/${ID}/pay`, true],
+		[`/doctor/till-sale/${ID}/pay/x`, false],
+		[`/doctor/till-sale/${ID}/payment`, false],
+		// D-W62-C5 (card w62-w12, screen 113): «Κάρτα σε εξέλιξη», one payment of the same receipt — he sells there too;
+		// its look-alikes never.
+		[`/doctor/till-sale/${ID}/payments/${ID}`, true],
+		[`/doctor/till-sale/${ID}/payments`, false],
+		[`/doctor/till-sale/${ID}/payments/x`, false],
+		[`/doctor/till-sale/${ID}/payments/${ID}/x`, false],
+		// D-W62-E4 (card w62-w14, screen 115): «Εκδόθηκε», the issued receipt — he sells too; its look-alikes never.
+		[`/doctor/till-sale/done/${ID}`, true],
+		['/doctor/till-sale/done', false],
+		['/doctor/till-sale/done/x', false],
+		[`/doctor/till-sale/done/${ID}/x`, false],
+		[`/doctor/till-salex/${ID}`, false],
 		['/doctor/menu', true],
 		['/doctor/notifications', true],
 		[ACCOUNT, true],
@@ -130,6 +176,16 @@ describe('the doctor mode of the till’s licence alone (wave 6.1, screen 95, U-
 		['/doctor/practice-settings/items', false],
 		['/doctor/till-settings/business/x', false],
 		['/doctor/till-settingsx', false],
+		// Widened by D-W62-38 (card w62-w3): 122's WebECR pages — Step 1, one terminal and its two steps; their look-alikes never.
+		['/doctor/till-settings/terminals/webecr/new', true],
+		[`/doctor/till-settings/terminals/webecr/${ID}`, true],
+		[`/doctor/till-settings/terminals/webecr/${ID}/activate`, true],
+		[`/doctor/till-settings/terminals/webecr/${ID}/correct`, true],
+		['/doctor/till-settings/terminals/webecr', false],
+		['/doctor/till-settings/terminals/webecr/x', false],
+		[`/doctor/till-settings/terminals/webecr/${ID}/x`, false],
+		[`/doctor/till-settings/terminals/${ID}`, false],
+		['/doctor/practice-settings/terminals/webecr/new', false],
 		// Widened by D-W61-A6 (card w61-w10): «Οδηγός πρώτης ρύθμισης», one address; its look-alikes and anything under it never.
 		['/doctor/till-setup', true],
 		['/doctor/till-setupx', false],
@@ -144,6 +200,21 @@ describe('the doctor mode of the till’s licence alone (wave 6.1, screen 95, U-
 		['/doctor/appointments', false],
 		[`/doctor/appointments/${ID}/reject`, false],
 		['/doctor/patients', false],
+		// Widened by D-W62-45 (card w62-w4, screen 118): his businesses; the patients, a card and the look-alikes never.
+		['/doctor/patients/businesses', true],
+		['/doctor/patients/businesses/x', false],
+		// Rewritten by D-W62-58 (card w62-w5, screen 119): a business's card, its two pages and «Νέος πελάτης» are his.
+		[`/doctor/patients/businesses/${ID}`, true],
+		[`/doctor/patients/businesses/${ID}/contact`, true],
+		[`/doctor/patients/businesses/${ID}/edit`, true],
+		['/doctor/patients/businesses/new', true],
+		[`/doctor/patients/businesses/${ID}/merge`, false],
+		['/doctor/patients/businesses/new/x', false],
+		['/doctor/patients/Businesses', false],
+		['/doctor/patients/businessesx', false],
+		[`/doctor/patients/account/${ID}`, false],
+		[`/doctor/patients/record/${ID}/edit`, false],
+		['/en/doctor/patients/businesses', false],
 		['/doctor/notifications/x', false],
 		['/doctor/notificationsx', false],
 		['/doctor/profile', false],

@@ -1,4 +1,6 @@
+import { isUuid } from '$shared/lib/ids';
 import { ApiError } from '$shared/lib/http';
+import type { TillSaleDeliveryRefusal } from '$modules/till/api/cart';
 
 /**
  * 🔴 D-W61-2G: why a write of the till's settings was refused, a closed list — the session ended (`401`), the tax number is
@@ -276,10 +278,12 @@ export function readTillSeedFailure(error: unknown): TillSeedFailure {
 
 /**
  * 🔴 D-W61-A2 (`w61-b10` «Κωδικοί άρνησης», screen 97): why an office's menu of payment was refused, a closed list — no way
- * switched on at a visible place (`none-offered`, 422 `PAYMENT_METHODS_NONE_OFFERED`), a way twice or two at one place
- * (`changed`, 409: what the page sent no longer fits what is stored), and the till's settings' own refusals.
+ * switched on at a visible place (`none-offered`, 422 `PAYMENT_METHODS_NONE_OFFERED`; 🔴 D-W62-10: none that WORKS, e.g. a
+ * card without a terminal), a way twice or two at one place (`changed`, 409: what the page sent no longer fits what is
+ * stored), 🔴 (D-W62-14, screen 120) an office that is not there for the doctor any more (`gone`, 404), and the till's
+ * settings' own refusals.
  */
-export type TillPaymentMethodsFailure = 'none-offered' | 'changed' | TillWriteFailure;
+export type TillPaymentMethodsFailure = 'none-offered' | 'changed' | 'gone' | TillWriteFailure;
 
 /** 🔴 D-W61-A2: a refused menu by the CODE the server writes as a prefix of its words, then its status. */
 export function readTillPaymentMethodsFailure(error: unknown): TillPaymentMethodsFailure {
@@ -288,5 +292,287 @@ export function readTillPaymentMethodsFailure(error: unknown): TillPaymentMethod
 		return 'none-offered';
 	}
 	if (error.status === 409) return 'changed';
+	if (error.status === 404) return 'gone';
 	return readTillWriteFailure(error);
+}
+
+/**
+ * 🔴 D-W62-42 · D-W62-48 (`w62-b4` §6 «Κωδικοί άρνησης», screen 118): why «Επαναφορά» of a business was refused, a closed
+ * list — an active business holds the same tax number or the same patient (`taken`, 409: the server's rule «one per
+ * doctor»), it is not the doctor's any more or never was (`gone`, 404), and the till's settings' own refusals (a field the
+ * server's check refused, the session, the licence ended, too many, any other). Read by the status alone: the server's
+ * words are never read, never shown.
+ */
+export type TillCustomersFailure = 'taken' | 'gone' | TillWriteFailure;
+
+/** 🔴 D-W62-42: a refused «Επαναφορά» by its status, then the till's settings' rules. */
+export function readTillCustomersFailure(error: unknown): TillCustomersFailure {
+	if (!(error instanceof ApiError)) return 'unknown';
+	if (error.status === 409) return 'taken';
+	if (error.status === 404) return 'gone';
+	return readTillWriteFailure(error);
+}
+
+/**
+ * 🔴 D-W62-51 … 54 (`w62-b5` §2 «Κωδικοί», screen 119): why a write of «Ο πελάτης» was refused, a closed list — the
+ * registry's receipt is no longer good (`receipt`: `…_RECEIPT_INVALID` / `…_RECEIPT_EXPIRED`, 409), a detail the registry
+ * checked or the identity cannot change (`locked`: `…_REGISTRY_FIELDS_LOCKED` 409, `…_IDENTITY_LOCKED` 422 — the business
+ * changed meanwhile), the patient is not the doctor's (`patient-gone`, 404 `…_PATIENT_NOT_FOUND`) or the business is abroad
+ * (`abroad`, 422), the patient or the tax number is another active business's (`taken`, 409: the rule «one per doctor»), the
+ * business is not there for the doctor (`gone`, 404), and the till's settings' own refusals. The CODE counts only as the
+ * prefix the server writes; the server's words are never shown.
+ */
+export type TillCustomerFailure =
+	| 'receipt'
+	| 'locked-fields'
+	| 'patient-gone'
+	| 'abroad'
+	| 'taken'
+	| 'gone'
+	| TillWriteFailure;
+
+const CUSTOMER_CODES: [string, TillCustomerFailure][] = [
+	['ERP_TRADER_REGISTRY_RECEIPT_INVALID', 'receipt'],
+	['ERP_TRADER_REGISTRY_RECEIPT_EXPIRED', 'receipt'],
+	['ERP_TRADER_REGISTRY_FIELDS_LOCKED', 'locked-fields'],
+	['ERP_TRADER_IDENTITY_LOCKED', 'locked-fields'],
+	['ERP_TRADER_PATIENT_NOT_FOUND', 'patient-gone'],
+	['ERP_TRADER_PATIENT_LINK_OUTSIDE_GREECE', 'abroad']
+];
+
+/** 🔴 D-W62-51 … 54: a refused write of «Ο πελάτης» by the CODE the server writes as a prefix, then by its status. */
+export function readTillCustomerFailure(error: unknown): TillCustomerFailure {
+	if (!(error instanceof ApiError)) return 'unknown';
+	const known = CUSTOMER_CODES.find(([code]) => prefixed(error.message, code));
+	if (known && [404, 409, 422].includes(error.status)) return known[1];
+	if (error.status === 409) return 'taken';
+	if (error.status === 404) return 'gone';
+	return readTillWriteFailure(error);
+}
+
+/**
+ * 🔴 D-W62-54 (`w62-b5` §2): the business that already holds a new tax number — the server's `409` names it in its
+ * `details` (`traderId`, a server id; `archived: true` for an archived one); `null` for any other refusal, or a `details`
+ * that names no id of the server's.
+ */
+export function readTillCustomerHolder(
+	error: unknown
+): { traderId: string; archived: boolean } | null {
+	if (!(error instanceof ApiError) || error.status !== 409) return null;
+	const traderId = error.details?.traderId;
+	if (typeof traderId !== 'string' || !isUuid(traderId)) return null;
+	return { traderId, archived: error.details?.archived === true };
+}
+
+/**
+ * 🔴 D-W62-A3 (`w62-b10` §2): a registry's receipt the server no longer takes — another doctor's, unknown or expired
+ * (409 `ERP_TRADER_REGISTRY_RECEIPT_INVALID` / `_EXPIRED`); the tax number is searched again.
+ */
+export function isTillRegistryReceiptRefusal(error: unknown): boolean {
+	return (
+		error instanceof ApiError &&
+		error.status === 409 &&
+		(prefixed(error.message, 'ERP_TRADER_REGISTRY_RECEIPT_INVALID') ||
+			prefixed(error.message, 'ERP_TRADER_REGISTRY_RECEIPT_EXPIRED'))
+	);
+}
+
+/**
+ * 🔴 D-W62-27 / 28 (`w62-b2` §5 «Κωδικοί άρνησης», screen 121): why a write of «Τερματικά καρτών» was refused, a closed list
+ * — the device, its card or the stored row is not there any more (`gone`, 404: another device took the card off, nothing
+ * stored yet), something changed meanwhile (`changed`: an account already there, 409; a provider the office no longer
+ * has, 422 `IRIS_PROVIDER_NOT_IN_OFFICE`), and the till's settings' own refusals (a field the server's check refused, the
+ * session, the licence, too many, any other). Never shown in the server's words.
+ */
+export type TillTerminalsFailure = 'gone' | 'changed' | TillWriteFailure;
+
+/** 🔴 D-W62-28: a refused write of 121 by the CODE the server writes as a prefix of its words, then by its status. */
+export function readTillTerminalsFailure(error: unknown): TillTerminalsFailure {
+	if (!(error instanceof ApiError)) return 'unknown';
+	if (error.status === 422 && prefixed(error.message, 'IRIS_PROVIDER_NOT_IN_OFFICE')) {
+		return 'changed';
+	}
+	if (error.status === 409) return 'changed';
+	if (error.status === 404) return 'gone';
+	return readTillWriteFailure(error);
+}
+
+// 🔴 D-W62-30 … 35 (`w62-b3` §5): the server writes a WebECR refusal's code inside its words («Validation Error: …»,
+// «Already exist: …», «…_UNDECIDED:<id>»); a code counts only as a whole word, never as a part of a longer one.
+const names = (message: string, code: string) =>
+	new RegExp(`(?:^|[^A-Z0-9_])${code}(?![A-Z0-9_])`, 'u').test(message);
+
+/**
+ * 🔴 D-W62-30 … 35 (`w62-b3` §5 «Κωδικοί άρνησης», screen 122): why a write of a WebECR terminal was refused, a closed list
+ * — the TID as written (`tid-required` / `tid-spaces` / `tid-characters` / `tid-length`, 422 `WEBECR_TID_*`), the same
+ * terminal is there already (`exists`, 409 `WEBECR_TERMINAL_ALREADY_EXISTS`), it was activated meanwhile (`activated`, 409
+ * `WEBECR_ALREADY_PROVISIONED`), its last office (`last-office`, 409 `WEBECR_TERMINAL_LAST_OFFICE`), a payment on it waits
+ * for a decision (`undecided`, 409 `WEBECR_TERMINAL_PAYMENT_UNDECIDED`), it is not there any more (`gone`: 404, or archived
+ * meanwhile, 422 `WEBECR_TERMINAL_DISABLED`), and the till's settings' own refusals. Never shown in the server's words.
+ */
+export type TillWebEcrFailure =
+	| 'tid-required'
+	| 'tid-spaces'
+	| 'tid-characters'
+	| 'tid-length'
+	| 'exists'
+	| 'activated'
+	| 'last-office'
+	| 'undecided'
+	| 'gone'
+	| TillWriteFailure;
+
+const WEBECR_CODES: [number, string, TillWebEcrFailure][] = [
+	[422, 'WEBECR_TID_REQUIRED', 'tid-required'],
+	[422, 'WEBECR_TID_SPACES', 'tid-spaces'],
+	[422, 'WEBECR_TID_CHARACTERS', 'tid-characters'],
+	[422, 'WEBECR_TID_LENGTH', 'tid-length'],
+	[422, 'WEBECR_TERMINAL_DISABLED', 'gone'],
+	[409, 'WEBECR_TERMINAL_ALREADY_EXISTS', 'exists'],
+	[409, 'WEBECR_ALREADY_PROVISIONED', 'activated'],
+	[409, 'WEBECR_TERMINAL_LAST_OFFICE', 'last-office'],
+	[409, 'WEBECR_TERMINAL_PAYMENT_UNDECIDED', 'undecided']
+];
+
+/** 🔴 D-W62-30 … 35: a refused write of 122 by the CODE the server writes in its words, then by its status. */
+export function readTillWebEcrFailure(error: unknown): TillWebEcrFailure {
+	if (!(error instanceof ApiError)) return 'unknown';
+	const coded = WEBECR_CODES.find(
+		([status, code]) => error.status === status && names(error.message, code)
+	);
+	if (coded) return coded[2];
+	if (error.status === 404) return 'gone';
+	return readTillWriteFailure(error);
+}
+
+/**
+ * 🔴 D-W62-39 · D-129 Α5 (`w62-b3` §5, the server's `PROVISION_FAILURE_CODE`, screen 122 «Ενεργοποίηση»): why the bank did
+ * not take the code, a closed list — the code is not valid (`code`, 422 `WEBECR_INVALID_AUTH_CODE`), the bank finds no
+ * terminal with this TID (`not-found`, 404 `WEBECR_TERMINAL_NOT_IN_NSP`), the bank answered that this terminal is closed to
+ * the account (`closed`, 502 `WEBECR_TERMINAL_NOT_PROVISIONED` / `_KEY_INVALID` / `_KEY_MISSING` /
+ * `WEBECR_PROVIDER_DATA_REQUIRED`), the bank did not answer (`no-answer`, every other 502 / 503 / 504: the key it may have
+ * redeemed is kept, the same code goes on), it was activated meanwhile (`activated`, 409), it is not there any more
+ * (`gone`), and the till's settings' own refusals.
+ */
+export type TillWebEcrActivationFailure =
+	| 'code'
+	| 'not-found'
+	| 'closed'
+	| 'no-answer'
+	| 'activated'
+	| 'gone'
+	| TillWriteFailure;
+
+const CLOSED_CODES = [
+	'WEBECR_TERMINAL_NOT_PROVISIONED',
+	'WEBECR_TERMINAL_KEY_INVALID',
+	'WEBECR_TERMINAL_KEY_MISSING',
+	'WEBECR_PROVIDER_DATA_REQUIRED'
+];
+
+/** 🔴 D-W62-39: a refused activation by the CODE the server writes in its words, then by its status. */
+export function readTillWebEcrActivationFailure(error: unknown): TillWebEcrActivationFailure {
+	if (!(error instanceof ApiError)) return 'unknown';
+	const { status, message } = error;
+	if (status === 422 && names(message, 'WEBECR_INVALID_AUTH_CODE')) return 'code';
+	if (status === 404 && names(message, 'WEBECR_TERMINAL_NOT_IN_NSP')) return 'not-found';
+	if (status === 502 && CLOSED_CODES.some((code) => names(message, code))) return 'closed';
+	if ([502, 503, 504].includes(status)) return 'no-answer';
+	if (status === 409) return 'activated';
+	if (status === 404 || (status === 422 && names(message, 'WEBECR_TERMINAL_DISABLED'))) {
+		return 'gone';
+	}
+	return readTillWriteFailure(error);
+}
+
+export type TillSaleFailure = 'changed' | 'gone' | TillWriteFailure;
+
+/**
+ * 🔴 D-W62-69 (`w62-b6` §2, screen 107): a refused write of the receipt by its status alone — another device changed it
+ * (`changed`, 409 of `expectedVersion`), not there for the doctor (`gone`, 404), then the till's settings' rules (422, the
+ * session, the licence, 429 of `erp-cart-write`); the server's words are never read.
+ */
+export function readTillSaleFailure(error: unknown): TillSaleFailure {
+	if (!(error instanceof ApiError)) return 'unknown';
+	if (error.status === 409) return 'changed';
+	if (error.status === 404) return 'gone';
+	return readTillWriteFailure(error);
+}
+
+/**
+ * 🔴 D-W62-E1 · E7 · E8 (`w62-b14` §4, screen 115 «Στείλτε ξανά» / «Ξανά»): why a send again was refused, a closed list —
+ * the session ended, the receipt (or its job, or the station) is not there for the doctor or the licence ended (`gone`),
+ * too many sends (`rate-limited`, `erp-receipt-send` / `…-document`), the mobile or the email typed is none the server
+ * takes (`mobile`: `doc0037`; `email`: its rule), the server's reason of the delivery's closed list (no SMS left, not
+ * transmitted …), or anything else (no network, an answer of nobody's).
+ */
+export type TillSaleAgainFailure =
+	| 'session'
+	| 'gone'
+	| 'rate-limited'
+	| 'mobile'
+	| 'email'
+	| 'unknown'
+	| TillSaleDeliveryRefusal;
+
+const DELIVERY_REFUSALS: readonly TillSaleDeliveryRefusal[] = [
+	'DELIVERY_METHOD_NOT_ENABLED',
+	'DELIVERY_METHOD_UNAVAILABLE',
+	'DELIVERY_RECIPIENT_MISSING',
+	'NO_SMS_UNITS',
+	'RECEIPT_NOT_TRANSMITTED',
+	'RECEIPT_NOT_DELIVERABLE'
+];
+// The server's rule of a mobile (`ErpRuleCode.DOCUMENT_SMS_RECIPIENT_INVALID`) and of an email (`Policy.ts:310`).
+const MOBILE_CODE = 'doc0037';
+const EMAIL_WORDS = /\bemail address is not valid\b/u;
+
+/** 🔴 D-W62-E1: a refused send again by its status, then by the code the server names in its words (never its text). */
+export function readTillSaleAgainFailure(error: unknown): TillSaleAgainFailure {
+	if (!(error instanceof ApiError)) return 'unknown';
+	if (error.status === 401) return 'session';
+	if (error.status === 403 || error.status === 404) return 'gone';
+	if (error.status === 429) return 'rate-limited';
+	if (error.status !== 409 && error.status !== 422) return 'unknown';
+	const refusal = DELIVERY_REFUSALS.find((code) => names(error.message, code));
+	if (refusal) return refusal;
+	if (names(error.message, MOBILE_CODE)) return 'mobile';
+	return EMAIL_WORDS.test(error.message) ? 'email' : 'unknown';
+}
+
+// D-W62-G4 · GC (`w62-b16` §2): the appointment no longer takes a receipt here — not «ήρθε» / «ολοκληρώθηκε» any more, of
+// another office, or not the doctor's (Ζ-16, the same refusal for an unknown one).
+const APPOINTMENT_REFUSALS = [
+	'ERP_CART_APPOINTMENT_NOT_ARRIVED',
+	'ERP_CART_APPOINTMENT_OF_ANOTHER_OFFICE',
+	'trd0016'
+];
+
+/**
+ * 🔴 D-W62-G3 · G4 · G8 (`w62-b16` §2, screen 117): «Απόδειξη» refused because the appointment changed under the page — its
+ * receipt issued meanwhile (409 `ERP_CART_APPOINTMENT_ALREADY_ISSUED`), or a 422 of its codes: it is read again, the
+ * server's words never shown. Not the office's other open receipt (the plain 409: the question «Υπάρχει ανοιχτή απόδειξη»).
+ */
+export function isTillAppointmentRefusal(error: unknown): boolean {
+	if (!(error instanceof ApiError)) return false;
+	if (error.status === 409) return names(error.message, 'ERP_CART_APPOINTMENT_ALREADY_ISSUED');
+	return error.status === 422 && APPOINTMENT_REFUSALS.some((code) => names(error.message, code));
+}
+
+/** 🔴 D-W62-D1 · D4: the earlier payment that holds the WebECR terminal, by its id and its receipt's. */
+export type TillSaleHeld = { attemptId: string; cartId: string };
+
+/**
+ * 🔴 D-W62-D1 · D4 · DD (`w62-b13` §4, screen 114 «Πρώτα μια προηγούμενη πληρωμή»): a checkout refused because the terminal
+ * waits for a statement about an earlier payment of the same office (409 `WEBECR_TERMINAL_AWAITS_DECISION` with `details`)
+ * — that payment's id and its receipt's, each a server id; `null` for any other refusal, for one without the ids (another
+ * office's), and for one without the receipt (it opens from the till's «Θέλουν προσοχή», never from here).
+ */
+export function readTillSaleHeld(error: unknown): TillSaleHeld | null {
+	if (!(error instanceof ApiError) || error.status !== 409) return null;
+	if (!names(error.message, 'WEBECR_TERMINAL_AWAITS_DECISION')) return null;
+	const { attemptId, cartId } = error.details ?? {};
+	if (typeof attemptId !== 'string' || !isUuid(attemptId)) return null;
+	if (typeof cartId !== 'string' || !isUuid(cartId)) return null;
+	return { attemptId, cartId };
 }

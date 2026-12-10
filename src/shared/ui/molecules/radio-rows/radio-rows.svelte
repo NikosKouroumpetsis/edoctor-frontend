@@ -1,12 +1,16 @@
 <script lang="ts" module>
-	/** `phone`: framed below 744 only (a panel's rows); `always`: framed at every width (`.a-radios`). */
-	export type RadioRowsFrame = 'phone' | 'always';
+	/**
+	 * `phone`: framed below 744 only (a panel's rows); `always`: framed at every width (`.a-radios`); `none`: never framed —
+	 * rows inside a card that frames them, a line between two (`sale.css:191-192` `.q-taxr`).
+	 */
+	export type RadioRowsFrame = 'phone' | 'always' | 'none';
 	/** `after`: a row's note after its label, on its line; `under`: on a line of its own under it. */
 	export type RadioRowsNotePlace = 'after' | 'under';
 
 	const frameClasses: Record<RadioRowsFrame, string> = {
 		phone: 'rounded-md border border-border px-4 tablet:rounded-none tablet:border-0 tablet:px-0',
-		always: 'rounded-md border border-line-2 px-4'
+		always: 'rounded-md border border-line-2 px-4',
+		none: ''
 	};
 </script>
 

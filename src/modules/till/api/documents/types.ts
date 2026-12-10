@@ -1,4 +1,5 @@
 import type { ApiResponseData } from '$shared/lib/api-client';
+import type { AppointmentReceipt } from '$shared/lib/appointment-receipt';
 import type { TillPaymentMethod } from '$modules/till/api/payment-methods';
 
 /** The contract's answers the till's home reads (D-W61-B6, `w61-b11` §4); they stay inside `api/`. */
@@ -48,15 +49,18 @@ export type TillReceiptFacts = {
 };
 
 /**
- * FACTS of one appointment completed today without a receipt (D-W61-B1, screen 96 «Ραντεβού χωρίς απόδειξη», both
- * licences): its id, its start (told on the platform's clock, D-118), the name of the person who came (the relative's when
- * it was for one), its services' titles and its final price in cents (`null` none). No phone, email, ΑΜΚΑ or ΑΦΜ is kept
- * (U-169).
+ * FACTS of one appointment of today without a receipt (D-W61-B1, screen 96 «Ραντεβού χωρίς απόδειξη», both licences; 🔴
+ * D-W62-G7 · U-270.1 who arrived too): its id, its start (told on the platform's clock, D-118), whether the patient is
+ * still at the office (`checked_in`: «στο ιατρείο»), the name of the person who came (the relative's when it was for one),
+ * its services' titles, its final price in cents (`null` none) and its receipt as the server read it (none, or one open:
+ * its «Απόδειξη» opens it; `null` none read). No phone, email, ΑΜΚΑ or ΑΦΜ is kept (U-169).
  */
 export type TillUnbilledFacts = {
 	id: string;
 	startTime: string;
+	arrived: boolean;
 	name: string | null;
 	service: string | null;
 	totalInCents: number | null;
+	receipt: AppointmentReceipt | null;
 };

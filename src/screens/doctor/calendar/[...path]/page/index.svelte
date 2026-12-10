@@ -11,6 +11,8 @@
 	import DoctorMove from '$modules/doctor-dashboard/ui/move';
 	import DoctorNew from '$modules/doctor-dashboard/ui/new';
 	import DoctorReason from '$modules/doctor-dashboard/ui/reason';
+	import type { DoctorAppointmentReceiptSlot } from '$modules/doctor-dashboard/lib/receipt';
+	import TillAppointmentReceipt from '$modules/till/ui/appointment-receipt';
 	import { useDoctorCalendarScreen } from '../hooks';
 	import type { DoctorCalendarScreenProps } from '../types';
 
@@ -25,6 +27,16 @@
 	});
 	const options = $derived({ locale: screen.locale });
 </script>
+
+{#snippet receipt(slot: DoctorAppointmentReceiptSlot)}
+	<!-- 🔴 D-W62-G7 (screen 117): the appointment's «Απόδειξη», the till's (a module never imports another, D-W61-03). -->
+	<TillAppointmentReceipt
+		locale={screen.locale}
+		appointment={slot}
+		links={screen.receiptLinks}
+		place="detail"
+	/>
+{/snippet}
 
 <svelte:head>
 	{#if screen.address.view === 'new'}
@@ -91,6 +103,7 @@
 					appointmentId={screen.address.appointmentId}
 					links={screen.appointmentLinks}
 					solo
+					{receipt}
 				/>
 			{/if}
 		{/key}

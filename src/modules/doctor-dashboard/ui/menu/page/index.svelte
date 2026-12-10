@@ -12,6 +12,7 @@
 	import {
 		doctorAccountPath,
 		doctorFramePaths,
+		doctorPatientsBusinessesPath,
 		doctorPatientsPath,
 		doctorProfilePath,
 		doctorReviewsPath,
@@ -42,6 +43,7 @@
 		notifications: doctorFramePaths.notifications,
 		profile: doctorProfilePath,
 		patients: doctorPatientsPath,
+		businesses: doctorPatientsBusinessesPath,
 		reviews: doctorReviewsPath,
 		articles: doctorArticlesPath,
 		'practice-settings': doctorPracticeSettingsPath,

@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
+	doctorTillSaleAddPath,
+	doctorTillSaleCartPath,
+	doctorTillSaleCustomerPath,
+	doctorTillSaleDonePath,
+	doctorTillSalePayPath,
+	doctorTillSaleLinePath,
+	doctorTillSalePath,
+	doctorTillSaleRunPath,
+	isDoctorTillSalePage,
+	isDoctorTillTab,
+	readDoctorTillSaleAddress,
 	DOCTOR_TILL_PROVIDER_FORMS,
 	DOCTOR_TILL_SERIES_TAXES,
 	DOCTOR_TILL_SETTINGS_SECTIONS,
@@ -8,11 +19,19 @@ import {
 	doctorTillItemsPath,
 	doctorTillNewItemPath,
 	doctorTillNewSeriesPath,
+	doctorTillPayPath,
 	doctorTillSeriesOfficeSearch,
 	doctorTillSeriesPagePath,
 	doctorTillSeriesPath,
 	doctorTillSeriesTaxPath,
+	doctorTillTerminalsPath,
+	doctorTillNewWebEcrPath,
+	doctorTillWebEcrPath,
+	doctorTillWebEcrStepPath,
+	isDoctorTillWebEcrPage,
+	isDoctorTillWebEcrStepPage,
 	isDoctorTillItemPage,
+	isDoctorTillPayPage,
 	isDoctorTillSeriesPage,
 	readDoctorTillSeriesOffice,
 	doctorTillNewOfficeStepPath,
@@ -80,6 +99,11 @@ import {
 	doctorNewAppointmentPath,
 	doctorNewAppointmentSearch,
 	doctorPatientPath,
+	doctorPatientsBusinessesPath,
+	doctorPatientsBusinessPath,
+	doctorPatientsBusinessStepPath,
+	doctorPatientsNewBusinessPath,
+	isDoctorBusinessStepPage,
 	doctorPatientStepPath,
 	doctorProfileAboutPath,
 	doctorProfilePath,
@@ -103,6 +127,7 @@ import {
 	isDoctorMessagesPushedPage,
 	isDoctorMessagesTab,
 	isDoctorPatientStepPage,
+	isDoctorPatientsBusinessesPage,
 	isDoctorPhotoCropPage,
 	isDoctorProfilePreviewPage,
 	isDoctorReasonStep,
@@ -392,6 +417,115 @@ describe('🔴 D-W51-73 · screen 73 «Οι ασθενείς μου» in the add
 		);
 	});
 
+	// Widened by D-W62-47 (wave 6.2, card w62-w4, screen 118): `businesses` alone, the businesses of «Πελατολόγιο».
+	it('🔴 D-W62-47: `/doctor/patients/businesses` is «Πελατολόγιο» at «Επιχειρήσεις» — that word alone; its page is the one address', () => {
+		expect(doctorPatientsBusinessesPath).toBe('/doctor/patients/businesses');
+		expect(readDoctorPatientsAddress('businesses')).toEqual({ view: 'businesses' });
+		expect(isDoctorPatientsBusinessesPage('/doctor/patients/businesses')).toBe(true);
+		for (const path of [
+			'/doctor/patients',
+			'/doctor/patients/Businesses',
+			'/doctor/patients/business',
+			'/doctor/patientsbusinesses',
+			'/patients/businesses',
+			`/doctor/patients/account/${ID}`,
+			// Rewritten by D-W62-58 (card w62-w5): a business's own pages are its pages now; a look-alike under it still not.
+			'/doctor/patients/businesses/x/y',
+			'/doctor/patients/businesses/new/x'
+		]) {
+			expect(isDoctorPatientsBusinessesPage(path), path).toBe(false);
+		}
+	});
+
+	// Rewritten by D-W62-58 (wave 6.2, card w62-w5, screen 119): under `businesses` a business's card, its two pages of
+	// change and «Νέος πελάτης» — the closed list, every look-alike still a 404.
+	it('🔴 D-W62-58: `businesses/new`, `businesses/<id>` and its `contact` / `edit` — the closed list of screen 119', () => {
+		expect(doctorPatientsNewBusinessPath).toBe('/doctor/patients/businesses/new');
+		expect(doctorPatientsBusinessPath(ID)).toBe(`/doctor/patients/businesses/${ID}`);
+		expect(doctorPatientsBusinessStepPath(ID, 'contact')).toBe(
+			`/doctor/patients/businesses/${ID}/contact`
+		);
+		expect(doctorPatientsBusinessStepPath(ID, 'edit')).toBe(
+			`/doctor/patients/businesses/${ID}/edit`
+		);
+		expect(readDoctorPatientsAddress('businesses/new')).toEqual({ view: 'new-business' });
+		expect(readDoctorPatientsAddress(`businesses/${ID}`)).toEqual({
+			view: 'business',
+			traderId: ID,
+			step: null
+		});
+		expect(readDoctorPatientsAddress(`businesses/${ID}/contact`)).toEqual({
+			view: 'business',
+			traderId: ID,
+			step: 'contact'
+		});
+		expect(readDoctorPatientsAddress(`businesses/${ID}/edit`)).toEqual({
+			view: 'business',
+			traderId: ID,
+			step: 'edit'
+		});
+		// An id escaped into ONE segment, whatever it holds.
+		expect(doctorPatientsBusinessPath('a/b')).toBe('/doctor/patients/businesses/a%2Fb');
+	});
+
+	it('🔴 D-W62-58 / U-65.6 (negative): under `businesses` a word, an id that is not the server’s, a step of `new`, a slash more, a capital or a look-alike is no page (a 404)', () => {
+		for (const rest of [
+			'businesses/',
+			'businesses/x',
+			'businesses/x/y',
+			'businesses/New',
+			'businesses/new/',
+			'businesses/new/contact',
+			'businesses/new/edit',
+			`businesses/${ID}/`,
+			`businesses/${ID}/Contact`,
+			`businesses/${ID}/delete`,
+			`businesses/${ID}/merge`,
+			`businesses/${ID}/contact/`,
+			`businesses/${ID}/contact/x`,
+			`businesses/${ID}x`,
+			`businesses/${ID.toUpperCase()}x`,
+			'businesses/<script>',
+			'businesses/%2e%2e',
+			'Businesses',
+			'BUSINESSES',
+			'business',
+			'businessesx',
+			' businesses',
+			'businesses%20',
+			'../businesses',
+			`business/${ID}`
+		]) {
+			expect(readDoctorPatientsAddress(rest), rest).toBeUndefined();
+		}
+	});
+
+	it('🔴 D-W62-58: every page of a business is a page of the till’s businesses; «Νέος πελάτης» and the two pages of change are pushed below 744, the card is not', () => {
+		for (const path of [
+			'/doctor/patients/businesses',
+			'/doctor/patients/businesses/new',
+			`/doctor/patients/businesses/${ID}`,
+			`/doctor/patients/businesses/${ID}/contact`,
+			`/doctor/patients/businesses/${ID}/edit`
+		]) {
+			expect(isDoctorPatientsBusinessesPage(path), path).toBe(true);
+			expect(isDoctorMenuTab(path), path).toBe(true);
+			expect(isDoctorPatientStepPage(path), path).toBe(false);
+		}
+		expect(isDoctorBusinessStepPage('/doctor/patients/businesses/new')).toBe(true);
+		expect(isDoctorBusinessStepPage(`/doctor/patients/businesses/${ID}/contact`)).toBe(true);
+		expect(isDoctorBusinessStepPage(`/doctor/patients/businesses/${ID}/edit`)).toBe(true);
+		for (const path of [
+			'/doctor/patients/businesses',
+			`/doctor/patients/businesses/${ID}`,
+			`/doctor/patients/businesses/${ID}/x`,
+			`/doctor/patients/record/${ID}/edit`,
+			'/doctor/patients/businesses/new/x'
+		]) {
+			expect(isDoctorBusinessStepPage(path), path).toBe(false);
+		}
+	});
+
 	it('D-W51-73 / U-65.6 (negative): another kind, a capital, an id that is not the server’s, deeper, or a step of an account or a relative is no page (a 404)', () => {
 		for (const rest of [
 			`doctor/${ID}`,
@@ -420,6 +554,8 @@ describe('🔴 D-W51-73 · screen 73 «Οι ασθενείς μου» in the add
 			'/doctor/menu',
 			'/doctor/patients',
 			`/doctor/patients/account/${ID}`,
+			// Widened by D-W62-47 (card w62-w4, screen 118): «Πελατολόγιο» at «Επιχειρήσεις» opens inside the tab too.
+			'/doctor/patients/businesses',
 			'/doctor/practice-settings',
 			'/doctor/practice-settings/offices',
 			'/doctor/practice-settings/offices/new',
@@ -442,6 +578,7 @@ describe('🔴 D-W51-73 · screen 73 «Οι ασθενείς μου» in the add
 		expect(isDoctorPatientStepPage(`/doctor/patients/record/${ID}/merge`)).toBe(true);
 		for (const path of [
 			'/doctor/patients',
+			'/doctor/patients/businesses',
 			`/doctor/patients/record/${ID}`,
 			`/doctor/patients/account/${ID}/edit`,
 			`/doctor/patients/record/x/edit`,
@@ -1677,6 +1814,8 @@ describe('🔴 wave 6.1 · screens 98 / 99 «Ρυθμίσεις ταμείου»
 	// Widened by D-W61-4D / 4E (card w61-w4, screen 101): «Σύνδεση με τον πάροχο» (`provider`) joins it, third.
 	// Widened by D-W61-59 (card w61-w5, screen 102): «Σειρές παραστατικών» (`series`) joins it, fourth.
 	// Widened by D-W61-78 (card w61-w7, screen 104): «Είδη και τιμές» (`items`) joins it, fifth.
+	// Widened by D-W62-14 (card w62-w1, screen 120): «Τρόποι πληρωμής» (`pay`) joins it, sixth.
+	// Widened by D-W62-2D (card w62-w2, screen 121): «Τερματικά καρτών» (`terminals`) joins it, seventh.
 	it('🔴 D-W61-2H · D-W61-39: `/doctor/till-settings` the list, `/doctor/till-settings/business` «Στοιχεία επιχείρησης», `/doctor/till-settings/offices` «Έδρα και ιατρεία» (D-W61-08)', () => {
 		expect(doctorTillSettingsPath).toBe('/doctor/till-settings');
 		expect(DOCTOR_TILL_SETTINGS_SECTIONS).toEqual([
@@ -1684,7 +1823,9 @@ describe('🔴 wave 6.1 · screens 98 / 99 «Ρυθμίσεις ταμείου»
 			'offices',
 			'provider',
 			'series',
-			'items'
+			'items',
+			'pay',
+			'terminals'
 		]);
 		expect(doctorTillSettingsSectionPath('offices')).toBe('/doctor/till-settings/offices');
 		expect(doctorTillSettingsSectionPath('business')).toBe('/doctor/till-settings/business');
@@ -1703,6 +1844,10 @@ describe('🔴 wave 6.1 · screens 98 / 99 «Ρυθμίσεις ταμείου»
 	// slash or a level more stay.
 	// Widened by D-W61-93 (card w61-w9): `items/from-services` has its page (screen 106, it was never in this list); its
 	// look-alikes, another case, a slash or a level more join it.
+	// Widened by D-W62-14 (card w62-w1): `pay` left it (screen 120, the study's «ενότητα χωρίς οθόνη ακόμη»); its
+	// look-alikes, another case, a slash or a word under it join it.
+	// Widened by D-W62-2D (card w62-w2): `terminals` has its screen (121); its look-alikes, another case, a slash, a word or
+	// an id under it (122's pages join with their screen) join it.
 	it('🔴 D-W61-2H · U-65.6 (negative): a section without its screen yet, a look-alike, another case, a slash more — none', () => {
 		for (const rest of [
 			'seriesx',
@@ -1750,7 +1895,38 @@ describe('🔴 wave 6.1 · screens 98 / 99 «Ρυθμίσεις ταμείου»
 			'items/from_services',
 			'items/from-service',
 			'items/new/from-services',
-			'pay',
+			'payx',
+			'Pay',
+			'pay/',
+			'pay/x',
+			'pay/0199c000-0000-7000-8000-000000000101',
+			'pay?office=x',
+			'payments',
+			'terminalsx',
+			'Terminals',
+			'terminal',
+			'terminals/',
+			'terminals/x',
+			'terminals/webecr',
+			// Widened by D-W62-38 (card w62-w3): `terminals/webecr/new`, a terminal's id and its two steps left it (screen 122);
+			// a word alone, another case, an id's look-alike, a step it lacks, a slash or a level more join it.
+			'terminals/webecr/',
+			'terminals/WebECR/new',
+			'terminals/webecr/New',
+			'terminals/webecr/new/',
+			'terminals/webecr/new/x',
+			'terminals/webecr/new/activate',
+			'terminals/webecr/x',
+			'terminals/webecr/0199c000-0000-7000-8000-00000000010',
+			'terminals/webecr/0199c000-0000-7000-8000-000000000101/',
+			'terminals/webecr/0199c000-0000-7000-8000-000000000101/x',
+			'terminals/webecr/0199c000-0000-7000-8000-000000000101/Activate',
+			'terminals/webecr/0199c000-0000-7000-8000-000000000101/activate/',
+			'terminals/webecr/0199c000-0000-7000-8000-000000000101/activate/x',
+			'terminals/webecr/0199c000-0000-7000-8000-000000000101/provision',
+			'terminals/0199c000-0000-7000-8000-000000000101',
+			'terminals/0199c000-0000-7000-8000-000000000101/activate',
+			'terminals?office=x',
 			'businessx',
 			'Business',
 			'business/',
@@ -1822,6 +1998,373 @@ describe('🔴 wave 6.1 · screen 102 «Σειρές παραστατικών» 
 			`office=${office}x`
 		]) {
 			expect(readDoctorTillSeriesOffice(new URLSearchParams(search)), search).toBeNull();
+		}
+	});
+});
+
+describe('🔴 wave 6.2 · screen 120 «Τρόποι πληρωμής» in the address (D-W62-14)', () => {
+	it('🔴 D-W62-14: the section at `/doctor/till-settings/pay`, its office in 102’s search (`?office=<id>`) — «Μενού» the current tab; pushed over the tabs below 744 (its own «Άκυρο · Αποθήκευση», `m-pay.png`)', () => {
+		expect(doctorTillPayPath).toBe('/doctor/till-settings/pay');
+		expect(doctorTillSettingsSectionPath('pay')).toBe(doctorTillPayPath);
+		expect(readDoctorTillSettingsAddress('pay')).toEqual({ section: 'pay' });
+		const office = '0199c000-0000-7000-8000-000000000101';
+		expect(`${doctorTillPayPath}${doctorTillSeriesOfficeSearch(office)}`).toBe(
+			`/doctor/till-settings/pay?office=${office}`
+		);
+		expect(isDoctorMenuTab(doctorTillPayPath)).toBe(true);
+		expect(isDoctorTillSettingsPage(doctorTillPayPath)).toBe(true);
+		expect(isDoctorTillPayPage(doctorTillPayPath)).toBe(true);
+		expect(isDoctorTillBusinessPage(doctorTillPayPath)).toBe(false);
+		expect(isDoctorTillSeriesPage(doctorTillPayPath)).toBe(false);
+		expect(isDoctorTillItemPage(doctorTillPayPath)).toBe(false);
+	});
+
+	it('(negative) U-65.6: a look-alike, another case, a word under it, another section — never «Τρόποι πληρωμής»', () => {
+		for (const path of [
+			'/doctor/till-settings/payx',
+			'/doctor/till-settings/Pay',
+			'/doctor/till-settings/pay/x',
+			'/doctor/till-settings',
+			'/doctor/till-settings/items',
+			'/doctor/practice-settings/pay',
+			'/till-settings/pay'
+		]) {
+			expect(isDoctorTillPayPage(path), path).toBe(false);
+		}
+	});
+});
+
+describe('🔴 wave 6.2 · screen 121 «Τερματικά καρτών» in the address (D-W62-2D)', () => {
+	it('🔴 D-W62-2D: the section at `/doctor/till-settings/terminals`, its office in 102’s search (`?office=<id>`) — «Μενού» the current tab; never pushed over the tabs (no bar: every window saves by itself, `m-tm.png`)', () => {
+		expect(doctorTillTerminalsPath).toBe('/doctor/till-settings/terminals');
+		expect(doctorTillSettingsSectionPath('terminals')).toBe(doctorTillTerminalsPath);
+		// Widened by D-W62-38 (card w62-w3): the section names no WebECR page under it (`page: null`).
+		expect(readDoctorTillSettingsAddress('terminals')).toEqual({
+			section: 'terminals',
+			page: null
+		});
+		const office = '0199c000-0000-7000-8000-000000000101';
+		expect(`${doctorTillTerminalsPath}${doctorTillSeriesOfficeSearch(office)}`).toBe(
+			`/doctor/till-settings/terminals?office=${office}`
+		);
+		expect(isDoctorMenuTab(doctorTillTerminalsPath)).toBe(true);
+		expect(isDoctorTillSettingsPage(doctorTillTerminalsPath)).toBe(true);
+		expect(isDoctorTillPayPage(doctorTillTerminalsPath)).toBe(false);
+		expect(isDoctorTillBusinessPage(doctorTillTerminalsPath)).toBe(false);
+		expect(isDoctorTillOfficePage(doctorTillTerminalsPath)).toBe(false);
+		expect(isDoctorTillSeriesPage(doctorTillTerminalsPath)).toBe(false);
+		expect(isDoctorTillItemPage(doctorTillTerminalsPath)).toBe(false);
+	});
+
+	it('(negative) U-65.6: a look-alike, another case, a word under it — never «Τερματικά καρτών»', () => {
+		for (const path of [
+			'/doctor/till-settings/terminalsx',
+			'/doctor/till-settings/Terminals',
+			'/doctor/till-settings/terminals/x',
+			'/doctor/practice-settings/terminals',
+			'/till-settings/terminals'
+		]) {
+			expect(isDoctorTillSettingsPage(path), path).toBe(false);
+		}
+	});
+});
+
+describe('🔴 wave 6.2 · screen 122 «Τερματικό WebECR» in the address (D-W62-38)', () => {
+	const terminal = '0199c000-0000-7000-8000-0000000000e1';
+
+	it('🔴 D-W62-38: under «Τερματικά καρτών» — «Νέο τερματικό WebECR» (`…/terminals/webecr/new`), one terminal (`…/webecr/<id>`, escaped) and its «Ενεργοποίηση» / «Διόρθωση στοιχείων» (`…/<id>/activate|correct`); «Μενού» the current tab', () => {
+		expect(doctorTillNewWebEcrPath).toBe('/doctor/till-settings/terminals/webecr/new');
+		expect(doctorTillWebEcrPath(terminal)).toBe(
+			`/doctor/till-settings/terminals/webecr/${terminal}`
+		);
+		expect(doctorTillWebEcrPath('../x')).toBe('/doctor/till-settings/terminals/webecr/..%2Fx');
+		expect(doctorTillWebEcrStepPath(terminal, 'activate')).toBe(
+			`/doctor/till-settings/terminals/webecr/${terminal}/activate`
+		);
+		expect(doctorTillWebEcrStepPath(terminal, 'correct')).toBe(
+			`/doctor/till-settings/terminals/webecr/${terminal}/correct`
+		);
+		expect(readDoctorTillSettingsAddress('terminals/webecr/new')).toEqual({
+			section: 'terminals',
+			page: { kind: 'new' }
+		});
+		expect(readDoctorTillSettingsAddress(`terminals/webecr/${terminal}`)).toEqual({
+			section: 'terminals',
+			page: { kind: 'terminal', terminalId: terminal, step: null }
+		});
+		for (const step of ['activate', 'correct'] as const) {
+			expect(readDoctorTillSettingsAddress(`terminals/webecr/${terminal}/${step}`)).toEqual({
+				section: 'terminals',
+				page: { kind: 'terminal', terminalId: terminal, step }
+			});
+		}
+		for (const path of [
+			doctorTillNewWebEcrPath,
+			doctorTillWebEcrPath(terminal),
+			doctorTillWebEcrStepPath(terminal, 'activate'),
+			doctorTillWebEcrStepPath(terminal, 'correct')
+		]) {
+			expect(isDoctorMenuTab(path), path).toBe(true);
+			expect(isDoctorTillSettingsPage(path), path).toBe(true);
+			expect(isDoctorTillWebEcrPage(path), path).toBe(true);
+		}
+		expect(isDoctorTillWebEcrPage(doctorTillTerminalsPath)).toBe(false);
+	});
+
+	it('🔴 D-W62-38 · U-81.2 (`m-new.png`, `m-code.png`, `m-edit.png` no capsule; `m-view.png` the capsule): Step 1 and the two steps are pushed over the tabs below 744; the terminal’s page and 121 keep them', () => {
+		for (const path of [
+			doctorTillNewWebEcrPath,
+			doctorTillWebEcrStepPath(terminal, 'activate'),
+			doctorTillWebEcrStepPath(terminal, 'correct')
+		]) {
+			expect(isDoctorTillWebEcrStepPage(path), path).toBe(true);
+		}
+		for (const path of [doctorTillWebEcrPath(terminal), doctorTillTerminalsPath]) {
+			expect(isDoctorTillWebEcrStepPage(path), path).toBe(false);
+		}
+	});
+
+	it('(negative) U-65.6: a look-alike, another case, a word in an id’s place, a step it lacks, another section — never a WebECR page', () => {
+		for (const path of [
+			'/doctor/till-settings/terminals/webecr',
+			'/doctor/till-settings/terminals/webecr/New',
+			'/doctor/till-settings/terminals/webecr/x',
+			`/doctor/till-settings/terminals/webecr/${terminal}/x`,
+			`/doctor/till-settings/terminals/webecr/${terminal}/provision`,
+			`/doctor/till-settings/terminals/${terminal}`,
+			`/doctor/till-settings/items/${terminal}`,
+			'/doctor/practice-settings/terminals/webecr/new',
+			'/till-settings/terminals/webecr/new'
+		]) {
+			expect(isDoctorTillWebEcrPage(path), path).toBe(false);
+			expect(isDoctorTillWebEcrStepPage(path), path).toBe(false);
+		}
+	});
+});
+
+describe('🔴 wave 6.2 · screen 107 «Νέα απόδειξη» in the address (D-W62-66, card w62-w6)', () => {
+	const cart = '0199a0d0-0000-7000-8000-0000000000d1';
+
+	it('D-W62-66: «Νέα απόδειξη» at `/doctor/till-sale/<cartId>` (escaped), a sister of «Ρυθμίσεις ταμείου» — never under the tab «Ταμείο», never a page of «Μενού»', () => {
+		expect(doctorTillSalePath).toBe('/doctor/till-sale');
+		expect(doctorTillSaleCartPath(cart)).toBe(`/doctor/till-sale/${cart}`);
+		expect(doctorTillSaleCartPath('../x')).toBe('/doctor/till-sale/..%2Fx');
+		expect(readDoctorTillSaleAddress(cart)).toEqual({ page: 'cart', cartId: cart });
+		const path = doctorTillSaleCartPath(cart);
+		expect(isDoctorTillSalePage(path)).toBe(true);
+		expect(isDoctorTillTab(path)).toBe(false);
+		expect(isDoctorMenuTab(path)).toBe(false);
+		expect(isDoctorTillSettingsPage(path)).toBe(false);
+	});
+
+	it('D-W62-75 (card w62-w7, screen 108): «Προσθήκη στην απόδειξη» at `/doctor/till-sale/<cartId>/add` — a page of the sale, of the same receipt', () => {
+		expect(doctorTillSaleAddPath(cart)).toBe(`/doctor/till-sale/${cart}/add`);
+		expect(doctorTillSaleAddPath('../x')).toBe('/doctor/till-sale/..%2Fx/add');
+		expect(readDoctorTillSaleAddress(`${cart}/add`)).toEqual({ page: 'add', cartId: cart });
+		const path = doctorTillSaleAddPath(cart);
+		expect(isDoctorTillSalePage(path)).toBe(true);
+		expect(isDoctorTillTab(path)).toBe(false);
+		expect(isDoctorTillSettingsPage(path)).toBe(false);
+	});
+
+	it('🔴 D-W62-84 (card w62-w8, screen 109): «Η γραμμή» at `/doctor/till-sale/<cartId>/line/<n>` — a page of the sale, of the same receipt, by the line’s number', () => {
+		expect(doctorTillSaleLinePath(cart, 2)).toBe(`/doctor/till-sale/${cart}/line/2`);
+		expect(doctorTillSaleLinePath('../x', 1)).toBe('/doctor/till-sale/..%2Fx/line/1');
+		expect(readDoctorTillSaleAddress(`${cart}/line/2`)).toEqual({
+			page: 'line',
+			cartId: cart,
+			lineNumber: 2
+		});
+		expect(readDoctorTillSaleAddress(`${cart}/line/999999`)).toEqual({
+			page: 'line',
+			cartId: cart,
+			lineNumber: 999999
+		});
+		const path = doctorTillSaleLinePath(cart, 1);
+		expect(isDoctorTillSalePage(path)).toBe(true);
+		expect(isDoctorTillTab(path)).toBe(false);
+		expect(isDoctorTillSettingsPage(path)).toBe(false);
+	});
+
+	it('🔴 D-W62-84 · U-65.6 (negative): a look-alike of 109 — no number, 0, a leading zero, a sign, a decimal, a word, a slash more, seven digits, another case — no page of the sale', () => {
+		for (const rest of [
+			`${cart}/line`,
+			`${cart}/line/`,
+			`${cart}/line/0`,
+			`${cart}/line/01`,
+			`${cart}/line/-1`,
+			`${cart}/line/+1`,
+			`${cart}/line/1.5`,
+			`${cart}/line/1e2`,
+			`${cart}/line/x`,
+			`${cart}/line/1/y`,
+			`${cart}/line/1/`,
+			`${cart}/line/1234567`,
+			`${cart}/Line/1`,
+			`${cart}/add/1`,
+			'line/1'
+		]) {
+			expect(readDoctorTillSaleAddress(rest), rest).toBeUndefined();
+		}
+		expect(isDoctorTillSalePage(`/doctor/till-sale/${cart}/line/0`)).toBe(false);
+		expect(isDoctorTillSalePage(`/doctor/till-sale/${cart}/lines/1`)).toBe(false);
+	});
+
+	it('🔴 D-W62-A7 (card w62-w10, screen 111): «Πελάτης» at `…/<cartId>/customer` and its new customer at `…/customer/new` — pages of the sale, of the same receipt; the tax number never in the address', () => {
+		expect(doctorTillSaleCustomerPath(cart)).toBe(`/doctor/till-sale/${cart}/customer`);
+		expect(doctorTillSaleCustomerPath(cart, 'new')).toBe(`/doctor/till-sale/${cart}/customer/new`);
+		expect(doctorTillSaleCustomerPath('../x')).toBe('/doctor/till-sale/..%2Fx/customer');
+		expect(readDoctorTillSaleAddress(`${cart}/customer`)).toEqual({
+			page: 'customer',
+			cartId: cart
+		});
+		expect(readDoctorTillSaleAddress(`${cart}/customer/new`)).toEqual({
+			page: 'customer-new',
+			cartId: cart
+		});
+		for (const path of [
+			doctorTillSaleCustomerPath(cart),
+			doctorTillSaleCustomerPath(cart, 'new')
+		]) {
+			expect(isDoctorTillSalePage(path), path).toBe(true);
+			expect(isDoctorTillTab(path), path).toBe(false);
+			expect(isDoctorTillSettingsPage(path), path).toBe(false);
+		}
+		// D-W62-A7 (negative): look-alikes, a tax number where the step stands, a slash more — a 404.
+		for (const rest of [
+			`${cart}/customer/`,
+			`${cart}/customer/094014201`,
+			`${cart}/customer/new/`,
+			`${cart}/customer/new/094014201`,
+			`${cart}/customer/business`,
+			`${cart}/customers`,
+			`${cart}/Customer`,
+			`${cart}/customer/New`,
+			`customer/${cart}`
+		]) {
+			expect(readDoctorTillSaleAddress(rest), rest).toBeUndefined();
+		}
+	});
+
+	// Rewrites «its look-alikes and 113 / 114 never» by D-W62-C5 (card w62-w12): `…/payments/<id>` is 113 now (below).
+	it('🔴 D-W62-B7 (card w62-w11, screen 112): «Πληρωμή» at `…/<cartId>/pay` — a page of the sale, of the same receipt; its look-alikes never', () => {
+		const cart = '0199a0d0-0000-7000-8000-0000000000d1';
+		expect(doctorTillSalePayPath(cart)).toBe(`/doctor/till-sale/${cart}/pay`);
+		expect(doctorTillSalePayPath('../x')).toBe('/doctor/till-sale/..%2Fx/pay');
+		expect(readDoctorTillSaleAddress(`${cart}/pay`)).toEqual({ page: 'pay', cartId: cart });
+		expect(isDoctorTillSalePage(`/doctor/till-sale/${cart}/pay`)).toBe(true);
+		expect(isDoctorTillTab(`/doctor/till-sale/${cart}/pay`)).toBe(false);
+		for (const rest of [
+			`${cart}/pay/`,
+			`${cart}/pay/now`,
+			`${cart}/Pay`,
+			`${cart}/pays`,
+			`${cart}/payment`,
+			`pay/${cart}`
+		]) {
+			expect(readDoctorTillSaleAddress(rest), rest).toBeUndefined();
+		}
+	});
+
+	it('🔴 D-W62-C5 (card w62-w12, screen 113): «Κάρτα σε εξέλιξη» at `…/<cartId>/payments/<attemptId>` — a page of the sale, one payment of the same receipt by its server id; its look-alikes never', () => {
+		const cart = '0199a0d0-0000-7000-8000-0000000000d1';
+		const attempt = '0199a0d0-0000-7000-8000-0000000000a1';
+		expect(doctorTillSaleRunPath(cart, attempt)).toBe(
+			`/doctor/till-sale/${cart}/payments/${attempt}`
+		);
+		expect(doctorTillSaleRunPath('../x', '../y')).toBe('/doctor/till-sale/..%2Fx/payments/..%2Fy');
+		expect(readDoctorTillSaleAddress(`${cart}/payments/${attempt}`)).toEqual({
+			page: 'run',
+			cartId: cart,
+			attemptId: attempt
+		});
+		expect(isDoctorTillSalePage(doctorTillSaleRunPath(cart, attempt))).toBe(true);
+		expect(isDoctorTillTab(doctorTillSaleRunPath(cart, attempt))).toBe(false);
+		for (const rest of [
+			`${cart}/payments`,
+			`${cart}/payments/`,
+			`${cart}/payments/x`,
+			`${cart}/payments/${attempt}/`,
+			`${cart}/payments/${attempt}/x`,
+			`${cart}/payments/${attempt}x`,
+			`${cart}/payment/${attempt}`,
+			`${cart}/Payments/${attempt}`,
+			`payments/${attempt}`,
+			`${attempt}/payments`
+		]) {
+			expect(readDoctorTillSaleAddress(rest), rest).toBeUndefined();
+		}
+	});
+
+	it('🔴 D-W62-E4 (card w62-w14, screen 115): «Εκδόθηκε» at `/doctor/till-sale/done/<documentId>` — a page of the sale, the issued receipt by its document’s server id, no receipt in it; its look-alikes never', () => {
+		const document = '0199a0d0-0000-7000-8000-0000000000dd';
+		expect(doctorTillSaleDonePath(document)).toBe(`/doctor/till-sale/done/${document}`);
+		expect(doctorTillSaleDonePath('../x')).toBe('/doctor/till-sale/done/..%2Fx');
+		expect(readDoctorTillSaleAddress(`done/${document}`)).toEqual({
+			page: 'done',
+			documentId: document
+		});
+		expect(isDoctorTillSalePage(doctorTillSaleDonePath(document))).toBe(true);
+		expect(isDoctorTillTab(doctorTillSaleDonePath(document))).toBe(false);
+		for (const rest of [
+			'done',
+			'done/',
+			'done/x',
+			`done/${document}/`,
+			`done/${document}/x`,
+			`done/${document}x`,
+			`Done/${document}`,
+			`dones/${document}`,
+			`${document}/done`,
+			`${document}/done/${document}`
+		]) {
+			expect(readDoctorTillSaleAddress(rest), rest).toBeUndefined();
+		}
+		expect(isDoctorTillSalePage(`/doctor/till-sale/done/${document}/x`)).toBe(false);
+		expect(isDoctorTillSalePage('/doctor/till-sale/done')).toBe(false);
+	});
+
+	// D-W62-84 (card w62-w8): 109 is in the list now (above) — `…/lines/1` stays out.
+	it('D-W62-66 · D-W62-75 · U-65.6 (negative): the sale without a receipt, a look-alike, a word, a slash or a page that comes with its screen (110 … 115) — no page of the sale', () => {
+		for (const rest of [
+			undefined,
+			'',
+			'x',
+			'new',
+			`${cart}/`,
+			// D-W62-75 (card w62-w7): 108 is in the list now — its look-alikes are not.
+			`${cart}/add/`,
+			`${cart}/add/x`,
+			`${cart}/Add`,
+			`add/${cart}`,
+			`${cart}/lines/1`,
+			// D-W62-B7 (card w62-w11): 112 is in the list now (above). Rewrites «`…/payments/<id>` (113 / 114) stays out» by
+			// D-W62-C5 (card w62-w12): 113 is in the list now (above) — a word in the payment's id place stays out.
+			`${cart}/payments/x`,
+			// Rewritten by D-W62-E4 (card w62-w14): 115 joined the list (`done/<documentId>`, above) —
+			// its look-alikes did not.
+			'done',
+			'done/',
+			'done/x',
+			`done/${cart}/`,
+			`done/${cart}/x`,
+			`Done/${cart}`,
+			`${cart}/done/${cart}`,
+			'0199a0d0-0000-7000-8000-0000000000d',
+			'%3Cscript%3E'
+		]) {
+			expect(readDoctorTillSaleAddress(rest), String(rest)).toBeUndefined();
+		}
+		for (const path of [
+			doctorTillSalePath,
+			'/doctor/till-salex',
+			`/doctor/till-salex/${cart}`,
+			`/doctor/till-sale/${cart}/adds`,
+			`/doctor/till/${cart}`,
+			`/doctor/till-settings/${cart}`,
+			`/till-sale/${cart}`
+		]) {
+			expect(isDoctorTillSalePage(path), path).toBe(false);
 		}
 	});
 });

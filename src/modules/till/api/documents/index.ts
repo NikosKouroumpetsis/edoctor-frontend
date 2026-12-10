@@ -10,10 +10,9 @@ export {
 } from './endpoints';
 export {
 	mapTillAttention,
-	mapTillBilledAppointments,
-	mapTillCompletedAppointments,
 	mapTillDayTakings,
-	mapTillReceipts
+	mapTillReceipts,
+	mapTillUnbilledAppointments
 } from './map';
 export {
 	tillAttentionQuery,

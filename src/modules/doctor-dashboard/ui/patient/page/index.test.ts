@@ -136,11 +136,15 @@ const links = {
 	step: (step: string) => `/doctor/patients/record/${R}/${step}`
 };
 
-function open(patientKey: DoctorPatientAddressKey, memory: DoctorPatientMemory | null = null) {
+function open(
+	patientKey: DoctorPatientAddressKey,
+	memory: DoctorPatientMemory | null = null,
+	withBusiness = false
+) {
 	const client = new QueryClient({
 		defaultOptions: { queries: { retry: false, gcTime: Infinity } }
 	});
-	return render(Harness, { props: { client, patientKey, links, memory } });
+	return render(Harness, { props: { client, patientKey, links, memory, withBusiness } });
 }
 
 const card = () => screen.getByTestId('doctor-patient');
@@ -194,6 +198,27 @@ describe('screen 73’s card (D-W51-75)', () => {
 		);
 		expect(screen.queryByTestId('doctor-patient-edit')).toBeNull();
 		expect(screen.queryByTestId('doctor-patient-merge-box')).toBeNull();
+	});
+
+	it('🔴 D-W62-5F «Και από τις δύο πλευρές»: the business the patient also is (the screen’s, the till’s) stands under «Στοιχεία», before «Προηγούμενα»; none without one', async () => {
+		serve(ACCOUNT);
+		const view = open({ kind: 'account', id: P }, null, true);
+		await ready();
+		const slot = screen.getByTestId('business-slot');
+		expect(slot).toHaveTextContent('Επιχείρηση · Αθανάσιος Δήμου');
+		expect(
+			screen.getByTestId('doctor-patient-details').compareDocumentPosition(slot) &
+				Node.DOCUMENT_POSITION_FOLLOWING
+		).toBeTruthy();
+		expect(
+			slot.compareDocumentPosition(screen.getByTestId('doctor-patient-past')) &
+				Node.DOCUMENT_POSITION_FOLLOWING
+		).toBeTruthy();
+		view.unmount();
+		serve(ACCOUNT);
+		open({ kind: 'account', id: P });
+		await ready();
+		expect(screen.queryByTestId('business-slot')).toBeNull();
 	});
 
 	it('🔴 U-182.7: the card shows ΑΜΚΑ, ΑΦΜ, the mobile and the email WHOLE — and «only the patient changes them»', async () => {

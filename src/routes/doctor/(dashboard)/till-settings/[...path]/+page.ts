@@ -9,7 +9,9 @@ import type { PageLoad } from './$types';
  * forms (`…/provider[/connection|/registry]`, `readDoctorTillSettingsAddress`), 🔴 «Σειρές παραστατικών» (screen 102,
  * `…/series`; its office rides in the search, read by the screen), 🔴 «Είδη και τιμές» (screen 104, `…/items`) with «Νέο
  * είδος» and one item under it (screen 105, `…/items/new`, `…/items/<id>`) and «Από τις υπηρεσίες μου» (screen 106,
- * `…/items/from-services`); anything else is a 404 (U-65.6). Nothing is read here: the cookies live on the API, so
+ * `…/items/from-services`), 🔴 «Τρόποι πληρωμής» (screen 120, `…/pay`), «Τερματικά καρτών» (screen 121, `…/terminals`) with
+ * its WebECR pages (screen 122, `…/terminals/webecr/new`, `…/webecr/<id>[/activate|/correct]`); anything else is a 404
+ * (U-65.6). Nothing is read here: the cookies live on the API, so
  * the till's reads are the browser's. Without a licence of the till the frame's gate sends the doctor to his home.
  */
 export const load: PageLoad = ({ params }) => {

@@ -13,10 +13,12 @@ describe('the doctor menu on the web (D-W51-04, D-W51-16; since wave 5.2 D-W52-2
 	// «Κριτικές» (`sw.js:192`).
 	// Rewritten by D-W53-02 · D-W53-21 (wave 5.3, card w53-w1; card §3): «Ρυθμίσεις ιατρείου» the FIRST row of the
 	// settings' group, before «Ρυθμίσεις λογαριασμού» (`sw.js` `DOC_MENU`, the application's group `settings`).
-	it('D-W53-02 · D-W53-21: Ειδοποιήσεις · Το προφίλ μου · Οι ασθενείς μου · Κριτικές · Τα άρθρα μου · Ρυθμίσεις ιατρείου · Ρυθμίσεις λογαριασμού · Κέντρο βοήθειας · Όροι γιατρών · Αποσύνδεση, in five groups', () => {
+	// Rewritten by D-W62-44 (wave 6.2, card w62-w4, screen 118; U-287.1, U-173): «Οι ασθενείς μου» is «Πελατολόγιο», the
+	// same row in the same place.
+	it('D-W53-02 · D-W53-21 · D-W62-44: Ειδοποιήσεις · Το προφίλ μου · Πελατολόγιο · Κριτικές · Τα άρθρα μου · Ρυθμίσεις ιατρείου · Ρυθμίσεις λογαριασμού · Κέντρο βοήθειας · Όροι γιατρών · Αποσύνδεση, in five groups', () => {
 		expect(buildDoctorMenuGroups('el').map((group) => group.map((row) => row.label))).toEqual([
 			['Ειδοποιήσεις'],
-			['Το προφίλ μου', 'Οι ασθενείς μου', 'Κριτικές', 'Τα άρθρα μου'],
+			['Το προφίλ μου', 'Πελατολόγιο', 'Κριτικές', 'Τα άρθρα μου'],
 			['Ρυθμίσεις ιατρείου', 'Ρυθμίσεις λογαριασμού'],
 			['Κέντρο βοήθειας', 'Όροι γιατρών'],
 			['Αποσύνδεση']
@@ -85,9 +87,10 @@ describe('the doctor menu on the web (D-W51-04, D-W51-16; since wave 5.2 D-W52-2
 			'reviews',
 			'articles'
 		]);
+		// Rewritten by D-W62-44 (card w62-w4): «Customers».
 		expect(buildDoctorMenuGroups('en', 'menu')[1].map((row) => row.label)).toEqual([
 			'My profile',
-			'My patients',
+			'Customers',
 			'Reviews',
 			'My articles'
 		]);
@@ -100,14 +103,15 @@ describe('the doctor menu on the web (D-W51-04, D-W51-16; since wave 5.2 D-W52-2
 			buildDoctorMenuGroups('el', 'page').map((group) => group.map((row) => row.label))
 		).toEqual([
 			// D-W52-22 (wave 5.2): «Το προφίλ μου» first; D-W52-91: «Κριτικές» after «Οι ασθενείς μου»; D-W52-102 «Τα άρθρα μου».
-			['Το προφίλ μου', 'Οι ασθενείς μου', 'Κριτικές', 'Τα άρθρα μου'],
+			// Rewritten by D-W62-44 (card w62-w4): «Οι ασθενείς μου» is «Πελατολόγιο».
+			['Το προφίλ μου', 'Πελατολόγιο', 'Κριτικές', 'Τα άρθρα μου'],
 			['Ρυθμίσεις ιατρείου', 'Ρυθμίσεις λογαριασμού'],
 			['Βρείτε βοήθεια', 'Όροι γιατρών'],
 			['Αποσύνδεση']
 		]);
 		expect(buildDoctorMenuGroups('en', 'page')[0]?.map((row) => row.label)).toEqual([
 			'My profile',
-			'My patients',
+			'Customers',
 			'Reviews',
 			'My articles'
 		]);
@@ -196,14 +200,16 @@ describe('🔴 wave 6.1 · screen 98 — «Ρυθμίσεις ταμείου» i
 		);
 	});
 
-	it('🔴 D-W61-2H · D-W61-2B: the till’s licence alone — «Ρυθμίσεις ταμείου» the FIRST row of his first group, before «Λογαριασμός γιατρού»', () => {
+	// Widened by D-W62-45 (wave 6.2, card w62-w4, screen 118; U-287.1, `118-customers/shots/m-onlymenu.png`): «Πελατολόγιο»
+	// (his businesses) right after «Ρυθμίσεις ταμείου».
+	it('🔴 D-W61-2H · D-W61-2B · D-W62-45: the till’s licence alone — «Ρυθμίσεις ταμείου» the FIRST row of his first group, «Πελατολόγιο» after it, before «Λογαριασμός γιατρού»', () => {
 		expect(
 			buildDoctorMenuGroups('el', 'menu', 'payments', true).map((group) =>
 				group.map((row) => row.label)
 			)
 		).toEqual([
 			['Ειδοποιήσεις'],
-			['Ρυθμίσεις ταμείου', 'Λογαριασμός γιατρού', 'Ρυθμίσεις λογαριασμού'],
+			['Ρυθμίσεις ταμείου', 'Πελατολόγιο', 'Λογαριασμός γιατρού', 'Ρυθμίσεις λογαριασμού'],
 			['Κέντρο βοήθειας', 'Όροι γιατρών'],
 			['Αποσύνδεση']
 		]);
@@ -211,7 +217,32 @@ describe('🔴 wave 6.1 · screen 98 — «Ρυθμίσεις ταμείου» i
 			buildDoctorMenuGroups('el', 'page', 'payments', true).map((group) =>
 				group.map((row) => row.id)
 			)
-		).toEqual([['till-settings', 'account', 'account-settings'], ['help', 'terms'], ['sign-out']]);
+		).toEqual([
+			['till-settings', 'businesses', 'account', 'account-settings'],
+			['help', 'terms'],
+			['sign-out']
+		]);
+		expect(buildDoctorMenuGroups('en', 'page', 'payments', true)[0]?.[1]).toEqual({
+			id: 'businesses',
+			label: 'Customers',
+			icon: 'people-outline'
+		});
+	});
+
+	it('🔴 D-W62-45 (negative): «Πελατολόγιο» of the businesses is the till’s licence alone’s — both licences have «Πελατολόγιο» once (the patients’ row, its pill «Επιχειρήσεις»), without a licence of the till none of it', () => {
+		for (const place of ['menu', 'page'] as const) {
+			const both = buildDoctorMenuGroups('el', place, 'doctor', true).flat();
+			expect(
+				both.filter((row) => row.label === 'Πελατολόγιο').map((row) => row.id),
+				place
+			).toEqual(['patients']);
+			for (const kind of ['doctor', 'payments', 'none'] as const) {
+				const ids = buildDoctorMenuGroups('el', place, kind, false)
+					.flat()
+					.map((row) => row.id);
+				expect(ids, `${kind} ${place}`).not.toContain('businesses');
+			}
+		}
 	});
 
 	it('🔴 D-W61-01 (negative): without a licence of the till no row of the till, whatever the kind; never the word «Ταμείο» alone', () => {

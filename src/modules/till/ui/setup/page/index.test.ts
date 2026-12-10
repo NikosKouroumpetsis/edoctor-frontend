@@ -218,6 +218,32 @@ const menuRow = (officeId: string, method: string) => ({
 	updatedAt: '2026-11-27T10:00:00.000Z'
 });
 
+/**
+ * 🔴 D-W62-1A: an office's menu as the checkout computes it (`bundle.office.paymentMethods`, `w62-b1` §2) — the stored
+ * rows, a card or IRIS not set up (no terminal in these tests), a way without a terminal set up; nothing stored ⇒
+ * «Μετρητά» first by default (D-63), so it works.
+ */
+const checkoutOf = (menu: Server['menus'][string] | undefined) =>
+	menu?.items.length
+		? menu.items.map((row) => ({
+				method: row.method,
+				provider: row.provider,
+				priority: row.priority,
+				enabled: row.enabled,
+				configured: row.method !== 'pos' && row.method !== 'iris'
+			}))
+		: [{ method: 'cash', provider: null, priority: 1, enabled: true, configured: true }];
+/** A stored menu that offers a way but none works: only a card, its terminal gone (`both-counsellor`'s second office). */
+const cardOnly = (officeId: string) => ({
+	items: [{ ...menuRow(officeId, 'pos'), provider: 'viva' }],
+	profileMethods: []
+});
+/** A stored menu that offers nothing: one way, hidden and switched off. */
+const offersNothing = (officeId: string, profileMethods: string[]) => ({
+	items: [{ ...menuRow(officeId, 'check'), priority: -1, enabled: false }],
+	profileMethods
+});
+
 /** A doctor whose till is set up but for what each test takes away (`fresh` takes everything). */
 function serverOf(change: Partial<Server> = {}): Server {
 	return {
@@ -256,7 +282,28 @@ function serve(server: Server) {
 			calls.push({ method, path, search, body });
 			let reply: Reply = { status: 404, body: {} };
 			const office = search.officeId ?? search.financialBranchId;
-			if (path === '/doctor/activation/readiness') reply = ok({ blockers: [] });
+			if (path === '/doctor/activation/readiness') {
+				// 🔴 D-W62-1E: each open branch is an office with a till; its menu works as the checkout computes it.
+				const offices = server.branches
+					.filter((row) => row.officeOpen !== false)
+					.map((row) => String(row.officeId));
+				reply = ok({
+					blockers: [],
+					facts: {
+						payments: {
+							setupExists: true,
+							offices: offices.map((officeId) => ({
+								officeId,
+								branchExists: true,
+								activeSeriesCount: (server.series[officeId] ?? []).length,
+								workingPaymentMethodExists: checkoutOf(server.menus[officeId]).some(
+									(row) => Number(row.priority) > 0 && row.enabled === true && row.configured
+								)
+							}))
+						}
+					}
+				});
+			}
 			if (path === '/erp-issuer/issuer' && method === 'GET') reply = ok(server.issuer);
 			if (path === '/erp-issuer/issuer' && method === 'POST') {
 				server.issuer = { ...ISSUER, ...body };
@@ -304,6 +351,14 @@ function serve(server: Server) {
 			}
 			if (path === '/erp-financial-settings/office/payment-methods' && method === 'GET') {
 				reply = ok(server.menus[office] ?? { items: [], profileMethods: [] });
+			}
+			if (path === '/erp-financial-settings/bundle' && method === 'GET') {
+				reply = ok({
+					doctor: { esp: null, gsis: null, worldlineDoctor: null },
+					office: { paymentMethods: checkoutOf(server.menus[office]), webEcrTerminals: [] },
+					health: null,
+					account: { blocked: false }
+				});
 			}
 			if (path === '/erp-financial-settings/office/payment-methods' && method === 'PUT') {
 				server.menus[body.officeId] = {
@@ -386,7 +441,18 @@ describe('🔴 D-W61-A3 · D-W61-A6 · the wizard opens on the first step missin
 		['no provider', { esp: null }, 'Συνδέστε τον πάροχο ηλεκτρονικής τιμολόγησης'],
 		['an office without its six', { series: { [KIFISIAS.id]: [] } }, 'Οι σειρές παραστατικών σας'],
 		['no item', { items: [] }, 'Τι χρεώνετε;'],
-		['no menu of payment', { menus: {} }, 'Πώς πληρώνουν στο ταμείο;']
+		// Rewrites «no menu of payment ⇒ step 6» by D-W62-1A (card w62-w1 γύρος 2): the step is judged on what WORKS — a menu
+		// nobody stored works by «Μετρητά» (D-63, next test); one whose card has no terminal does not.
+		[
+			'🔴 D-W62-1A: a menu in which no way works (a card without its terminal)',
+			{ menus: { [KIFISIAS.id]: cardOnly(KIFISIAS.id) } },
+			'Πώς πληρώνουν στο ταμείο;'
+		],
+		[
+			'🔴 D-W62-1A: nothing stored yet — «Μετρητά» by default works (D-63)',
+			{ menus: {} },
+			'Το ταμείο σας είναι έτοιμο'
+		]
 	])('D-W61-A3: %s ⇒ «%s»', async (_, change, expected) => {
 		draw(serverOf(change));
 		await waitFor(() => expect(title()).toHaveTextContent(expected));
@@ -811,7 +877,11 @@ describe('🔴 D-W61-AB · D-W61-A1 · step 5 «Τι χρεώνετε;»', () =>
 
 	it('🔴 D-W61-AB: items there already — the step says how many, «Επόμενο» on without a write', async () => {
 		const user = userEvent.setup();
-		const { calls } = draw(serverOf({ menus: {} }), { kind: 'payments', prefill: null });
+		// D-W62-1A: step 6 is missing by a menu in which nothing works (was: none stored, which now works by D-63).
+		const { calls } = draw(serverOf({ menus: { [KIFISIAS.id]: cardOnly(KIFISIAS.id) } }), {
+			kind: 'payments',
+			prefill: null
+		});
 		await waitFor(() => expect(title()).toHaveTextContent('Πώς πληρώνουν στο ταμείο;'));
 		await user.click(screen.getByTestId('till-setup-back'));
 		expect(await screen.findByTestId('till-setup-items-have')).toHaveTextContent(
@@ -827,8 +897,9 @@ describe('🔴 D-W61-AB · D-W61-A1 · step 5 «Τι χρεώνετε;»', () =>
 describe('🔴 D-W61-AC · D-W61-AG · step 6 «Πώς πληρώνουν στο ταμείο;»', () => {
 	it('🔴 D-W61-AC · D-W61-AG (`m-pay.png`): starts from the profile (Μετρητά · Κάρτα · IRIS); «Ολοκλήρωση» stores cash with the card without a terminal; the end says where the terminal is set', async () => {
 		const user = userEvent.setup();
+		// D-W62-1A: a stored menu that offers nothing (was: none stored, which now works by D-63 and opens the end).
 		const { calls } = draw(
-			serverOf({ menus: { [KIFISIAS.id]: { items: [], profileMethods: ['cash', 'pos', 'iris'] } } })
+			serverOf({ menus: { [KIFISIAS.id]: offersNothing(KIFISIAS.id, ['cash', 'pos', 'iris']) } })
 		);
 		await waitFor(() => expect(title()).toHaveTextContent('Πώς πληρώνουν στο ταμείο;'));
 		const ways = screen.getByTestId('till-setup-pay-ways');
@@ -862,7 +933,7 @@ describe('🔴 D-W61-AC · D-W61-AG · step 6 «Πώς πληρώνουν στο
 	it('🔴 D-W61-AC (`m-pay-more.png`): «Περισσότεροι τρόποι» adds κατάθεση, επιταγή, επί πιστώσει; at least one way — none locks «Ολοκλήρωση»', async () => {
 		const user = userEvent.setup();
 		const { calls } = draw(
-			serverOf({ menus: { [KIFISIAS.id]: { items: [], profileMethods: ['cash'] } } })
+			serverOf({ menus: { [KIFISIAS.id]: offersNothing(KIFISIAS.id, ['cash']) } })
 		);
 		await waitFor(() => expect(title()).toHaveTextContent('Πώς πληρώνουν στο ταμείο;'));
 		await user.click(screen.getByTestId('till-setup-pay-more'));
@@ -878,6 +949,114 @@ describe('🔴 D-W61-AC · D-W61-AG · step 6 «Πώς πληρώνουν στο
 			officeId: KIFISIAS.id,
 			methods: [{ method: 'check', provider: null, priority: 1, enabled: true }]
 		});
+	});
+});
+
+describe('🔴 D-W62-1A · D-W62-1E · step 6 is judged by the readiness (card w62-w1 γύροι 2, 4)', () => {
+	// Rewrites «D-W62-1A (`both-counsellor`): … the wizard opens on step 6» by D-W62-1E (card w62-w1 γύρος 4): one office
+	// with a till that takes payment is enough — the end opens; walked to step 6, the office that does not work is written.
+	it('🔴 D-W62-1E (`both-counsellor`): the seat takes payment, the second office’s card has no terminal — step 6 is done, the end opens, nothing written', async () => {
+		const { calls } = draw(
+			serverOf({
+				branches: [branchRow(KIFISIAS.id, 0), branchRow(PATISION.id, 1)],
+				series: { [KIFISIAS.id]: sixOf(KIFISIAS.id), [PATISION.id]: sixOf(PATISION.id) },
+				menus: {
+					[KIFISIAS.id]: { items: [menuRow(KIFISIAS.id, 'cash')], profileMethods: ['cash'] },
+					[PATISION.id]: cardOnly(PATISION.id)
+				}
+			}),
+			{ places: [KIFISIAS, PATISION] }
+		);
+		await waitFor(() => expect(title()).toHaveTextContent('Το ταμείο σας είναι έτοιμο'));
+		expect(writes(calls)).toEqual([]);
+	});
+
+	it('🔴 D-W62-1A · D-W62-1D (`both-counsellor`, walked from step 5): «Ολοκλήρωση» unchanged writes ONLY the office that does not work — «Μετρητά», the card without its terminal not stored', async () => {
+		const user = userEvent.setup();
+		const { calls } = draw(
+			serverOf({
+				branches: [branchRow(KIFISIAS.id, 0), branchRow(PATISION.id, 1)],
+				series: { [KIFISIAS.id]: sixOf(KIFISIAS.id), [PATISION.id]: sixOf(PATISION.id) },
+				items: [],
+				services: [
+					{
+						id: '0199c000-0000-7000-8000-00000000c001',
+						title: 'Επίσκεψη',
+						priceInCents: 6000,
+						item: null
+					}
+				],
+				menus: {
+					[KIFISIAS.id]: { items: [menuRow(KIFISIAS.id, 'cash')], profileMethods: ['cash'] },
+					[PATISION.id]: cardOnly(PATISION.id)
+				}
+			}),
+			{ places: [KIFISIAS, PATISION] }
+		);
+		await waitFor(() => expect(title()).toHaveTextContent('Τι χρεώνετε;'));
+		await screen.findByTestId('till-setup-items-rows');
+		await user.click(next());
+		await waitFor(() => expect(title()).toHaveTextContent('Πώς πληρώνουν στο ταμείο;'));
+		await waitFor(() => expect(next()).toBeEnabled());
+		await user.click(next());
+		await waitFor(() => expect(title()).toHaveTextContent('Το ταμείο σας είναι έτοιμο'));
+		expect(
+			writes(calls).filter((call) => call.path === '/erp-financial-settings/office/payment-methods')
+		).toEqual([
+			{
+				method: 'PUT',
+				path: '/erp-financial-settings/office/payment-methods',
+				search: {},
+				body: {
+					officeId: PATISION.id,
+					methods: [{ method: 'cash', provider: null, priority: 1, enabled: true }]
+				}
+			}
+		]);
+	});
+
+	it('🔴 D-W62-1D (`w62-w1` R2-4): the seat stored only a card and its terminal went — the step starts from «Κάρτα»; «Ολοκλήρωση» unchanged sends «Μετρητά» (never a menu the server refuses), the end says where the terminal is set', async () => {
+		const user = userEvent.setup();
+		const { calls } = draw(serverOf({ menus: { [KIFISIAS.id]: cardOnly(KIFISIAS.id) } }));
+		await waitFor(() => expect(title()).toHaveTextContent('Πώς πληρώνουν στο ταμείο;'));
+		await waitFor(() =>
+			expect(
+				within(screen.getByTestId('till-setup-pay-ways'))
+					.getAllByRole('checkbox')
+					.map((card) => card.getAttribute('aria-checked'))
+			).toEqual(['false', 'true', 'false'])
+		);
+		await user.click(next());
+		await waitFor(() => expect(title()).toHaveTextContent('Το ταμείο σας είναι έτοιμο'));
+		expect(writes(calls)).toEqual([
+			{
+				method: 'PUT',
+				path: '/erp-financial-settings/office/payment-methods',
+				search: {},
+				body: {
+					officeId: KIFISIAS.id,
+					methods: [{ method: 'cash', provider: null, priority: 1, enabled: true }]
+				}
+			}
+		]);
+		expect(screen.getByTestId('till-setup-done-later')).toHaveTextContent(
+			'Συνδέστε το τερματικό καρτών ή το κινητό σας, για να δέχεστε κάρτα.'
+		);
+	});
+
+	it('🔴 D-W62-1A (negative): every office works — the end opens, nothing is written', async () => {
+		const { calls } = draw(
+			serverOf({
+				branches: [branchRow(KIFISIAS.id, 0), branchRow(PATISION.id, 1)],
+				series: { [KIFISIAS.id]: sixOf(KIFISIAS.id), [PATISION.id]: sixOf(PATISION.id) },
+				menus: {
+					[KIFISIAS.id]: { items: [menuRow(KIFISIAS.id, 'cash')], profileMethods: ['cash'] }
+				}
+			}),
+			{ places: [KIFISIAS, PATISION] }
+		);
+		await waitFor(() => expect(title()).toHaveTextContent('Το ταμείο σας είναι έτοιμο'));
+		expect(writes(calls)).toEqual([]);
 	});
 });
 

@@ -240,7 +240,9 @@ export const platform = {
 		'calendar-hour-lg': 84,
 		// Wave 5.3 · screen 92 «Σύνδεση ημερολογίου» (U-238.1, D-W53-100.4; `64-switch/sw.css:923` `.w-ckic`): the 44 tile of a
 		// provider's mark on its card.
-		'provider-tile': 44
+		'provider-tile': 44,
+		// Wave 6.2 · screen 115 «Εκδόθηκε» (D-W62-E6; `sale.css:279-280` `.q-dqr`, `.q-qr`): the receipt's QR, 112 square.
+		'qr-code': 112
 	},
 	// 🔴 D-W4-65 (the approved prototype's `.a-tabs.web button`, `54-rating/appt.css:66`): the ONE text role the web has
 	// outside the shared scale — the capsule's words when FIVE tabs share a capsule narrower than its 384, 11/600. The shared

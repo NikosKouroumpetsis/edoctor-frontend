@@ -40,7 +40,7 @@
 	} from '$modules/till/lib/item-form';
 	import { tillSettingsSectionLabel } from '$modules/till/lib/settings';
 	import { useTillItem } from '../hooks';
-	import type { TillItemsLinks } from '../types';
+	import type { TillItemFormEmbed, TillItemsLinks } from '../types';
 	import Confirm from './confirm.svelte';
 	import PickRow from './pick-row.svelte';
 
@@ -50,6 +50,7 @@
 		readOnly,
 		tillOnly,
 		links,
+		embed,
 		note,
 		onWrite
 	}: {
@@ -58,7 +59,9 @@
 		itemId: string | null;
 		readOnly: boolean;
 		tillOnly: boolean;
-		links: TillItemsLinks;
+		links?: TillItemsLinks;
+		/** 🔴 D-W62-79 (screen 108): «Νέο είδος» inside a sale — its own way back, and the new item handed back to it. */
+		embed?: TillItemFormEmbed;
 		note?: Snippet;
 		onWrite?: () => void;
 	} = $props();
@@ -70,6 +73,7 @@
 		readOnly: () => readOnly,
 		tillOnly: () => tillOnly,
 		links: () => links,
+		embed: () => embed,
 		onWrite: () => onWrite?.()
 	});
 	const values = $derived(form.values);
@@ -82,20 +86,25 @@
 	const limitsId = useId(undefined, 'till-item-limits');
 	const sectionLabel = $derived(tillSettingsSectionLabel('items', locale));
 	const frame = $derived({
-		eyebrow: sectionLabel,
+		eyebrow: embed ? undefined : sectionLabel,
 		eyebrowBesideList: true,
 		// 🔴 D-W61-89: the SAVED description (it never changes while typed), «Νέο είδος» for a new one.
 		title: form.isNew ? m.till_item_new({}, options) : (form.item?.description ?? sectionLabel),
 		titleClamp: !form.isNew,
 		subtitle: form.isNew ? m.till_item_new_lead({}, options) : undefined,
-		backHref: links.list,
+		backHref: embed?.backHref ?? links?.list ?? null,
 		// «‹» is a link: a plain press follows it.
-		onBack: () => {},
+		onBack: (event: MouseEvent) => {
+			if (!embed) return;
+			event.preventDefault();
+			form.cancel();
+		},
 		backLabel: m.doctor_my_profile_back({}, options),
 		backIcon: 'chevron-back' as const,
-		placement: 'menu' as const,
+		placement: embed ? ('page' as const) : ('menu' as const),
 		// 🔴 U-217: from 950 the list of «Ρυθμίσεις ταμείου» stands beside the page — no «‹» there.
-		besideList: true,
+		besideList: !embed,
+		backNarrow: Boolean(embed),
 		backTestId: 'till-item-back'
 	});
 	// 🔴 D-W61-8B (`till.css` `.k-ie .k-oro input`): a field that reads only says its value muted.
@@ -147,7 +156,7 @@
      `m-only.png`, `m-expired.png`, `w-1440*.png`): the 5.3 form — below 950 a page over the tabs with «‹» (below 744; with
      an ended licence inside them), from 950 the right column with «Είδη και τιμές» over the title, no «‹» (U-217). Three
      fields on top — «Περιγραφή στην απόδειξη», «Τελική τιμή (€)», «ΦΠΑ» whole (and its reason) — then «Περισσότερα» in
-     rows that open their lists, «Όρια προειδοποίησης» closed, «Αρχειοθέτηση είδους» underlined (U-255), «Άκυρο ·
+     rows that open their lists, «Όρια» closed, «Αρχειοθέτηση είδους» underlined (U-255), «Άκυρο ·
      Δημιουργία είδους / Αποθήκευση». Under a field its problem or its help, never both. Every value a text node or an
      input's value (U-65.6); no colour under the pointer (U-100). -->
 <StepScreen
@@ -339,7 +348,7 @@
 			</p>
 		{/if}
 
-		<!-- 🔴 D-W61-89 (`till.js` `limits`, `.k-rarch`): «Όρια προειδοποίησης» closed — open when the item has one. -->
+		<!-- 🔴 D-W61-89 (`till.js` `limits`, `.k-rarch`): «Όρια» (U-274.1) closed — open when the item has one. -->
 		<div class="mt-5">
 			<button
 				type="button"

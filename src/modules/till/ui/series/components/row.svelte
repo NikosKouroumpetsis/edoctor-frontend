@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { Ionicon } from '$shared/ui/icons/ionicon';
+	import { CodeChip } from '$shared/ui/primitives/code-chip';
 
 	let {
 		code,
@@ -34,13 +35,7 @@
 </script>
 
 {#snippet words()}
-	<span
-		data-slot="till-series-code"
-		class={[
-			'min-w-badge-w shrink-0 rounded-sm bg-chip px-2.5 py-1.5 text-center text-body-sm font-semibold break-all tabular-nums',
-			archived ? 'text-muted-foreground' : 'text-foreground'
-		]}>{code}</span
-	>
+	<CodeChip {code} muted={archived} />
 	<span class="flex min-w-0 flex-1 flex-col">
 		{#if tags.length > 0}
 			<span data-slot="till-series-tags" class="mb-0.5 flex flex-row flex-wrap gap-x-1.5 gap-y-1">

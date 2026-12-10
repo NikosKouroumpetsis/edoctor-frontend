@@ -27,4 +27,28 @@ describe('ModeTransition (wave 5.1 · screen 64)', () => {
 		expect(layer.outerHTML).toContain('animate-mode-in-late');
 		expect(layer.outerHTML).not.toMatch(/motion-(reduce|safe):/u);
 	});
+
+	it('D-W62-C6 (card w62-w12): its line is the kit’s `RunningLine` — the same round track of 144 × 4 with its part running, no change of look', () => {
+		render(ModeTransition, { props: { open: true, label: 'Μετάβαση', testId: 'go' } });
+		const line = screen.getByTestId('go').querySelector('[data-slot="running-line"]');
+		expect(line).toHaveAttribute('aria-hidden', 'true');
+		expect(line).toHaveAttribute('data-state', 'running');
+		expect(line).toHaveClass(
+			'relative',
+			'h-1',
+			'w-cta-w',
+			'overflow-hidden',
+			'rounded-full',
+			'bg-chip'
+		);
+		expect(line?.querySelector('[data-slot="running-line-run"]')).toHaveClass(
+			'absolute',
+			'inset-y-0',
+			'left-0',
+			'w-2/5',
+			'animate-mode-run',
+			'rounded-full',
+			'bg-foreground'
+		);
+	});
 });

@@ -50,7 +50,7 @@
 <!-- 🔴 D-W61-B7 (`till.js` `setupPage`, `till.css` `.k-setup`, `96-home/shots/m-setup.png`, `w-setup-1440.png`): the first set-up in
      the home's place — «Ταμείο», «Ρυθμίστε το ταμείο σας» and what it takes, the progress and «{ν} από {σ} έτοιμα», the six
      rows (✓ and what is done, D-W61-BA; else their number and «Λείπει», the first one dark-ringed), each to its own section (99, 100, 101,
-     102, 104; «Τρόποι πληρωμής» to the first set-up, its screen being 6.2's), «Συνέχεια ρύθμισης» to the first set-up (97)
+     102, 104; 🔴 D-W62-15 «Τρόποι πληρωμής» to screen 120), «Συνέχεια ρύθμισης» to the first set-up (97)
      and what can wait. No colour under the pointer (U-100); every word a text node (U-65.6). -->
 <div data-testid="till-home-setup" class="pt-4 tablet:pt-section">
 	<h1 class="text-heading-lg font-semibold text-foreground">

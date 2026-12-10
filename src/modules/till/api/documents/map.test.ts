@@ -3,10 +3,9 @@ import { personalQueryMeta } from '$shared/query';
 import { getTillDayTakings, getTillReceipts, getTillUnbilled } from './endpoints';
 import {
 	mapTillAttention,
-	mapTillBilledAppointments,
-	mapTillCompletedAppointments,
 	mapTillDayTakings,
-	mapTillReceipts
+	mapTillReceipts,
+	mapTillUnbilledAppointments
 } from './map';
 import {
 	tillAttentionQuery,
@@ -285,9 +284,11 @@ describe('🔴 D-W61-B6 · «Θέλουν προσοχή» and «Τελευτα�
 	});
 });
 
-describe('🔴 D-W61-B1 · «Ραντεβού χωρίς απόδειξη» (wave 6.1, screen 96, both licences)', () => {
+describe('🔴 D-W61-B1 · D-W62-G5 · G7 · «Ραντεβού χωρίς απόδειξη» (wave 6.1, screen 96, both licences; screen 117)', () => {
+	// Rewritten by D-W62-G7 · U-270.1 (card w62-w16): who «Ήρθε» joins the completed ones («στο ιατρείο»), each row with its
+	// receipt as the server read it — the expectations below gained `arrived` and `receipt` (none read here: `null`).
 	it('🔴 D-W61-B1 · U-169: the completed appointments of the platform’s day, in their order — the person who came (the relative’s name for one), the services, the final price in cents; no phone, email, ΑΜΚΑ or ΑΦΜ kept', () => {
-		const list = mapTillCompletedAppointments(
+		const list = mapTillUnbilledAppointments(
 			{
 				items: [
 					appointment(2, { startTime: '2026-11-14T08:30:00.000Z', finalTotalAmount: 40.5 }),
@@ -323,84 +324,118 @@ describe('🔴 D-W61-B1 · «Ραντεβού χωρίς απόδειξη» (wav
 			{
 				id: id(1),
 				startTime: '2026-11-14T07:00:00.000Z',
+				arrived: false,
 				name: 'Σοφία Ρήγα',
 				service: 'Επίσκεψη',
-				totalInCents: 6000
+				totalInCents: 6000,
+				receipt: null
 			},
 			{
 				id: id(3),
 				startTime: '2026-11-14T07:00:00.000Z',
+				arrived: false,
 				name: 'Δημήτρης Ζαφειρίου',
 				service: 'Επανέλεγχος, Ηλεκτροκαρδιογράφημα',
-				totalInCents: null
+				totalInCents: null,
+				receipt: null
 			},
 			{
 				id: id(2),
 				startTime: '2026-11-14T08:30:00.000Z',
+				arrived: false,
 				name: 'Σοφία Ρήγα',
 				service: 'Επίσκεψη',
-				totalInCents: 4050
+				totalInCents: 4050,
+				receipt: null
 			}
 		]);
 		expect(JSON.stringify(list)).not.toMatch(/seed\.edoctor|\+30|0101900|800000014/u);
 	});
 
-	it('🔴 D-W61-B1: the documents of a page name their appointments — server ids only', () => {
-		expect(
-			mapTillBilledAppointments({
+	it('🔴 D-W62-G7 · U-270.1: who «Ήρθε» joins the list («στο ιατρείο»), an open receipt stays (its «Απόδειξη» opens it), an issued one leaves; a request, a kept visit, «Δεν ήρθε» never', () => {
+		const open = { state: 'OPEN', cartId: id(700), startedAt: '2026-11-14T07:15:00.000Z' };
+		const issued = {
+			state: 'ISSUED',
+			cartId: null,
+			startedAt: null,
+			document: {
+				id: id(701),
+				abbreviation: 'ΑΠΥ-Α',
+				number: 129,
+				totalAmountInCents: 6000,
+				paymentMethod: 'cash',
+				issuedAt: '2026-11-14T07:20:00.000Z'
+			}
+		};
+		const list = mapTillUnbilledAppointments(
+			{
 				items: [
-					document(1, { appointmentId: id(101) }),
-					document(2, { appointmentId: null }),
-					document(3, { appointmentId: "1' OR 1=1" })
+					appointment(1, { status: 'checked_in', receipt: { state: 'NONE' } }),
+					appointment(2, { receipt: open }),
+					appointment(3, { receipt: issued }),
+					appointment(4, { status: 'booked', receipt: { state: 'NONE' } }),
+					appointment(5, { status: 'pending' }),
+					appointment(6, { status: 'no_show', receipt: { state: 'NONE' } }),
+					appointment(7, { status: 'canceled' })
 				],
-				total: 3
-			} as never)
-		).toEqual([id(101)]);
+				nextCursor: null,
+				total: 7
+			} as never,
+			DAY
+		);
+		expect(list.map((entry) => [entry.id, entry.arrived, entry.receipt])).toEqual([
+			[id(1), true, { state: 'none' }],
+			[id(2), false, { state: 'open', cartId: id(700), startedAt: '2026-11-14T07:15:00.000Z' }]
+		]);
 	});
 
-	it('🔴 D-W61-B1 · U-65.6: one page of the completed of a window around the day, then their documents 50 ids a read (comma list) — those with none; reads only', async () => {
+	it('🔴 D-W61-B1 · D-W62-G5 · U-65.6: ONE read — the day’s window, both states as the server’s list of values, its `receipt` beside each; no read of documents any more; reads only', async () => {
+		// Rewritten by D-W62-G5 (card w62-w16): «ήρθε» + «ολοκληρώθηκε» in ONE read with the server's `receipt` — before,
+		// the completed ones and then their documents 50 ids a read.
 		const many = Array.from({ length: 60 }, (_, index) =>
-			appointment(index + 1, { startTime: '2026-11-14T09:00:00.000Z' })
+			appointment(index + 1, {
+				startTime: '2026-11-14T09:00:00.000Z',
+				receipt:
+					index === 0 || index === 54
+						? {
+								state: 'ISSUED',
+								document: {
+									id: id(500 + index),
+									abbreviation: 'ΑΠΥ-Α',
+									number: 100 + index,
+									totalAmountInCents: 6000,
+									paymentMethod: 'cash',
+									issuedAt: null
+								}
+							}
+						: { state: 'NONE' }
+			})
 		);
 		const calls = serve({
-			'/appointment/appointments': () => ({ items: many, nextCursor: null, total: 60 }),
-			'/erp-financial-document/documents': (search) => {
-				const asked = (search.get('appointmentIds') ?? '').split(',');
-				return {
-					items: asked
-						.filter((value) => value === id(1) || value === id(55))
-						.map((value, index) => document(500 + index, { appointmentId: value })),
-					total: 1
-				};
-			}
+			'/appointment/appointments': () => ({ items: many, nextCursor: null, total: 60 })
 		});
 		const list = await getTillUnbilled(OFFICE, DAY);
 		expect(list).toHaveLength(58);
 		expect(list.map((entry) => entry.id)).not.toContain(id(1));
 		expect(list.map((entry) => entry.id)).not.toContain(id(55));
-		expect(calls.every((call) => call.method === 'GET')).toBe(true);
-		expect(calls[0]).toEqual({
-			path: '/appointment/appointments',
-			search: {
-				as: 'doctor',
-				status: 'completed',
-				officeId: OFFICE,
-				from: '2026-11-13T10:00:00.000Z',
-				to: '2026-11-15T14:00:00.000Z',
-				limit: '100',
-				sortDir: 'asc'
-			},
-			method: 'GET'
-		});
-		const documents = calls.slice(1);
-		expect(documents).toHaveLength(2);
-		expect(documents[0]?.search.appointmentIds?.split(',')).toHaveLength(50);
-		expect(documents[1]?.search.appointmentIds?.split(',')).toHaveLength(10);
-		expect(documents.every((call) => call.search.limit === '200')).toBe(true);
-		expect(documents.every((call) => call.search.officeId === undefined)).toBe(true);
+		expect(calls).toEqual([
+			{
+				path: '/appointment/appointments',
+				search: {
+					as: 'doctor',
+					status: 'checked_in,completed',
+					officeId: OFFICE,
+					from: '2026-11-13T10:00:00.000Z',
+					to: '2026-11-15T14:00:00.000Z',
+					limit: '100',
+					sortDir: 'asc'
+				},
+				method: 'GET'
+			}
+		]);
 	});
 
-	it('(negative) no completed appointment today: no read of documents at all', async () => {
+	it('(negative) no appointment today: one read, nothing else', async () => {
 		const calls = serve({
 			'/appointment/appointments': () => ({ items: [], nextCursor: null, total: 0 })
 		});

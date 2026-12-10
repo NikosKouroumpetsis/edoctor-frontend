@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { tick } from 'svelte';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import AmountField from './amount-field.svelte';
 
@@ -19,11 +20,39 @@ describe('AmountField (an amount with its sign; shared since D-W51-52)', () => {
 		expect(screen.queryByRole('alert')).toBeNull();
 	});
 
+	it('D-W62-78 (`size="lg"`, `sale.css` `.q-amtin`): the whole column, its name shown over the figure, the figure large — no sign when the name says it', () => {
+		render(AmountField, {
+			props: { ...base, label: 'Ποσό (€)', symbol: '', size: 'lg', value: '80', onInput: () => {} }
+		});
+		const input = screen.getByRole('textbox', { name: 'Ποσό (€)' });
+		const box = screen.getByTestId('amount').querySelector('label');
+		expect(screen.getByTestId('amount')).toHaveAttribute('data-size', 'lg');
+		expect(box?.className).toContain('w-full');
+		expect(box?.className).toContain('rounded-lg');
+		expect(box?.className).not.toContain('w-3/5');
+		expect(box?.querySelector('[data-slot="amount-field-name"]')).toHaveTextContent('Ποσό (€)');
+		expect(input.parentElement?.className).toContain('text-heading-xl');
+		expect(box).not.toHaveTextContent('€80');
+		expect(input).toHaveValue('80');
+	});
+
 	it('every keystroke hands the whole text over (the caller reads it)', async () => {
 		const onInput = vi.fn();
 		render(AmountField, { props: { ...base, value: '', onInput } });
 		await fireEvent.input(screen.getByRole('textbox'), { target: { value: '70,5' } });
 		expect(onInput).toHaveBeenLastCalledWith('70,5');
+	});
+
+	it('(negative) U-65.6: a caller that keeps less than was typed — the field shows what it kept, never the refused letter', async () => {
+		let kept = '7';
+		const view = render(AmountField, {
+			props: { ...base, value: kept, onInput: (next: string) => (kept = next.replace(/\D/gu, '')) }
+		});
+		const input = screen.getByRole('textbox') as HTMLInputElement;
+		await fireEvent.input(input, { target: { value: '7a' } });
+		await view.rerender({ ...base, value: kept, onInput: () => {} });
+		await tick();
+		expect(input.value).toBe('7');
 	});
 
 	it('(negative) what is wrong is said under it, tied to it, the field red; the words are text (U-65.6)', () => {

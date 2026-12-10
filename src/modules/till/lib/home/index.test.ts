@@ -12,6 +12,8 @@ import {
 	tillHomeOffice,
 	tillHomeOfficeChoices,
 	tillHomeOffices,
+	tillHomeOpenFacts,
+	tillHomePayOffice,
 	tillHomeProviderNeedsCheck,
 	tillHomeReceiptLine,
 	tillHomeReceiptsText,
@@ -55,10 +57,11 @@ describe('🔴 D-W61-B5 · the day and the office of this device (wave 6.1, scre
 	});
 
 	it('🔴 U-251.3 (3) · D-W61-B0: the doctor’s offices in their order, each with its till as the readiness tells it — those with a till; while none has one, every office', () => {
+		// Widened by D-W62-18 (card w62-w1): each office's fact of its menu (`payWorks`) rides along; it changes no page here.
 		const tills = [
-			{ officeId: B, till: true, series: 6 },
-			{ officeId: A, till: true, series: 7 },
-			{ officeId: C, till: false, series: 0 }
+			{ officeId: B, till: true, series: 6, payWorks: true },
+			{ officeId: A, till: true, series: 7, payWorks: true },
+			{ officeId: C, till: false, series: 0, payWorks: true }
 		];
 		expect(tillHomeOffices(PLACES, tills).map((office) => [office.id, office.series])).toEqual([
 			[A, 7],
@@ -74,8 +77,8 @@ describe('🔴 D-W61-B5 · the day and the office of this device (wave 6.1, scre
 
 	it('🔴 U-251.3 (3): the office remembered on this device while it is one of them; else the first with a till, else the first', () => {
 		const offices = tillHomeOffices(PLACES, [
-			{ officeId: B, till: true, series: 1 },
-			{ officeId: C, till: true, series: 1 }
+			{ officeId: B, till: true, series: 1, payWorks: true },
+			{ officeId: C, till: true, series: 1, payWorks: false }
 		]);
 		expect(tillHomeOffice(C, offices)?.id).toBe(C);
 		expect(tillHomeOffice(null, offices)?.id).toBe(B);
@@ -101,7 +104,7 @@ describe('🔴 D-W61-B7 · the first set-up (wave 6.1, screen 96)', () => {
 		rows.map((row) => [row.step, row.ready]);
 
 	it('🔴 D-W61-B7: a till set up — six rows done, no first set-up', () => {
-		const rows = tillHomeSetupRows({ blockers: [], office, tills: 1, items: 7 });
+		const rows = tillHomeSetupRows({ blockers: [], office, tills: 1, items: 7, payWorks: true });
 		expect(ready(rows)).toEqual([
 			['business', true],
 			['offices', true],
@@ -127,7 +130,7 @@ describe('🔴 D-W61-B7 · the first set-up (wave 6.1, screen 96)', () => {
 			[{ blockers: [] as const, office, tills: 1, items: 0 }, 'items']
 		] as const;
 		for (const [reads, step] of cases) {
-			const rows = tillHomeSetupRows({ ...reads, blockers: [...reads.blockers] });
+			const rows = tillHomeSetupRows({ ...reads, blockers: [...reads.blockers], payWorks: true });
 			expect(rows.find((row) => row.step === step)?.ready, step).toBe(false);
 			expect(tillHomeNeedsSetup(rows), step).toBe(true);
 		}
@@ -138,35 +141,67 @@ describe('🔴 D-W61-B7 · the first set-up (wave 6.1, screen 96)', () => {
 			blockers: ['ESP_UNVERIFIED'],
 			office,
 			tills: 1,
-			items: 7
+			items: 7,
+			payWorks: true
 		});
 		expect(tillHomeNeedsSetup(unverified)).toBe(false);
 		expect(tillHomeProviderNeedsCheck(['ESP_UNVERIFIED'], false)).toBe(true);
 		expect(tillHomeProviderNeedsCheck([], true)).toBe(true);
 		expect(tillHomeProviderNeedsCheck(['ESP_MISSING'], false)).toBe(false);
+		// D-W62-1E: no office with a till takes payment (the readiness), whatever the blocker list says.
 		const noWay = tillHomeSetupRows({
 			blockers: ['ERP_PAYMENT_METHOD_MISSING'],
 			office,
 			tills: 1,
-			items: 7
+			items: 7,
+			payWorks: false
 		});
 		expect(noWay.find((row) => row.step === 'pay')?.ready).toBe(false);
 		expect(tillHomeNeedsSetup(noWay)).toBe(false);
 	});
 
-	it('🔴 D-W61-B7: «Τρόποι πληρωμής» by the office’s menu once read (97’s rule: a way switched on at a place) — the blocker before', () => {
-		const pay = (payments: { method: TillPaymentMethod; priority: number; enabled: boolean }[]) =>
-			tillHomeSetupRows({
-				blockers: [],
-				office,
-				tills: 1,
-				items: 7,
-				payments: payments.map((row) => ({ ...row, provider: null }))
-			}).find((row) => row.step === 'pay')?.ready;
-		expect(pay([{ method: 'cash', priority: 1, enabled: true }])).toBe(true);
-		expect(pay([{ method: 'cash', priority: -1, enabled: true }])).toBe(false);
-		expect(pay([{ method: 'cash', priority: 1, enabled: false }])).toBe(false);
-		expect(pay([])).toBe(false);
+	// Rewrites «D-W62-15: by the office’s menu once read — done when a way WORKS; the blocker before» by D-W62-1E (card
+	// w62-w1 γύρος 4): the ✓ is the server's readiness — an office WITH A TILL whose menu works; the menu gives only the line.
+	it('🔴 D-W61-B7 · D-W62-1E: «Τρόποι πληρωμής» done only when an office with a till takes payment (the readiness); its ways from that office’s menu once read', () => {
+		const pay = (
+			payWorks: boolean,
+			payments?: Parameters<typeof tillHomeSetupRows>[0]['payments']
+		) =>
+			tillHomeSetupRows({ blockers: [], office, tills: 1, items: 7, payWorks, payments }).find(
+				(row) => row.step === 'pay'
+			);
+		const CASH = [
+			{ method: 'cash', provider: null, priority: 1, enabled: true, configured: true }
+		] as const;
+		expect(pay(true)).toEqual({ step: 'pay', ready: true });
+		expect(pay(true, [...CASH])).toEqual({ step: 'pay', ready: true, ways: ['cash'] });
+		// 🔴 D-W62-1E (negative): the readiness says none — «Λείπει» and no line, whatever a menu read says.
+		expect(pay(false, [...CASH])).toEqual({ step: 'pay', ready: false });
+		expect(tillHomeSetupReadyLine(pay(false, [...CASH])!, 'el')).toBeNull();
+	});
+
+	it('🔴 D-W62-1E: the office «Τρόποι πληρωμής» stands on — a till that takes payment: this device’s first, else the first in order; none ⇒ `null` («Λείπει»)', () => {
+		const facts = (payA: boolean, payB: boolean, tillA = true) => [
+			{ officeId: A, till: tillA, series: 6, payWorks: payA },
+			{ officeId: B, till: true, series: 6, payWorks: payB }
+		];
+		const offices = tillHomeOffices(PLACES, facts(true, true));
+		const kifisias = offices[0] ?? null;
+		const patision = offices[1] ?? null;
+		expect(tillHomePayOffice(patision, offices, facts(true, true))?.id).toBe(B);
+		// This device's office takes no payment, the other does: the ✓ and its link are the other's.
+		expect(tillHomePayOffice(kifisias, offices, facts(false, true))?.id).toBe(B);
+		// 🔴 A till without a way that works ⇒ «Λείπει».
+		expect(tillHomePayOffice(kifisias, offices, facts(false, false))).toBeNull();
+		// 🔴 `demo-doctor-payments-till-unset`: no office with a till — every office stands in, its menu works by «Μετρητά»
+		// by default (D-63), yet none takes payment at a till ⇒ «Λείπει», no line.
+		const unset = [
+			{ officeId: A, till: false, series: 0, payWorks: true },
+			{ officeId: B, till: false, series: 0, payWorks: true }
+		];
+		const all = tillHomeOffices(PLACES, unset);
+		expect(tillHomePayOffice(all[0] ?? null, all, unset)).toBeNull();
+		expect(tillHomePayOffice(null, [], [])).toBeNull();
 	});
 
 	it('🔴 D-W61-BA (`96-home/shots/m-setup.png`): each done row says what is done — «Συμπληρωμένα», «{ν} ιατρεία», «Συνδέθηκε», «Έτοιμες: φτιάχτηκαν αυτόματα», «{ν} είδη έτοιμα», the menu’s ways', () => {
@@ -175,10 +210,11 @@ describe('🔴 D-W61-B7 · the first set-up (wave 6.1, screen 96)', () => {
 			office,
 			tills: 2,
 			items: 7,
+			payWorks: true,
 			payments: [
-				{ method: 'iris', provider: null, priority: 3, enabled: true },
-				{ method: 'cash', provider: null, priority: 1, enabled: true },
-				{ method: 'pos', provider: 'viva', priority: 2, enabled: true }
+				{ method: 'iris', provider: 'viva', priority: 3, enabled: true, configured: true },
+				{ method: 'cash', provider: null, priority: 1, enabled: true, configured: true },
+				{ method: 'pos', provider: 'viva', priority: 2, enabled: true, configured: true }
 			]
 		});
 		const lines = (locale: 'el' | 'en') =>
@@ -202,7 +238,7 @@ describe('🔴 D-W61-B7 · the first set-up (wave 6.1, screen 96)', () => {
 	});
 
 	it('🔴 D-W61-BA: one office, one item — the singular', () => {
-		const rows = tillHomeSetupRows({ blockers: [], office, tills: 1, items: 1 });
+		const rows = tillHomeSetupRows({ blockers: [], office, tills: 1, items: 1, payWorks: true });
 		const line = (step: string, locale: 'el' | 'en') =>
 			tillHomeSetupReadyLine(rows.find((row) => row.step === step)!, locale);
 		expect(line('offices', 'el')).toBe('1 ιατρείο');
@@ -216,26 +252,30 @@ describe('🔴 D-W61-B7 · the first set-up (wave 6.1, screen 96)', () => {
 			blockers: ['ERP_ISSUER_MISSING', 'ESP_MISSING'],
 			office: { ...office, series: 0 },
 			tills: 1,
-			items: 0
+			items: 0,
+			payWorks: false
 		});
 		for (const step of ['business', 'provider', 'series', 'items', 'pay'] as const) {
 			expect(tillHomeSetupReadyLine(rows.find((row) => row.step === step)!, 'el'), step).toBeNull();
 		}
 		// Ready by the readiness alone (the menu not read): no names to tell.
-		const unread = tillHomeSetupRows({ blockers: [], office, tills: 1, items: 7 });
+		const unread = tillHomeSetupRows({ blockers: [], office, tills: 1, items: 7, payWorks: true });
 		expect(tillHomeSetupReadyLine(unread.find((row) => row.step === 'pay')!, 'el')).toBeNull();
 	});
 
-	it('🔴 D-W61-BA: the menu’s ways — switched on, with a place, in the menu’s order, each once', () => {
+	// Widened by D-W62-15 (card w62-w1): only what works — a way set up for the office too (`configured`).
+	it('🔴 D-W61-BA · D-W62-15: the menu’s ways — switched on, with a place, set up, in the menu’s order, each once', () => {
 		expect(
 			tillHomeMenuWays([
-				{ method: 'pos', provider: 'viva', priority: 2, enabled: true },
-				{ method: 'free', provider: null, priority: -1, enabled: true },
-				{ method: 'check', provider: null, priority: 4, enabled: false },
-				{ method: 'cash', provider: null, priority: 1, enabled: true },
-				{ method: 'pos', provider: 'worldline', priority: 3, enabled: true }
+				{ method: 'pos', provider: 'viva', priority: 2, enabled: true, configured: true },
+				{ method: 'free', provider: null, priority: -1, enabled: true, configured: true },
+				{ method: 'check', provider: null, priority: 4, enabled: false, configured: true },
+				{ method: 'cash', provider: null, priority: 1, enabled: true, configured: true },
+				{ method: 'pos', provider: 'worldline', priority: 3, enabled: true, configured: true },
+				{ method: 'iris', provider: 'nexi', priority: 5, enabled: true, configured: false },
+				{ method: 'iris-remote', provider: null, priority: 6, enabled: true, configured: true }
 			])
-		).toEqual(['cash', 'pos']);
+		).toEqual(['cash', 'pos', 'iris-remote']);
 		expect(tillHomeMenuWays([])).toEqual([]);
 	});
 });
@@ -248,7 +288,8 @@ describe('🔴 D-W61-B6 · D-W61-0A · the words of the day (wave 6.1, screen 96
 		expect(tillHomeReceiptsText(4, 'en')).toBe('4 receipts');
 	});
 
-	it('the eight ways in the till’s words — one word each (U-173)', () => {
+	// Widened by D-W62-19 (card w62-w1, U-289): the ninth, «IRIS από απόσταση»; D-W62-1B (U-173): «Κατάθεση σε λογαριασμό».
+	it('the nine ways in the till’s words — one word each (U-173)', () => {
 		const ways: TillPaymentMethod[] = [
 			'cash',
 			'pos',
@@ -257,17 +298,19 @@ describe('🔴 D-W61-B6 · D-W61-0A · the words of the day (wave 6.1, screen 96
 			'check',
 			'credit',
 			'web-banking',
-			'free'
+			'free',
+			'iris-remote'
 		];
 		expect(ways.map((way) => tillHomeWayLabel(way, 'el'))).toEqual([
 			'Μετρητά',
 			'Κάρτα',
 			'IRIS',
-			'Κατάθεση σε τράπεζα',
+			'Κατάθεση σε λογαριασμό',
 			'Επιταγή',
 			'Επί πιστώσει',
 			'Web banking',
-			'Χωρίς χρέωση'
+			'Χωρίς χρέωση',
+			'IRIS από απόσταση'
 		]);
 		expect(ways.map((way) => tillHomeWayLabel(way, 'en'))).toEqual([
 			'Cash',
@@ -277,7 +320,8 @@ describe('🔴 D-W61-B6 · D-W61-0A · the words of the day (wave 6.1, screen 96
 			'Cheque',
 			'On credit',
 			'Web banking',
-			'Free of charge'
+			'Free of charge',
+			'Remote IRIS'
 		]);
 	});
 
@@ -306,9 +350,11 @@ describe('🔴 D-W61-B6 · D-W61-0A · the words of the day (wave 6.1, screen 96
 					{
 						id: A,
 						startTime: '2026-11-14T07:00:00.000Z',
+						arrived: false,
 						name: 'Σοφία Ρήγα',
 						service: 'Επίσκεψη',
-						totalInCents: 0
+						totalInCents: 0,
+						receipt: null
 					},
 					'el'
 				)
@@ -319,9 +365,11 @@ describe('🔴 D-W61-B6 · D-W61-0A · the words of the day (wave 6.1, screen 96
 				{
 					id: A,
 					startTime: '2026-11-14T07:00:00.000Z',
+					arrived: false,
 					name: null,
 					service: null,
-					totalInCents: null
+					totalInCents: null,
+					receipt: null
 				},
 				'el'
 			)
@@ -374,6 +422,7 @@ describe('🔴 D-W61-B6 · D-W61-0A · the words of the day (wave 6.1, screen 96
 
 	it('🔴 D-W61-BB (`till.js` `DAY.open`): the open receipt — its lines and «{ν} είδη», «1 είδος»', () => {
 		const cart = {
+			id: '0199a0d0-0000-7000-8000-000000000320',
 			customer: null,
 			lines: ['Επίσκεψη', 'Ηλεκτροκαρδιογράφημα'],
 			count: 2,
@@ -384,5 +433,21 @@ describe('🔴 D-W61-B6 · D-W61-0A · the words of the day (wave 6.1, screen 96
 		const one = { ...cart, lines: ['Επίσκεψη'], count: 1 };
 		expect(tillHomeCartLine(one, 'el')).toBe('Επίσκεψη · 1 είδος');
 		expect(tillHomeCartLine(one, 'en')).toBe('Επίσκεψη · 1 item');
+	});
+
+	it('🔴 D-W62-ED (`sale.js` `askSheet`): «Υπάρχει ανοιχτή απόδειξη» says the open receipt — its customer, lines and total', () => {
+		const cart = {
+			id: '0199a0d0-0000-7000-8000-000000000320',
+			customer: 'Αντώνης Πέτρου',
+			lines: ['Επίσκεψη', 'Ηλεκτροκαρδιογράφημα'],
+			count: 2,
+			totalInCents: 9000
+		};
+		expect(tillHomeOpenFacts(cart, 'el').replace(/\u00a0/gu, ' ')).toBe(
+			'Αντώνης Πέτρου · Επίσκεψη, Ηλεκτροκαρδιογράφημα · 2 είδη · 90,00 €'
+		);
+		expect(tillHomeOpenFacts({ ...cart, customer: null }, 'en').replace(/\u00a0/gu, ' ')).toBe(
+			'Private individual · Επίσκεψη, Ηλεκτροκαρδιογράφημα · 2 items · €90.00'
+		);
 	});
 });

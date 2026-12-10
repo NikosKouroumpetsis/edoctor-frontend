@@ -1,5 +1,6 @@
 import type { Snippet } from 'svelte';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
+import type { TillItemDetailFacts } from '$modules/till/api/items';
 
 /**
  * Where «Είδη και τιμές» stands: its read on its way, one without an answer, no item yet (D-W61-7A), or the items
@@ -46,4 +47,10 @@ export type TillItemsProps = {
 	links: TillItemsLinks;
 	note?: Snippet;
 	onWrite?: () => void;
+};
+
+export type TillItemFormEmbed = {
+	backHref: string;
+	onLeave: () => void;
+	onCreated: (item: TillItemDetailFacts) => void;
 };

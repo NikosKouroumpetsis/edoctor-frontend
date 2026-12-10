@@ -18,6 +18,7 @@ export type TillSeriesDocumentKind = 'receipt' | 'invoice' | 'credit';
  * the server's own fields, D-W61-5D), the flags AS THEY HOLD (D-W61-51), the number its next document takes, whether a
  * card payment holds one of its numbers (`busy`), when it was made (the order of two of one kind), when it was archived
  * (`null` active) and its last document (`null` none). Nothing else is kept (no office id, no `type`, no taxes; U-65.6).
+ * 🔴 D-W62-92 (screen 110): whether it takes services only (`serviceOnly`, the server's rule — never a table of ours).
  */
 export type TillSeriesFacts = {
 	id: string;
@@ -29,6 +30,7 @@ export type TillSeriesFacts = {
 	isCredit: boolean;
 	isDefault: boolean;
 	isStart: boolean;
+	serviceOnly: boolean;
 	nextNumber: number;
 	busy: boolean;
 	createdAt: string;

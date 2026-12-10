@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
+	import type { DoctorAppointmentReceiptSlot } from '$modules/doctor-dashboard/lib/receipt';
 	import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
 	import { setDoctorStanding, type DoctorStanding } from '$shared/state/doctor-standing';
 	import { setSession, type Session } from '$shared/state/session';
@@ -23,7 +24,8 @@
 		appointmentHref = (id: string, tab: string) =>
 			`/doctor/appointments/${id}${tab === 'upcoming' ? '' : `?tab=${tab}`}`,
 		appointmentStepHref = (id: string, step: string, tab: string) =>
-			`/doctor/appointments/${id}/${step}${tab === 'upcoming' ? '' : `?tab=${tab}`}`
+			`/doctor/appointments/${id}/${step}${tab === 'upcoming' ? '' : `?tab=${tab}`}`,
+		receipt
 	}: {
 		standing: DoctorStanding;
 		toasts: ToastState;
@@ -40,6 +42,8 @@
 			step: DoctorAppointmentStep,
 			tab: DoctorAppointmentsTab
 		) => string;
+		/** 🔴 D-W62-G7: the screen's «Απόδειξη» of a completed card (screen 117). */
+		receipt?: Snippet<[DoctorAppointmentReceiptSlot]>;
 	} = $props();
 
 	untrack(() => {
@@ -59,5 +63,6 @@
 		{accountHref}
 		{appointmentHref}
 		{appointmentStepHref}
+		{receipt}
 	/>
 </QueryClientProvider>

@@ -1,6 +1,7 @@
 import { browser } from '$app/environment';
 import { tillOfficeStorageKey } from '$shared/config/env';
 import { isUuid } from '$shared/lib/ids';
+import { forgetTillStations } from './till-station-storage';
 
 /** The memory's shape version: a value of another shape is no memory. */
 export const TILL_OFFICE_MEMORY_VERSION = 1;
@@ -41,9 +42,13 @@ export function writeTillOffice(officeId: string) {
 	}
 }
 
-/** A sign-out: the device forgets the till's office with the account (the doctor mode's memory's way, D-W51-19). */
+/**
+ * A sign-out: the device forgets the till's office with the account (the doctor mode's memory's way, D-W51-19) — and 🔴
+ * D-W62-BB this browser's stations of the till with it.
+ */
 export function forgetTillOffice() {
 	if (!browser) return;
+	forgetTillStations();
 	try {
 		window.localStorage.removeItem(tillOfficeStorageKey);
 	} catch {

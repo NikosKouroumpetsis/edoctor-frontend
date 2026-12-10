@@ -9,6 +9,9 @@
 		dialog = false,
 		closeOnPick = true,
 		disabled = false,
+		note,
+		extras = false,
+		onDone = () => {},
 		open = $bindable(false)
 	}: {
 		value?: string | null;
@@ -17,6 +20,11 @@
 		dialog?: boolean;
 		closeOnPick?: boolean;
 		disabled?: boolean;
+		/** The box's window with a line under its choices. */
+		note?: string;
+		/** The window alone with a box under its rows and its own buttons (`after`, `footer`). */
+		extras?: boolean;
+		onDone?: () => void;
 		open?: boolean;
 	} = $props();
 
@@ -29,6 +37,14 @@
 
 {#snippet clinic()}
 	<HouseCross class="icon-md" />
+{/snippet}
+
+{#snippet box()}
+	<p data-testid="choice-dialog-box">Να ανοίγει πάντα με αυτό το είδος</p>
+{/snippet}
+
+{#snippet buttons()}
+	<button type="button" class="min-h-touch min-w-touch" onclick={() => onDone()}>Επιλογή</button>
 {/snippet}
 
 <!-- Tests only: the box with its window, or the window alone with its line, over made-up choices. -->
@@ -44,6 +60,8 @@
 		{closeOnPick}
 		{disabled}
 		{onPick}
+		after={extras ? box : undefined}
+		footer={extras ? buttons : undefined}
 		testId="choice-dialog"
 	/>
 {:else}
@@ -54,6 +72,7 @@
 		{options}
 		closeLabel="Κλείσιμο"
 		icon={clinic}
+		{note}
 		{onPick}
 		testId="choice-box"
 		dialogTestId="choice-window"

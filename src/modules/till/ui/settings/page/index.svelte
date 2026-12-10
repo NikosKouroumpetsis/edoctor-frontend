@@ -8,9 +8,10 @@
 	import { SplitView } from '$shared/ui/templates/split-view';
 	import { tillBranchesQuery } from '$modules/till/api/branches';
 	import { tillProviderQuery } from '$modules/till/api/provider';
-	import { tillReadinessQuery } from '$modules/till/api/readiness';
+	import { tillReadinessOfficesQuery } from '$modules/till/api/readiness';
 	import { tillSeriesGapsQuery } from '$modules/till/api/series';
 	import {
+		tillPayAttention,
 		tillSectionNeedsAttention,
 		tillSettingsGroups,
 		tillSettingsSectionLabel,
@@ -21,8 +22,12 @@
 	import TillItems from '$modules/till/ui/items';
 	import TillLicenceNote from '$modules/till/ui/licence-note';
 	import TillOffices from '$modules/till/ui/offices';
+	import TillPayMethods from '$modules/till/ui/pay-methods';
 	import TillProvider from '$modules/till/ui/provider';
 	import TillSeries from '$modules/till/ui/series';
+	import TillTerminals from '$modules/till/ui/terminals';
+	import TillWebEcr from '$modules/till/ui/webecr';
+	import { tillWebEcrShownPage } from '$modules/till/lib/webecr';
 	import Menu from '../components/menu.svelte';
 	import type { TillSettingsPageProps } from '../types';
 
@@ -36,6 +41,8 @@
 		providerForm = null,
 		series,
 		itemsPage = null,
+		pay,
+		terminals,
 		onWrite
 	}: TillSettingsPageProps = $props();
 
@@ -53,9 +60,12 @@
 	const endsAt = $derived(standing?.till.endsAt ?? null);
 	// 🔴 D-W61-3E (U-248.3): the till's licence alone makes his offices and changes their addresses from «Έδρα και ιατρεία».
 	const tillOnly = $derived(standing?.tillOnly ?? false);
-	// 🔴 D-W61-2I: the dot of a row whose step the readiness says is missing.
-	const readiness = createQuery(() => ({ ...tillReadinessQuery(), enabled: browser }));
+	// 🔴 D-W61-2I: the dot of a row whose step the readiness says is missing. 🔴 D-W62-18: the same read with each office's
+	// facts (one request), for the dot of «Τρόποι πληρωμής».
+	const readiness = createQuery(() => ({ ...tillReadinessOfficesQuery(), enabled: browser }));
 	const blockers = $derived(readiness.data?.blockers ?? []);
+	// 🔴 D-W62-18: an office of a till whose menu does not work (the readiness' fact of each office).
+	const payAttention = $derived(tillPayAttention(readiness.data?.offices ?? []));
 	// 🔴 D-W61-4D: with an ended licence the dot of «Σύνδεση με τον πάροχο» is the provider's own read (none, or dropped).
 	const providerRead = createQuery(() => ({
 		...tillProviderQuery(),
@@ -79,8 +89,12 @@
 	function needsAttention(id: TillSettingsSectionId): boolean {
 		if (id === 'provider' && readOnly) return providerAttention;
 		if (id === 'series') return seriesAttention;
+		if (id === 'pay') return payAttention;
 		return tillSectionNeedsAttention(id, blockers);
 	}
+	// 🔴 D-W62-38: the WebECR page under «Τερματικά καρτών» — with an ended licence never a step that writes (its screen
+	// sends it on; meanwhile 121, or the terminal's page).
+	const webEcrPage = $derived(tillWebEcrShownPage(terminals?.page ?? null, readOnly));
 	const pageTitle = $derived(
 		section ? tillSettingsSectionLabel(section, locale) : m.till_settings_title({}, options)
 	);
@@ -114,6 +128,7 @@
 		selectedId={selected}
 		backHref={links.menu}
 		hrefOf={(id) => links.section(id)}
+		linkHrefOf={() => links.customers}
 		needsAttention={(id) => needsAttention(id)}
 		note={listNote}
 	/>
@@ -128,7 +143,9 @@
      με τον πάροχο» and its two forms; 🔴 since screen 102 (D-W61-59) «Σειρές παραστατικών», a second group, 🔴 and since
      screen 103 (D-W61-69) the pages under it (a new series, one series, one of its taxes); 🔴 since screen 104 (D-W61-77)
      «Είδη και τιμές» under it, 🔴 and since screen 105 (D-W61-87) the page of a new item or of one item under that, 🔴 since
-     screen 106 (D-W61-93) «Από τις υπηρεσίες μου». 🔴 D-W61-2K: with an ended licence of the till the note «Η άδεια ταμείου έληξε στις …» on
+     screen 106 (D-W61-93) «Από τις υπηρεσίες μου»; 🔴 since screen 120 (D-W62-14, wave 6.2) «Τρόποι πληρωμής», a third
+     group, 🔴 and since screen 121 (D-W62-2D) «Τερματικά καρτών» under it, 🔴 since screen 122 (D-W62-38) with its WebECR
+     pages; 🔴 since screen 118 (D-W62-46) the door «Πελατολόγιο» after «Είδη και τιμές», which leads out of the page. 🔴 D-W61-2K: with an ended licence of the till the note «Η άδεια ταμείου έληξε στις …» on
      top — under the lead of the list below 950, over the section from 950 (`till.js` `tsNote` in `.s-rcol`), under the
      section's lead on its own page below 950. -->
 <main
@@ -228,6 +245,62 @@
 					item: links.itemPage,
 					fromServices: links.fromServices,
 					profileServices: links.profileServices
+				}}
+				note={sectionNote}
+				{onWrite}
+			/>
+		{:else if shown === 'pay' && pay}
+			<TillPayMethods
+				{locale}
+				officeId={pay.officeId}
+				places={pay.places}
+				placesFailed={pay.placesFailed}
+				onRetryPlaces={pay.onRetryPlaces}
+				{readOnly}
+				links={{
+					settings: links.settings,
+					office: links.payOffice,
+					offices: links.section('offices'),
+					terminals: links.terminalsOffice
+				}}
+				note={sectionNote}
+				{onWrite}
+			/>
+		{:else if shown === 'terminals' && terminals && webEcrPage}
+			<TillWebEcr
+				{locale}
+				page={webEcrPage}
+				officeId={terminals.officeId}
+				places={terminals.places}
+				placesFailed={terminals.placesFailed}
+				onRetryPlaces={terminals.onRetryPlaces}
+				{readOnly}
+				links={{
+					terminals: (officeId) =>
+						officeId ? links.terminalsOffice(officeId) : links.section('terminals'),
+					offices: links.section('offices'),
+					terminal: links.webEcr,
+					activate: (id, officeId) => links.webEcrStep(id, 'activate', officeId),
+					correct: (id, officeId) => links.webEcrStep(id, 'correct', officeId)
+				}}
+				note={sectionNote}
+				{onWrite}
+			/>
+		{:else if shown === 'terminals' && terminals}
+			<TillTerminals
+				{locale}
+				officeId={terminals.officeId}
+				places={terminals.places}
+				placesFailed={terminals.placesFailed}
+				onRetryPlaces={terminals.onRetryPlaces}
+				{readOnly}
+				links={{
+					settings: links.settings,
+					office: links.terminalsOffice,
+					offices: links.section('offices'),
+					pay: links.payOffice,
+					newWebEcr: links.newWebEcr,
+					webEcr: links.webEcr
 				}}
 				note={sectionNote}
 				{onWrite}

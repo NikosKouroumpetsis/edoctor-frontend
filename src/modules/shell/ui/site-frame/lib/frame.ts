@@ -373,14 +373,20 @@ const ONBOARDING_PAGES = /^\/doctor\/onboarding(?:\/.+)?$/u;
  * (`…/series/new`), one series (`…/series/<id>`) and its two taxes (`…/<id>/taxes/withholding|fee`); 🔴 screen 104
  * (D-W61-78): «Είδη και τιμές» (`…/items`); 🔴 screen 105 (D-W61-87): «Νέο είδος» (`…/items/new`) and one item
  * (`…/items/<id>`); 🔴 screen 106 (D-W61-93): «Από τις υπηρεσίες μου» (`…/items/from-services`); 🔴 screen 97 (D-W61-A6):
- * «Οδηγός πρώτης ρύθμισης» (`/doctor/till-setup`, nothing under it); 🔴 screen 96 (D-W61-B5): the tab «Ταμείο»
- * (`/doctor/till`, nothing under it); 🔴 screen 90 (D-W53-82):
+ * «Οδηγός πρώτης ρύθμισης» (`/doctor/till-setup`, nothing under it); 🔴 wave 6.2 · screen 120 (D-W62-14): «Τρόποι
+ * πληρωμής» (`…/till-settings/pay`, its office in the search, nothing under it); 🔴 screen 121 (D-W62-2D): «Τερματικά
+ * καρτών» (`…/till-settings/terminals`, the same); 🔴 screen 122 (D-W62-38): «Νέο τερματικό WebECR»
+ * (`…/terminals/webecr/new`), one terminal (`…/terminals/webecr/<id>`) and its steps (`…/<id>/activate|correct`); 🔴 screen
+ * 96 (D-W61-B5): the tab «Ταμείο»
+ * (`/doctor/till`, nothing under it); 🔴 screen 118 (D-W62-47): «Πελατολόγιο» at «Επιχειρήσεις» (`/doctor/patients/businesses`,
+ * under the patients' rule below; 🔴 screen 119, D-W62-58: a business's card, its pages and «Νέος πελάτης» too); 🔴 screen
+ * 90 (D-W53-82):
  * «Ημερολόγιο» (`/doctor/calendar`), «Νέο ραντεβού»
  * of it (`…/calendar/new`), one appointment it opened (`…/calendar/<id>`) and its steps
  * (`…/<id>/reject|cancel|time|services|correction`) — a closed list, each section's page joins it with its card.
  */
 const DOCTOR_DASHBOARD_PAGES =
-	/^\/doctor(?:\/menu|\/notifications|\/practice-settings(?:\/offices(?:\/new(?:\/(?:confirm|pin))?|\/[\dA-Fa-f-]{36}(?:\/photos(?:\/[\dA-Fa-f-]{36}\/crop)?|\/address(?:\/(?:search|pin))?|\/reach|\/amenities|\/payments)?)?|\/insurers|\/hours(?:\/[\dA-Fa-f-]{36}(?:\/day\/(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\/date(?:\/\d{4}-\d{2}-\d{2})?|\/vacation(?:\/[\dA-Fa-f-]{36})?|\/step|\/period)?)?|\/booking(?:\/(?:mode|cancellation|notice|horizon))?|\/calendar-sync(?:\/(?:google|microsoft)\/(?:read|write))?|\/notifications(?:\/history)?|\/account(?:\/(?:licences|email|insurance))?)?|\/till|\/till-setup|\/till-settings(?:\/business|\/items(?:\/new|\/from-services|\/[\dA-Fa-f-]{36})?|\/series(?:\/new|\/[\dA-Fa-f-]{36}(?:\/taxes\/(?:withholding|fee))?)?|\/provider(?:\/(?:connection|registry))?|\/offices(?:\/new(?:\/(?:confirm|pin))?|\/[\dA-Fa-f-]{36}(?:\/address(?:\/(?:search|pin))?)?)?)?|\/profile(?:\/preview|\/about|\/specialty(?:\/specializations)?|\/cv(?:\/(?:studies|experience|conferences)\/[^/]+)?|\/languages(?:\/(?:spoken|networks))?|\/services(?:\/new(?:\/[^/]+)?|\/[^/]+)?|\/photos(?:\/[^/]+\/crop)?)?|\/reviews(?:\/[^/]+\/(?:reply|report))?|\/articles(?:\/[^/]+)?|\/calendar(?:\/new|\/[\dA-Fa-f-]{36}(?:\/(?:reject|cancel|time|services|correction))?)?|\/(?:appointments|patients|messages)(?:\/.+)?)?$/u;
+	/^\/doctor(?:\/menu|\/notifications|\/practice-settings(?:\/offices(?:\/new(?:\/(?:confirm|pin))?|\/[\dA-Fa-f-]{36}(?:\/photos(?:\/[\dA-Fa-f-]{36}\/crop)?|\/address(?:\/(?:search|pin))?|\/reach|\/amenities|\/payments)?)?|\/insurers|\/hours(?:\/[\dA-Fa-f-]{36}(?:\/day\/(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\/date(?:\/\d{4}-\d{2}-\d{2})?|\/vacation(?:\/[\dA-Fa-f-]{36})?|\/step|\/period)?)?|\/booking(?:\/(?:mode|cancellation|notice|horizon))?|\/calendar-sync(?:\/(?:google|microsoft)\/(?:read|write))?|\/notifications(?:\/history)?|\/account(?:\/(?:licences|email|insurance))?)?|\/till|\/till-setup|\/till-sale\/[\dA-Fa-f-]{36}(?:\/add|\/line\/[1-9]\d{0,5}|\/customer(?:\/new)?|\/pay|\/payments\/[\dA-Fa-f-]{36})?|\/till-sale\/done\/[\dA-Fa-f-]{36}|\/till-settings(?:\/business|\/pay|\/terminals(?:\/webecr\/(?:new|[\dA-Fa-f-]{36}(?:\/(?:activate|correct))?))?|\/items(?:\/new|\/from-services|\/[\dA-Fa-f-]{36})?|\/series(?:\/new|\/[\dA-Fa-f-]{36}(?:\/taxes\/(?:withholding|fee))?)?|\/provider(?:\/(?:connection|registry))?|\/offices(?:\/new(?:\/(?:confirm|pin))?|\/[\dA-Fa-f-]{36}(?:\/address(?:\/(?:search|pin))?)?)?)?|\/profile(?:\/preview|\/about|\/specialty(?:\/specializations)?|\/cv(?:\/(?:studies|experience|conferences)\/[^/]+)?|\/languages(?:\/(?:spoken|networks))?|\/services(?:\/new(?:\/[^/]+)?|\/[^/]+)?|\/photos(?:\/[^/]+\/crop)?)?|\/reviews(?:\/[^/]+\/(?:reply|report))?|\/articles(?:\/[^/]+)?|\/calendar(?:\/new|\/[\dA-Fa-f-]{36}(?:\/(?:reject|cancel|time|services|correction))?)?|\/(?:appointments|patients|messages)(?:\/.+)?)?$/u;
 
 /**
  * 🔴 Wave 5.1 · D-W51-72 (U-198.1): the cancel link's page (`/a/<token>`), screen 53 for a patient without an account —

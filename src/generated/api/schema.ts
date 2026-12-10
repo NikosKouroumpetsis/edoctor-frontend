@@ -3230,7 +3230,7 @@ export interface paths {
         delete: operations["archiveErpWebEcrTerminal"];
         options?: never;
         head?: never;
-        /** Rename or enable/disable one WebECR terminal. */
+        /** Rename, open or close one WebECR terminal; correct its bank and TID before it is provisioned. */
         patch: operations["updateErpWebEcrTerminal"];
         trace?: never;
     };
@@ -3276,10 +3276,95 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read one payment attempt (WebECR clients poll this). */
+        /** Read one payment attempt — the page of a running payment polls this (screen 113). */
         get: operations["getErpPaymentAttemptById"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-financial-document/payment-attempts/incoming": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the payments the web sent to one device station, still waiting for it (requires a DOCTOR session). */
+        get: operations["listErpIncomingPaymentAttempts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-financial-document/payment-attempts/{attemptId}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept on the target device a payment the web sent to it, and get its instruction (requires a DOCTOR session). */
+        post: operations["acceptErpPaymentAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-financial-document/payment-attempts/{attemptId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a payment before the terminal or provider app opened, or before the target device accepted it (requires a DOCTOR session). */
+        post: operations["cancelErpPaymentAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-financial-document/payment-attempts/{attemptId}/fail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tell the server the device could not launch or run the provider app (requires a DOCTOR session). */
+        post: operations["failErpPaymentAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-financial-document/payment-attempts/{attemptId}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuse on the target device a payment the web sent to it (requires a DOCTOR session). */
+        post: operations["declineErpPaymentAttempt"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4189,6 +4274,81 @@ export interface paths {
         patch: operations["updateErpGsisSettings"];
         trace?: never;
     };
+    "/erp-financial-settings/office/card-terminals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read where the card and the IRIS of one office go through: its device stations, the IRIS provider and the Worldline account (requires a DOCTOR or backoffice session). */
+        get: operations["getErpOfficeCardTerminals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-financial-settings/office/stations/{stationId}/card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the card of one device station: the payment app that takes the card on it and its TID (requires a DOCTOR or backoffice session). */
+        put: operations["putErpStationCard"];
+        post?: never;
+        /** Remove the card of one device station, from it or from another device of the doctor (requires a DOCTOR or backoffice session). */
+        delete: operations["deleteErpStationCard"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-financial-settings/office/iris-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the IRIS provider of one office (requires a DOCTOR or backoffice session). */
+        get: operations["getErpIrisSettings"];
+        put?: never;
+        /** Choose the provider the IRIS of one office goes through (requires a DOCTOR or backoffice session). */
+        post: operations["createErpIrisSettings"];
+        /** Remove the IRIS settings of one office (requires a DOCTOR or backoffice session). */
+        delete: operations["deleteErpIrisSettings"];
+        options?: never;
+        head?: never;
+        /** Change the provider the IRIS of one office goes through (requires a DOCTOR or backoffice session). */
+        patch: operations["updateErpIrisSettings"];
+        trace?: never;
+    };
+    "/erp-financial-settings/doctor/worldline-doctor-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the Worldline account of the doctor, one for all offices (requires a DOCTOR or backoffice session). */
+        get: operations["getErpWorldlineDoctorSettings"];
+        put?: never;
+        /** Store the Worldline account of the doctor (requires a DOCTOR or backoffice session). */
+        post: operations["createErpWorldlineDoctorSettings"];
+        /** Remove the Worldline account of the doctor (requires a DOCTOR or backoffice session). */
+        delete: operations["deleteErpWorldlineDoctorSettings"];
+        options?: never;
+        head?: never;
+        /** Change the Worldline account of the doctor (requires a DOCTOR or backoffice session). */
+        patch: operations["updateErpWorldlineDoctorSettings"];
+        trace?: never;
+    };
     "/erp-item/items": {
         parameters: {
             query?: never;
@@ -4329,6 +4489,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/erp-item/items/amount-item": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the item «Ποσό» opens with, «Η απόδειξη γράφει» (requires a DOCTOR or backoffice session). */
+        get: operations["getErpItemAmountItem"];
+        /** Set the item «Ποσό» opens with, «Να ανοίγει πάντα με αυτό το είδος» (requires a DOCTOR session). */
+        put: operations["putErpItemAmountItem"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/erp-item/items/reference-data": {
         parameters: {
             query?: never;
@@ -4390,7 +4568,8 @@ export interface paths {
         /** List the counterparts of the doctor (requires a DOCTOR or backoffice session). */
         get: operations["listErpTraders"];
         put?: never;
-        post?: never;
+        /** Store a new counterpart of the doctor (requires a DOCTOR session). */
+        post: operations["createErpTrader"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4408,6 +4587,76 @@ export interface paths {
         get: operations["getErpTrader"];
         put?: never;
         post?: never;
+        /** Archive a counterpart of the doctor, so invoices no longer suggest it (requires a DOCTOR session). */
+        delete: operations["archiveErpTrader"];
+        options?: never;
+        head?: never;
+        /** Change an active counterpart of the doctor (requires a DOCTOR session). */
+        patch: operations["updateErpTrader"];
+        trace?: never;
+    };
+    "/erp-trader/traders/{traderId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore an archived counterpart, so invoices suggest it again (requires a DOCTOR session). */
+        post: operations["restoreErpTrader"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-trader/traders/patient-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List which patient of the doctor is linked to which active counterpart (requires a DOCTOR or backoffice session). */
+        get: operations["listErpTraderPatientLinks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-trader/traders/{traderId}/registry-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check an active counterpart in its registry, ΑΑΔΕ or VIES (requires a DOCTOR session). */
+        post: operations["checkErpTraderRegistry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-trader/traders/{traderId}/registry-apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write the details the registry answered to a counterpart (requires a DOCTOR session). */
+        post: operations["applyErpTraderRegistry"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6170,6 +6419,7 @@ export interface components {
             serviceLines?: components["schemas"]["AppointmentServiceLineView"][];
             auditLogs?: components["schemas"]["AppointmentAuditLogResponseView"][];
             unattendedOutcomeAt?: string | null;
+            receipt?: components["schemas"]["AppointmentReceiptView"];
             ratingInvitation: components["schemas"]["AppointmentRatingInvitationRef"] | null;
             ratingId: string | null;
             id: string;
@@ -6282,6 +6532,24 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        /** @description D-W62-G5 (screen 117): the receipt of an appointment on the doctor side — `OPEN` with the open receipt and when it was started, `ISSUED` with its document, `NONE` with neither. Read through the cart module; nothing personal travels. */
+        AppointmentReceiptView: {
+            state: components["schemas"]["AppointmentReceiptState"];
+            cartId: string | null;
+            startedAt: string | null;
+            document: components["schemas"]["AppointmentReceiptDocumentView"] | null;
+        };
+        /** @enum {string} */
+        AppointmentReceiptState: "NONE" | "OPEN" | "ISSUED";
+        /** @description D-W62-G5: the issued receipt of an appointment as the doctor reads it — series code and number, amount, method word key, time. */
+        AppointmentReceiptDocumentView: {
+            id: string;
+            abbreviation: string;
+            number: number;
+            totalAmountInCents: number;
+            paymentMethod: string | null;
+            issuedAt: string | null;
+        };
         /** @description U-135.5: the open rating invitation of a completed visit, as its patient reaches the form: its public id and window end. */
         AppointmentRatingInvitationRef: {
             invitationId: string;
@@ -6354,6 +6622,7 @@ export interface components {
             auditLogs?: components["schemas"]["AppointmentAuditLogResponseView"][];
             actions?: components["schemas"]["AppointmentActionsView"];
             unattendedOutcomeAt?: string | null;
+            receipt?: components["schemas"]["AppointmentReceiptView"];
             ratingInvitation: components["schemas"]["AppointmentRatingInvitationRef"] | null;
             ratingId: string | null;
             id: string;
@@ -7153,11 +7422,12 @@ export interface components {
         };
         /** @enum {string} */
         DoctorOnboardingStage: "START" | "BASIC_INFO" | "PROFESSIONAL" | "SERVICE_PRICING" | "LICENSE" | "CALENDAR" | "OFFICE" | "LIABILITY" | "PAYMENTS_INTEREST" | "COMPLETE";
-        /** @description D-W61-B0 (screen 96): what one office of the doctor holds of a till — its branch, and its active series. */
+        /** @description D-W61-B0 (screen 96): what one office of the doctor holds of a till — its branch, and its active series. D-W62-10 (screen 98, U-290): `workingPaymentMethodExists`, whether its menu has a method that works (on, visible, set up). */
         DoctorActivationPaymentsOfficeFacts: {
             officeId: string;
             branchExists: boolean;
             activeSeriesCount: number;
+            workingPaymentMethodExists: boolean;
         };
         DoctorActivationBlocker: {
             code: components["schemas"]["DoctorActivationBlockerCode"];
@@ -7759,14 +8029,17 @@ export interface components {
             issuer: components["schemas"]["ErpCartIssuerSnapshot"];
             counterpart: {
                 source: components["schemas"]["ErpCartCounterpartSource"];
-                snapshot: components["schemas"]["ErpCartCounterpartSnapshot"];
+                snapshot: components["schemas"]["ErpCartCounterpartSnapshotView"];
             } | null;
             patientId: string | null;
+            patient: components["schemas"]["ErpCartPatientView"] | null;
             appointmentId: string | null;
-            smsRecipient: string | null;
+            appointment: components["schemas"]["ErpCartAppointmentView"] | null;
             smsRecipientSource: components["schemas"]["ErpCartSmsRecipientSource"] | null;
+            smsRecipientMasked: string | null;
             notes: string | null;
-            email: string | null;
+            emailMasked: string | null;
+            emailSource: components["schemas"]["ErpCartSmsRecipientSource"] | null;
             lines: components["schemas"]["ErpCartLineView"][];
             vatTable: components["schemas"]["ErpCartVatTableRowView"][];
             taxes: components["schemas"]["ErpCartTaxView"][];
@@ -7783,9 +8056,14 @@ export interface components {
         };
         /** @enum {string} */
         ErpCartStatus: "ACTIVE" | "CHECKING_OUT" | "CHECKED_OUT" | "ABANDONED";
+        /** @description D-W62-72 (screen 108): `serviceOnly` — the series takes services only (`ITEM_TYPE_NOT_ALLOWED_FOR_SERIES`); `goodsSeries` — for an active cart on such a series, the default series of the office of the matching goods type, else `null`. D-W62-A2 (screen 111): `businessSeries` — what a business customer turns a receipt into (an invoice), `privateSeries` — what a private person turns an invoice into (a receipt); each `null` when the cart is one already or the office has none. */
         ErpCartSeriesView: {
             nextNumberPeek: number | null;
             busy: components["schemas"]["ErpCartSeriesBusyView"] | null;
+            serviceOnly: boolean;
+            goodsSeries: components["schemas"]["ErpCartGoodsSeriesView"] | null;
+            businessSeries: components["schemas"]["ErpCartGoodsSeriesView"] | null;
+            privateSeries: components["schemas"]["ErpCartGoodsSeriesView"] | null;
             id: string;
             series: string;
             abbreviation: string;
@@ -7801,6 +8079,15 @@ export interface components {
             stationId: string | null;
             /** Format: date-time */
             since: string;
+        };
+        /** @description D-W62-72: the active series of the same office a receipt of a services-only series is cut as once it holds a good. */
+        ErpCartGoodsSeriesView: {
+            id: string;
+            series: string;
+            abbreviation: string;
+            description: string | null;
+            myDataType: string;
+            nextNumberPeek: number | null;
         };
         ErpCartSeriesCharacteristics: {
             type: string;
@@ -7832,10 +8119,11 @@ export interface components {
         };
         /** @enum {string} */
         ErpCartCounterpartSource: "TRADER" | "PATIENT" | "MANUAL";
-        ErpCartCounterpartSnapshot: {
+        /** @description D-W62-63 (U-169, screen 107): the counterpart of a cart as every answer carries it. The tax number travels only masked (`taxNumberMasked`, `•••••0152`); the whole one stays in the cart, the issued document and its print. */
+        ErpCartCounterpartSnapshotView: {
             sourceErpTraderId: string | null;
             sourcePatientId: string | null;
-            taxNumber: string;
+            taxNumberMasked: string;
             name: string;
             type: string;
             country: string;
@@ -7849,8 +8137,36 @@ export interface components {
             isValidated: boolean;
             validationSource: string | null;
         };
+        /** @description D-W62-A0 (U-169, screen 111): the patient of the cart as an answer carries it, read through the appointment module when it is read — the key of «Οι ασθενείς μου», the name, the person kind and the appointment of today; nothing else personal. */
+        ErpCartPatientView: {
+            key: components["schemas"]["AppointmentDoctorPatientKey"];
+            displayName: string | null;
+            kind: components["schemas"]["AppointmentPatientKind"];
+            appointmentToday: {
+                /** Format: date-time */
+                startTime: string;
+            } | null;
+        };
+        /** @description D-W62-G5 (screen 117): the appointment a receipt is cut for, read through the appointment module when the cart is read. */
+        ErpCartAppointmentView: {
+            id: string;
+            /** Format: date-time */
+            startTime: string;
+            status: string;
+            services: components["schemas"]["ErpCartAppointmentServiceView"][];
+        };
+        /** @description D-W62-G5 (screen 117): one service of the appointment of a receipt — its title, quantity and share of the final price in cents, the active item it is tied to now (`itemId`, `null` without one), and `missingItem`: no tied item and no line of the receipt for it, so «Διαλέξτε είδος» and the checkout waits (`APPOINTMENT_ITEM_MISSING`). */
+        ErpCartAppointmentServiceView: {
+            doctorServiceId: string;
+            title: string;
+            quantity: number;
+            amountInCents: number;
+            itemId: string | null;
+            missingItem: boolean;
+        };
         /** @enum {string} */
         ErpCartSmsRecipientSource: "PATIENT" | "TRADER" | "MANUAL";
+        /** @description D-W62-71 (U-272): `itemGrossUnitAmountInCents` is the price the item (or the doctor's service) had when the line was added, VAT included, `null` on a line older than the snapshot; `ownPrice` is «τιμή αυτής της απόδειξης» (`ErpCartPolicy.hasOwnPrice`). */
         ErpCartLineView: {
             id: string;
             lineNumber: number;
@@ -7875,6 +8191,8 @@ export interface components {
             roundingDifference: number;
             maxSellingPriceInCents: number | null;
             maxSellingQuantity: number | null;
+            itemGrossUnitAmountInCents: number | null;
+            ownPrice: boolean;
             warnings: string[];
         };
         /** @enum {string} */
@@ -7899,6 +8217,7 @@ export interface components {
             thresholdGrossAmountInCents: number;
             taxAmountInCents: number;
             feeAmountInCents: number;
+            amountIfGrantedInCents: number;
             underlyingAmountInCents: number;
             willBePaid: boolean;
             isWithholding: boolean;
@@ -7925,7 +8244,7 @@ export interface components {
             unavailableReason: components["schemas"]["ErpCartPaymentMethodUnavailableReason"] | null;
         };
         /** @enum {string} */
-        ErpCartPaymentMethod: "cash" | "credit" | "deposit" | "web-banking" | "check" | "free" | "pos" | "iris";
+        ErpCartPaymentMethod: "cash" | "credit" | "deposit" | "web-banking" | "check" | "free" | "pos" | "iris" | "iris-remote";
         /**
          * @description DoD #7: why a listed method cannot be used right now. `PROVIDER_DOWN` is the transmission light, the other two are the office menu itself, so the till can tell "come back later" from "set it up".
          * @enum {string}
@@ -7950,11 +8269,12 @@ export interface components {
          * @description Q2 (D-120): ONE code per reason the checkout of this cart is closed right now — the account, the series lock, and what the checkout already refuses from the cart alone (not active, no series, empty, an invoice without its counterpart, an unanswered tax, any other blocking rule: `CART_RULES`, detailed by `validate`).
          * @enum {string}
          */
-        ErpCartCheckoutBlocker: "ACCOUNT_BLOCKED" | "SERIES_BUSY" | "CART_NOT_ACTIVE" | "SERIES_MISSING" | "CART_EMPTY" | "COUNTERPART_REQUIRED" | "TAX_ANSWER_MISSING" | "CART_RULES";
-        /** @description Q3 rule 2: whether a receipt SMS can be sent at this checkout, and why not (`NO_SMS_UNITS`). */
+        ErpCartCheckoutBlocker: "ACCOUNT_BLOCKED" | "SERIES_BUSY" | "CART_NOT_ACTIVE" | "SERIES_MISSING" | "CART_EMPTY" | "COUNTERPART_REQUIRED" | "TAX_ANSWER_MISSING" | "CART_RULES" | "APPOINTMENT_ITEM_MISSING";
+        /** @description Q3 rule 2: whether a receipt SMS can be sent at this checkout, and why not (`NO_SMS_UNITS`). D-W62-BJ: `unitsLeft` is the doctor's SMS units when the platform sends it, `null` when the receipt provider does and none is spent. */
         ErpCartReceiptSmsView: {
             available: boolean;
             reason: components["schemas"]["ErpReceiptDeliveryRefusal"] | null;
+            unitsLeft: number | null;
         };
         /**
          * @description Why a receipt delivery is refused; each one is the error message of its answer (409 only for `NO_SMS_UNITS`).
@@ -8103,8 +8423,10 @@ export interface components {
         };
         /** @enum {string} */
         PaymentResultSchemaHint: "viva-callback-uri" | "epay-result-json" | "edps-result-json" | "nexi-result-extras" | "tapxphone-result-extras" | "webecr-server-poll" | "mock";
-        /** @description 🔴 D-01/D-03/R-12: the terminal as anyone outside the payment path may see it. There is no field for the API key — only its mask — and the type is what the bundle and the list both answer. */
-        ErpWebEcrTerminalView: {
+        /** @description D-W62-34 / D-W62-35 (screen 122): the terminal as its own page reads it — whether a payment on it waits for the doctor's declaration (then it is not removed), and the offices whose IRIS goes through WebECR and stops if it is removed. */
+        ErpWebEcrTerminalDetailView: {
+            hasUndecidedPayment: boolean;
+            stopsIrisOfficeIds: string[];
             id: string;
             doctorId: string;
             nspType: components["schemas"]["WebEcrNspType"];
@@ -8145,12 +8467,225 @@ export interface components {
             stationId: string | null;
         };
         /** @description The published shapes of the two list endpoints; the OpenAPI artifact names them. */
-        ErpWebEcrTerminalListView: components["schemas"]["ErpWebEcrTerminalView"][];
+        ErpWebEcrTerminalListView: components["schemas"]["ErpWebEcrTerminalDetailView"][];
         ErpWebEcrTerminalRouteOptionListView: components["schemas"]["ErpWebEcrTerminalRouteOptionView"][];
         /** @description One registrable NSP/acquirer pair. The acquirers without an Appendix 5 code are not listed. */
         ErpWebEcrTerminalRouteOptionView: {
             nspType: components["schemas"]["WebEcrNspType"];
             acquirerType: components["schemas"]["WebEcrAcquirerType"];
+        };
+        /** @description D-W62-35: a removal or an unlink, with the offices whose IRIS provider it cleared in the same transaction. */
+        ErpWebEcrTerminalRemovalView: {
+            irisStoppedOfficeIds: string[];
+            hasUndecidedPayment: boolean;
+            stopsIrisOfficeIds: string[];
+            id: string;
+            doctorId: string;
+            nspType: components["schemas"]["WebEcrNspType"];
+            acquirerType: components["schemas"]["WebEcrAcquirerType"];
+            bankTerminalId: string;
+            internalTerminalId: string | null;
+            apiKeyMasked: string | null;
+            label: string | null;
+            friendlyName: string | null;
+            merchant: string | null;
+            terminalType: number | null;
+            isEnabled: boolean;
+            locked: boolean;
+            currentBatchNumber: number | null;
+            isTaCAccepted: boolean;
+            taCAcceptanceDatetime: string | null;
+            provisioned: boolean;
+            provisionedAt: string | null;
+            lastProvisionErrorCode: string | null;
+            links: components["schemas"]["ErpWebEcrTerminalLinkView"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description D-W62-C0 / D-W62-EF / D-W62-EK: `GET …/payment-attempts/{id}` — the attempt without its error text, provider evidence and terminal reference (support reads those at `…/raw` and in the list), plus the closed page fields. */
+        ErpFinancialDocumentPaymentAttemptPageView: {
+            phase: components["schemas"]["ErpFinancialDocumentPaymentRunPhase"];
+            place: components["schemas"]["ErpFinancialDocumentPaymentPlaceView"];
+            method: components["schemas"]["ErpFinancialDocumentPaymentMethod"];
+            amountInCents: number;
+            series: {
+                name: string | null;
+                abbreviation: string;
+                number: number;
+            };
+            itemCount: number;
+            customerName: string | null;
+            delivery: {
+                method: components["schemas"]["ErpReceiptDeliveryMethod"] | null;
+                recipientMasked: string | null;
+                printsOnTarget: boolean;
+            };
+            expiresAt: string | null;
+            /** Format: date-time */
+            serverNow: string;
+            pollIntervalMs: number;
+            cancellable: boolean;
+            documentId: string | null;
+            cartId: string | null;
+            outcome: components["schemas"]["ErpFinancialDocumentPaymentOutcome"] | null;
+            /** Format: date-time */
+            startedAt: string;
+            awaitsDecision: boolean;
+            decisionDeadlineAt: string | null;
+            closesAt: string | null;
+            providerSays: components["schemas"]["ErpFinancialDocumentPaymentProviderSays"] | null;
+            providerCheckedAt: string | null;
+            id: string;
+            erpFinancialDocumentId: string;
+            erpFinancialDocumentPaymentId: string | null;
+            sequenceNo: number;
+            kind: components["schemas"]["ErpFinancialDocumentPaymentAttemptKind"];
+            provider: components["schemas"]["ErpFinancialDocumentPaymentProvider"];
+            parochosTokenId: string | null;
+            status: components["schemas"]["ErpFinancialDocumentPaymentAttemptStatus"];
+            instruction: {
+                [key: string]: unknown;
+            } | null;
+            instructionIssuedAt: string | null;
+            instructionExpiresAt: string | null;
+            nativeStatus: string | null;
+            normalizedResult: {
+                [key: string]: unknown;
+            } | null;
+            errorCode: string | null;
+            resultReceivedAt: string | null;
+            resolvedAt: string | null;
+            uncertainSince: string | null;
+            decision: {
+                [key: string]: unknown;
+            } | null;
+            verification: {
+                [key: string]: unknown;
+            } | null;
+            webhookRefs: {
+                [key: string]: unknown;
+            } | null;
+            instructionKind: components["schemas"]["ErpFinancialDocumentPaymentInstructionKind"] | null;
+            contractVersion: string;
+            timeoutSec: number | null;
+            clientResultId: string | null;
+            lateResults: {
+                [key: string]: unknown;
+            }[] | null;
+            initiatedByTenantUserId: string | null;
+            initiatedFrom: components["schemas"]["ErpFinancialDocumentPaymentAttemptOrigin"];
+            nextVerificationAt: string | null;
+            verificationBackoffStep: number;
+            verificationExpiresAt: string | null;
+            verificationAttempts: number;
+            manualReviewReason: components["schemas"]["ErpFinancialDocumentManualReviewReason"] | null;
+            targetStationId?: string | null;
+            acceptedAt?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /**
+         * @description D-W62-C0: the phase of the page of a payment. Four while it runs (started, waiting for the target device, at the provider, asking the provider after the WebECR wait); a settled attempt shows its own status name.
+         * @enum {string}
+         */
+        ErpFinancialDocumentPaymentRunPhase: "STARTED" | "AWAITING_TARGET" | "AT_PROVIDER" | "ASKING_PROVIDER" | "APPROVED" | "DECLINED" | "CANCELLED" | "FAILED" | "EXPIRED" | "UNCERTAIN" | "MANUAL_REVIEW";
+        /** @description D-W62-C0 / D-W62-DE: where a payment runs, as its page and the page of its receipt name it — `id` is the target station or the WebECR terminal (`null` on this device), never a TID or a key; `name` is `null` for this device or one gone. */
+        ErpFinancialDocumentPaymentPlaceView: {
+            kind: components["schemas"]["ErpFinancialDocumentPaymentPlaceKind"];
+            id: string | null;
+            name: string | null;
+            provider: components["schemas"]["ErpFinancialDocumentPaymentProvider"];
+        };
+        /**
+         * @description D-W62-C0: where a payment runs — the device that asked for it, a WebECR terminal, or another device of the office.
+         * @enum {string}
+         */
+        ErpFinancialDocumentPaymentPlaceKind: "THIS_DEVICE" | "WEBECR" | "TARGET_DEVICE";
+        /** @enum {string} */
+        ErpFinancialDocumentPaymentProvider: "worldline" | "viva" | "nbg" | "epay" | "iris" | "nexi" | "webecr";
+        /** @enum {string} */
+        ErpFinancialDocumentPaymentMethod: "deposit" | "cash" | "credit" | "pos" | "web-banking" | "check" | "free" | "iris" | "iris-remote";
+        /**
+         * @description Q3 (D-120): the ONE way a receipt reaches the customer, picked per issuance among the doctor's enabled methods.
+         * @enum {string}
+         */
+        ErpReceiptDeliveryMethod: "PRINT" | "SMS" | "EMAIL";
+        /**
+         * @description D-W62-D0: how a payment that did not end in «Πληρώθηκε» stands, for its page (114); `null` while it runs or once paid. The three cancels name where «Άκυρο» was pressed; the doctor's own cancel before anything opened is its own word.
+         * @enum {string}
+         */
+        ErpFinancialDocumentPaymentOutcome: "DECLINED" | "CANCELLED_AT_TERMINAL" | "CANCELLED_IN_PROVIDER_APP" | "CANCELLED_ON_DEVICE" | "CANCELLED_BEFORE_START" | "TIMED_OUT" | "CLOSED_WITHOUT_ANSWER" | "FAILED" | "UNCERTAIN" | "DECLARED_NOT_PAID" | "MANUAL_REVIEW" | "AWAITING_TARGET_ANSWER";
+        /**
+         * @description D-W62-D0 (U-65.6): the last answer of the provider about an uncertain payment, as one closed word — never its text.
+         * @enum {string}
+         */
+        ErpFinancialDocumentPaymentProviderSays: "APPROVED" | "DECLINED" | "CANCELLED" | "NO_ANSWER";
+        /** @enum {string} */
+        ErpFinancialDocumentPaymentAttemptKind: "SALE" | "REFUND" | "VOID";
+        /** @enum {string} */
+        ErpFinancialDocumentPaymentAttemptStatus: "CREATED" | "AWAITING_DEVICE_RESULT" | "SENT_TO_NSP" | "APPROVED" | "DECLINED" | "CANCELLED" | "FAILED" | "UNCERTAIN" | "MANUAL_REVIEW" | "EXPIRED";
+        /** @enum {string} */
+        ErpFinancialDocumentPaymentInstructionKind: "DEEPLINK_CALLBACK" | "INTENT_EXTRA_JSON" | "INTENT_ACTION_JSON" | "NEXI_DEEPLINK" | "TAPXPHONE" | "SERVER" | "MOCK";
+        /** @enum {string} */
+        ErpFinancialDocumentPaymentAttemptOrigin: "APP" | "WEB" | "BACKOFFICE" | "WORKER" | "SYSTEM";
+        /** @enum {string} */
+        ErpFinancialDocumentManualReviewReason: "PAYMENT_RESULT_INCOMPLETE" | "UNCERTAIN_TTL" | "GHOST_CHARGE" | "CRITICAL_MISMATCH" | "DUPLICATE_CUSTOMER_REFERENCE";
+        /** @description Named response alias for the OpenAPI registry (one `$ref` per `data`), as `ErpWebEcrTerminalListView`. */
+        ErpFinancialDocumentIncomingPaymentListView: components["schemas"]["ErpFinancialDocumentIncomingPaymentView"][];
+        /** @description D-W62-B0 / D-W62-F0 (U-169, D-W62-EK): one payment waiting for a station, as the doctor's own device shows it — its lines, the customer by name only, how the receipt leaves with its recipient masked; `serverNow` beside `expiresAt` for the count. */
+        ErpFinancialDocumentIncomingPaymentView: {
+            attemptId: string;
+            documentId: string;
+            method: string;
+            provider: components["schemas"]["ErpFinancialDocumentPaymentProvider"];
+            amountInCents: number;
+            series: {
+                abbreviation: string;
+                number: number;
+            } | null;
+            itemCount: number;
+            lines: components["schemas"]["ErpFinancialDocumentIncomingPaymentLineView"][];
+            customerName: string | null;
+            delivery: {
+                method: components["schemas"]["ErpReceiptDeliveryMethod"] | null;
+                recipientMasked: string | null;
+                printsOnTarget: boolean;
+            };
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            serverNow: string;
+        };
+        /** @description D-W62-F0: one line of a payment waiting for a station — what the patient sees before paying, at its own amount. */
+        ErpFinancialDocumentIncomingPaymentLineView: {
+            description: string;
+            quantity: number;
+            amountInCents: number;
+        };
+        /** @description The card leg answer: the redacted attempt plus the FULL instruction the device executes. D-W62-B0: a payment sent to a target device has none until that device accepts it; `expiresAt` is then the end of its 60″ to accept. */
+        ErpFinancialDocumentCardPaymentView: {
+            paymentAttempt: {
+                id: string;
+                status: components["schemas"]["ErpFinancialDocumentPaymentAttemptStatus"];
+                kind: string | null;
+                expiresAt: string | null;
+            };
+            instruction: components["schemas"]["PaymentInstruction"] | null;
+        };
+        ErpFinancialDocumentPaymentResultView: {
+            attempt: components["schemas"]["ErpFinancialDocumentPaymentAttemptView"];
+            document: components["schemas"]["ErpFinancialDocumentReadView"];
+            next: components["schemas"]["ErpFinancialDocumentPaymentNextStep"];
+            cart: {
+                cartId: string;
+                status: string;
+            } | null;
         };
         ErpFinancialDocumentPaymentAttemptView: {
             id: string;
@@ -8210,52 +8745,16 @@ export interface components {
             verificationExpiresAt: string | null;
             verificationAttempts: number;
             manualReviewReason: components["schemas"]["ErpFinancialDocumentManualReviewReason"] | null;
+            targetStationId?: string | null;
+            acceptedAt?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
         };
-        /** @enum {string} */
-        ErpFinancialDocumentPaymentAttemptKind: "SALE" | "REFUND" | "VOID";
-        /** @enum {string} */
-        ErpFinancialDocumentPaymentMethod: "deposit" | "cash" | "credit" | "pos" | "web-banking" | "check" | "free" | "iris";
-        /** @enum {string} */
-        ErpFinancialDocumentPaymentProvider: "worldline" | "viva" | "nbg" | "epay" | "iris" | "nexi" | "webecr";
-        /** @enum {string} */
-        ErpFinancialDocumentPaymentAttemptStatus: "CREATED" | "AWAITING_DEVICE_RESULT" | "SENT_TO_NSP" | "APPROVED" | "DECLINED" | "CANCELLED" | "FAILED" | "UNCERTAIN" | "MANUAL_REVIEW" | "EXPIRED";
-        /** @enum {string} */
-        ErpFinancialDocumentPaymentInstructionKind: "DEEPLINK_CALLBACK" | "INTENT_EXTRA_JSON" | "INTENT_ACTION_JSON" | "NEXI_DEEPLINK" | "TAPXPHONE" | "SERVER" | "MOCK";
-        /** @enum {string} */
-        ErpFinancialDocumentPaymentAttemptOrigin: "APP" | "WEB" | "BACKOFFICE" | "WORKER" | "SYSTEM";
-        /** @enum {string} */
-        ErpFinancialDocumentManualReviewReason: "PAYMENT_RESULT_INCOMPLETE" | "UNCERTAIN_TTL" | "GHOST_CHARGE" | "CRITICAL_MISMATCH" | "DUPLICATE_CUSTOMER_REFERENCE";
-        ErpFinancialDocumentPaymentAttemptListView: {
-            items: components["schemas"]["ErpFinancialDocumentPaymentAttemptView"][];
-            total: number;
-        };
-        /** @description The published shape of `GET /payment-attempts/{attemptId}/events`. */
-        ErpFinancialDocumentPaymentAttemptEventListView: components["schemas"]["ErpFinancialDocumentPaymentAttemptEventView"][];
-        ErpFinancialDocumentPaymentAttemptEventView: {
-            id: string;
-            eventType: string;
-            previousStatus: components["schemas"]["ErpFinancialDocumentPaymentAttemptStatus"] | null;
-            newStatus: components["schemas"]["ErpFinancialDocumentPaymentAttemptStatus"] | null;
-            actorTenantUserId: string | null;
-            source: components["schemas"]["ErpFinancialDocumentPaymentAttemptOrigin"];
-            metadata: {
-                [key: string]: unknown;
-            } | null;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        /** @description The answer of a quick retry or a manual verify: what the NSP showed and where it left things. */
-        ErpFinancialDocumentWebEcrVerificationView: {
-            attempt: components["schemas"]["ErpFinancialDocumentPaymentAttemptView"];
-            document: components["schemas"]["ErpFinancialDocumentView"];
-            observation: string;
-            action: string;
-        };
-        ErpFinancialDocumentView: {
+        /** @description D-W62-EF / D-W62-EK (U-169, U-65.6): the document every answer carries — never its whole mobile or email, and to a doctor no text of a failure, no payment details or cancel text of the provider (`null`); support reads those as before. */
+        ErpFinancialDocumentReadView: {
+            errors: components["schemas"]["ErpFinancialDocumentErrorReadView"][];
             id: string;
             officeId: string;
             createdByTenantUserId: string;
@@ -8270,7 +8769,6 @@ export interface components {
             feeAmountInCents: number;
             totalAmountInCents: number;
             notes: string | null;
-            email: string | null;
             status: components["schemas"]["ErpFinancialDocumentStatus"];
             transmissionStatus: components["schemas"]["ErpFinancialDocumentTransmissionStatus"];
             transmissionStep: components["schemas"]["ErpFinancialDocumentTransmissionStep"];
@@ -8288,7 +8786,6 @@ export interface components {
             sourceCartId: string | null;
             patientId: string | null;
             appointmentId: string | null;
-            smsRecipient: string | null;
             deliveryMethod: components["schemas"]["ErpReceiptDeliveryMethod"] | null;
             cancelReason: components["schemas"]["ErpFinancialDocumentCancelReason"] | null;
             manualReviewReason: components["schemas"]["ErpFinancialDocumentManualReviewReason"] | null;
@@ -8313,12 +8810,36 @@ export interface components {
             payments: components["schemas"]["ErpFinancialDocumentPaymentView"][];
             signing: components["schemas"]["ErpFinancialDocumentSigningView"] | null;
             print: components["schemas"]["ErpFinancialDocumentPrintView"] | null;
-            errors: components["schemas"]["ErpFinancialDocumentErrorView"][];
             correlations: components["schemas"]["ErpFinancialDocumentCorrelationView"][];
             refundedByDocumentIds: string[];
             correctionActions: components["schemas"]["ErpFinancialDocumentCorrectionAction"][];
             documentTaxes: components["schemas"]["ErpFinancialDocumentTaxView"][];
         };
+        /** @description D-W62-EF (U-65.6): an error of the document as its read answers it — the text and the provider's request and answer `null` to a doctor. */
+        ErpFinancialDocumentErrorReadView: {
+            errorMessage: string | null;
+            id: string;
+            attemptId: string | null;
+            paymentAttemptId: string | null;
+            editedByTenantUserId: string | null;
+            stationId: string | null;
+            stage: components["schemas"]["ErpFinancialDocumentErrorStage"];
+            errorKind: components["schemas"]["ErpFinancialDocumentErrorKind"];
+            errorCode: string | null;
+            isRetryable: boolean;
+            providerRequestJson: {
+                [key: string]: unknown;
+            } | null;
+            providerResponseJson: {
+                [key: string]: unknown;
+            } | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @enum {string} */
+        ErpFinancialDocumentErrorStage: "ISSUE" | "TRANSMIT" | "CHECK_STATUS" | "SUBMIT" | "REFUND" | "PAYMENT" | "PRINT" | "CANCEL";
+        /** @enum {string} */
+        ErpFinancialDocumentErrorKind: "BUSINESS" | "TECHNICAL" | "VALIDATION" | "UNKNOWN";
         /** @enum {string} */
         ErpFinancialDocumentStatus: "PAYMENT_PENDING" | "PAYMENT_UNCERTAIN" | "PAYMENT_MANUAL_REVIEW" | "ISSUED" | "TRANSMITTING" | "WAITING_STATUS_CHECK" | "PRINTING" | "COMPLETED" | "FAILED_TERMINAL" | "CANCELED";
         /** @enum {string} */
@@ -8327,11 +8848,6 @@ export interface components {
         ErpFinancialDocumentTransmissionStep: "NONE" | "TRANSMIT" | "CHECK_STATUS";
         /** @enum {string} */
         ErpFinancialDocumentTransmissionFailureType: "NONE" | "FAILURE_1" | "FAILURE_2";
-        /**
-         * @description Q3 (D-120): the ONE way a receipt reaches the customer, picked per issuance among the doctor's enabled methods.
-         * @enum {string}
-         */
-        ErpReceiptDeliveryMethod: "PRINT" | "SMS" | "EMAIL";
         /** @enum {string} */
         ErpFinancialDocumentCancelReason: "TOKEN_FAILED" | "PAYMENT_DECLINED" | "PAYMENT_CANCELLED" | "PAYMENT_FAILED" | "PAYMENT_TIMEOUT" | "PAYMENT_APP_NOT_INSTALLED" | "DECISION_DECLINE" | "UNCERTAIN_TTL" | "REFUND_FAILED" | "MANUAL";
         /** @enum {string} */
@@ -8442,6 +8958,7 @@ export interface components {
             details: {
                 [key: string]: unknown;
             } | null;
+            reference?: string | null;
         };
         /** @enum {string} */
         ErpFinancialDocumentPaymentStatus: "NONE" | "PENDING" | "PAID" | "PENDING_VERIFICATION" | "FAILED";
@@ -8488,30 +9005,6 @@ export interface components {
         };
         /** @enum {string} */
         ErpFinancialDocumentRenderChannel: "NONE" | "THERMAL_PRINT" | "COLOR_BROWSER_PRINT" | "EMAIL" | "SMS";
-        ErpFinancialDocumentErrorView: {
-            id: string;
-            attemptId: string | null;
-            paymentAttemptId: string | null;
-            editedByTenantUserId: string | null;
-            stationId: string | null;
-            stage: components["schemas"]["ErpFinancialDocumentErrorStage"];
-            errorKind: components["schemas"]["ErpFinancialDocumentErrorKind"];
-            errorCode: string | null;
-            errorMessage: string;
-            isRetryable: boolean;
-            providerRequestJson: {
-                [key: string]: unknown;
-            } | null;
-            providerResponseJson: {
-                [key: string]: unknown;
-            } | null;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        /** @enum {string} */
-        ErpFinancialDocumentErrorStage: "ISSUE" | "TRANSMIT" | "CHECK_STATUS" | "SUBMIT" | "REFUND" | "PAYMENT" | "PRINT" | "CANCEL";
-        /** @enum {string} */
-        ErpFinancialDocumentErrorKind: "BUSINESS" | "TECHNICAL" | "VALIDATION" | "UNKNOWN";
         ErpFinancialDocumentCorrelationView: {
             id: string;
             sourceErpFinancialDocumentId: string;
@@ -8542,17 +9035,72 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        ErpFinancialDocumentPaymentResultView: {
-            attempt: components["schemas"]["ErpFinancialDocumentPaymentAttemptView"];
-            document: components["schemas"]["ErpFinancialDocumentView"];
-            next: components["schemas"]["ErpFinancialDocumentPaymentNextStep"];
-            cart: {
-                cartId: string;
-                status: string;
-            } | null;
-        };
         /** @enum {string} */
         ErpFinancialDocumentPaymentNextStep: "issued_and_transmitting" | "issued_deferred" | "canceled" | "manual_review";
+        ErpFinancialDocumentPaymentAttemptListView: {
+            items: components["schemas"]["ErpFinancialDocumentPaymentAttemptView"][];
+            total: number;
+        };
+        /** @description The published shape of `GET /payment-attempts/{attemptId}/events`. */
+        ErpFinancialDocumentPaymentAttemptEventListView: components["schemas"]["ErpFinancialDocumentPaymentAttemptEventView"][];
+        ErpFinancialDocumentPaymentAttemptEventView: {
+            id: string;
+            eventType: string;
+            previousStatus: components["schemas"]["ErpFinancialDocumentPaymentAttemptStatus"] | null;
+            newStatus: components["schemas"]["ErpFinancialDocumentPaymentAttemptStatus"] | null;
+            actorTenantUserId: string | null;
+            source: components["schemas"]["ErpFinancialDocumentPaymentAttemptOrigin"];
+            metadata: {
+                [key: string]: unknown;
+            } | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @description D-W62-D2: `decision` / `retry` / `verify` answer what they did beside the same closed page fields the read gives. */
+        ErpFinancialDocumentWebEcrVerificationPageView: {
+            phase: components["schemas"]["ErpFinancialDocumentPaymentRunPhase"];
+            place: components["schemas"]["ErpFinancialDocumentPaymentPlaceView"];
+            method: components["schemas"]["ErpFinancialDocumentPaymentMethod"];
+            amountInCents: number;
+            series: {
+                name: string | null;
+                abbreviation: string;
+                number: number;
+            };
+            itemCount: number;
+            customerName: string | null;
+            delivery: {
+                method: components["schemas"]["ErpReceiptDeliveryMethod"] | null;
+                recipientMasked: string | null;
+                printsOnTarget: boolean;
+            };
+            expiresAt: string | null;
+            /** Format: date-time */
+            serverNow: string;
+            pollIntervalMs: number;
+            cancellable: boolean;
+            documentId: string | null;
+            cartId: string | null;
+            outcome: components["schemas"]["ErpFinancialDocumentPaymentOutcome"] | null;
+            /** Format: date-time */
+            startedAt: string;
+            awaitsDecision: boolean;
+            decisionDeadlineAt: string | null;
+            closesAt: string | null;
+            providerSays: components["schemas"]["ErpFinancialDocumentPaymentProviderSays"] | null;
+            providerCheckedAt: string | null;
+            attempt: components["schemas"]["ErpFinancialDocumentPaymentAttemptView"];
+            document: components["schemas"]["ErpFinancialDocumentReadView"];
+            observation: string;
+            action: string;
+        };
+        /** @description The answer of a quick retry or a manual verify: what the NSP showed and where it left things. */
+        ErpFinancialDocumentWebEcrVerificationView: {
+            attempt: components["schemas"]["ErpFinancialDocumentPaymentAttemptView"];
+            document: components["schemas"]["ErpFinancialDocumentReadView"];
+            observation: string;
+            action: string;
+        };
         ErpCartListView: {
             items: components["schemas"]["ErpCartView"][];
             total: number;
@@ -8671,6 +9219,117 @@ export interface components {
         };
         /** @enum {string} */
         ErpFinancialDocumentNeedsAttentionReason: "UNKNOWN_PROVIDER_RESPONSE" | "REPEATED_QUEUE_LOSS" | "TRANSMISSION_OVERDUE" | "SYSTEMIC_TRANSMISSION_STOP" | "PAYMENT_AMOUNT_MISMATCH" | "PAYMENT_TOKEN_REJECTED" | "PAYMENT_TERMINAL_MISMATCH" | "PAYMENT_PROVIDER_RECONCILIATION" | "UNBOUND_CARD_SEND_FAILED" | "TRANSMISSION_REJECTED";
+        /** @description D-W62-E0 / D-W62-EF: `GET …/documents/{id}` — the document as it is read, plus the closed fields of its page (115). */
+        ErpFinancialDocumentPageView: {
+            amountInCents: number;
+            series: {
+                name: string | null;
+                abbreviation: string;
+                number: number;
+            };
+            itemCount: number;
+            customerName: string | null;
+            issuedAt: string | null;
+            paidWith: {
+                method: components["schemas"]["ErpFinancialDocumentPaymentMethod"];
+                place: components["schemas"]["ErpFinancialDocumentPaymentPlaceView"] | null;
+            } | null;
+            transmission: {
+                state: components["schemas"]["ErpFinancialDocumentIssuedTransmissionState"];
+                mark: string | null;
+                qrUrl: string | null;
+                rejectionReason: components["schemas"]["ErpFinancialDocumentRejectionReason"] | null;
+            };
+            delivery: {
+                method: components["schemas"]["ErpReceiptDeliveryMethod"];
+                status: components["schemas"]["ErpFinancialDocumentIssuedDeliveryStatus"];
+                doneAt: string | null;
+                recipientMasked: string | null;
+                printerName: string | null;
+                stationName: string | null;
+                jobId: string | null;
+            } | null;
+            smsUnits: number;
+            /** Format: date-time */
+            serverNow: string;
+            pollIntervalMs: number | null;
+            errors: components["schemas"]["ErpFinancialDocumentErrorReadView"][];
+            id: string;
+            officeId: string;
+            createdByTenantUserId: string;
+            issueDate: string | null;
+            submissionDate: string | null;
+            transmissionDate: string | null;
+            printDate: string | null;
+            delayedProcessCode: string | null;
+            netAmountInCents: number;
+            vatAmountInCents: number;
+            taxAmountInCents: number;
+            feeAmountInCents: number;
+            totalAmountInCents: number;
+            notes: string | null;
+            status: components["schemas"]["ErpFinancialDocumentStatus"];
+            transmissionStatus: components["schemas"]["ErpFinancialDocumentTransmissionStatus"];
+            transmissionStep: components["schemas"]["ErpFinancialDocumentTransmissionStep"];
+            transmissionFailureType: components["schemas"]["ErpFinancialDocumentTransmissionFailureType"];
+            lastTransmissionAttemptAt: string | null;
+            nextTransmissionAttemptAt: string | null;
+            transmissionAttemptsCount: number;
+            statusCheckAttemptsCount: number;
+            lastTransmissionErrorCode: string | null;
+            lastTransmissionErrorMessage: string | null;
+            lastTransmissionErrorAt: string | null;
+            completedAt: string | null;
+            canceledAt: string | null;
+            stationId: string | null;
+            sourceCartId: string | null;
+            patientId: string | null;
+            appointmentId: string | null;
+            deliveryMethod: components["schemas"]["ErpReceiptDeliveryMethod"] | null;
+            cancelReason: components["schemas"]["ErpFinancialDocumentCancelReason"] | null;
+            manualReviewReason: components["schemas"]["ErpFinancialDocumentManualReviewReason"] | null;
+            needsAttention: boolean;
+            needsAttentionReason: string | null;
+            reconcileCount: number;
+            transmissionBucket: components["schemas"]["ErpTransmissionBucket"] | null;
+            unknownAttemptsCount: number;
+            lastPaymentErrorCode: string | null;
+            lastPaymentErrorMessage: string | null;
+            lastPaymentErrorAt: string | null;
+            lastPrintJobId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            documentSeries: components["schemas"]["ErpFinancialDocumentSeriesView"];
+            issuer: components["schemas"]["ErpFinancialDocumentIssuerView"];
+            trader: components["schemas"]["ErpFinancialDocumentTraderView"] | null;
+            traderBranch: components["schemas"]["ErpFinancialDocumentTraderBranchView"] | null;
+            items: components["schemas"]["ErpFinancialDocumentItemView"][];
+            payments: components["schemas"]["ErpFinancialDocumentPaymentView"][];
+            signing: components["schemas"]["ErpFinancialDocumentSigningView"] | null;
+            print: components["schemas"]["ErpFinancialDocumentPrintView"] | null;
+            correlations: components["schemas"]["ErpFinancialDocumentCorrelationView"][];
+            refundedByDocumentIds: string[];
+            correctionActions: components["schemas"]["ErpFinancialDocumentCorrectionAction"][];
+            documentTaxes: components["schemas"]["ErpFinancialDocumentTaxView"][];
+        };
+        /**
+         * @description D-W62-E0 (screen 115): where the AADE stands with an issued receipt, from one rule (`describeErpIssuedTransmission`). A receipt that is not one (cancelled, card still open) is `NOT_ISSUED`; a series with no myDATA type is `NOT_TRANSMITTED`.
+         * @enum {string}
+         */
+        ErpFinancialDocumentIssuedTransmissionState: "TRANSMITTED" | "TRANSMITTING" | "DEFERRED" | "AWAITING_CARD_CONFIRMATION" | "REJECTED" | "NOT_TRANSMITTED" | "NOT_ISSUED";
+        /**
+         * @description D-W62-E0 (U-65.6): why the provider refused a receipt, as our own word for a closed list of its codes; never its text.
+         * @enum {string}
+         */
+        ErpFinancialDocumentRejectionReason: "INVALID_DATA" | "TOTALS_MISMATCH" | "CARD_PAYMENT_MISSING" | "CARD_AMOUNT_MISMATCH" | "CARD_PAYMENT_UNEXPECTED" | "CARD_PAYMENT_INVALID" | "AADE_REFUSED";
+        /**
+         * @description D-W62-E0: how the latest send of a receipt stands — leaving now, done, waiting for the transmission, retried, given up.
+         * @enum {string}
+         */
+        ErpFinancialDocumentIssuedDeliveryStatus: "PENDING" | "DONE" | "AWAITING_TRANSMISSION" | "RETRYING" | "FAILED";
+        /** @description D-W62-E2 (U-169): exactly what the receipt itself prints — the signature block without links or stamps, the QR as its own value, no recipient of a send and no internal id; the browser draws it, the server never sends HTML. */
         ErpFinancialDocumentPrintModelView: {
             documentId: string;
             version: number;
@@ -8681,26 +9340,78 @@ export interface components {
                 number: number;
             };
             issueDate: string | null;
-            issuer: components["schemas"]["ErpFinancialDocumentIssuerView"];
-            counterpart: components["schemas"]["ErpFinancialDocumentTraderView"] | null;
-            lines: components["schemas"]["ErpFinancialDocumentItemView"][];
+            issuer: components["schemas"]["ErpFinancialDocumentPrintModelIssuerView"];
+            counterpart: components["schemas"]["ErpFinancialDocumentPrintModelCounterpartView"] | null;
+            lines: components["schemas"]["ErpFinancialDocumentPrintModelLineView"][];
             vatTable: components["schemas"]["ErpFinancialDocumentPrintModelVatTableRow"][];
-            taxes: components["schemas"]["ErpFinancialDocumentTaxView"][];
+            taxes: components["schemas"]["ErpFinancialDocumentPrintModelTaxView"][];
             totals: components["schemas"]["ErpFinancialDocumentCartTotalsInput"];
             payment: {
                 method: components["schemas"]["ErpFinancialDocumentPaymentMethod"] | null;
                 amountInCents: number;
             };
-            signing: components["schemas"]["ErpFinancialDocumentSigningView"] | null;
+            signing: {
+                uid: string;
+                mark: string | null;
+                authenticationCode: string | null;
+            } | null;
+            cardSigning: components["schemas"]["ErpFinancialDocumentPrintModelCardSigningView"] | null;
             qr: {
                 value: string;
             } | null;
             delayedProcessCode: string | null;
             transmissionState: components["schemas"]["ErpFinancialDocumentTransmissionState"];
             transmissionNotice: string | null;
-            smsRecipient: string | null;
             notes: string | null;
             printedAt: string | null;
+        };
+        /** @description D-W62-E2: the issuer as a receipt prints it — no internal id of the issuer or of its branch. */
+        ErpFinancialDocumentPrintModelIssuerView: {
+            branch: {
+                branchCode: number;
+                address: string | null;
+                jobTitle: string | null;
+                postalCode: string | null;
+                city: string | null;
+                taxOffice: string | null;
+            };
+            taxNumber: string;
+            businessName: string;
+            vatCategory: components["schemas"]["ErpFinancialDocumentVatCategory"];
+        };
+        /** @description D-W62-E2: the counterpart as an invoice prints it — no internal id, no patient link, no phone, no validation trail. */
+        ErpFinancialDocumentPrintModelCounterpartView: {
+            taxNumber: string;
+            name: string;
+            branch: string | null;
+            vatCategory: components["schemas"]["ErpFinancialDocumentVatCategory"];
+            address: string | null;
+            jobTitle: string | null;
+            postalCode: string | null;
+            city: string | null;
+            taxOffice: string | null;
+            country: string;
+        };
+        ErpFinancialDocumentPrintModelLineView: {
+            lineNumber: number;
+            description: string;
+            measurementUnit: components["schemas"]["ErpFinancialDocumentItemMeasurementUnit"];
+            type: components["schemas"]["ErpFinancialDocumentItemType"];
+            productType: number;
+            quantity: number;
+            selectedPriceInCents: number;
+            netAmountInCents: number;
+            vatAmountInCents: number;
+            totalAmountInCents: number;
+            vatRate: number;
+            vatCategory: components["schemas"]["ErpFinancialDocumentVatCategory"] | null;
+            vatExemption: number | null;
+            vatReduction: number | null;
+            taxType: string | null;
+            taxCategory: number | null;
+            taxUnderlyingAmount: number | null;
+            recType: number | null;
+            roundingDifference: number;
         };
         ErpFinancialDocumentPrintModelVatTableRow: {
             vatRate: number;
@@ -8708,12 +9419,26 @@ export interface components {
             vatAmountInCents: number;
             totalAmountInCents: number;
         };
+        ErpFinancialDocumentPrintModelTaxView: {
+            taxType: string | null;
+            taxCategory: number | null;
+            taxPercent: number | null;
+            taxAmountInCents: number;
+            underlyingAmountInCents: number;
+            feeAmountInCents: number;
+            willBePaid: boolean;
+        };
         ErpFinancialDocumentCartTotalsInput: {
             netAmountInCents: number;
             vatAmountInCents: number;
             taxAmountInCents: number;
             feeAmountInCents: number;
             totalAmountInCents: number;
+        };
+        /** @description D-W62-EJ: the two lines a card receipt prints under its transmission — the provider's signature and the AADE transaction id. */
+        ErpFinancialDocumentPrintModelCardSigningView: {
+            providerSignature: string;
+            transactionId: string;
         };
         /**
          * @description A document without a print model has no transmission state to print, so `failed` is not one.
@@ -8748,7 +9473,7 @@ export interface components {
         ErpFinancialDocumentTransmissionAttemptType: "TRANSMIT" | "CHECK_STATUS";
         /** @enum {string} */
         ErpFinancialDocumentTransmissionAttemptStatus: "SUCCEEDED" | "FAILED_RETRYABLE" | "FAILED_TERMINAL";
-        /** @description E11 / F9 / D-104: the credit note answer. The document keeps the exact shape it always had; a card refund adds the attempt and the instruction the terminal runs, `transmission` carries what the synchronous send answered. `printJob` is the delivery job that was handed over — it is NOT the document's own `print` render payload, which this view already carries; both are `null` when they never ran, exactly as on a checkout. */
+        /** @description E11 / F9 / D-104: the credit note answer. The document keeps the exact shape it always had; a card refund adds the attempt and the instruction the terminal runs, `transmission` carries what the synchronous send answered. `printJob` is the delivery job that was handed over — it is NOT the document's own `print` render payload, which this view already carries; both are `null` when they never ran, exactly as on a checkout. D-W62-EK: the credit note is read as every answer reads a document. */
         ErpFinancialDocumentRefundView: {
             paymentAttempt: {
                 id: string;
@@ -8759,6 +9484,7 @@ export interface components {
             instruction: components["schemas"]["PaymentInstruction"] | null;
             transmission: components["schemas"]["ErpFinancialDocumentTransmissionOutcomeView"] | null;
             printJob: components["schemas"]["ErpFinancialDocumentPrintJobView"] | null;
+            errors: components["schemas"]["ErpFinancialDocumentErrorReadView"][];
             id: string;
             officeId: string;
             createdByTenantUserId: string;
@@ -8773,7 +9499,6 @@ export interface components {
             feeAmountInCents: number;
             totalAmountInCents: number;
             notes: string | null;
-            email: string | null;
             status: components["schemas"]["ErpFinancialDocumentStatus"];
             transmissionStatus: components["schemas"]["ErpFinancialDocumentTransmissionStatus"];
             transmissionStep: components["schemas"]["ErpFinancialDocumentTransmissionStep"];
@@ -8791,7 +9516,6 @@ export interface components {
             sourceCartId: string | null;
             patientId: string | null;
             appointmentId: string | null;
-            smsRecipient: string | null;
             deliveryMethod: components["schemas"]["ErpReceiptDeliveryMethod"] | null;
             cancelReason: components["schemas"]["ErpFinancialDocumentCancelReason"] | null;
             manualReviewReason: components["schemas"]["ErpFinancialDocumentManualReviewReason"] | null;
@@ -8816,7 +9540,6 @@ export interface components {
             payments: components["schemas"]["ErpFinancialDocumentPaymentView"][];
             signing: components["schemas"]["ErpFinancialDocumentSigningView"] | null;
             print: components["schemas"]["ErpFinancialDocumentPrintView"] | null;
-            errors: components["schemas"]["ErpFinancialDocumentErrorView"][];
             correlations: components["schemas"]["ErpFinancialDocumentCorrelationView"][];
             refundedByDocumentIds: string[];
             correctionActions: components["schemas"]["ErpFinancialDocumentCorrectionAction"][];
@@ -8922,6 +9645,7 @@ export interface components {
             office: components["schemas"]["PrintStationBootstrapOfficeView"];
             series: components["schemas"]["PrintStationBootstrapSeriesView"][];
             paymentMethods: components["schemas"]["PrintStationBootstrapPaymentMethodView"][];
+            card: components["schemas"]["PrintStationBootstrapCardView"] | null;
             print: components["schemas"]["PrintStationBootstrapPrintView"];
             features: components["schemas"]["PrintStationBootstrapFeaturesView"];
             health: components["schemas"]["PrintStationBootstrapHealthView"];
@@ -8942,6 +9666,7 @@ export interface components {
             browserColorPrintEnabled: boolean;
             hasActiveDefaultThermalPrinter: boolean;
             printCapable: boolean;
+            pushDeviceId: string | null;
             lastSeenAt: string | null;
             archivedAt: string | null;
             /** Format: date-time */
@@ -9062,6 +9787,13 @@ export interface components {
             enabled: boolean;
             configured: boolean;
         };
+        /** @description D-W62-26 (U-291): the card of THIS station — the provider whose app takes the card on it and its TID; `null` for none. */
+        PrintStationBootstrapCardView: {
+            provider: components["schemas"]["ErpStationCardProvider"];
+            tid: string;
+        };
+        /** @enum {string} */
+        ErpStationCardProvider: "viva" | "worldline" | "nexi" | "nbg" | "epay";
         PrintStationBootstrapPrintView: {
             width: components["schemas"]["ErpPrintSettingsWidth"];
             receiptFooter: string | null;
@@ -9131,7 +9863,7 @@ export interface components {
             stationId: string;
             documentId: string;
             documentSnapshot: components["schemas"]["PrintStationDocumentSnapshot"];
-            recipientSnapshot: components["schemas"]["PrintStationRecipientSnapshot"];
+            recipientSnapshot: components["schemas"]["DeliveryJobRecipientView"];
             requestedPrimaryAction: components["schemas"]["PrintPrimaryAction"] | null;
             resolvedPrimaryAction: components["schemas"]["PrintPrimaryAction"];
             primaryExecutionSide: components["schemas"]["PrintExecutionSide"];
@@ -9179,10 +9911,11 @@ export interface components {
         PrintStationPaymentSnapshot: {
             [key: string]: unknown;
         };
-        PrintStationRecipientSnapshot: {
-            patientName?: string | null;
-            phone?: string | null;
-            email?: string | null;
+        /** @description D-W62-EF (U-169): the recipient of a job as answered — the name it prints, the mobile and the email only masked. */
+        DeliveryJobRecipientView: {
+            patientName: string | null;
+            phoneMasked: string | null;
+            emailMasked: string | null;
         };
         /** @enum {string} */
         PrintPrimaryAction: "THERMAL_PRINT" | "COLOR_BROWSER_PRINT" | "SMS" | "EMAIL" | "ASK_DIGITAL" | "NO_AUTO_ACTION";
@@ -9193,6 +9926,7 @@ export interface components {
          * @enum {string}
          */
         DeliveryJobStatus: "PENDING" | "ACTION_REQUIRED" | "COMPLETED" | "FAILED" | "FAILED_FINAL";
+        /** @description D-W62-EF (U-169, U-65.6): one try of a job as answered — its way and outcome, never its target (the recipient again) nor its failure text (`status` says it failed; the cause is logged and goes to support's alert). */
         DeliveryAttemptView: {
             id: string;
             deliveryJobId: string;
@@ -9200,12 +9934,8 @@ export interface components {
             executionSide: components["schemas"]["PrintExecutionSide"];
             templateId: string | null;
             provider: string | null;
-            targetSnapshot: {
-                [key: string]: unknown;
-            };
             status: components["schemas"]["DeliveryAttemptStatus"];
             providerMessageId: string | null;
-            errorMessage: string | null;
             /** Format: date-time */
             startedAt: string;
             completedAt: string | null;
@@ -9256,13 +9986,13 @@ export interface components {
          */
         ErpReceiptFollowUpMethod: "SMS" | "EMAIL";
         DeliveryJobListView: components["schemas"]["DeliveryJobView"][];
-        /** @description What the till may do for one issued document after the patient left, and to whom it last went. */
+        /** @description What the till may do for one issued document after the patient left, and to whom it last went. D-W62-E1 / D-W62-EF (U-169): the kept recipient only masked — «στείλε στον αποθηκευμένο» sends to it without the client ever holding it. */
         DeliveryDocumentFollowUpView: {
             documentId: string;
             actions: components["schemas"]["DeliveryFollowUpActionView"][];
             recipient: {
-                phone: string | null;
-                email: string | null;
+                phoneMasked: string | null;
+                emailMasked: string | null;
             };
         };
         DeliveryJobAckView: {
@@ -9278,13 +10008,8 @@ export interface components {
                 worldlineDoctor: components["schemas"]["ErpWorldlineDoctorSettingsView"] | null;
             };
             office: null | {
-                worldline: components["schemas"]["ErpWorldlineSettingsView"] | null;
-                viva: components["schemas"]["ErpVivaSettingsView"] | null;
                 print: components["schemas"]["ErpPrintSettingsView"] | null;
-                nbgPay: components["schemas"]["ErpNbgPaySettingsView"] | null;
                 iris: components["schemas"]["ErpIrisSettingsView"] | null;
-                epay: components["schemas"]["ErpEpaySettingsView"] | null;
-                nexi: components["schemas"]["ErpNexiSettingsView"] | null;
                 webEcrTerminals: components["schemas"]["ErpWebEcrTerminalView"][];
                 paymentMethods: components["schemas"]["ErpPaymentMethodSettingsEffectiveView"][];
             };
@@ -9318,28 +10043,11 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        /** @description D-W62-28 (U-169): the Worldline account of the doctor; `login` is masked like every account name (D-W61-40). */
         ErpWorldlineDoctorSettingsView: {
             id: string;
-            login: string;
+            login: components["schemas"]["ErpMaskedAccountName"];
             dccSupport: boolean;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        ErpWorldlineSettingsView: {
-            id: string;
-            officeId: string;
-            tid: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        ErpVivaSettingsView: {
-            id: string;
-            officeId: string;
-            tid: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -9359,18 +10067,6 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        ErpNbgPaySettingsView: {
-            id: string;
-            officeId: string;
-            tid: string | null;
-            appVersion: components["schemas"]["ErpNbgPaySettingsAppVersion"];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        /** @constant */
-        ErpNbgPaySettingsAppVersion: "1.0";
         ErpIrisSettingsView: {
             id: string;
             officeId: string;
@@ -9382,19 +10078,28 @@ export interface components {
         };
         /** @enum {string} */
         ErpIrisPaymentServiceProvider: "worldline" | "viva" | "nbg" | "epay" | "nexi" | "webecr";
-        ErpEpaySettingsView: {
+        /** @description 🔴 D-01/D-03/R-12: the terminal as anyone outside the payment path may see it. There is no field for the API key — only its mask — and the type is what the bundle and the list both answer. */
+        ErpWebEcrTerminalView: {
             id: string;
-            officeId: string;
-            tid: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        ErpNexiSettingsView: {
-            id: string;
-            officeId: string;
-            tid: string | null;
+            doctorId: string;
+            nspType: components["schemas"]["WebEcrNspType"];
+            acquirerType: components["schemas"]["WebEcrAcquirerType"];
+            bankTerminalId: string;
+            internalTerminalId: string | null;
+            apiKeyMasked: string | null;
+            label: string | null;
+            friendlyName: string | null;
+            merchant: string | null;
+            terminalType: number | null;
+            isEnabled: boolean;
+            locked: boolean;
+            currentBatchNumber: number | null;
+            isTaCAccepted: boolean;
+            taCAcceptanceDatetime: string | null;
+            provisioned: boolean;
+            provisionedAt: string | null;
+            lastProvisionErrorCode: string | null;
+            links: components["schemas"]["ErpWebEcrTerminalLinkView"][];
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -9409,7 +10114,7 @@ export interface components {
             configured: boolean;
         };
         /** @enum {string} */
-        ErpPaymentMethodKind: "cash" | "credit" | "deposit" | "web-banking" | "check" | "free" | "pos" | "iris";
+        ErpPaymentMethodKind: "cash" | "credit" | "deposit" | "web-banking" | "check" | "free" | "pos" | "iris" | "iris-remote";
         /** @enum {string} */
         ErpPaymentMethodProvider: "none" | "viva" | "epay" | "nbg" | "nexi" | "worldline" | "webecr";
         ErpFinancialSettingsHealthView: {
@@ -9448,6 +10153,52 @@ export interface components {
         /** @description Named response aliases for the OpenAPI registry: `data` is always ONE `$ref` (`buildOpenApiDocument`), so a list or a nullable read needs a name of its own. Same technique as `ErpWebEcrTerminalListView`. */
         ErpEspSettingsReadView: components["schemas"]["ErpEspSettingsView"] | null;
         ErpGsisSettingsReadView: components["schemas"]["ErpGsisSettingsView"] | null;
+        /** @description D-W62-28: the one read of screen 121 for one office; the WebECR terminals come from their own list. */
+        ErpCardTerminalsView: {
+            officeId: string;
+            stations: components["schemas"]["ErpCardTerminalStationView"][];
+            iris: components["schemas"]["ErpCardTerminalsIrisView"];
+            worldline: components["schemas"]["ErpCardTerminalsWorldlineView"];
+        };
+        /** @description D-W62-28: one active device station of the office on screen 121. `providers` are the ones its platform runs (Android the five, iOS Viva, D-W62-22); `cardWorks` is false for a card the platform does not run or a Worldline card without the doctor's Worldline account; `stopsIris` is true when removing or changing the card stops the IRIS of the office. */
+        ErpCardTerminalStationView: {
+            id: string;
+            name: string;
+            platform: string;
+            prints: boolean;
+            providers: components["schemas"]["ErpStationCardProvider"][];
+            card: components["schemas"]["ErpStationCardView"] | null;
+            cardWorks: boolean;
+            stopsIris: boolean;
+        };
+        /** @description D-W62-20 (U-291): the card of one station — the provider whose app takes the card on that device, and its TID. */
+        ErpStationCardView: {
+            provider: components["schemas"]["ErpStationCardProvider"];
+            tid: string;
+        };
+        /** @description D-W62-28 (U-291.2): the IRIS of the office — the stored provider, whether it works, and the providers it may go through. */
+        ErpCardTerminalsIrisView: {
+            provider: components["schemas"]["ErpIrisPaymentServiceProvider"] | null;
+            configured: boolean;
+            options: components["schemas"]["ErpIrisPaymentServiceProvider"][];
+        };
+        /** @description D-W62-28 (U-169): the doctor's one Worldline account, for all offices. `required` once a station of this office holds a Worldline card; `account` is `null` without one, its `login` masked; `missing` = required and no account. */
+        ErpCardTerminalsWorldlineView: {
+            required: boolean;
+            missing: boolean;
+            account: {
+                login: components["schemas"]["ErpMaskedAccountName"];
+                dccSupport: boolean;
+            } | null;
+        };
+        /** @description D-W62-27: a written or removed station card; `irisStopped` when the IRIS of the office lost its provider with it. */
+        ErpStationCardWriteView: {
+            stationId: string;
+            card: components["schemas"]["ErpStationCardView"] | null;
+            irisStopped: boolean;
+        };
+        ErpIrisSettingsReadView: components["schemas"]["ErpIrisSettingsView"] | null;
+        ErpWorldlineDoctorSettingsReadView: components["schemas"]["ErpWorldlineDoctorSettingsView"] | null;
         ErpItemListView: {
             rows: components["schemas"]["ErpItemListRowView"][];
             total: number;
@@ -9568,6 +10319,16 @@ export interface components {
             servicesOnDefault: number;
             issuerVatCategory: components["schemas"]["ErpItemVatCategory"] | null;
         };
+        /** @description D-W62-70: the item «Ποσό» opens with, as a row of the list, and where it comes from; `null` with `NONE`. */
+        ErpItemAmountItemView: {
+            item: components["schemas"]["ErpItemListRowView"] | null;
+            source: components["schemas"]["ErpItemAmountItemSource"];
+        };
+        /**
+         * @description D-W62-70 (U-272): where the item «Ποσό» opens with comes from — the doctor's saved choice, the first service, or none.
+         * @enum {string}
+         */
+        ErpItemAmountItemSource: "SAVED" | "FIRST_SERVICE" | "NONE";
         ErpItemReferenceDataView: {
             itemTypes: components["schemas"]["ErpItemLabelledOption"][];
             measurementUnits: components["schemas"]["ErpItemLabelledOption"][];
@@ -9590,12 +10351,16 @@ export interface components {
             code: number;
             label: string;
         };
+        /** @description `itemGrossUnitAmountInCents` is the item's own final price, VAT included, whatever price the line was given (D-W62-71); `maxSellingPriceInCents` / `maxSellingQuantity` are the limits of the item, which the cart line copies (D-W62-80). */
         ErpItemLineDraftView: {
             sourceErpItemId: string | null;
             description: string;
             measurementUnit: components["schemas"]["ErpItemMeasurementUnit"];
             type: components["schemas"]["ErpItemType"];
             productType: number;
+            itemGrossUnitAmountInCents: number;
+            maxSellingPriceInCents: number | null;
+            maxSellingQuantity: number | null;
             quantity: number;
             vatRateNominal: number;
             vatCategory: components["schemas"]["ErpItemVatCategory"];
@@ -9611,17 +10376,22 @@ export interface components {
         };
         /** @enum {string} */
         ErpItemLineDraftWarning: "exceedsMaxSellingQuantity" | "exceedsMaxSellingPrice" | "zeroTotal";
+        /** @description D-W62-42: a page of the active or the archived counterparts, `archivedTotal` the archived ones of the same filter. */
         ErpTraderListView: {
-            items: components["schemas"]["ErpTraderView"][];
+            items: components["schemas"]["ErpTraderListItemView"][];
             total: number;
+            archivedTotal: number;
             limit: number;
             offset: number;
         };
-        ErpTraderView: {
+        /** @description D-W62-41: one row of the list — the counterpart, its issued invoices and the issue date of the latest, `null` without one. */
+        ErpTraderListItemView: {
+            invoiceCount: number;
+            lastInvoiceAt: string | null;
             id: string;
             patientId: string | null;
             name: string;
-            taxNumber: string;
+            taxNumberMasked: string;
             country: string;
             type: components["schemas"]["ErpTraderType"];
             vatCategory: components["schemas"]["ErpTraderVatCategory"];
@@ -9631,10 +10401,12 @@ export interface components {
             city: string;
             taxOffice: string;
             phoneNumber: string;
+            emailMasked: string | null;
             isValidated: boolean;
             validationSource: components["schemas"]["ErpTraderValidationSource"] | null;
             validatedAt: string | null;
             archivedAt: string | null;
+            lastUsedAt: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -9646,8 +10418,148 @@ export interface components {
         ErpTraderVatCategory: "standard" | "reduced" | "zero";
         /** @enum {string} */
         ErpTraderValidationSource: "GSIS" | "VIES";
-        ErpTraderLookupView: components["schemas"]["TraderLookupResult"];
-        TraderLookupResult: {
+        /** @description D-W62-55: the card of one counterpart, archived or not, with its invoices, in one read. */
+        ErpTraderCardView: {
+            invoices: components["schemas"]["ErpTraderInvoicesView"];
+            id: string;
+            patientId: string | null;
+            name: string;
+            taxNumberMasked: string;
+            country: string;
+            type: components["schemas"]["ErpTraderType"];
+            vatCategory: components["schemas"]["ErpTraderVatCategory"];
+            address: string;
+            jobTitle: string;
+            postalCode: string;
+            city: string;
+            taxOffice: string;
+            phoneNumber: string;
+            emailMasked: string | null;
+            isValidated: boolean;
+            validationSource: components["schemas"]["ErpTraderValidationSource"] | null;
+            validatedAt: string | null;
+            archivedAt: string | null;
+            lastUsedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description D-W62-55: the issued invoices of the counterpart (the types of the list of screen 118), their amount less its issued credit notes, the first and the latest, every issued document with the credit notes, and the five latest of those. */
+        ErpTraderInvoicesView: {
+            invoiceCount: number;
+            totalAmountInCents: number;
+            firstInvoiceAt: string | null;
+            lastInvoiceAt: string | null;
+            documentCount: number;
+            recent: components["schemas"]["ErpTraderDocumentView"][];
+        };
+        /** @description D-W62-55: one issued document of the counterpart as its card lists it; the amount as issued, a credit note's too. */
+        ErpTraderDocumentView: {
+            id: string;
+            abbreviation: string;
+            number: number;
+            myDataType: string | null;
+            state: components["schemas"]["ErpTraderDocumentState"];
+            /** Format: date-time */
+            issuedAt: string;
+            totalAmountInCents: number;
+            creditOf: components["schemas"]["ErpTraderDocumentNumberView"] | null;
+        };
+        /**
+         * @description D-W62-55: how a document of the counterpart stands — issued, an invoice a credit note cancelled, or the credit note.
+         * @enum {string}
+         */
+        ErpTraderDocumentState: "ISSUED" | "CANCELLED_BY_CREDIT" | "CREDIT";
+        /** @description D-W62-55: the series and number of the invoice a credit note cancels («Πιστωτικό του {αριθμός}»). */
+        ErpTraderDocumentNumberView: {
+            abbreviation: string;
+            number: number;
+        };
+        /** @description D-W62-40 (U-169): a counterpart as every answer of the module carries it. The tax number travels only masked (`taxNumberMasked`, `•••••0152`); the whole one stays on the server and on the issued document. */
+        ErpTraderView: {
+            id: string;
+            patientId: string | null;
+            name: string;
+            taxNumberMasked: string;
+            country: string;
+            type: components["schemas"]["ErpTraderType"];
+            vatCategory: components["schemas"]["ErpTraderVatCategory"];
+            address: string;
+            jobTitle: string;
+            postalCode: string;
+            city: string;
+            taxOffice: string;
+            phoneNumber: string;
+            emailMasked: string | null;
+            isValidated: boolean;
+            validationSource: components["schemas"]["ErpTraderValidationSource"] | null;
+            validatedAt: string | null;
+            archivedAt: string | null;
+            lastUsedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ErpTraderPatientLinkListView: {
+            items: components["schemas"]["ErpTraderPatientLinkView"][];
+        };
+        /** @description D-W62-53: an active counterpart of the doctor linked to a patient, for the patient picker and the patient card. */
+        ErpTraderPatientLinkView: {
+            patientId: string;
+            traderId: string;
+            name: string;
+        };
+        ErpTraderRegistryCheckView: {
+            outcome: components["schemas"]["ErpTraderRegistryCheckOutcome"];
+            provider: components["schemas"]["TraderLookupProvider"];
+            checkedAt: string | null;
+            errorCode: components["schemas"]["TraderLookupErrorCode"] | null;
+            changes: components["schemas"]["ErpTraderRegistryChangeView"][];
+            registry: components["schemas"]["ErpTraderRegistryDetailsView"] | null;
+            receiptId: string | null;
+            receiptExpiresAt: string | null;
+            trader: components["schemas"]["ErpTraderView"];
+        };
+        /**
+         * @description D-W62-52: the answer of «Ενημέρωση από το μητρώο» / «Έλεγχος στο μητρώο». `SAME` already wrote today's check; `CHANGED` lists the fields and holds a receipt the update must bring back before it expires; `NOT_FOUND` and `UNAVAILABLE` change nothing and name the registry's code.
+         * @enum {string}
+         */
+        ErpTraderRegistryCheckOutcome: "SAME" | "CHANGED" | "NOT_FOUND" | "UNAVAILABLE";
+        /** @enum {string} */
+        TraderLookupProvider: "GSIS" | "VIES" | "NONE";
+        TraderLookupErrorCode: components["schemas"]["GsisLookupErrorCode"] | components["schemas"]["ViesLookupErrorCode"] | components["schemas"]["TraderLookupCountryErrorCode"];
+        /** @enum {string} */
+        GsisLookupErrorCode: "SERVER_CONNECTION_ERROR" | "SERVER_THROWN_ERROR" | "INACTIVE_TAX_NUMBER" | "TAX_NUMBER_NOT_FOUND" | "CREDENTIALS_MISSING" | "CREDENTIALS_REFUSED" | "SERVICE_UNAVAILABLE" | "UNKNOWN_ERROR";
+        /** @enum {string} */
+        ViesLookupErrorCode: "SERVER_CONNECTION_ERROR" | "SERVICE_UNAVAILABLE" | "INVALID_VAT_NUMBER" | "INVALID_INPUT" | "UNKNOWN_ERROR";
+        /** @enum {string} */
+        TraderLookupCountryErrorCode: "THIRD_COUNTRY_NO_REGISTRY" | "UNSUPPORTED_COUNTRY";
+        /** @description D-W62-52: a registry field the registry writes differently: the counterpart's value and the registry's. */
+        ErpTraderRegistryChangeView: {
+            field: components["schemas"]["ErpTraderRegistryField"];
+            current: string;
+            registry: string;
+        };
+        /**
+         * @description D-W62-52: the details of a counterpart that come from the tax registry and change only from it once it checked them.
+         * @enum {string}
+         */
+        ErpTraderRegistryField: "name" | "taxOffice" | "address" | "postalCode" | "city" | "jobTitle";
+        /** @description D-W62-52: what the registry says of each registry field, `null` where it says nothing. */
+        ErpTraderRegistryDetailsView: {
+            name: string | null;
+            taxOffice: string | null;
+            address: string | null;
+            postalCode: string | null;
+            city: string | null;
+            jobTitle: string | null;
+        };
+        /** @description D-W62-A3 (screen 111): the registry's answer and, when it found the business, the validation receipt it left — the `receiptId` a new customer (`POST /traders`) or the cart's counterpart (`registry`) is taken from, until `receiptExpiresAt`. */
+        ErpTraderLookupView: {
+            receiptId: string | null;
+            receiptExpiresAt: string | null;
             /** @constant */
             success: true;
             /** @enum {string} */
@@ -9667,6 +10579,8 @@ export interface components {
                 taxOffice?: string;
             };
         } | {
+            receiptId: string | null;
+            receiptExpiresAt: string | null;
             /** @constant */
             success: false;
             provider: components["schemas"]["TraderLookupProvider"];
@@ -9685,22 +10599,14 @@ export interface components {
                 taxOffice?: string;
             };
         };
-        /** @enum {string} */
-        TraderLookupProvider: "GSIS" | "VIES" | "NONE";
-        TraderLookupErrorCode: components["schemas"]["GsisLookupErrorCode"] | components["schemas"]["ViesLookupErrorCode"] | components["schemas"]["TraderLookupCountryErrorCode"];
-        /** @enum {string} */
-        GsisLookupErrorCode: "SERVER_CONNECTION_ERROR" | "SERVER_THROWN_ERROR" | "INACTIVE_TAX_NUMBER" | "TAX_NUMBER_NOT_FOUND" | "CREDENTIALS_MISSING" | "CREDENTIALS_REFUSED" | "SERVICE_UNAVAILABLE" | "UNKNOWN_ERROR";
-        /** @enum {string} */
-        ViesLookupErrorCode: "SERVER_CONNECTION_ERROR" | "SERVICE_UNAVAILABLE" | "INVALID_VAT_NUMBER" | "INVALID_INPUT" | "UNKNOWN_ERROR";
-        /** @enum {string} */
-        TraderLookupCountryErrorCode: "THIRD_COUNTRY_NO_REGISTRY" | "UNSUPPORTED_COUNTRY";
         /** @description Named response aliases for the OpenAPI registry: `data` is always ONE `$ref` (`buildOpenApiDocument`), so a list or a nullable read needs a name of its own. Same technique as `ErpWebEcrTerminalListView`. */
         ErpTraderCountryListView: string[];
         ErpDocumentSeriesOfficeListView: components["schemas"]["ErpDocumentSeriesListItemView"][];
-        /** @description D-W61-52 (screen 102): a row of the series of one office. `isDefault` / `isStart` are the flags as they hold (D-W61-51), `false` on an archived series; `busy` while a card payment holds one of its numbers. */
+        /** @description D-W61-52 (screen 102): a row of the series of one office. `isDefault` / `isStart` are the flags as they hold (D-W61-51), `false` on an archived series; `busy` while a card payment holds one of its numbers; `serviceOnly` when its type takes services only (D-W62-92, the rule of the series of a cart). */
         ErpDocumentSeriesListItemView: {
             isDefault: boolean;
             isStart: boolean;
+            serviceOnly: boolean;
             nextNumber: number;
             busy: boolean;
             archivedAt: string | null;
@@ -9751,6 +10657,7 @@ export interface components {
             afterRemoval: components["schemas"]["ErpDocumentSeriesAfterRemovalView"];
             isDefault: boolean;
             isStart: boolean;
+            serviceOnly: boolean;
             nextNumber: number;
             busy: boolean;
             archivedAt: string | null;
@@ -9903,6 +10810,44 @@ export interface components {
         ErpIssuerVatCategory: "standard" | "reduced" | "zero";
         /** @description D-W61-46: the answer of the lookup, in the shape of every registry lookup: on success the business as the registry holds it (`name`, `jobTitle`, `taxOffice`, `address`, `postalCode`, `city`), else `success: false` with our own code. */
         ErpIssuerRegistryLookupView: components["schemas"]["TraderLookupResult"];
+        TraderLookupResult: {
+            /** @constant */
+            success: true;
+            /** @enum {string} */
+            provider: "GSIS" | "VIES";
+            /** Format: date-time */
+            checkedAt: string;
+            trader: {
+                /** @constant */
+                isValidated: true;
+                country: string;
+                taxNumber: string;
+                name?: string;
+                address?: string;
+                jobTitle?: string;
+                postalCode?: string;
+                city?: string;
+                taxOffice?: string;
+            };
+        } | {
+            /** @constant */
+            success: false;
+            provider: components["schemas"]["TraderLookupProvider"];
+            errorCode: components["schemas"]["TraderLookupErrorCode"];
+            errorMessage?: string;
+            trader: {
+                /** @constant */
+                isValidated: false;
+                country?: string;
+                taxNumber?: string;
+                name?: string;
+                address?: string;
+                jobTitle?: string;
+                postalCode?: string;
+                city?: string;
+                taxOffice?: string;
+            };
+        };
         ErpIssuerBranchListView: components["schemas"]["ErpIssuerBranchListItemView"][];
         /** @description A row of the branch list, which is also where the till looks for the offices it sells from: `officeOpen` is false once the doctor no longer works at the office (a deleted office keeps only its waiting headquarters row, D-117). */
         ErpIssuerBranchListItemView: {
@@ -12938,7 +13883,7 @@ export interface operations {
                 officeId?: string;
                 patientId?: string;
                 doctorServiceId?: string;
-                status?: "pending" | "checked_in" | "completed" | "canceled" | "booked" | "rejected" | "unavailable" | "expired" | "no_show";
+                status?: string | ("pending" | "checked_in" | "completed" | "canceled" | "booked" | "rejected" | "unavailable" | "expired" | "no_show")[];
                 from?: string;
                 to?: string;
                 historyBefore?: string;
@@ -12954,7 +13899,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description One page ordered by `startTime, id` in the direction of `sortDir`: `asc` (the default, oldest first) or `desc` (newest first). `limit` defaults to the configured page size and is refused past the configured maximum; `cursor` is the opaque `nextCursor` of the previous page and belongs to the `sortDir` it was issued for — a cursor of the other direction is refused (422); `total` is the whole matched set and does not change between pages. `historyBefore` (optional, an ISO date-time; a client reads its tabs with `scope` instead, whose bounds the server sets) keeps ONLY the history: every appointment in a final status (`completed`, `canceled`, `rejected`, `expired`, `no_show`, `unavailable`) whatever its time, and every open one (`pending`, `booked`, `checked_in`) whose `startTime` is before `historyBefore`; an open appointment at or after it is never returned. It combines with every other filter and the role scope, and with `sortDir` and `cursor` in both directions; without it the list is unchanged. `scope` (optional) reads the tab the server bounds by its OWN clock (D-118): for the doctor side (DOCTOR and backoffice) the day is the platform calendar day (Europe/Athens, daylight saving included) — `today` is every open appointment starting today, `upcoming` every open one after today, `history` every final one and every open one before today; for a member `upcoming` is every open appointment from now on and `history` every final one and every open one that started before now, and `today` answers 422. The scopes of one reader are disjoint and together hold every appointment. `scope` sets the time bounds itself, so it is refused (422) beside `from`, `to` or `historyBefore`; it combines with `status`, `sortDir` and `cursor`. `as` (optional, `patient` or `doctor`) names the side an account that is both a doctor and a patient reads: without it a doctor account reads the doctor side, every other app account the patient side and the backoffice its tenant; `as=patient` lists the appointments its own patient profile booked, with the member scopes; `as=doctor` from an account that is no doctor answers 403 and `as` from the backoffice 422. Every item carries `officeTimeZone`, the IANA zone of its office. For a member every item carries `ratingInvitation` and `ratingId` too: a completed visit offers `ratingInvitation` — the `invitationId` its rating form opens (`ratings/{invitationId}`, `getRatingInvitation`) and `expiresAt`, the end of its window — exactly while the invitation itself takes a rating on the server clock (open and not past `expiresAt`, before any worker closes it, D-118) and the visit is not rated yet; whether its doctor may still be rated is answered by `getRatingInvitation`, not here. `ratingId` is the rating the member wrote of the visit, read with `getRating`; the two are never set together. Every other visit, the doctor side and the backoffice read both as `null`. A whole page costs one read of the ratings, and a page with no completed visit none. On the doctor side (DOCTOR and backoffice) every item also carries `actions`, decided at ONE server «now» for the whole page by the very rules `getAppointment` answers them with (D-118, D-W51-21), and `unattendedOutcomeAt`: the instant the lifecycle worker writes the configured unattended outcome (`COMPLETED` by default) for a `booked` or `checked_in` visit with no `outcomeSource` — its `endTime` plus the configured delay (24 hours by default), the very bound the worker sweeps with — set for a visit still ahead too, and `null` for every other one (a request, a final status, a visit with an outcome). A member reads neither key. Both are decided on the row itself, so they cost the page no read. On the doctor side (the account is the doctor of the record, or reads the doctor side of a list) a doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5); the same account on the patient side and the backoffice are not. */
+            /** @description One page ordered by `startTime, id` in the direction of `sortDir`: `asc` (the default, oldest first) or `desc` (newest first). `limit` defaults to the configured page size and is refused past the configured maximum; `cursor` is the opaque `nextCursor` of the previous page and belongs to the `sortDir` it was issued for — a cursor of the other direction is refused (422); `total` is the whole matched set and does not change between pages. `historyBefore` (optional, an ISO date-time; a client reads its tabs with `scope` instead, whose bounds the server sets) keeps ONLY the history: every appointment in a final status (`completed`, `canceled`, `rejected`, `expired`, `no_show`, `unavailable`) whatever its time, and every open one (`pending`, `booked`, `checked_in`) whose `startTime` is before `historyBefore`; an open appointment at or after it is never returned. It combines with every other filter and the role scope, and with `sortDir` and `cursor` in both directions; without it the list is unchanged. `scope` (optional) reads the tab the server bounds by its OWN clock (D-118): for the doctor side (DOCTOR and backoffice) the day is the platform calendar day (Europe/Athens, daylight saving included) — `today` is every open appointment starting today, `upcoming` every open one after today, `history` every final one and every open one before today; for a member `upcoming` is every open appointment from now on and `history` every final one and every open one that started before now, and `today` answers 422. The scopes of one reader are disjoint and together hold every appointment. `scope` sets the time bounds itself, so it is refused (422) beside `from`, `to` or `historyBefore`; it combines with `status`, `sortDir` and `cursor`. `as` (optional, `patient` or `doctor`) names the side an account that is both a doctor and a patient reads: without it a doctor account reads the doctor side, every other app account the patient side and the backoffice its tenant; `as=patient` lists the appointments its own patient profile booked, with the member scopes; `as=doctor` from an account that is no doctor answers 403 and `as` from the backoffice 422. Every item carries `officeTimeZone`, the IANA zone of its office. For a member every item carries `ratingInvitation` and `ratingId` too: a completed visit offers `ratingInvitation` — the `invitationId` its rating form opens (`ratings/{invitationId}`, `getRatingInvitation`) and `expiresAt`, the end of its window — exactly while the invitation itself takes a rating on the server clock (open and not past `expiresAt`, before any worker closes it, D-118) and the visit is not rated yet; whether its doctor may still be rated is answered by `getRatingInvitation`, not here. `ratingId` is the rating the member wrote of the visit, read with `getRating`; the two are never set together. Every other visit, the doctor side and the backoffice read both as `null`. A whole page costs one read of the ratings, and a page with no completed visit none. On the doctor side (DOCTOR and backoffice) every item also carries `actions`, decided at ONE server «now» for the whole page by the very rules `getAppointment` answers them with (D-118, D-W51-21), and `unattendedOutcomeAt`: the instant the lifecycle worker writes the configured unattended outcome (`COMPLETED` by default) for a `booked` or `checked_in` visit with no `outcomeSource` — its `endTime` plus the configured delay (24 hours by default), the very bound the worker sweeps with — set for a visit still ahead too, and `null` for every other one (a request, a final status, a visit with an outcome). A member reads neither key. Both are decided on the row itself, so they cost the page no read. `status` keeps one status, or several sent as one comma list (`checked_in,completed`) or as the parameter repeated, each a status, in one read with its own paging (D-W62-G5); anything else is 422. For a doctor with a till (a PAYMENTS licence, an expired one included) every doctor-side item also carries `receipt`, read for the whole page in one question to the cart module: `state` `NONE`, `OPEN` (`cartId`, `startedAt`: the receipt opened from the appointment and not paid yet) or `ISSUED` (`document`: `id`, `abbreviation`, `number`, `totalAmountInCents`, `paymentMethod`, `issuedAt` — its newest live receipt; a canceled or refunded one is none). A doctor without a till, a member and the backoffice of a doctor without one read no such key (D-W62-G5). On the doctor side (the account is the doctor of the record, or reads the doctor side of a list) a doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5); the same account on the patient side and the backoffice are not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13036,7 +13981,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The appointment with its service lines and audit log, `officeTimeZone`: the IANA zone its office keeps its hours in, so every hour is shown on the office clock, and `actions`: what the reader may do with it NOW, decided on the server clock by the very rules the writes check (D-118), and `officePhone`: the current number of the office, else the one frozen at booking, null when neither exists — a member cancels a booked visit until its cancellation deadline and a request until its hour (`!canCancel && isPastCancellationCutoff` means the deadline has passed and only the phone is left) and moves strictly before the cutoff and within the move limit, the doctor side answers a pending request, moves a pending or booked one, cancels anything not over, declares the `outcomes` due after the hour and makes the open `correction`. For a member, `cancellationDeadline` is the instant until which the visit is cancelled online, the very one its messages print as «you can cancel until …», and `null` whenever `canCancel` is false: `startTime` minus `cancellationCutoffHours`, exactly on which a cancel is still on time; `startTime` itself for a visit the doctor side put inside its deadline and for a request already inside it, both cancelled until the hour; for a request still outside its deadline it is the deadline that holds once the request is confirmed, while the request itself is withdrawn until its hour. `rescheduleDenial` names why a member may not move the visit, in the order the move asks: `STATUS` (not pending or booked), `AFTER_CUTOFF` (the cutoff has passed, and from the hour on), `LIMIT_REACHED` (the member moved it as often as allowed), `null` exactly when `canReschedule` is true; `reschedulesLeft` is how many moves the member has left (0 with `LIMIT_REACHED`), `null` once the visit is no longer pending or booked ahead. A move by the doctor side or a note never spends one. The doctor side reads all three as `null`, and its `canReschedule` false carries no reason. Booking readiness and an already rated visit are asked by the write itself. `ratingInvitation` and `ratingId` follow the rules of `listAppointments`: the open rating invitation and the rating of a completed visit, for a member only, on every single-appointment answer. The side comes from the appointment itself: its doctor reads it as the doctor side, the holder of its patient profile as a member (a doctor who booked another doctor reads that visit as a patient), the backoffice every appointment of its tenant; everyone else gets the one 403. A member reads every audit line without the explanation of an automatic change, and every line that set the outcome of the visit (a declared outcome, or a status move to `completed`/`no_show` by anyone) without who set it, its reason or its snapshots (`actorRole` null). The doctor side also reads `unattendedOutcomeAt`, as on `listAppointments` (D-W51-21); a member reads no such key. On this answer and on every other single-appointment answer (never on `listAppointments`) the doctor side (DOCTOR and backoffice) also reads three keys of its own (D-W51-33), and a member reads none of them: `visitsWithDoctor` — `count`, how many `completed` appointments the same person had with this doctor before this one (the account itself, or that one relative, each counted apart; this appointment and anything starting at or after it never count), `0` for a first visit, and `lastAt`, the `startTime` of the latest of them, `null` with `count` 0; `patientCancellation` — `cutoffHours`, the cancellation cutoff that holds for the patient of this visit (the more favourable of the promised and the live one), and `deadline`, the very instant a member reads as `actions.cancellationDeadline` on the same visit at the same moment (`startTime` itself for a visit the doctor side put inside its deadline and for a request already inside it), `null` once the patient may no longer cancel online; `conversationId` — the conversation this doctor already holds with the account the visit belongs to (the same one for a visit booked for a relative), `null` when there is none. Whether a new conversation may start is not answered here. On the doctor side (the account is the doctor of the record, or reads the doctor side of a list) a doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5); the same account on the patient side and the backoffice are not. */
+            /** @description The appointment with its service lines and audit log, `officeTimeZone`: the IANA zone its office keeps its hours in, so every hour is shown on the office clock, and `actions`: what the reader may do with it NOW, decided on the server clock by the very rules the writes check (D-118), and `officePhone`: the current number of the office, else the one frozen at booking, null when neither exists — a member cancels a booked visit until its cancellation deadline and a request until its hour (`!canCancel && isPastCancellationCutoff` means the deadline has passed and only the phone is left) and moves strictly before the cutoff and within the move limit, the doctor side answers a pending request, moves a pending or booked one, cancels anything not over, declares the `outcomes` due after the hour and makes the open `correction`. For a member, `cancellationDeadline` is the instant until which the visit is cancelled online, the very one its messages print as «you can cancel until …», and `null` whenever `canCancel` is false: `startTime` minus `cancellationCutoffHours`, exactly on which a cancel is still on time; `startTime` itself for a visit the doctor side put inside its deadline and for a request already inside it, both cancelled until the hour; for a request still outside its deadline it is the deadline that holds once the request is confirmed, while the request itself is withdrawn until its hour. `rescheduleDenial` names why a member may not move the visit, in the order the move asks: `STATUS` (not pending or booked), `AFTER_CUTOFF` (the cutoff has passed, and from the hour on), `LIMIT_REACHED` (the member moved it as often as allowed), `null` exactly when `canReschedule` is true; `reschedulesLeft` is how many moves the member has left (0 with `LIMIT_REACHED`), `null` once the visit is no longer pending or booked ahead. A move by the doctor side or a note never spends one. The doctor side reads all three as `null`, and its `canReschedule` false carries no reason. Booking readiness and an already rated visit are asked by the write itself. `ratingInvitation` and `ratingId` follow the rules of `listAppointments`: the open rating invitation and the rating of a completed visit, for a member only, on every single-appointment answer. The side comes from the appointment itself: its doctor reads it as the doctor side, the holder of its patient profile as a member (a doctor who booked another doctor reads that visit as a patient), the backoffice every appointment of its tenant; everyone else gets the one 403. A member reads every audit line without the explanation of an automatic change, and every line that set the outcome of the visit (a declared outcome, or a status move to `completed`/`no_show` by anyone) without who set it, its reason or its snapshots (`actorRole` null). The doctor side also reads `unattendedOutcomeAt` and, for a doctor with a till, `receipt`, as on `listAppointments` (D-W51-21, D-W62-G5) — on this answer and on every single-appointment answer of a write; a member reads no such key. On this answer and on every other single-appointment answer (never on `listAppointments`) the doctor side (DOCTOR and backoffice) also reads three keys of its own (D-W51-33), and a member reads none of them: `visitsWithDoctor` — `count`, how many `completed` appointments the same person had with this doctor before this one (the account itself, or that one relative, each counted apart; this appointment and anything starting at or after it never count), `0` for a first visit, and `lastAt`, the `startTime` of the latest of them, `null` with `count` 0; `patientCancellation` — `cutoffHours`, the cancellation cutoff that holds for the patient of this visit (the more favourable of the promised and the live one), and `deadline`, the very instant a member reads as `actions.cancellationDeadline` on the same visit at the same moment (`startTime` itself for a visit the doctor side put inside its deadline and for a request already inside it), `null` once the patient may no longer cancel online; `conversationId` — the conversation this doctor already holds with the account the visit belongs to (the same one for a visit booked for a relative), `null` when there is none. Whether a new conversation may start is not answered here. On the doctor side (the account is the doctor of the record, or reads the doctor side of a list) a doctor account without a licence is refused with 403 «Doctor licence is required before …» (U-183.5); the same account on the patient side and the backoffice are not. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13896,7 +14841,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The centre of the signed-in app account, a doctor included: one `PATIENT` section, and a `DOCTOR` section only for an account that acts as a doctor and holds a doctor profile (a doctor reads its patient side here too). Each category lists its channels: `mode` `ALWAYS` (always sent, `enabled` true), `TOGGLE` (a switch, `enabled` its value) or `SET_BY_DOCTOR` (the SMS a doctor offers for its own appointments, `enabled` null); a channel a category does not list does not exist for it. `scope` names a switch that covers part of its category: `NEW_REQUESTS_ONLY`, `LATE_CANCELLATIONS_ONLY` (the doctor SMS, the same values as `getMyNotificationSettings`) and `WHEN_DOCTOR_OFFERS` (SMS reminders, sent only where the doctor offers them). An account that never saved anything reads the defaults (every switch on, the doctor SMS off) with `updatedAt` null. A switch turned off stops also what is already waiting to leave. Push switches are stored and read; push messages start in a later release. A backoffice account answers 403. Rate limited per account under the `doctor-profile-read` class (429 past it, D-W53-102.3). Before the licence (U-183.5) the centre of a doctor account has its patient side only, and a cell of the doctor side is refused with 403 «Doctor licence is required before …». */
+            /** @description The centre of the signed-in app account, a doctor included: one `PATIENT` section, and a `DOCTOR` section only for an account that acts as a doctor and holds a doctor profile (a doctor reads its patient side here too). Each category lists its channels: `mode` `ALWAYS` (always sent, `enabled` true), `TOGGLE` (a switch, `enabled` its value) or `SET_BY_DOCTOR` (the SMS a doctor offers for its own appointments, `enabled` null); a channel a category does not list does not exist for it. `scope` names a switch that covers part of its category: `NEW_REQUESTS_ONLY`, `LATE_CANCELLATIONS_ONLY` (the doctor SMS, the same values as `getMyNotificationSettings`) and `WHEN_DOCTOR_OFFERS` (SMS reminders, sent only where the doctor offers them). An account that never saved anything reads the defaults (every switch on, the doctor SMS off) with `updatedAt` null. A switch turned off stops also what is already waiting to leave. Push switches are stored and read; a push message leaves only for what the server queues as push (the first: the till's incoming payment to a device, `TILL_PAYMENT_REQUEST_DOCTOR`, D-W62-F1). A backoffice account answers 403. Rate limited per account under the `doctor-profile-read` class (429 past it, D-W53-102.3). Before the licence (U-183.5) the centre of a doctor account has its patient side only, and a cell of the doctor side is refused with 403 «Doctor licence is required before …». */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -17654,7 +18599,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The page of carts plus the total of the whole filter. */
+            /** @description The page of carts plus the total of the whole filter. The counterpart carries its tax number only masked, `counterpart.snapshot.taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-63); the whole number stays on the server and only the issued document prints it. The receipt recipient is answered only masked too, `smsRecipientMasked` / `emailMasked` beside `smsRecipientSource` / `emailSource` (D-W62-EF): the whole mobile and email stay on the server. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -17694,7 +18639,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The created cart. A doctor holds one ACTIVE cart per office; send `replace=true` to abandon the existing one instead of being refused. */
+            /** @description The created cart. A doctor holds one ACTIVE cart per office; send `replace=true` to abandon the existing one in the same transaction instead of being refused with 409 `ALREADY_EXIST` (EC415). Without `documentSeriesId` the cart opens with the start series of the office («Νέα απόδειξη», U-251.3) through the same issuance check as a named series; an office without a start series, or one whose start series no longer issues, opens without a series and `readiness.checkoutBlockers` says `SERIES_MISSING` (D-W62-60). A named series that is unknown answers 404, archived 422, of another office 403. With `appointmentId` (no `patientId` needed; one sent must be the account of the appointment) it is «Απόδειξη» of that appointment in ONE write (D-W62-G0): the appointment must be the doctor's — another doctor's or an unknown one is 422 `VALIDATION_ERROR` with `trd0016` — of THIS office (else 422 `ERP_CART_APPOINTMENT_OF_ANOTHER_OFFICE`) and `checked_in` or `completed` (else 422 `ERP_CART_APPOINTMENT_NOT_ARRIVED`) (D-W62-G4). The receipt links the person of the appointment (an account, a relative or a record without an account, D-W62-A0) and its mobile, and holds one line per active service from the item tied to it — description, VAT, reason and type of the item, U-260 — at the service's share of the final price (`ownPrice` when it differs from the item's); a service without a tied item gets no line and shows as `missingItem`. The open receipt of the appointment answers itself as it is (201, unchanged); an issued live one (not canceled, not refunded) is 409 `ALREADY_EXIST` with `ERP_CART_APPOINTMENT_ALREADY_ISSUED` and `details.documentId`; a canceled or refunded one lets a new receipt open — read in the transaction of the write (D-W62-G3). Another open receipt of the office answers 409 unless `replace=true`, as above. `appointment` is the appointment of `appointmentId`, read through the appointment module when the cart is read (`null` without one, or once it is no longer the doctor's): `id`, `startTime`, `status` and `services` — each active service with `doctorServiceId`, `title`, `quantity`, `amountInCents` (its share of the final price of the appointment: a changed price split by the services' shares, in whole cents that add up to it), `itemId` (the active item tied to the service now, else `null`) and `missingItem`: no item tied and no line of the cart for the service («Η «{υπηρεσία}» δεν έχει είδος»). While one service is missing an item, an ACTIVE cart lists `APPOINTMENT_ITEM_MISSING` in `readiness.checkoutBlockers` and `checkout` refuses with 422 `ERP_CART_APPOINTMENT_ITEM_MISSING` (+ `details.doctorServiceId`) before any number (D-W62-G5). Rate limited per account under the `erp-cart-write` class (1200 an hour), one budget for every write of the cart, 429 past it (D-W62-62). The counterpart carries its tax number only masked, `counterpart.snapshot.taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-63); the whole number stays on the server and only the issued document prints it. The receipt recipient is answered only masked too, `smsRecipientMasked` / `emailMasked` beside `smsRecipientSource` / `emailSource` (D-W62-EF): the whole mobile and email stay on the server. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -17721,21 +18666,24 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
+                "application/json": ({
                     expectedVersion?: number;
                     /** Format: uuid */
                     sourceErpItemId?: string;
                     /** Format: uuid */
                     sourceDoctorServiceId?: string;
-                    quantity: number;
+                    quantity?: number;
                     grossUnitPriceInCents?: number;
                     /** @enum {string} */
                     vatCategory?: "standard" | "reduced";
-                } & (unknown | unknown);
+                    /** Format: uuid */
+                    documentSeriesId?: string;
+                    linkDoctorService?: boolean;
+                } & (unknown & unknown)) | unknown | unknown;
             };
         };
         responses: {
-            /** @description The cart with the new line and recomputed totals. A line names exactly one catalogue source, `sourceErpItemId` or `sourceDoctorServiceId`. */
+            /** @description The cart with the new line and recomputed totals. A line names an item (`sourceErpItemId`, with `quantity`), a service of the doctor (`sourceDoctorServiceId`) or both; it keeps the price of its item as `itemGrossUnitAmountInCents` and a copy of its limits (D-W62-80). A service is always cut as an item (U-260, D-W62-G2): `sourceErpItemId` when sent, else the active item tied to the service — none is 422 `ERP_CART_DOCTOR_SERVICE_WITHOUT_ITEM` with `details.doctorServiceId`. A service of the cart's appointment («Διαλέξτε είδος», D-W62-G1) takes the appointment's quantity and its share of the final price — a `quantity` or `grossUnitPriceInCents` sent beside it is 422 `ERP_CART_APPOINTMENT_LINE_PRICED_BY_SERVER`; any other service names its `quantity`, and one that is not the doctor's is 404. `linkDoctorService: true` (beside both sources) also ties the item to the service by the rules of «Είδη» in the same transaction — never an item that is no service, is archived or is tied to another service, never a service outside the profile: then the line is added and the tie is not; the `message` of the answer says which («…the item is tied to the service» or «…the item was not tied to the service»), and so does `appointment.services[].itemId`. `grossUnitPriceInCents` — the price of this receipt only (U-272) — is an integer from 0 to 2147483647, the largest price of an item (D-W62-73). `quantity` is above 0 and at most 9999999, `grossUnitPriceInCents` and `lineTotalAmountInCents` integers from 0 to 2147483647 (the schema answers 422 `VALIDATION_ERROR`, EC422); the line rule answers the same 422 with a stable code in `errorMessage` — `CART_LINE_QUANTITY_OVER_MAX`, `CART_LINE_AMOUNT_OVER_MAX` (also when quantity × price passes 2147483647) or `CART_TOTAL_OVER_MAX` (a sum of the cart would pass it) — and nothing changes (D-W62-81). `documentSeriesId` (optional, D-W62-72) changes the series of the cart with the same check as `setErpCartSeries` — unknown 404, archived 422, of another office 403 — and adds the line in the same write, one new version; a refused series adds no line either. Each line carries `itemGrossUnitAmountInCents`, the price its item (or the doctor's service) had when the line was added, VAT included — `null` on a line added before it was kept — and `ownPrice`, «τιμή αυτής της απόδειξης»: the line is priced otherwise now, by its unit price or by the total typed for it, and a line of an item without a price (0) always is; a change of the line never moves the kept price (D-W62-71). Each line of an ACTIVE cart carries `maxSellingPriceInCents` (the ceiling of its total) and `maxSellingQuantity` that hold NOW: those of its item as the item is now, when it is an active item of the same doctor — a limit the item dropped is `null` — and otherwise the copy the line took when it was added (an archived or missing item); a line of a service of the doctor is the line of its item and holds the limits of that item (D-W62-G2). `warnings` names each one the line passes (`exceedsMaxSellingPrice`, `exceedsMaxSellingQuantity`) and `readiness.checkoutBlockers` then holds `CART_RULES`; `validate` answers `itm0025` (`ITEM_TOTAL_OVER_MAX`) / `itm0018` (`ITEM_QUANTITY_OVER_MAX`) and `checkout` refuses with them, 422 `VALIDATION_ERROR` (EC422). Writing a line past a limit is never refused (D-W62-80). A cart that is no longer active keeps the limits its lines were last held to. The series carries `serviceOnly` (2.1, 11.2, 2.2, 2.3 take services only; a good on them is refused at `validate` and `checkout` with `ITEM_TYPE_NOT_ALLOWED_FOR_SERIES`, never when it is added) and, for an ACTIVE cart on such a series, `goodsSeries`: the default active series of the same office of the matching goods type (11.2 ⇒ 11.1, 2.1 ⇒ 1.1, 2.2 ⇒ 1.2, 2.3 ⇒ 1.3) with its `nextNumberPeek`, else `null` (D-W62-72). For an ACTIVE cart it also carries the targets of «Πελάτης» (D-W62-A2): `businessSeries` — when the cart is no invoice, the default active series of the office of a service invoice (2.1), else of a sales invoice (1.1); only 1.1 once the cart holds a good — and `privateSeries` — when the cart is an invoice, the start series of the office if it is a retail receipt that fits, else the default 11.2, else 11.1; only 11.1 once the cart holds a good — each with its `nextNumberPeek`, else `null`. `patient` is the linked patient as it is when the cart is read, through the appointment module (no personal column on the cart): `key` (the key of «Οι ασθενείς μου», `GET /appointment/doctor/patients`), `displayName`, `kind` (`ACCOUNT` — an eDoctor account or one of its relatives — or `RECORD`, a patient without an account) and `appointmentToday` (`startTime` of the appointment with the doctor today: the open one, else a completed visit; a cart with an `appointment` of today, in the platform zone, names that one, D-W62-GE), else `null`; a person no longer read (anonymised, another doctor's) is `null` too. Nothing else personal travels. `appointment` is the appointment of `appointmentId`, read through the appointment module when the cart is read (`null` without one, or once it is no longer the doctor's): `id`, `startTime`, `status` and `services` — each active service with `doctorServiceId`, `title`, `quantity`, `amountInCents` (its share of the final price of the appointment: a changed price split by the services' shares, in whole cents that add up to it), `itemId` (the active item tied to the service now, else `null`) and `missingItem`: no item tied and no line of the cart for the service («Η «{υπηρεσία}» δεν έχει είδος»). While one service is missing an item, an ACTIVE cart lists `APPOINTMENT_ITEM_MISSING` in `readiness.checkoutBlockers` and `checkout` refuses with 422 `ERP_CART_APPOINTMENT_ITEM_MISSING` (+ `details.doctorServiceId`) before any number (D-W62-G5). Each tax carries `amountIfGrantedInCents`, what it withholds (a fee: adds) once it applies — the same computation as `taxAmountInCents` / `feeAmountInCents`, so «Ναι · −{amount}» of a tax that asks and the amount of an automatic one under its threshold come from the server; for a tax that applies it is the amount it holds (D-W62-91). A tax that asks (`NOT_ASKED_YET`, `GRANTED_AT_ASKED`, `NOT_GRANTED_AT_ASKED`) takes either answer, again, while the cart is open (D-W62-90). The ids of the taxes are those of the latest view: every write of the cart gives its taxes new ids. Rate limited per account under the `erp-cart-write` class (1200 an hour), one budget for every write of the cart, 429 past it (D-W62-62). The counterpart carries its tax number only masked, `counterpart.snapshot.taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-63); the whole number stays on the server and only the issued document prints it. The receipt recipient is answered only masked too, `smsRecipientMasked` / `emailMasked` beside `smsRecipientSource` / `emailSource` (D-W62-EF): the whole mobile and email stay on the server. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -17768,7 +18716,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The emptied cart. */
+            /** @description The emptied cart. Rate limited per account under the `erp-cart-write` class (1200 an hour), one budget for every write of the cart, 429 past it (D-W62-62). The counterpart carries its tax number only masked, `counterpart.snapshot.taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-63); the whole number stays on the server and only the issued document prints it. The receipt recipient is answered only masked too, `smsRecipientMasked` / `emailMasked` beside `smsRecipientSource` / `emailSource` (D-W62-EF): the whole mobile and email stay on the server. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -17799,16 +18747,21 @@ export interface operations {
                     expectedVersion?: number;
                     payment: {
                         /** @enum {string} */
-                        method: "cash" | "credit" | "deposit" | "web-banking" | "check" | "free" | "pos" | "iris";
+                        method: "cash" | "credit" | "deposit" | "web-banking" | "check" | "free" | "pos" | "iris" | "iris-remote";
                         /** @enum {string} */
                         provider?: "worldline" | "viva" | "nbg" | "epay" | "iris" | "nexi" | "webecr";
                         terminalId?: string;
                         tipAmountInCents?: number;
-                    } & (unknown & unknown);
+                        /** Format: uuid */
+                        targetStationId?: string;
+                        reference?: string;
+                    } & (unknown & unknown & unknown & unknown);
                     delivery: {
                         /** @enum {string} */
                         method: "PRINT" | "SMS" | "EMAIL";
-                    };
+                        smsRecipient?: string;
+                        email?: string;
+                    } & (unknown & unknown);
                     print?: {
                         /** Format: uuid */
                         stationId: string;
@@ -17821,13 +18774,15 @@ export interface operations {
                             [key: string]: string;
                         };
                         installedApps?: string[];
+                        /** Format: uuid */
+                        stationId?: string;
                     };
                     mockScenario?: string;
-                };
+                } & unknown;
             };
         };
         responses: {
-            /** @description The issued document plus, for a card payment, the payment attempt and the `PaymentInstruction` the device executes. `instruction` is null for cash. `target` is a discriminated union keyed on `kind`; the device selects its executor from it and never interprets the terminal answer. Send the `Idempotency-Key` header so a replayed checkout returns the first answer instead of minting a second attempt. The body names the ONE way the receipt reaches the patient (`delivery.method`: PRINT, SMS or EMAIL, among the methods the doctor enabled); it is checked before anything is issued: a method the doctor did not enable answers 422 `DELIVERY_METHOD_NOT_ENABLED`, one this till cannot run (PRINT or EMAIL without a named station with a printer) 422 `DELIVERY_METHOD_UNAVAILABLE`, an SMS without the cart mobile or an EMAIL without the cart email 422 `DELIVERY_RECIPIENT_MISSING`, and an SMS without an SMS unit 409 `NO_SMS_UNITS`. */
+            /** @description The issued document plus, for a card payment, the payment attempt and the `PaymentInstruction` the device executes. `instruction` is null for cash. `target` is a discriminated union keyed on `kind`; the device selects its executor from it and never interprets the terminal answer. Send the `Idempotency-Key` header so a replayed checkout returns the first answer instead of minting a second attempt. The body names the ONE way the receipt reaches the patient (`delivery.method`: PRINT, SMS or EMAIL, among the methods the doctor enabled); it is checked before anything is issued: a method the doctor did not enable answers 422 `DELIVERY_METHOD_NOT_ENABLED`, one this till cannot run (PRINT or EMAIL without a named station with a printer) 422 `DELIVERY_METHOD_UNAVAILABLE`, an SMS without the cart mobile or an EMAIL without the cart email 422 `DELIVERY_RECIPIENT_MISSING`, and an SMS without an SMS unit 409 `NO_SMS_UNITS`. An app-to-app card (`pos` or `iris` through Viva, Worldline, Nexi, NBG Pay or epay — not WebECR) names the device station that pays in `device.stationId` and signs with that station's TID (U-291, D-W62-24). An office none of whose usable device stations holds that card answers 409 `CARD_TERMINAL_NOT_CONFIGURED` first (D-W62-2I); one that takes it, paid without a station, 422 `CARD_STATION_REQUIRED`; a station that is not an active device station of the doctor in the cart's office 409 `CARD_STATION_UNAVAILABLE`; one without a card 409 `CARD_TERMINAL_NOT_CONFIGURED`; one whose card is another provider 409 `CARD_STATION_PROVIDER_MISMATCH`; one whose platform does not run the provider (iOS runs Viva only, D-W62-22) 409 `PROVIDER_NOT_AVAILABLE_ON_PLATFORM:<provider>` — all before a number is taken. On iOS `device.installedApps` lists the URL schemes the device may open (`vivapayclient`). A line past a limit of its item that holds now (the item as it is now, else the copy of the line) is refused with 422 `itm0025` (`ITEM_TOTAL_OVER_MAX`) or `itm0018` (`ITEM_QUANTITY_OVER_MAX`) before a number is taken; the checked out cart keeps on its lines the limits it was judged by (D-W62-80). From the web (no `device`), a card or IRIS of a native provider goes to a device of the office: `payment.targetStationId` names an active device station of the doctor in the cart's office whose card is that provider's, with the same station gates and codes, never beside `device` or `terminalId` (422); without it and without `device` the office that takes the card answers 409 `CARD_TARGET_STATION_REQUIRED` (D-W62-B0). The attempt is then born `CREATED` with `instruction: null` and `paymentAttempt.expiresAt` the end of the 60″ the station has to accept it (`…/payment-attempts/{attemptId}/accept`); refused, cancelled before that or not accepted in time, the document is cancelled, its number goes back and the cart opens again. With `delivery.method: PRINT` the receipt prints on the target station when it prints (its printer and option on, `prints` of the 121 read), else on `print.stationId` (D-W62-B1). `delivery.smsRecipient` (SMS only) or `delivery.email` (EMAIL only) replaces the stored recipient under the rules of the cart fields; without one the stored one is used (D-W62-B2). `payment.reference` (1–40 characters, no control character) is the bank reference of `iris-remote` alone; it stays on the payment of the document (`payments[].reference`) and is never sent to the provider (D-W62-B3). A WebECR terminal whose earlier payment is uncertain and undeclared answers 409 `WEBECR_TERMINAL_AWAITS_DECISION` before a number is taken; when that payment belongs to the office of this cart the message names it (`WEBECR_TERMINAL_AWAITS_DECISION:<attemptId>`) and `details` carries `attemptId`, `documentId` and `cartId` (its receipt), so the till opens it to declare (D-W62-D1); a payment of another office is refused without them. A receipt of an appointment with a service that still lacks an item is refused with 422 `ERP_CART_APPOINTMENT_ITEM_MISSING` and `details.doctorServiceId` before a number is taken (D-W62-G5); the document keeps the `appointmentId` of the cart. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -17856,7 +18811,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The terminals whose links match the office and station of the query. */
+            /** @description The terminals whose links match the office and station of the query. Each answers `hasUndecidedPayment` (an UNCERTAIN payment of its device waits for the doctor's declaration, D-130: it is not removed until then) and `stopsIrisOfficeIds` (the offices whose IRIS goes through WebECR and would stop with its removal, D-W62-35). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -17896,7 +18851,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The registered terminal. It is not usable until it is provisioned; `apiKeyMasked` is null until then and the key itself is never returned. */
+            /** @description The registered terminal. It is not usable until it is provisioned; `apiKeyMasked` is null until then and the key itself is never returned. `bankTerminalId` is 4–64 Latin letters or digits (D-W62-30): 422 `WEBECR_TID_REQUIRED`, `WEBECR_TID_SPACES`, `WEBECR_TID_CHARACTERS`, `WEBECR_TID_LENGTH`, checked in that order; `label` is none or 1–120 characters without a control character (D-W62-32); the same device active twice answers 409 `WEBECR_TERMINAL_ALREADY_EXISTS`. Rate limited per account under the `erp-settings-write` class, 429 past it (D-W62-36). An expired PAYMENTS licence answers 403 and nothing changes. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -17906,7 +18861,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpWebEcrTerminalView"];
+                        data: components["schemas"]["ErpWebEcrTerminalDetailView"];
                     };
                 };
             };
@@ -17952,7 +18907,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The terminal, with its links and its provisioning state. */
+            /** @description The terminal, with its links, its provisioning state, `hasUndecidedPayment` and `stopsIrisOfficeIds` (D-W62-34, D-W62-35). Nothing of the NSP, the batch, the terms or the key beyond the view itself. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -17962,7 +18917,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpWebEcrTerminalView"];
+                        data: components["schemas"]["ErpWebEcrTerminalDetailView"];
                     };
                 };
             };
@@ -17986,7 +18941,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Archiving is a soft state: the terminal keeps its history and stops being selectable. */
+            /** @description Archiving is a soft state: the terminal keeps its history and stops being selectable. While an UNCERTAIN payment of its device waits for the doctor's declaration it answers 409 `WEBECR_TERMINAL_PAYMENT_UNDECIDED:<attemptId>` and nothing changes (D-W62-34, D-130). Every office it leaves without an active terminal loses an IRIS that goes through WebECR in the same transaction, named in `irisStoppedOfficeIds` (D-W62-35). Rate limited per account under the `erp-settings-write` class, 429 past it (D-W62-36). An expired PAYMENTS licence answers 403 and nothing changes. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -17996,7 +18951,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpWebEcrTerminalView"];
+                        data: components["schemas"]["ErpWebEcrTerminalRemovalView"];
                     };
                 };
             };
@@ -18018,11 +18973,14 @@ export interface operations {
                     tenantUserId?: string;
                     label?: string | null;
                     isEnabled?: boolean;
+                    nspType?: string;
+                    acquirerType?: string;
+                    bankTerminalId?: string;
                 };
             };
         };
         responses: {
-            /** @description The identity of a terminal (NSP, acquirer, bank terminal id) is immutable: sending one is refused rather than silently dropped. */
+            /** @description The name (none or 1–120 characters without a control character) and the switch change at any time; closing a terminal hides it from the «Πληρωμή» and stops no IRIS. `nspType` with `acquirerType` (only together, a pair of `/routes`) and `bankTerminalId` (the rule of the registration) are corrected only before the terminal is provisioned: after it 409 `WEBECR_ALREADY_PROVISIONED`, on an archived one 422 `WEBECR_TERMINAL_DISABLED`, and a correction onto another active registration of the same device 409 `WEBECR_TERMINAL_ALREADY_EXISTS` (D-W62-31). A correction clears the last provisioning failure code. Any other field is refused with 422 rather than silently dropped (B-20). Rate limited per account under the `erp-settings-write` class, 429 past it (D-W62-36). An expired PAYMENTS licence answers 403 and nothing changes. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18032,7 +18990,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpWebEcrTerminalView"];
+                        data: components["schemas"]["ErpWebEcrTerminalDetailView"];
                     };
                 };
             };
@@ -18057,7 +19015,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The provisioned terminal. The API key the NSP returns is stored encrypted and never leaves the server; only its mask is published. */
+            /** @description The provisioned terminal. The API key the NSP returns is stored encrypted and never leaves the server; only its mask is published. Rate limited per account under the `erp-live-check` class (20 an hour), 429 past it (D-W62-36). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18067,7 +19025,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpWebEcrTerminalView"];
+                        data: components["schemas"]["ErpWebEcrTerminalDetailView"];
                     };
                 };
             };
@@ -18095,7 +19053,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description A null `stationId` means every station of that office. */
+            /** @description A null `stationId` means every station of that office. Rate limited per account under the `erp-settings-write` class, 429 past it (D-W62-36). An expired PAYMENTS licence answers 403 and nothing changes. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18105,7 +19063,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpWebEcrTerminalView"];
+                        data: components["schemas"]["ErpWebEcrTerminalDetailView"];
                     };
                 };
             };
@@ -18133,7 +19091,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Removing the last link archives the terminal, so no orphan can stay behind. */
+            /** @description A terminal keeps at least one office: removing its last link answers 409 `WEBECR_TERMINAL_LAST_OFFICE` and nothing changes (D-W62-33); «Αφαίρεση» takes it from everywhere. An office the unlink leaves without an active terminal (provisioned, open, not archived) loses an IRIS that goes through WebECR in the same transaction, named in `irisStoppedOfficeIds` (D-W62-35). Rate limited per account under the `erp-settings-write` class, 429 past it (D-W62-36). An expired PAYMENTS licence answers 403 and nothing changes. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18143,7 +19101,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpWebEcrTerminalView"];
+                        data: components["schemas"]["ErpWebEcrTerminalRemovalView"];
                     };
                 };
             };
@@ -18162,7 +19120,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description A WebECR attempt is driven server-side: the client polls this endpoint at `instruction.target.pollIntervalMs` until the status leaves `SENT_TO_NSP`. A DOCTOR never receives the raw provider evidence of an attempt waiting for a human. */
+            /** @description D-W62-C0: the closed fields the page of a payment reads, every `pollIntervalMs` (2000) until `phase` is settled. `phase`: `STARTED` (nothing confirmed open — on this device the server never learns when the provider app opened), `AWAITING_TARGET` (sent to a device of the office, not accepted yet), `AT_PROVIDER` (the target device accepted it, or the WebECR intent is at the terminal), `ASKING_PROVIDER` (WebECR past its 180″ wait, the server asks the provider), else the settled status itself (`APPROVED`, `DECLINED`, `CANCELLED`, `FAILED`, `EXPIRED`, `UNCERTAIN`, `MANUAL_REVIEW`). `place` is `{ kind: THIS_DEVICE | WEBECR | TARGET_DEVICE, id, name, provider }` — D-W62-DE: `id` is the target station or the WebECR terminal of the payment (never its TID nor a key), `null` for this device; `name` the WebECR label or the name of the target station, `null` for this device. `expiresAt` is the end of the wait that runs (the 60″ of the target to accept, the time the provider app is given, the 180″ of a WebECR intent), `null` when none runs; count it from `serverNow`, never from the device clock. `cancellable` is the very rule `…/cancel` applies (D-W62-C1). `series` (`name`, `abbreviation`, `number`), `itemCount`, `customerName` (the business of the receipt, else its patient, by name only), `delivery` (`method`, `recipientMasked` — the mobile or email masked, never whole — and `printsOnTarget`), `documentId` once `APPROVED` (screen 115) and `cartId`. Another doctor's attempt answers 404. Rate limited per account under the `erp-payment-read` class (3600 an hour), 429 past it (D-W62-C2). D-W62-EF / D-W62-EK: the attempt comes without `errorMessage`, `rawResult`, `deviceContext`, `nativeErrorCode` and `terminalRef` (the terminal and its TID; `place.id` names where it runs) for every reader (support reads them at `…/raw` and in `GET …/payment-attempts`), and a DOCTOR receives no evidence of an attempt waiting for a human (Θ-24). A payment the web sent to a device of the office (D-W62-B0) carries `targetStationId`; `acceptedAt` is `null` until that station accepts it. A WebECR client may also poll at `instruction.target.pollIntervalMs` until the status leaves `SENT_TO_NSP`. D-W62-D0 (screen 114): `outcome` says the case of a payment that did not end in «Πληρώθηκε», `null` while it runs or once its receipt is issued — `DECLINED` (the bank refused), `CANCELLED_AT_TERMINAL` / `CANCELLED_IN_PROVIDER_APP` / `CANCELLED_ON_DEVICE` («Άκυρο» at the WebECR terminal, in the provider app of this device, on the target device, or its «Όχι σε αυτή τη συσκευή»), `CANCELLED_BEFORE_START` (the doctor's own cancel before anything opened), `TIMED_OUT` (the device or provider said the time ran out, or the target never accepted), `CLOSED_WITHOUT_ANSWER` (the server closed it after 10′ without an answer), `FAILED` (any other refusal, nothing charged), `UNCERTAIN` (WebECR, waits for the declaration), `DECLARED_NOT_PAID` (declared «Δεν πληρώθηκε»), `MANUAL_REVIEW` (support has it) and `AWAITING_TARGET_ANSWER` (the target device took it and its provider time ran out; the server closes it at `closesAt`). A client opens 114 for a non-null `outcome`, else 115 when `documentId` is set (approved, or declared «Πληρώθηκε»), else 113. `startedAt` is when the payment started; `awaitsDecision` and `decisionDeadlineAt` (36 hours from the uncertainty, then support) only for an undeclared uncertain WebECR payment; `providerSays` (`APPROVED`, `DECLINED`, `CANCELLED`, `NO_ANSWER`) with `providerCheckedAt` is the last check of an uncertain WebECR payment by the server, never the provider's own text, `null` otherwise. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18172,7 +19130,194 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpFinancialDocumentPaymentAttemptView"];
+                        data: components["schemas"]["ErpFinancialDocumentPaymentAttemptPageView"];
+                    };
+                };
+            };
+        };
+    };
+    listErpIncomingPaymentAttempts: {
+        parameters: {
+            query: {
+                tenantUserId?: string;
+                officeId: string;
+                stationId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W62-B0 (U-246.3) / D-W62-F0 (screen 116): the card / IRIS payments of the doctor sent to `stationId` (an active device station of the doctor in `officeId` with a card) and not accepted yet, oldest first, at most 20, as the doctor's own device shows them. Each one has the amount, the series and number of its receipt, the number of its lines and the `lines` themselves (`description`, `quantity`, `amountInCents`), `customerName` (the business of the receipt, else its patient, by name only, as screen 107 names it; `null` for a retail receipt), `delivery` (`method`, `recipientMasked` — the mobile or email masked, never whole — and `printsOnTarget`, whether the receipt prints on this station), the method and provider, when it was asked for (`requestedAt`), when its 60″ to accept end (`expiresAt`) and `serverNow` to count them from — never a tax number, a whole mobile or email, or anything of the provider. The push that wakes this device (D-W62-F1) carries none of these but the amount. A station of another doctor or office, or without a card, answers 404; an office of another doctor 403. Readable with an expired PAYMENTS licence (D-W61-11). Rate limited per account under the `erp-payment-incoming-read` class (4800 an hour: a device in front reads every 3″), 429 past it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpFinancialDocumentIncomingPaymentListView"];
+                    };
+                };
+            };
+        };
+    };
+    acceptErpPaymentAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    device: {
+                        appId?: string;
+                        flavor?: string;
+                        platform?: string;
+                        callbackSchemes?: {
+                            [key: string]: string;
+                        };
+                        installedApps?: string[];
+                        /** Format: uuid */
+                        stationId: string;
+                    };
+                    mockScenario?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description D-W62-B0: the `Idempotency-Key` header is mandatory (422 `IDEMPOTENCY_KEY_REQUIRED`); the same key replays the first answer. `device` is the profile of the device that accepts and `device.stationId` must be the target station, else 404 (as an unknown attempt or one of another doctor). Inside its 60″ the payment token is asked for with the TID of that station's card and the instruction is built with this device's profile, exactly as an app checkout (`instruction`, attempt `AWAITING_DEVICE_RESULT`); from here on only a result closes it. Already accepted, closed, or past its 60″: 409 `PAYMENT_ATTEMPT_CLOSED`. The station gates of the checkout apply (409 `CARD_STATION_UNAVAILABLE`, `CARD_TERMINAL_NOT_CONFIGURED`, `CARD_STATION_PROVIDER_MISMATCH`, `PROVIDER_NOT_AVAILABLE_ON_PLATFORM:<provider>`, `PROVIDER_APP_NOT_INSTALLED`) and leave the payment waiting. A token the provider refuses closes it (409 `TOKEN_FAILED`, the receipt opens again). Rate class `erp-payments`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpFinancialDocumentCardPaymentView"];
+                    };
+                };
+            };
+        };
+    };
+    cancelErpPaymentAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** @enum {string} */
+                    reason: "user_cancelled_before_launch" | "user_cancelled_waiting";
+                    clientResultId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description D-W62-C1 (U-279): the rule the page reads as `cancellable`. `user_cancelled_before_launch` closes an attempt this device holds before it launched the provider app, or one the web sent to a device of the office before that device accepted it: the attempt is `CANCELLED`, the document is cancelled, its number goes back and the receipt opens again (`cart`, `next: canceled`). After the acceptance, and for `user_cancelled_waiting`, 409 `USE_RESULT` — only a result closes it; a WebECR attempt 409 `WEBECR_HAS_NO_NATIVE_ADAPTER` (its terminal's own «Άκυρο» answers). `clientResultId` is half of the idempotency key, so a replayed cancel returns the first answer; a new one on a settled attempt 409 `ATTEMPT_TERMINAL_MISMATCH`. Another doctor's attempt 404 (D-W62-C3); an expired PAYMENTS licence the refusal of every write. Rate class `erp-payments`. D-W62-EK (U-65.6): to a DOCTOR the attempt carries `errorMessage` (but the sentence of a manual review, Θ-24), `terminalRef` (its terminal and TID; `place.id` of the payment page names it), `rawResult`, `deviceContext` and `nativeErrorCode` as `null`; support reads them as before. D-W62-EK (U-169, U-65.6): the document is answered as `GET …/documents/{id}` answers it — never with its whole `smsRecipient` / `email`, and to a DOCTOR with `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage` / `providerRequestJson` / `providerResponseJson`, and each `payments[]` `details` and `token.lastCancelError` `null` (the codes stay); support reads them as before. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpFinancialDocumentPaymentResultView"];
+                    };
+                };
+            };
+        };
+    };
+    failErpPaymentAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    nativeErrorCode: string;
+                    nativeErrorMessage?: string | null;
+                    /** @enum {string} */
+                    phase: "before_launch" | "launch";
+                    clientResultId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The device that holds the instruction answers a launch it could not make (`phase: before_launch` ⇒ `not_started`, `launch` ⇒ `rejected`, e.g. `nativeErrorCode: APP_NOT_INSTALLED`) through the same settlement as `…/result`: the attempt fails, the document is cancelled, its number goes back and the receipt opens again. `nativeErrorCode` (1–255) and `nativeErrorMessage` (1–1000) are kept as evidence and never shown. `clientResultId` is half of the idempotency key, so a replayed answer returns the first outcome; a settled attempt 409 `ATTEMPT_TERMINAL_MISMATCH`; an attempt not handed to a device yet (waiting for its target) 422; a WebECR attempt 409 `WEBECR_HAS_NO_NATIVE_ADAPTER`. Another doctor's attempt 404 (D-W62-C3). Rate class `erp-payments`. D-W62-EK (U-65.6): to a DOCTOR the attempt carries `errorMessage` (but the sentence of a manual review, Θ-24), `terminalRef` (its terminal and TID; `place.id` of the payment page names it), `rawResult`, `deviceContext` and `nativeErrorCode` as `null`; support reads them as before. D-W62-EK (U-169, U-65.6): the document is answered as `GET …/documents/{id}` answers it — never with its whole `smsRecipient` / `email`, and to a DOCTOR with `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage` / `providerRequestJson` / `providerResponseJson`, and each `payments[]` `details` and `token.lastCancelError` `null` (the codes stay); support reads them as before. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpFinancialDocumentPaymentResultView"];
+                    };
+                };
+            };
+        };
+    };
+    declineErpPaymentAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    stationId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description D-W62-B0: «Όχι σε αυτή τη συσκευή». Only before the acceptance: the attempt is `CANCELLED` with `errorCode` `PAYMENT_TARGET_DECLINED`, the document is cancelled (`PAYMENT_CANCELLED`), its number goes back and the receipt opens again on the web (`cart`, `next: canceled`). After the acceptance 409 `USE_RESULT`; already closed 409 `PAYMENT_ATTEMPT_CLOSED`; another station 404. An optional `Idempotency-Key` replays the first answer. Rate class `erp-payments`. D-W62-EK (U-65.6): to a DOCTOR the attempt carries `errorMessage` (but the sentence of a manual review, Θ-24), `terminalRef` (its terminal and TID; `place.id` of the payment page names it), `rawResult`, `deviceContext` and `nativeErrorCode` as `null`; support reads them as before. D-W62-EK (U-169, U-65.6): the document is answered as `GET …/documents/{id}` answers it — never with its whole `smsRecipient` / `email`, and to a DOCTOR with `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage` / `providerRequestJson` / `providerResponseJson`, and each `payments[]` `details` and `token.lastCancelError` `null` (the codes stay); support reads them as before. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpFinancialDocumentPaymentResultView"];
                     };
                 };
             };
@@ -18194,7 +19339,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Filter on `status=UNCERTAIN` or `status=MANUAL_REVIEW` to read the payments that still owe a decision. */
+            /** @description Filter on `status=UNCERTAIN` or `status=MANUAL_REVIEW` to read the payments that still owe a decision. D-W62-EK (U-65.6): to a DOCTOR the attempt carries `errorMessage` (but the sentence of a manual review, Θ-24), `terminalRef` (its terminal and TID; `place.id` of the payment page names it), `rawResult`, `deviceContext` and `nativeErrorCode` as `null`; support reads them as before. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18223,7 +19368,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Every WebECR transition writes one row, oldest first. Credential-looking metadata keys are dropped before the row is stored, so this trail can never leak an API key. */
+            /** @description Every WebECR transition writes one row, oldest first. Credential-looking metadata keys are dropped before the row is stored, so this trail can never leak an API key. D-W62-EK (U-65.6): to a DOCTOR `metadata` is `null` (it may hold the provider's answer or the TID of the terminal); support reads it as before. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18260,7 +19405,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The decision is a CLAIM, never a verdict. `approve` issues the receipt with a placeholder transaction id and holds its transmission until the NSP confirms; `decline` cancels the document and reopens the cart. A native attempt is refused by name. */
+            /** @description The decision is a CLAIM, never a verdict. `approve` issues the receipt with a placeholder transaction id and holds its transmission until the NSP confirms; `decline` cancels the document, reopens the cart and frees the terminal. A native attempt is refused by name. D-W62-D2: the answer carries the closed page fields of the read (`outcome`, `documentId` once the receipt is issued — screen 115 —, else `cartId`, the receipt that opened again). The same declaration again answers the same view and writes nothing; the other one, or one on a payment closed without a declaration, is 409 `ATTEMPT_TERMINAL_MISMATCH`; one on a payment still running 409 `NOT_MANUAL_REVIEW`. Another doctor's or an unknown attempt is 404. Rate limited under the `erp-payments` class, 429 past it. D-W62-EK (U-65.6): to a DOCTOR the attempt carries `errorMessage` (but the sentence of a manual review, Θ-24), `terminalRef` (its terminal and TID; `place.id` of the payment page names it), `rawResult`, `deviceContext` and `nativeErrorCode` as `null`; support reads them as before. D-W62-EK (U-169, U-65.6): the document is answered as `GET …/documents/{id}` answers it — never with its whole `smsRecipient` / `email`, and to a DOCTOR with `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage` / `providerRequestJson` / `providerResponseJson`, and each `payments[]` `details` and `token.lastCancelError` `null` (the codes stay); support reads them as before. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18270,7 +19415,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpFinancialDocumentWebEcrVerificationView"];
+                        data: components["schemas"]["ErpFinancialDocumentWebEcrVerificationPageView"];
                     };
                 };
             };
@@ -18294,7 +19439,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description A quick retry NEVER starts a second transaction: it polls the intent that already exists, recovering its id by customer reference when it was lost. A new payment is a new checkout. */
+            /** @description A quick retry NEVER starts a second transaction: it polls the intent that already exists, recovering its id by customer reference when it was lost. A new payment is a new checkout. The answer carries the closed page fields of the read (D-W62-D2). Another doctor's or an unknown attempt is 404; rate limited under the `erp-payments` class, 429 past it. D-W62-EK (U-65.6): to a DOCTOR the attempt carries `errorMessage` (but the sentence of a manual review, Θ-24), `terminalRef` (its terminal and TID; `place.id` of the payment page names it), `rawResult`, `deviceContext` and `nativeErrorCode` as `null`; support reads them as before. D-W62-EK (U-169, U-65.6): the document is answered as `GET …/documents/{id}` answers it — never with its whole `smsRecipient` / `email`, and to a DOCTOR with `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage` / `providerRequestJson` / `providerResponseJson`, and each `payments[]` `details` and `token.lastCancelError` `null` (the codes stay); support reads them as before. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18304,7 +19449,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpFinancialDocumentWebEcrVerificationView"];
+                        data: components["schemas"]["ErpFinancialDocumentWebEcrVerificationPageView"];
                     };
                 };
             };
@@ -18328,7 +19473,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The same cycle the worker runs, on demand. `observation` is what the NSP shows and `action` is what the decision matrix answered for it. */
+            /** @description The same cycle the worker runs, on demand. `observation` is what the NSP shows and `action` is what the decision matrix answered for it. Without a declaration it only asks: the payment stays uncertain whatever the NSP shows (D-130), unless the matrix hands it to support. The answer carries the closed page fields of the read, with the new `providerSays` and `providerCheckedAt` (D-W62-D2). Another doctor's or an unknown attempt is 404; rate limited under the `erp-payments` class, 429 past it. D-W62-EK (U-65.6): to a DOCTOR the attempt carries `errorMessage` (but the sentence of a manual review, Θ-24), `terminalRef` (its terminal and TID; `place.id` of the payment page names it), `rawResult`, `deviceContext` and `nativeErrorCode` as `null`; support reads them as before. D-W62-EK (U-169, U-65.6): the document is answered as `GET …/documents/{id}` answers it — never with its whole `smsRecipient` / `email`, and to a DOCTOR with `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage` / `providerRequestJson` / `providerResponseJson`, and each `payments[]` `details` and `token.lastCancelError` `null` (the codes stay); support reads them as before. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18338,7 +19483,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpFinancialDocumentWebEcrVerificationView"];
+                        data: components["schemas"]["ErpFinancialDocumentWebEcrVerificationPageView"];
                     };
                 };
             };
@@ -18365,7 +19510,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description `acknowledge` closes the case without moving the document, which is how a ghost charge settled with the bank is filed. The note is mandatory. */
+            /** @description `acknowledge` closes the case without moving the document, which is how a ghost charge settled with the bank is filed. The note is mandatory. D-W62-EK (U-169, U-65.6): the document is answered as `GET …/documents/{id}` answers it — never with its whole `smsRecipient` / `email`, and to a DOCTOR with `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage` / `providerRequestJson` / `providerResponseJson`, and each `payments[]` `details` and `token.lastCancelError` `null` (the codes stay); support reads them as before. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18421,7 +19566,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description `rawResult` is forwarded verbatim: the device performs no normalization, and the provider adapter on this side is the only interpreter. `nativeStatus` carries the four answers that never reach a provider payload (`timeout`, `cancelled_by_user`, `not_started`, and `rejected`, the last of which means "app not installed" when `nativeErrorCode` says so). `clientResultId` is half of the idempotency key, so a replayed answer returns the first outcome. `startedAt`, `finishedAt` and `elapsedMs` are device telemetry: they are kept verbatim with the raw answer as evidence and never decide or date anything; the times that count, when the answer was received and when the attempt was resolved, are set by the server clock (D-118). `next` reports what the document did. */
+            /** @description `rawResult` is forwarded verbatim: the device performs no normalization, and the provider adapter on this side is the only interpreter. `nativeStatus` carries the four answers that never reach a provider payload (`timeout`, `cancelled_by_user`, `not_started`, and `rejected`, the last of which means "app not installed" when `nativeErrorCode` says so). `clientResultId` is half of the idempotency key, so a replayed answer returns the first outcome. `startedAt`, `finishedAt` and `elapsedMs` are device telemetry: they are kept verbatim with the raw answer as evidence and never decide or date anything; the times that count, when the answer was received and when the attempt was resolved, are set by the server clock (D-118). `next` reports what the document did. D-W62-EK (U-65.6): to a DOCTOR the attempt carries `errorMessage` (but the sentence of a manual review, Θ-24), `terminalRef` (its terminal and TID; `place.id` of the payment page names it), `rawResult`, `deviceContext` and `nativeErrorCode` as `null`; support reads them as before. D-W62-EK (U-169, U-65.6): the document is answered as `GET …/documents/{id}` answers it — never with its whole `smsRecipient` / `email`, and to a DOCTOR with `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage` / `providerRequestJson` / `providerResponseJson`, and each `payments[]` `details` and `token.lastCancelError` `null` (the codes stay); support reads them as before. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18449,7 +19594,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The open cart, or `null` when the office has none. A doctor holds at most one ACTIVE cart per office. */
+            /** @description The open cart, or `null` when the office has none. A doctor holds at most one ACTIVE cart per office. The counterpart carries its tax number only masked, `counterpart.snapshot.taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-63); the whole number stays on the server and only the issued document prints it. The receipt recipient is answered only masked too, `smsRecipientMasked` / `emailMasked` beside `smsRecipientSource` / `emailSource` (D-W62-EF): the whole mobile and email stay on the server. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18478,7 +19623,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The cart with its lines, totals and tax answers. `readiness.checkoutBlockers` names, one code per reason, what stops a checkout right now (blocked account, busy or missing series, empty cart, missing counterpart, unanswered tax, other cart rules) and `canCheckout` is exactly their absence; `readiness.receiptSms` tells whether a receipt SMS can be sent (`NO_SMS_UNITS` when not). The till shows them; the gate stays the server's. */
+            /** @description The cart with its lines, totals and tax answers. `readiness.checkoutBlockers` names, one code per reason, what stops a checkout right now (blocked account, busy or missing series, empty cart, missing counterpart, unanswered tax, other cart rules) and `canCheckout` is exactly their absence; `readiness.receiptSms` tells whether a receipt SMS can be sent (`NO_SMS_UNITS` when not) and, in `unitsLeft`, the doctor's SMS units when the platform sends it (`null` when the receipt provider does and no unit is spent). The till shows them; the gate stays the server's. Each line carries `itemGrossUnitAmountInCents`, the price its item (or the doctor's service) had when the line was added, VAT included — `null` on a line added before it was kept — and `ownPrice`, «τιμή αυτής της απόδειξης»: the line is priced otherwise now, by its unit price or by the total typed for it, and a line of an item without a price (0) always is; a change of the line never moves the kept price (D-W62-71). Each line of an ACTIVE cart carries `maxSellingPriceInCents` (the ceiling of its total) and `maxSellingQuantity` that hold NOW: those of its item as the item is now, when it is an active item of the same doctor — a limit the item dropped is `null` — and otherwise the copy the line took when it was added (an archived or missing item); a line of a service of the doctor is the line of its item and holds the limits of that item (D-W62-G2). `warnings` names each one the line passes (`exceedsMaxSellingPrice`, `exceedsMaxSellingQuantity`) and `readiness.checkoutBlockers` then holds `CART_RULES`; `validate` answers `itm0025` (`ITEM_TOTAL_OVER_MAX`) / `itm0018` (`ITEM_QUANTITY_OVER_MAX`) and `checkout` refuses with them, 422 `VALIDATION_ERROR` (EC422). Writing a line past a limit is never refused (D-W62-80). A cart that is no longer active keeps the limits its lines were last held to. The series carries `serviceOnly` (2.1, 11.2, 2.2, 2.3 take services only; a good on them is refused at `validate` and `checkout` with `ITEM_TYPE_NOT_ALLOWED_FOR_SERIES`, never when it is added) and, for an ACTIVE cart on such a series, `goodsSeries`: the default active series of the same office of the matching goods type (11.2 ⇒ 11.1, 2.1 ⇒ 1.1, 2.2 ⇒ 1.2, 2.3 ⇒ 1.3) with its `nextNumberPeek`, else `null` (D-W62-72). For an ACTIVE cart it also carries the targets of «Πελάτης» (D-W62-A2): `businessSeries` — when the cart is no invoice, the default active series of the office of a service invoice (2.1), else of a sales invoice (1.1); only 1.1 once the cart holds a good — and `privateSeries` — when the cart is an invoice, the start series of the office if it is a retail receipt that fits, else the default 11.2, else 11.1; only 11.1 once the cart holds a good — each with its `nextNumberPeek`, else `null`. `patient` is the linked patient as it is when the cart is read, through the appointment module (no personal column on the cart): `key` (the key of «Οι ασθενείς μου», `GET /appointment/doctor/patients`), `displayName`, `kind` (`ACCOUNT` — an eDoctor account or one of its relatives — or `RECORD`, a patient without an account) and `appointmentToday` (`startTime` of the appointment with the doctor today: the open one, else a completed visit; a cart with an `appointment` of today, in the platform zone, names that one, D-W62-GE), else `null`; a person no longer read (anonymised, another doctor's) is `null` too. Nothing else personal travels. `appointment` is the appointment of `appointmentId`, read through the appointment module when the cart is read (`null` without one, or once it is no longer the doctor's): `id`, `startTime`, `status` and `services` — each active service with `doctorServiceId`, `title`, `quantity`, `amountInCents` (its share of the final price of the appointment: a changed price split by the services' shares, in whole cents that add up to it), `itemId` (the active item tied to the service now, else `null`) and `missingItem`: no item tied and no line of the cart for the service («Η «{υπηρεσία}» δεν έχει είδος»). While one service is missing an item, an ACTIVE cart lists `APPOINTMENT_ITEM_MISSING` in `readiness.checkoutBlockers` and `checkout` refuses with 422 `ERP_CART_APPOINTMENT_ITEM_MISSING` (+ `details.doctorServiceId`) before any number (D-W62-G5). Each tax carries `amountIfGrantedInCents`, what it withholds (a fee: adds) once it applies — the same computation as `taxAmountInCents` / `feeAmountInCents`, so «Ναι · −{amount}» of a tax that asks and the amount of an automatic one under its threshold come from the server; for a tax that applies it is the amount it holds (D-W62-91). A tax that asks (`NOT_ASKED_YET`, `GRANTED_AT_ASKED`, `NOT_GRANTED_AT_ASKED`) takes either answer, again, while the cart is open (D-W62-90). The ids of the taxes are those of the latest view: every write of the cart gives its taxes new ids. The counterpart carries its tax number only masked, `counterpart.snapshot.taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-63); the whole number stays on the server and only the issued document prints it. The receipt recipient is answered only masked too, `smsRecipientMasked` / `emailMasked` beside `smsRecipientSource` / `emailSource` (D-W62-EF): the whole mobile and email stay on the server. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18511,7 +19656,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The abandoned cart. Abandoning frees the office to open a new one. */
+            /** @description The abandoned cart. Abandoning frees the office to open a new one. Rate limited per account under the `erp-cart-write` class (1200 an hour), one budget for every write of the cart, 429 past it (D-W62-62). The counterpart carries its tax number only masked, `counterpart.snapshot.taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-63); the whole number stays on the server and only the issued document prints it. The receipt recipient is answered only masked too, `smsRecipientMasked` / `emailMasked` beside `smsRecipientSource` / `emailSource` (D-W62-EF): the whole mobile and email stay on the server. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18544,11 +19689,19 @@ export interface operations {
                     email?: string | null;
                     smsRecipient?: string | null;
                     appointmentId?: string | null;
-                };
+                    patient?: {
+                        /** @enum {string} */
+                        kind: "account" | "relative" | "record";
+                        /** Format: uuid */
+                        id: string;
+                    } | null;
+                    /** Format: uuid */
+                    documentSeriesId?: string;
+                } & unknown;
             };
         };
         responses: {
-            /** @description The cart with the changed header. */
+            /** @description The cart with the changed header. `notes` is 1–500 characters with no control character but the line feed (no tab, no carriage return; a zero-width or bidi character is refused too) and reaches the provider as the note of the document; `email` is a valid address of up to 254 characters; `smsRecipient` is up to 32 characters as typed and one mobile (`69…` or E.164, else 422 `doc0037`); `null` clears each. Out of these bounds the answer is 422 `VALIDATION_ERROR` (EC422) and nothing changes; a note stored longer before the limit still reads (D-W62-61). `patient` (`{ kind: account | relative | record, id }`, the `key` of «Οι ασθενείς μου») links the patient of the sale, `null` unlinks it (D-W62-A0): the appointment module reads the key for the doctor of the cart, so another doctor's, an unknown or an anonymised person is 422 `VALIDATION_ERROR` with `trd0016` (`COUNTERPART_PATIENT_NOT_OWNED`) and nothing changes. A patient and an appointment are one pair: the cart's `appointmentId` stays only when it is that person's appointment with the doctor, else it is cleared in the same write; an `appointmentId` sent beside the key must be that person's (else the same 422), and beside `null` is refused. The mobile of the patient (dialable, never over one typed by hand) prefills `smsRecipient`, and the one a patient prefilled leaves with it (D-W62-A1). `documentSeriesId` (only beside `patient`, D-W62-A2) changes the series first with the check of `setErpCartSeries` — so a retail series clears a business counterpart — in the same write, one new version; any refusal writes nothing. An `appointmentId` sent alone must be an appointment of the cart's own patient, of either kind. `patient` is the linked patient as it is when the cart is read, through the appointment module (no personal column on the cart): `key` (the key of «Οι ασθενείς μου», `GET /appointment/doctor/patients`), `displayName`, `kind` (`ACCOUNT` — an eDoctor account or one of its relatives — or `RECORD`, a patient without an account) and `appointmentToday` (`startTime` of the appointment with the doctor today: the open one, else a completed visit; a cart with an `appointment` of today, in the platform zone, names that one, D-W62-GE), else `null`; a person no longer read (anonymised, another doctor's) is `null` too. Nothing else personal travels. Rate limited per account under the `erp-cart-write` class (1200 an hour), one budget for every write of the cart, 429 past it (D-W62-62). The counterpart carries its tax number only masked, `counterpart.snapshot.taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-63); the whole number stays on the server and only the issued document prints it. The receipt recipient is answered only masked too, `smsRecipientMasked` / `emailMasked` beside `smsRecipientSource` / `emailSource` (D-W62-EF): the whole mobile and email stay on the server. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18582,7 +19735,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The cart without the line and with totals recomputed. */
+            /** @description The cart without the line and with totals recomputed. Rate limited per account under the `erp-cart-write` class (1200 an hour), one budget for every write of the cart, 429 past it (D-W62-62). The counterpart carries its tax number only masked, `counterpart.snapshot.taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-63); the whole number stays on the server and only the issued document prints it. The receipt recipient is answered only masked too, `smsRecipientMasked` / `emailMasked` beside `smsRecipientSource` / `emailSource` (D-W62-EF): the whole mobile and email stay on the server. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18621,7 +19774,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The cart with the line changed and totals recomputed. */
+            /** @description The cart with the line changed and totals recomputed; the line keeps its `itemGrossUnitAmountInCents` and `ownPrice` follows its new price (D-W62-71). Screen 109 sends the quantity and the price in this ONE request; «Επαναφορά» sends `grossUnitPriceInCents` equal to `itemGrossUnitAmountInCents`, which answers `ownPrice: false` (D-W62-82). `quantity` is above 0 and at most 9999999, `grossUnitPriceInCents` and `lineTotalAmountInCents` integers from 0 to 2147483647 (the schema answers 422 `VALIDATION_ERROR`, EC422); the line rule answers the same 422 with a stable code in `errorMessage` — `CART_LINE_QUANTITY_OVER_MAX`, `CART_LINE_AMOUNT_OVER_MAX` (also when quantity × price passes 2147483647) or `CART_TOTAL_OVER_MAX` (a sum of the cart would pass it) — and nothing changes (D-W62-81). A change past a limit of the item is saved and shown by `warnings` (D-W62-80). Each line carries `itemGrossUnitAmountInCents`, the price its item (or the doctor's service) had when the line was added, VAT included — `null` on a line added before it was kept — and `ownPrice`, «τιμή αυτής της απόδειξης»: the line is priced otherwise now, by its unit price or by the total typed for it, and a line of an item without a price (0) always is; a change of the line never moves the kept price (D-W62-71). Each line of an ACTIVE cart carries `maxSellingPriceInCents` (the ceiling of its total) and `maxSellingQuantity` that hold NOW: those of its item as the item is now, when it is an active item of the same doctor — a limit the item dropped is `null` — and otherwise the copy the line took when it was added (an archived or missing item); a line of a service of the doctor is the line of its item and holds the limits of that item (D-W62-G2). `warnings` names each one the line passes (`exceedsMaxSellingPrice`, `exceedsMaxSellingQuantity`) and `readiness.checkoutBlockers` then holds `CART_RULES`; `validate` answers `itm0025` (`ITEM_TOTAL_OVER_MAX`) / `itm0018` (`ITEM_QUANTITY_OVER_MAX`) and `checkout` refuses with them, 422 `VALIDATION_ERROR` (EC422). Writing a line past a limit is never refused (D-W62-80). A cart that is no longer active keeps the limits its lines were last held to. The series carries `serviceOnly` (2.1, 11.2, 2.2, 2.3 take services only; a good on them is refused at `validate` and `checkout` with `ITEM_TYPE_NOT_ALLOWED_FOR_SERIES`, never when it is added) and, for an ACTIVE cart on such a series, `goodsSeries`: the default active series of the same office of the matching goods type (11.2 ⇒ 11.1, 2.1 ⇒ 1.1, 2.2 ⇒ 1.2, 2.3 ⇒ 1.3) with its `nextNumberPeek`, else `null` (D-W62-72). For an ACTIVE cart it also carries the targets of «Πελάτης» (D-W62-A2): `businessSeries` — when the cart is no invoice, the default active series of the office of a service invoice (2.1), else of a sales invoice (1.1); only 1.1 once the cart holds a good — and `privateSeries` — when the cart is an invoice, the start series of the office if it is a retail receipt that fits, else the default 11.2, else 11.1; only 11.1 once the cart holds a good — each with its `nextNumberPeek`, else `null`. `patient` is the linked patient as it is when the cart is read, through the appointment module (no personal column on the cart): `key` (the key of «Οι ασθενείς μου», `GET /appointment/doctor/patients`), `displayName`, `kind` (`ACCOUNT` — an eDoctor account or one of its relatives — or `RECORD`, a patient without an account) and `appointmentToday` (`startTime` of the appointment with the doctor today: the open one, else a completed visit; a cart with an `appointment` of today, in the platform zone, names that one, D-W62-GE), else `null`; a person no longer read (anonymised, another doctor's) is `null` too. Nothing else personal travels. `appointment` is the appointment of `appointmentId`, read through the appointment module when the cart is read (`null` without one, or once it is no longer the doctor's): `id`, `startTime`, `status` and `services` — each active service with `doctorServiceId`, `title`, `quantity`, `amountInCents` (its share of the final price of the appointment: a changed price split by the services' shares, in whole cents that add up to it), `itemId` (the active item tied to the service now, else `null`) and `missingItem`: no item tied and no line of the cart for the service («Η «{υπηρεσία}» δεν έχει είδος»). While one service is missing an item, an ACTIVE cart lists `APPOINTMENT_ITEM_MISSING` in `readiness.checkoutBlockers` and `checkout` refuses with 422 `ERP_CART_APPOINTMENT_ITEM_MISSING` (+ `details.doctorServiceId`) before any number (D-W62-G5). Each tax carries `amountIfGrantedInCents`, what it withholds (a fee: adds) once it applies — the same computation as `taxAmountInCents` / `feeAmountInCents`, so «Ναι · −{amount}» of a tax that asks and the amount of an automatic one under its threshold come from the server; for a tax that applies it is the amount it holds (D-W62-91). A tax that asks (`NOT_ASKED_YET`, `GRANTED_AT_ASKED`, `NOT_GRANTED_AT_ASKED`) takes either answer, again, while the cart is open (D-W62-90). The ids of the taxes are those of the latest view: every write of the cart gives its taxes new ids. Rate limited per account under the `erp-cart-write` class (1200 an hour), one budget for every write of the cart, 429 past it (D-W62-62). The counterpart carries its tax number only masked, `counterpart.snapshot.taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-63); the whole number stays on the server and only the issued document prints it. The receipt recipient is answered only masked too, `smsRecipientMasked` / `emailMasked` beside `smsRecipientSource` / `emailSource` (D-W62-EF): the whole mobile and email stay on the server. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18656,7 +19809,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The cart with the chosen series and any tax questions that series raises. */
+            /** @description The cart with the chosen series and any tax questions that series raises. The change holds for this cart only, never for the defaults of the office (U-251.3 §4): a retail series clears a counterpart, and only a series of service invoices (2.1, 2.2, 2.3) carries series taxes — leaving it drops them, so coming back asks again; the same series chosen again keeps the answers (D-W62-93). A series of another office 403, archived 422, unknown 404, and nothing changes. Each line carries `itemGrossUnitAmountInCents`, the price its item (or the doctor's service) had when the line was added, VAT included — `null` on a line added before it was kept — and `ownPrice`, «τιμή αυτής της απόδειξης»: the line is priced otherwise now, by its unit price or by the total typed for it, and a line of an item without a price (0) always is; a change of the line never moves the kept price (D-W62-71). Each line of an ACTIVE cart carries `maxSellingPriceInCents` (the ceiling of its total) and `maxSellingQuantity` that hold NOW: those of its item as the item is now, when it is an active item of the same doctor — a limit the item dropped is `null` — and otherwise the copy the line took when it was added (an archived or missing item); a line of a service of the doctor is the line of its item and holds the limits of that item (D-W62-G2). `warnings` names each one the line passes (`exceedsMaxSellingPrice`, `exceedsMaxSellingQuantity`) and `readiness.checkoutBlockers` then holds `CART_RULES`; `validate` answers `itm0025` (`ITEM_TOTAL_OVER_MAX`) / `itm0018` (`ITEM_QUANTITY_OVER_MAX`) and `checkout` refuses with them, 422 `VALIDATION_ERROR` (EC422). Writing a line past a limit is never refused (D-W62-80). A cart that is no longer active keeps the limits its lines were last held to. The series carries `serviceOnly` (2.1, 11.2, 2.2, 2.3 take services only; a good on them is refused at `validate` and `checkout` with `ITEM_TYPE_NOT_ALLOWED_FOR_SERIES`, never when it is added) and, for an ACTIVE cart on such a series, `goodsSeries`: the default active series of the same office of the matching goods type (11.2 ⇒ 11.1, 2.1 ⇒ 1.1, 2.2 ⇒ 1.2, 2.3 ⇒ 1.3) with its `nextNumberPeek`, else `null` (D-W62-72). For an ACTIVE cart it also carries the targets of «Πελάτης» (D-W62-A2): `businessSeries` — when the cart is no invoice, the default active series of the office of a service invoice (2.1), else of a sales invoice (1.1); only 1.1 once the cart holds a good — and `privateSeries` — when the cart is an invoice, the start series of the office if it is a retail receipt that fits, else the default 11.2, else 11.1; only 11.1 once the cart holds a good — each with its `nextNumberPeek`, else `null`. `patient` is the linked patient as it is when the cart is read, through the appointment module (no personal column on the cart): `key` (the key of «Οι ασθενείς μου», `GET /appointment/doctor/patients`), `displayName`, `kind` (`ACCOUNT` — an eDoctor account or one of its relatives — or `RECORD`, a patient without an account) and `appointmentToday` (`startTime` of the appointment with the doctor today: the open one, else a completed visit; a cart with an `appointment` of today, in the platform zone, names that one, D-W62-GE), else `null`; a person no longer read (anonymised, another doctor's) is `null` too. Nothing else personal travels. `appointment` is the appointment of `appointmentId`, read through the appointment module when the cart is read (`null` without one, or once it is no longer the doctor's): `id`, `startTime`, `status` and `services` — each active service with `doctorServiceId`, `title`, `quantity`, `amountInCents` (its share of the final price of the appointment: a changed price split by the services' shares, in whole cents that add up to it), `itemId` (the active item tied to the service now, else `null`) and `missingItem`: no item tied and no line of the cart for the service («Η «{υπηρεσία}» δεν έχει είδος»). While one service is missing an item, an ACTIVE cart lists `APPOINTMENT_ITEM_MISSING` in `readiness.checkoutBlockers` and `checkout` refuses with 422 `ERP_CART_APPOINTMENT_ITEM_MISSING` (+ `details.doctorServiceId`) before any number (D-W62-G5). Each tax carries `amountIfGrantedInCents`, what it withholds (a fee: adds) once it applies — the same computation as `taxAmountInCents` / `feeAmountInCents`, so «Ναι · −{amount}» of a tax that asks and the amount of an automatic one under its threshold come from the server; for a tax that applies it is the amount it holds (D-W62-91). A tax that asks (`NOT_ASKED_YET`, `GRANTED_AT_ASKED`, `NOT_GRANTED_AT_ASKED`) takes either answer, again, while the cart is open (D-W62-90). The ids of the taxes are those of the latest view: every write of the cart gives its taxes new ids. Rate limited per account under the `erp-cart-write` class (1200 an hour), one budget for every write of the cart, 429 past it (D-W62-62). The counterpart carries its tax number only masked, `counterpart.snapshot.taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-63); the whole number stays on the server and only the issued document prints it. The receipt recipient is answered only masked too, `smsRecipientMasked` / `emailMasked` beside `smsRecipientSource` / `emailSource` (D-W62-EF): the whole mobile and email stay on the server. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18691,25 +19844,34 @@ export interface operations {
                     /** Format: uuid */
                     patientId?: string;
                     details?: {
-                        taxNumber: string;
                         name: string;
+                        taxNumber: string;
                         country?: string;
+                        address: string;
+                        jobTitle?: string | null;
+                        postalCode: string;
+                        city: string;
+                        taxOffice?: string | null;
+                        phoneNumber?: string | null;
                         type: string;
                         /** @enum {string} */
                         vatCategory: "standard" | "reduced" | "zero";
-                        address?: string;
-                        jobTitle?: string;
-                        postalCode?: string;
-                        city?: string;
-                        taxOffice?: string;
-                        phoneNumber?: string;
                         email?: string;
                     };
-                };
+                    registry?: {
+                        /** Format: uuid */
+                        receiptId: string;
+                        type?: string;
+                        /** @enum {string} */
+                        vatCategory?: "standard" | "reduced" | "zero";
+                    };
+                    /** Format: uuid */
+                    documentSeriesId?: string;
+                } & unknown;
             };
         };
         responses: {
-            /** @description The cart with the counterpart the chosen series requires. */
+            /** @description The cart with the counterpart the chosen series requires. `details` typed by hand take the limits of `createErpTrader` (one source: name 1–255, tax number 2–20 — a Greek one is 9 digits with a valid check digit —, address 1–255, postal code 1–50, city 1–255, tax office, activity and phone optional, no control character) and name an address, a postal code and a city; one of another EU member state is refused, 422 `ERP_TRADER_EU_COUNTERPART_BY_HAND` — it comes from a VIES check (D-W62-A4). `registry` (`{ receiptId, type?, vatCategory? }`, alone: no `traderId`, `details` or `patientId` beside it) takes the counterpart from a validation receipt of `lookupErpTraderTaxNumber` with the registry's details (D-W62-A3): `MANUAL` uses them on this cart only; `TRADER` keeps it among the customers — the active one with that tax number, else a new one (stored in the same write as the cart) — and an archived one answers 409 `ERP_TRADER_TAX_NUMBER_ARCHIVED` with `details: { traderId, archived: true }`; `PATIENT` is 422. A receipt of another doctor, unknown or without details 409 `ERP_TRADER_REGISTRY_RECEIPT_INVALID`, expired 409 `ERP_TRADER_REGISTRY_RECEIPT_EXPIRED`. `documentSeriesId` (optional, D-W62-A2) changes the series first with the check of `setErpCartSeries` — unknown 404, archived 422, of another office 403 — so a retail series clears the old counterpart before the new one is set; series and counterpart are one write, one new version, and any refusal writes nothing. A counterpart linked to a patient links that patient; another person than the cart's takes the cart's appointment away (D-W62-A0). Rate limited per account under the `erp-cart-write` class (1200 an hour), one budget for every write of the cart, 429 past it (D-W62-62). The counterpart carries its tax number only masked, `counterpart.snapshot.taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-63); the whole number stays on the server and only the issued document prints it. The receipt recipient is answered only masked too, `smsRecipientMasked` / `emailMasked` beside `smsRecipientSource` / `emailSource` (D-W62-EF): the whole mobile and email stay on the server. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18748,7 +19910,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The cart with the answers applied to its totals. */
+            /** @description The cart with the answers applied to its totals. A tax that asks — unanswered (`NOT_ASKED_YET`) or answered (`GRANTED_AT_ASKED` / `NOT_GRANTED_AT_ASKED`) — takes either answer as often as it is sent while the cart is open, each accepted request one new version like every write of the cart, the same answer again included (D-W62-90). An automatic (`AUTO_GRANTED`, `AUTO_GRANTED_OVER`) or disabled tax refuses it as before, 422 `VALIDATION_ERROR` (EC422) «This tax has already been answered.»; a tax named twice in one request is 422, a tax not of this cart 404; nothing changes. The checkout issues the answer the cart holds and refuses `tax0012` while one is missing. Each line carries `itemGrossUnitAmountInCents`, the price its item (or the doctor's service) had when the line was added, VAT included — `null` on a line added before it was kept — and `ownPrice`, «τιμή αυτής της απόδειξης»: the line is priced otherwise now, by its unit price or by the total typed for it, and a line of an item without a price (0) always is; a change of the line never moves the kept price (D-W62-71). Each line of an ACTIVE cart carries `maxSellingPriceInCents` (the ceiling of its total) and `maxSellingQuantity` that hold NOW: those of its item as the item is now, when it is an active item of the same doctor — a limit the item dropped is `null` — and otherwise the copy the line took when it was added (an archived or missing item); a line of a service of the doctor is the line of its item and holds the limits of that item (D-W62-G2). `warnings` names each one the line passes (`exceedsMaxSellingPrice`, `exceedsMaxSellingQuantity`) and `readiness.checkoutBlockers` then holds `CART_RULES`; `validate` answers `itm0025` (`ITEM_TOTAL_OVER_MAX`) / `itm0018` (`ITEM_QUANTITY_OVER_MAX`) and `checkout` refuses with them, 422 `VALIDATION_ERROR` (EC422). Writing a line past a limit is never refused (D-W62-80). A cart that is no longer active keeps the limits its lines were last held to. The series carries `serviceOnly` (2.1, 11.2, 2.2, 2.3 take services only; a good on them is refused at `validate` and `checkout` with `ITEM_TYPE_NOT_ALLOWED_FOR_SERIES`, never when it is added) and, for an ACTIVE cart on such a series, `goodsSeries`: the default active series of the same office of the matching goods type (11.2 ⇒ 11.1, 2.1 ⇒ 1.1, 2.2 ⇒ 1.2, 2.3 ⇒ 1.3) with its `nextNumberPeek`, else `null` (D-W62-72). For an ACTIVE cart it also carries the targets of «Πελάτης» (D-W62-A2): `businessSeries` — when the cart is no invoice, the default active series of the office of a service invoice (2.1), else of a sales invoice (1.1); only 1.1 once the cart holds a good — and `privateSeries` — when the cart is an invoice, the start series of the office if it is a retail receipt that fits, else the default 11.2, else 11.1; only 11.1 once the cart holds a good — each with its `nextNumberPeek`, else `null`. `patient` is the linked patient as it is when the cart is read, through the appointment module (no personal column on the cart): `key` (the key of «Οι ασθενείς μου», `GET /appointment/doctor/patients`), `displayName`, `kind` (`ACCOUNT` — an eDoctor account or one of its relatives — or `RECORD`, a patient without an account) and `appointmentToday` (`startTime` of the appointment with the doctor today: the open one, else a completed visit; a cart with an `appointment` of today, in the platform zone, names that one, D-W62-GE), else `null`; a person no longer read (anonymised, another doctor's) is `null` too. Nothing else personal travels. `appointment` is the appointment of `appointmentId`, read through the appointment module when the cart is read (`null` without one, or once it is no longer the doctor's): `id`, `startTime`, `status` and `services` — each active service with `doctorServiceId`, `title`, `quantity`, `amountInCents` (its share of the final price of the appointment: a changed price split by the services' shares, in whole cents that add up to it), `itemId` (the active item tied to the service now, else `null`) and `missingItem`: no item tied and no line of the cart for the service («Η «{υπηρεσία}» δεν έχει είδος»). While one service is missing an item, an ACTIVE cart lists `APPOINTMENT_ITEM_MISSING` in `readiness.checkoutBlockers` and `checkout` refuses with 422 `ERP_CART_APPOINTMENT_ITEM_MISSING` (+ `details.doctorServiceId`) before any number (D-W62-G5). Each tax carries `amountIfGrantedInCents`, what it withholds (a fee: adds) once it applies — the same computation as `taxAmountInCents` / `feeAmountInCents`, so «Ναι · −{amount}» of a tax that asks and the amount of an automatic one under its threshold come from the server; for a tax that applies it is the amount it holds (D-W62-91). A tax that asks (`NOT_ASKED_YET`, `GRANTED_AT_ASKED`, `NOT_GRANTED_AT_ASKED`) takes either answer, again, while the cart is open (D-W62-90). The ids of the taxes are those of the latest view: every write of the cart gives its taxes new ids. Rate limited per account under the `erp-cart-write` class (1200 an hour), one budget for every write of the cart, 429 past it (D-W62-62). The counterpart carries its tax number only masked, `counterpart.snapshot.taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-63); the whole number stays on the server and only the issued document prints it. The receipt recipient is answered only masked too, `smsRecipientMasked` / `emailMasked` beside `smsRecipientSource` / `emailSource` (D-W62-EF): the whole mobile and email stay on the server. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18780,17 +19942,20 @@ export interface operations {
                     tenantUserId?: string;
                     payment?: {
                         /** @enum {string} */
-                        method: "cash" | "credit" | "deposit" | "web-banking" | "check" | "free" | "pos" | "iris";
+                        method: "cash" | "credit" | "deposit" | "web-banking" | "check" | "free" | "pos" | "iris" | "iris-remote";
                         /** @enum {string} */
                         provider?: "worldline" | "viva" | "nbg" | "epay" | "iris" | "nexi" | "webecr";
                         terminalId?: string;
                         tipAmountInCents?: number;
-                    } & (unknown & unknown);
+                        /** Format: uuid */
+                        targetStationId?: string;
+                        reference?: string;
+                    } & (unknown & unknown & unknown & unknown);
                 };
             };
         };
         responses: {
-            /** @description What still blocks the checkout. An empty list of problems means the cart is issuable. */
+            /** @description What still blocks the checkout. An empty list of problems means the cart is issuable. A line past a limit of its item that holds now answers `itm0025` (`ITEM_TOTAL_OVER_MAX`) or `itm0018` (`ITEM_QUANTITY_OVER_MAX`), BLOCKING; a limit the item changed counts at the next call, with no change of the cart (D-W62-80). Rate limited per account under the `erp-cart-write` class (1200 an hour), one budget for every write of the cart, 429 past it (D-W62-62). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18867,7 +20032,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The rejected, deferred and canceled-but-numbered documents, with a counter per category. */
+            /** @description The rejected, deferred and canceled-but-numbered documents, with a counter per category. D-W62-EK (U-65.6): to a DOCTOR each `lastError` carries its `code` and `at` with `message` as `null` (the provider's text); support reads it as before. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18923,7 +20088,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The document with its series, issuer, counterpart, lines, taxes and payments. A document the provider rejected for good is `FAILED_TERMINAL`, carries `needsAttention` with `TRANSMISSION_REJECTED` and the reason in `lastTransmissionErrorCode`/`lastTransmissionErrorMessage` (the provider's own text, or `SERIES_NUMBER_TAKEN` when its number is held by another document). `correctionActions` lists the manual actions the server accepts on the document NOW (D-118 rule 1), in the order to offer them: all five on a rejected document; only `RESTORE_TRANSMISSION` and `CANCEL` while the provider may still hold a submission of it (the status check that follows the restore settles that first); only `CANCEL` on a rejected document with a MARK and on a payment still pending or uncertain; none otherwise. A client offers exactly these and never infers them from `status` or from an error text; a listed action refused with 409/422 means the document moved meanwhile, so it is read again. */
+            /** @description D-W62-E0 (screen 115 «Εκδόθηκε»): besides the document every reader had, the closed fields of its page — `amountInCents`, `series` `{ name, abbreviation, number }`, `itemCount`, `customerName` (the business of the receipt, else its patient, never a tax number), `issuedAt`, `paidWith` `{ method, place }` (`place` as the page of the payment names it, with its `id` (D-W62-DE), `null` for cash), `transmission` `{ state, mark, qrUrl, rejectionReason }` (`state` one of TRANSMITTED, TRANSMITTING, DEFERRED, AWAITING_CARD_CONFIRMATION, REJECTED, NOT_TRANSMITTED, NOT_ISSUED; `mark` and `qrUrl` only once TRANSMITTED; D-W62-EH: `qrUrl` is the QR the receipt prints — the provider's link of the signature, the `qr` of the print model, never the AADE link — and only as an https link with no credentials of at most 1000 characters, else `null`; `rejectionReason` our own word for a closed list of the provider's codes — INVALID_DATA, TOTALS_MISMATCH, CARD_PAYMENT_MISSING, CARD_AMOUNT_MISMATCH, CARD_PAYMENT_UNEXPECTED, CARD_PAYMENT_INVALID, AADE_REFUSED — or `null`, never its text), `delivery` (the latest send: `method`, `status` PENDING / DONE / AWAITING_TRANSMISSION / RETRYING / FAILED, `doneAt`, `recipientMasked`, `printerName`, `stationName`, `jobId`, or `null`), `smsUnits`, `serverNow` and `pollIntervalMs` (how often the page reads again while the transmission or a send still moves, `null` once both settled). The reads of a sale share the per-account budget `erp-payment-read` (429). D-W62-EF (U-169, U-65.6): the rest of the answer is the document with its series, issuer, counterpart, lines, taxes and payments, never with its whole `smsRecipient` / `email` (the page reads `delivery.recipientMasked`); to a DOCTOR `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage`, `providerRequestJson` and `providerResponseJson`, and (D-W62-EK) each `payments[]` `details` and `token.lastCancelError` are `null`, while support reads them as before. Every other answer that carries the document reads it by this same rule (D-W62-EK). A document the provider rejected for good is `FAILED_TERMINAL`, carries `needsAttention` with `TRANSMISSION_REJECTED` and the reason in `lastTransmissionErrorCode` (the provider's code, or `SERIES_NUMBER_TAKEN` when its number is held by another document); its text in `lastTransmissionErrorMessage` reaches support only (D-W62-EF). `correctionActions` lists the manual actions the server accepts on the document NOW (D-118 rule 1), in the order to offer them: all five on a rejected document; only `RESTORE_TRANSMISSION` and `CANCEL` while the provider may still hold a submission of it (the status check that follows the restore settles that first); only `CANCEL` on a rejected document with a MARK and on a payment still pending or uncertain; none otherwise. A client offers exactly these and never infers them from `status` or from an error text; a listed action refused with 409/422 means the document moved meanwhile, so it is read again. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18933,7 +20098,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpFinancialDocumentView"];
+                        data: components["schemas"]["ErpFinancialDocumentPageView"];
                     };
                 };
             };
@@ -18952,7 +20117,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Everything a receipt needs, already resolved: the till renders it without a second read. */
+            /** @description Everything a receipt needs, already resolved: the till renders it without a second read. D-W62-E2: exactly what the receipt itself prints — the signature block as `uid`, `mark`, `authenticationCode`, the QR as `qr.value` (the provider link), the issuer, counterpart, lines and taxes without any internal id, and no recipient of a send; never HTML. D-W62-EJ: `cardSigning` `{ providerSignature, transactionId }` holds the two lines a card receipt prints under its transmission, before the QR (ics-vcr `ReceiptCardSigningSection`) — the provider's signature of the payment token and the AADE transaction id of the payment — only for a card-like payment (`pos`, `iris` on a terminal) that carries both, else `null`; nothing else of the token. Another doctor's or an unknown document answers 404; the read shares the per-account budget `erp-payment-read` (429). The colours of the doctor's colour template come from `GET …/erp-print-station/templates/{templateId}`, each a `#rrggbb` or the default one. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18981,7 +20146,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The attempt history, newest first. */
+            /** @description The attempt history, newest first. D-W62-EK (U-65.6): to a DOCTOR each attempt carries `providerErrorMessage`, `providerRequestJson` and `providerResponseJson` as `null` (its `providerErrorCode` stays); support reads them as before. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -19016,7 +20181,7 @@ export interface operations {
                     };
                     payment?: {
                         /** @enum {string} */
-                        method: "deposit" | "cash" | "credit" | "pos" | "web-banking" | "check" | "free" | "iris";
+                        method: "deposit" | "cash" | "credit" | "pos" | "web-banking" | "check" | "free" | "iris" | "iris-remote";
                         /** @enum {string} */
                         provider?: "worldline" | "viva" | "nbg" | "epay" | "iris" | "nexi" | "webecr";
                         terminalId?: string;
@@ -19030,6 +20195,8 @@ export interface operations {
                             [key: string]: string;
                         };
                         installedApps?: string[];
+                        /** Format: uuid */
+                        stationId?: string;
                     };
                     delivery: {
                         /** @enum {string} */
@@ -19046,7 +20213,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The credit note and, for a card refund, the device instruction. Send the `Idempotency-Key` header: a refund can move money, so the key is REQUIRED and a replay returns the first answer. The issue date of the credit note is set by the server at the moment of issuance; a client never sends one (D-118). The body names how the credit note reaches the patient (`delivery.method` with its `phone` or `email` when the original receipt kept none), under the same checks as a checkout. */
+            /** @description The credit note and, for a card refund, the device instruction. Send the `Idempotency-Key` header: a refund can move money, so the key is REQUIRED and a replay returns the first answer. The issue date of the credit note is set by the server at the moment of issuance; a client never sends one (D-118). The body names how the credit note reaches the patient (`delivery.method` with its `phone` or `email` when the original receipt kept none), under the same checks as a checkout. A card refund through a device app names the station that pays back in `device.stationId`, under the same station checks as a checkout (D-W62-24). D-W62-EK (U-169, U-65.6): the document is answered as `GET …/documents/{id}` answers it — never with its whole `smsRecipient` / `email`, and to a DOCTOR with `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage` / `providerRequestJson` / `providerResponseJson`, and each `payments[]` `details` and `token.lastCancelError` `null` (the codes stay); support reads them as before. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -19081,7 +20248,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The canceled document. Canceling a rejected SALE gives NO money back: the payment it recorded stays taken (the cash in the till, the card charge on the card) and a rejected or canceled document can never be credited, so a refund to the patient happens outside this system. Canceling a rejected CREDIT NOTE (its `correlations` carry `REFUND_OF`) does NOT undo the refund it already made: the cash paid out of the till or the reversal on the card stays given back, and its original becomes creditable again (`refundedByDocumentIds` no longer names it), so a new credit note for the same original must not give the money back a second time; a rejected credit note is better corrected or sent again. Its number goes back to the series only when it was the highest one held. A second change of the same rejected document that lost the race is refused with 409. */
+            /** @description The canceled document. Canceling a rejected SALE gives NO money back: the payment it recorded stays taken (the cash in the till, the card charge on the card) and a rejected or canceled document can never be credited, so a refund to the patient happens outside this system. Canceling a rejected CREDIT NOTE (its `correlations` carry `REFUND_OF`) does NOT undo the refund it already made: the cash paid out of the till or the reversal on the card stays given back, and its original becomes creditable again (`refundedByDocumentIds` no longer names it), so a new credit note for the same original must not give the money back a second time; a rejected credit note is better corrected or sent again. Its number goes back to the series only when it was the highest one held. A second change of the same rejected document that lost the race is refused with 409. D-W62-EK (U-169, U-65.6): the document is answered as `GET …/documents/{id}` answers it — never with its whole `smsRecipient` / `email`, and to a DOCTOR with `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage` / `providerRequestJson` / `providerResponseJson`, and each `payments[]` `details` and `token.lastCancelError` `null` (the codes stay); support reads them as before. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -19091,7 +20258,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpFinancialDocumentView"];
+                        data: components["schemas"]["ErpFinancialDocumentReadView"];
                     };
                 };
             };
@@ -19117,7 +20284,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The document with the corrected issue date, back in the transmission queue and `COMPLETED` (a receipt the patient paid for, owed to the provider). A date in the future is refused with 422; a document another change got to first, with 409. */
+            /** @description The document with the corrected issue date, back in the transmission queue and `COMPLETED` (a receipt the patient paid for, owed to the provider). A date in the future is refused with 422; a document another change got to first, with 409. D-W62-EK (U-169, U-65.6): the document is answered as `GET …/documents/{id}` answers it — never with its whole `smsRecipient` / `email`, and to a DOCTOR with `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage` / `providerRequestJson` / `providerResponseJson`, and each `payments[]` `details` and `token.lastCancelError` `null` (the codes stay); support reads them as before. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -19127,7 +20294,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpFinancialDocumentView"];
+                        data: components["schemas"]["ErpFinancialDocumentReadView"];
                     };
                 };
             };
@@ -19170,7 +20337,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The document with the corrected counterpart snapshot, back in the transmission queue and `COMPLETED`; no amount moves. */
+            /** @description The document with the corrected counterpart snapshot, back in the transmission queue and `COMPLETED`; no amount moves. D-W62-EK (U-169, U-65.6): the document is answered as `GET …/documents/{id}` answers it — never with its whole `smsRecipient` / `email`, and to a DOCTOR with `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage` / `providerRequestJson` / `providerResponseJson`, and each `payments[]` `details` and `token.lastCancelError` `null` (the codes stay); support reads them as before. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -19180,7 +20347,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpFinancialDocumentView"];
+                        data: components["schemas"]["ErpFinancialDocumentReadView"];
                     };
                 };
             };
@@ -19208,7 +20375,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The document with its new number, back in the transmission queue and `COMPLETED`. Send the `number` the doctor confirmed (the suggestion of `next-series-number`): a number another document holds is refused with 409 and nothing changes. */
+            /** @description The document with its new number, back in the transmission queue and `COMPLETED`. Send the `number` the doctor confirmed (the suggestion of `next-series-number`): a number another document holds is refused with 409 and nothing changes. D-W62-EK (U-169, U-65.6): the document is answered as `GET …/documents/{id}` answers it — never with its whole `smsRecipient` / `email`, and to a DOCTOR with `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage` / `providerRequestJson` / `providerResponseJson`, and each `payments[]` `details` and `token.lastCancelError` `null` (the codes stay); support reads them as before. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -19218,7 +20385,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpFinancialDocumentView"];
+                        data: components["schemas"]["ErpFinancialDocumentReadView"];
                     };
                 };
             };
@@ -19272,7 +20439,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The document back in the transmission queue and `COMPLETED`. The worker sends it within a minute; a new rejection makes it `FAILED_TERMINAL` again. Once its MARK arrives the patient is sent the receipt again by its delivery method (SMS, email); a printed one is printed again by the till. */
+            /** @description The document back in the transmission queue and `COMPLETED`. The worker sends it within a minute; a new rejection makes it `FAILED_TERMINAL` again. Once its MARK arrives the patient is sent the receipt again by its delivery method (SMS, email); a printed one is printed again by the till. D-W62-EK (U-169, U-65.6): the document is answered as `GET …/documents/{id}` answers it — never with its whole `smsRecipient` / `email`, and to a DOCTOR with `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage` / `providerRequestJson` / `providerResponseJson`, and each `payments[]` `details` and `token.lastCancelError` `null` (the codes stay); support reads them as before. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -19282,7 +20449,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["ErpFinancialDocumentView"];
+                        data: components["schemas"]["ErpFinancialDocumentReadView"];
                     };
                 };
             };
@@ -19421,7 +20588,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Station, printers, templates, office branding, payment methods, series, health, account and payments readiness, and the receipt delivery methods the doctor enabled. Carries an `ETag`; send it back as `If-None-Match` to get a 304. */
+            /** @description Station, printers, templates, office branding, payment methods, series, health, account and payments readiness, and the receipt delivery methods the doctor enabled. The payment methods, features and office are the same for every station of the office; `card` is THIS station's card (`{ provider, tid }`, `null` for none, U-291 / D-W62-26). Carries an `ETag`; send it back as `If-None-Match` to get a 304. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -19524,11 +20691,13 @@ export interface operations {
                     thermalPrintEnabled?: boolean;
                     browserColorPrintEnabled?: boolean;
                     claimCode: string;
+                    /** Format: uuid */
+                    pushDeviceId?: string | null;
                 };
             };
         };
         responses: {
-            /** @description The created station. `stationName` is unique per office, so a repeated name is refused rather than silently attached to the existing till. */
+            /** @description The created station. `stationName` is unique per office, so a repeated name is refused rather than silently attached to the existing till. D-W62-F1: `pushDeviceId` (optional, a `DEVICE_APP` station only) is the `id` `registerPushDevice` answered on this device, so a payment the web sends to this station wakes this device with the app closed; `null` or absent, no push. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -19633,11 +20802,13 @@ export interface operations {
                     platform?: "android" | "ios" | "macos" | "windows" | "linux" | "web";
                     thermalPrintEnabled?: boolean;
                     browserColorPrintEnabled?: boolean;
+                    /** Format: uuid */
+                    pushDeviceId?: string | null;
                 };
             };
         };
         responses: {
-            /** @description The updated station. */
+            /** @description The updated station. D-W62-F1: `pushDeviceId` declares the push device of the app on this `DEVICE_APP` station (the `id` of `registerPushDevice`), `null` forgets it; a push about a payment sent here reaches only that device, and only while it is a device of the signed-in account. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20049,7 +21220,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The jobs of the filter, with their attempts. A print waiting for the station (a STATION job in PENDING) carries the document as it stands now — the MARK, QR and link the provider returned after the job was written — while its stored snapshot is never rewritten; one whose document no longer gets a receipt (rejected, cancelled), or cannot be read, is not listed. */
+            /** @description The jobs of the filter, with their attempts. A print waiting for the station (a STATION job in PENDING) carries the document as it stands now — the MARK, QR and link the provider returned after the job was written — while its stored snapshot is never rewritten; one whose document no longer gets a receipt (rejected, cancelled), or cannot be read, is not listed. D-W62-EF (U-169, U-65.6): `recipientSnapshot` is `{ patientName, phoneMasked, emailMasked }`, never the whole mobile or email, and an attempt carries its way and outcome but neither its target nor a failure text. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20091,7 +21262,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The job and the result of its first run (201). A refused channel is reported on the job, not as an HTTP error. The body names the document (`documentId`, one of this doctor in this office), the station, the `method` (PRINT reprints on this station; SMS and EMAIL send the receipt again, optionally to a new `phone`/`email`) and nothing else (D-118). An SMS sent again is charged, so it must carry the `Idempotency-Key` header (422 `IDEMPOTENCY_KEY_REQUIRED` without one); an email may carry one. Either is answered only when the server allows it now (`GET …/delivery/documents/{documentId}/follow-up`): not before the provider accepted the document (422 `RECEIPT_NOT_TRANSMITTED`), never for a cancelled or rejected one (422 `RECEIPT_NOT_DELIVERABLE`), an SMS only while the doctor has SMS units (409 `NO_SMS_UNITS`), and only to a recipient named now or kept from the issuance (422 `DELIVERY_RECIPIENT_MISSING`); a replay with the same key returns the first answer and sends nothing, except after a 409 `NO_SMS_UNITS`, which keeps no key: once the doctor has units the same key sends. A phone is one mobile, `69XXXXXXXX` or E.164 (422 `doc0037` otherwise). The rest of the receipt: the issue time, number, totals, link and recipient are built by the server from the document itself, the same way an issuance hands its receipt over, and a body carrying a snapshot, an issue time, a text or a link is refused (422). `documentSnapshot.receiptLink` is the provider link of the document (`signing.qrCode`, the URL its QR prints) or null while there is none; an SMS or email sent now or later carries the link the document has at that moment (worded as in the source system: issuer, series-number and «Περισσότερα:» in the SMS; its whole email — issuer, branch, counterparty, document, totals, payment, notes, transmission details and «Δείτε το παραστατικό εδώ:» — in the email), and without one it carries no link part at all. An unknown document or one of another doctor or office answers 404; a document that is not issued (cancelled, card payment still open, rejected by the provider) answers 422, exactly as the issuance hands it no receipt. */
+            /** @description The job and the result of its first run (201). A refused channel is reported on the job, not as an HTTP error. The body names the document (`documentId`, one of this doctor in this office), the station, the `method` (PRINT reprints on this station; SMS and EMAIL send the receipt again, optionally to a new `phone`/`email`) and nothing else (D-118). An SMS sent again is charged and an email leaves the platform, so both must carry the `Idempotency-Key` header (422 `IDEMPOTENCY_KEY_REQUIRED` without one, D-W62-E1); a PRINT needs none. D-W62-E1: at most `erp-receipt-send` sends an hour per account (429 with `Retry-After`) and `erp-receipt-send-document` delivery jobs an hour per document, its issuance included (429 before anything is written). Without `phone` / `email` the receipt goes to the recipient it kept, which the client never holds whole. Either is answered only when the server allows it now (`GET …/delivery/documents/{documentId}/follow-up`): not before the provider accepted the document (422 `RECEIPT_NOT_TRANSMITTED`), never for a cancelled or rejected one (422 `RECEIPT_NOT_DELIVERABLE`), an SMS only while the doctor has SMS units (409 `NO_SMS_UNITS`), and only to a recipient named now or kept from the issuance (422 `DELIVERY_RECIPIENT_MISSING`); a replay with the same key returns the first answer and sends nothing, except after a 409 `NO_SMS_UNITS`, which keeps no key: once the doctor has units the same key sends. A phone is one mobile, `69XXXXXXXX` or E.164 (422 `doc0037` otherwise). The rest of the receipt: the issue time, number, totals, link and recipient are built by the server from the document itself, the same way an issuance hands its receipt over, and a body carrying a snapshot, an issue time, a text or a link is refused (422). `documentSnapshot.receiptLink` is the provider link of the document (`signing.qrCode`, the URL its QR prints) or null while there is none; an SMS or email sent now or later carries the link the document has at that moment (worded as in the source system: issuer, series-number and «Περισσότερα:» in the SMS; its whole email — issuer, branch, counterparty, document, totals, payment, notes, transmission details and «Δείτε το παραστατικό εδώ:» — in the email), and without one it carries no link part at all. An unknown document or one of another doctor or office answers 404; a document that is not issued (cancelled, card payment still open, rejected by the provider) answers 422, exactly as the issuance hands it no receipt. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -20121,7 +21292,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The job with its attempt history. A print waiting for the station carries the document as it stands now; one whose document no longer gets a receipt (rejected, cancelled) answers 422. */
+            /** @description The job with its attempt history. A print waiting for the station carries the document as it stands now; one whose document no longer gets a receipt (rejected, cancelled) answers 422. Its recipient only masked and its attempts without target or failure text, as in the list (D-W62-EF). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20161,7 +21332,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The job and the result of the run the action triggered. `action` is SMS or EMAIL: the receipt of the job's document sent again, optionally to a new `phone`/`email`, under the same rules and the same `Idempotency-Key` handling as a new SMS or EMAIL job (SMS needs the key and an SMS unit). The SMS or email is built from the document as it stands now, with the provider link it has now. A document that no longer gets a receipt (rejected by the provider, cancelled) answers 422 before anything is written or sent. `followUpActions` tells what the till may offer next. */
+            /** @description The job and the result of the run the action triggered. `action` is SMS or EMAIL: the receipt of the job's document sent again, optionally to a new `phone`/`email`, under the same rules, budgets and `Idempotency-Key` handling as a new SMS or EMAIL job (both need the key, D-W62-E1; an SMS also an SMS unit). Another doctor's or office's job answers 404. The SMS or email is built from the document as it stands now, with the provider link it has now. A document that no longer gets a receipt (rejected by the provider, cancelled) answers 422 before anything is written or sent. `followUpActions` tells what the till may offer next. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20191,7 +21362,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description For SMS and EMAIL, whether the receipt may be sent again now and, when not, the reason (`RECEIPT_NOT_TRANSMITTED` before the provider accepted it, `RECEIPT_NOT_DELIVERABLE` for a cancelled or rejected one, `NO_SMS_UNITS` for an SMS without a unit). The server decides; the till only shows it. `recipient` is the phone and email the receipt last went to, for prefilling. An unknown document or one of another doctor or office answers 404. */
+            /** @description For SMS and EMAIL, whether the receipt may be sent again now and, when not, the reason (`RECEIPT_NOT_TRANSMITTED` before the provider accepted it, `RECEIPT_NOT_DELIVERABLE` for a cancelled or rejected one, `NO_SMS_UNITS` for an SMS without a unit). The server decides; the till only shows it. `recipient` is the phone and email the receipt last went to, only as `phoneMasked` / `emailMasked` (U-169, D-W62-E1, D-W62-EF): «to the kept one» sends to them without the client ever holding them whole. An unknown document or one of another doctor or office answers 404. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20320,7 +21491,7 @@ export interface operations {
                     officeId: string;
                     methods: {
                         /** @enum {string} */
-                        method: "cash" | "credit" | "deposit" | "web-banking" | "check" | "free" | "pos" | "iris";
+                        method: "cash" | "credit" | "deposit" | "web-banking" | "check" | "free" | "pos" | "iris" | "iris-remote";
                         /** @enum {string|null} */
                         provider?: "none" | "viva" | "epay" | "nbg" | "nexi" | "worldline" | "webecr" | null;
                         priority: number;
@@ -20330,7 +21501,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The stored menu. The body is the COMPLETE list: a method left out is removed. `methods` holds 1 to 18 rows, each `{ method, provider, priority, enabled }` of a pair the till offers (`provider` `null` for a method without a terminal, a card or IRIS method names its provider), `priority` -1 (hidden) or 1 to 18, `enabled` `false` when absent; an empty list, an unknown field or a value out of these bounds answers 422 `VALIDATION_ERROR` (EC422), a pair the till does not offer 422. The same pair twice answers 409 `ALREADY_EXIST` (EC415) with `PAYMENT_METHOD_DUPLICATE`, two rows at one visible position 409 with `PAYMENT_METHOD_DUPLICATE_PRIORITY`; a menu that offers no method — no row switched on at a visible position — answers 422 with `PAYMENT_METHODS_NONE_OFFERED` (U-248 «τουλάχιστον έναν τρόπο», D-W61-A2); in every case nothing is replaced. An office of another doctor answers 403. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            /** @description The stored menu. The body is the COMPLETE list: a method left out is removed. `methods` holds 1 to 19 rows, each `{ method, provider, priority, enabled }` of a pair the till offers (`provider` `null` for a method without a terminal — `iris-remote`, «IRIS από απόσταση», among them —, a card or IRIS method names its provider), `priority` -1 (hidden) or 1 to 19, `enabled` `false` when absent; an empty list, an unknown field or a value out of these bounds answers 422 `VALIDATION_ERROR` (EC422), a pair the till does not offer 422. The same pair twice answers 409 `ALREADY_EXIST` (EC415) with `PAYMENT_METHOD_DUPLICATE`, two rows at one visible position 409 with `PAYMENT_METHOD_DUPLICATE_PRIORITY`; a menu in which no method works — no row switched on at a visible position whose pair the office is set up for, as `configured` of the bundle says (a card or IRIS needs its terminal, a method without a terminal is always set up) — answers 422 with `PAYMENT_METHODS_NONE_OFFERED` (U-248 «τουλάχιστον έναν τρόπο», D-W62-10); in every case nothing is replaced. An office of another doctor answers 403. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20661,6 +21832,370 @@ export interface operations {
                         status: "success" | "error";
                         message: string;
                         data: components["schemas"]["ErpGsisSettingsView"];
+                    };
+                };
+            };
+        };
+    };
+    getErpOfficeCardTerminals: {
+        parameters: {
+            query: {
+                tenantUserId?: string;
+                officeId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Screen 121 (U-291, D-W62-28). `stations` are the active device stations (DEVICE_APP) of the doctor in the office, in the order the stations list, each with its `card` (`{ provider, tid }` or `null`), `providers` (the ones its platform runs: Android `viva`, `worldline`, `nexi`, `nbg`, `epay`; iOS `viva`; any other none), `cardWorks` (`false` for a card its platform does not run or a Worldline card without the doctor's Worldline account) and `stopsIris` (`true` when it is the last station of the IRIS provider, so removing or changing its card stops the IRIS). `iris.provider` is the stored provider, `iris.options` the ones the office has (a card provider a station holds, `webecr` with a usable terminal), `iris.configured` whether the stored one is among them. `worldline.account` is the doctor's one Worldline account for all offices with its user name masked (U-169), `null` without one; `required` once a station holds a Worldline card, `missing` when required and absent. The WebECR terminals come from `GET /doctor/webecr-terminals`. An office of another doctor answers 403. Readable with an expired PAYMENTS licence (D-W61-11). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpCardTerminalsView"];
+                    };
+                };
+            };
+        };
+    };
+    putErpStationCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    officeId: string;
+                    /** @enum {string} */
+                    provider: "viva" | "worldline" | "nexi" | "nbg" | "epay";
+                    tid: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 123 (U-291, D-W62-27). The card is written whole, replacing the one the station had. `provider` is one of `viva`, `worldline`, `nexi`, `nbg`, `epay` and must run on the station's platform — Android the five, iOS Viva only — else 422 `VALIDATION_ERROR` with `PROVIDER_NOT_AVAILABLE_ON_PLATFORM:<provider>` (D-W62-22). `tid` is 4 to 16 Latin letters or digits; each refusal is 422 with its own code in `errorMessage`: `STATION_CARD_TID_REQUIRED` (empty), `STATION_CARD_TID_SPACES` (a space anywhere), `STATION_CARD_TID_CHARACTERS` (any other character), `STATION_CARD_TID_LENGTH` (outside 4 to 16); longer than 64 is refused by the schema (D-W62-23). A station that is not an active device station of the doctor in this office answers 404. When the station was the last one of the office's IRIS provider and its card changes provider, the IRIS loses its provider in the same transaction and `irisStopped` is `true`. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpStationCardWriteView"];
+                    };
+                };
+            };
+        };
+    };
+    deleteErpStationCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    officeId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screens 121 / 123 (D-W62-27, U-255). `card` is `null`; the station stays in the office and issues receipts with the other methods. A station that is not an active device station of the doctor in this office, or one without a card, answers 404. When it was the last station of the office's IRIS provider, the IRIS loses its provider in the same transaction and `irisStopped` is `true`. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpStationCardWriteView"];
+                    };
+                };
+            };
+        };
+    };
+    getErpIrisSettings: {
+        parameters: {
+            query: {
+                tenantUserId?: string;
+                officeId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The IRIS provider of the office (`paymentServiceProvider`, `null` for none), or `null` when nothing is stored. An office of another doctor answers 403. Readable with an expired PAYMENTS licence (D-W61-11). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpIrisSettingsReadView"];
+                    };
+                };
+            };
+        };
+    };
+    createErpIrisSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    officeId: string;
+                    /** @enum {unknown} */
+                    paymentServiceProvider?: "worldline" | "viva" | "nbg" | "epay" | "nexi" | "webecr" | "" | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The IRIS settings as stored. `paymentServiceProvider` is one the office has — a card provider one of its device stations holds, or `webecr` with a usable WebECR terminal — else 422 with `IRIS_PROVIDER_NOT_IN_OFFICE:<provider>` (U-291.2, D-W62-28); `null` or `""` stores none («Κανένας»). An office that already has one answers 409. An office of another doctor answers 403. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpIrisSettingsView"];
+                    };
+                };
+            };
+        };
+    };
+    deleteErpIrisSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    officeId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The IRIS settings that were removed; the IRIS stops showing in the payment. No settings answers 404. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpIrisSettingsView"];
+                    };
+                };
+            };
+        };
+    };
+    updateErpIrisSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    officeId: string;
+                    /** @enum {unknown} */
+                    paymentServiceProvider?: "worldline" | "viva" | "nbg" | "epay" | "nexi" | "webecr" | "" | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The IRIS settings as stored. The provider follows the rule of the POST (422 `IRIS_PROVIDER_NOT_IN_OFFICE:<provider>`); `null` or `""` stores none. No settings yet answers 404. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpIrisSettingsView"];
+                    };
+                };
+            };
+        };
+    };
+    getErpWorldlineDoctorSettings: {
+        parameters: {
+            query?: {
+                tenantUserId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The Worldline account with the currency conversion switch (`dccSupport`), or `null` when none is stored. `login` is masked (`e***a@example.gr` for an email, `e***a` for another name), never answered whole; a form shows it as a placeholder and sends it only when the doctor types a new one. Readable with an expired PAYMENTS licence (D-W61-11). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpWorldlineDoctorSettingsReadView"];
+                    };
+                };
+            };
+        };
+    };
+    createErpWorldlineDoctorSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    login: string;
+                    dccSupport?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description The account as stored. `login` is required, 1 to 255 characters with no control character, else 422 `VALIDATION_ERROR`; `dccSupport` defaults to `false`. A doctor that already has one answers 409. `login` is masked (`e***a@example.gr` for an email, `e***a` for another name), never answered whole; a form shows it as a placeholder and sends it only when the doctor types a new one. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpWorldlineDoctorSettingsView"];
+                    };
+                };
+            };
+        };
+    };
+    deleteErpWorldlineDoctorSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The account that was removed; the card through Worldline stops working in every office. No account answers 404. `login` is masked (`e***a@example.gr` for an email, `e***a` for another name), never answered whole; a form shows it as a placeholder and sends it only when the doctor types a new one. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpWorldlineDoctorSettingsView"];
+                    };
+                };
+            };
+        };
+    };
+    updateErpWorldlineDoctorSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    login?: string;
+                    dccSupport?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description The account as stored. A patch: an absent field keeps the stored value, a new `login` follows the rule of the POST; a body with no field answers 422. No account yet answers 404. `login` is masked (`e***a@example.gr` for an email, `e***a` for another name), never answered whole; a form shows it as a placeholder and sends it only when the doctor types a new one. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpWorldlineDoctorSettingsView"];
                     };
                 };
             };
@@ -21074,6 +22609,65 @@ export interface operations {
             };
         };
     };
+    getErpItemAmountItem: {
+        parameters: {
+            query?: {
+                tenantUserId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `{ item, source }` (U-272, D-W62-70): the item the receipt writes when the doctor types an amount — its description, VAT and type, the price being the one typed. `SAVED`: the item of `putErpItemAmountItem`, while it is active; `FIRST_SERVICE`: without one, or once it is archived, the first ACTIVE service of the doctor by creation (`createdAt`, then `id`); `NONE` with `item: null`: the doctor has no active service and saved none that is active. `item` is a row of `listErpItems`. A read: an archived saved item falls back and nothing is written. `doctorService` is the service of the doctor's profile the item is tied to, `{ id, title, priceInCents }` — the title the profile shows in Greek and its price in whole cents — or `null` when the item is tied to none or to a service the profile no longer has (D-W61-72). `description` is the item's own text, what the receipt prints and the provider transmits; it may differ from the `title` of the profile and neither ever changes the other (U-260). An unknown parameter answers 422 `VALIDATION_ERROR` (EC422). Readable with an expired PAYMENTS licence (D-W61-11); a read, it spends no write budget. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpItemAmountItemView"];
+                    };
+                };
+            };
+        };
+    };
+    putErpItemAmountItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    itemId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description `{ item, source: 'SAVED' }` (D-W62-70): `itemId` — an ACTIVE item of the doctor of the session, a service or a good — becomes the item «Ποσό» opens with; sent again it stays. An archived item, one of another doctor or an unknown id answers 404 `NOT_FOUND` (EC404), the same answer, and nothing is written. The body is `{ itemId }` (a uuid) and nothing else — no `tenantUserId`; anything else answers 422 `VALIDATION_ERROR` (EC422). The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpItemAmountItemView"];
+                    };
+                };
+            };
+        };
+    };
     getErpItemReferenceData: {
         parameters: {
             query?: never;
@@ -21121,7 +22715,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The line draft with its computed net, VAT and total. Nothing is stored. */
+            /** @description The line draft with its computed net, VAT and total, `itemGrossUnitAmountInCents`, the final price of the item itself whatever price was sent (D-W62-71), and the limits of the item, `maxSellingPriceInCents` / `maxSellingQuantity`, each or `null`, which a cart line copies (D-W62-80). Nothing is stored. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -21177,6 +22771,7 @@ export interface operations {
                 vatCategory?: "standard" | "reduced" | "zero";
                 country?: string;
                 patientId?: string;
+                archived?: boolean;
                 limit?: number | string;
                 offset?: number | string;
             };
@@ -21186,7 +22781,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The page of counterparts plus the total of the whole filter. */
+            /** @description The page of counterparts plus the total of the whole filter. The active ones come by their latest use in a sale first (`lastUsedAt`, the never used last), then by the latest change; with `archived=true` the archived ones, the latest archived first (D-W62-41, D-W62-42). `archivedTotal` counts the archived ones under the same filter without the search. Each row carries `invoiceCount` and `lastInvoiceAt`: its issued invoices (myDATA 1.1, 2.1, 1.2, 2.2, 1.3, 2.3; never a receipt or a credit) and the issue date of the latest, `0` and `null` without one. `search` (1–200 characters, no control character) matches every column as typed, the tax number by its digits, and the name without accents or capitals (D-W62-43). The tax number travels only masked, `taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-40); the whole number never leaves the server, and only the issued document prints it. An expired PAYMENTS licence still reads. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -21197,6 +22792,55 @@ export interface operations {
                         status: "success" | "error";
                         message: string;
                         data: components["schemas"]["ErpTraderListView"];
+                    };
+                };
+            };
+        };
+    };
+    createErpTrader: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    name?: string;
+                    taxNumber: string;
+                    country?: string;
+                    address?: string;
+                    jobTitle?: string | null;
+                    postalCode?: string;
+                    city?: string;
+                    taxOffice?: string | null;
+                    phoneNumber?: string | null;
+                    /** @enum {string} */
+                    type: "customer" | "supplier" | "citizen";
+                    /** @enum {string} */
+                    vatCategory: "standard" | "reduced" | "zero";
+                    email?: string | null;
+                    patientId?: string | null;
+                    /** Format: uuid */
+                    receiptId?: string;
+                } & unknown;
+            };
+        };
+        responses: {
+            /** @description The stored counterpart. With `receiptId` (a validation receipt of `lookupErpTraderTaxNumber`, D-W62-A3) its name, tax office, address, postal code, city and activity are the registry's — the body's only where the registry said nothing — and it is stored as checked; a receipt of another doctor, of another tax number, unknown or without details answers 409 `ERP_TRADER_REGISTRY_RECEIPT_INVALID`, an expired one 409 `ERP_TRADER_REGISTRY_RECEIPT_EXPIRED`, and nothing is stored. Without it the body names the name, address, postal code and city, and it is checked in the registry when a lookup of the same tax number answered it in the last 15 minutes; a counterpart of another EU country needs that check (422). One tax number is one counterpart (D-W62-54): an active one with it answers 409 `ERP trader taxNumber already exists for doctor.` with `details: { traderId }`, an archived one 409 `ERP_TRADER_TAX_NUMBER_ARCHIVED` with `details: { traderId, archived: true }` (restore it); two creates at once store one. Every text 1–255 characters (postal code 1–50, phone up to 20) without a control, zero-width or bidi character; `jobTitle`, `taxOffice` and `phoneNumber` optional (a Greek phone is 10 digits, spaces dropped); `email` up to 254 characters by the address rule, `null` to remove it: 422 otherwise (D-W62-57). `patientId` must be a patient of the doctor (404 `ERP_TRADER_PATIENT_NOT_FOUND`), of a counterpart in Greece (422 `ERP_TRADER_PATIENT_LINK_OUTSIDE_GREECE`), not linked to another active counterpart (409 `ERP trader is already linked to this patient.`); `null` unlinks (D-W62-53). An expired PAYMENTS licence answers 403 and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). The tax number travels only masked, `taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-40); the whole number never leaves the server, and only the issued document prints it. The email for the invoices travels only masked, `emailMasked` (`l***o@example.gr`, `null` without one, D-W62-50); it is stored encrypted and only the server reads it whole, to send an invoice. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpTraderView"];
                     };
                 };
             };
@@ -21215,7 +22859,222 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The counterpart with its tax identity and branches. */
+            /** @description The card of one counterpart of the doctor, active or archived (D-W62-55), with `invoices`: `invoiceCount` (issued invoices, myDATA 1.1, 2.1, 1.2, 2.2, 1.3, 2.3, the ones a credit note cancelled too), `totalAmountInCents` (their total less the issued credit notes), `firstInvoiceAt` / `lastInvoiceAt`, `documentCount` (every issued invoice and credit note) and `recent`, the five latest of those with `state` `ISSUED`, `CANCELLED_BY_CREDIT` (an issued credit note refunds it) or `CREDIT` (with `creditOf`, the series and number of the invoice it cancels); amounts as issued, a credit note's positive. Another doctor's counterpart or an unknown id answers 404. The tax number travels only masked, `taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-40); the whole number never leaves the server, and only the issued document prints it. The email for the invoices travels only masked, `emailMasked` (`l***o@example.gr`, `null` without one, D-W62-50); it is stored encrypted and only the server reads it whole, to send an invoice. An expired PAYMENTS licence still reads. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpTraderCardView"];
+                    };
+                };
+            };
+        };
+    };
+    archiveErpTrader: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                traderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The archived counterpart, with `archivedAt`; its issued invoices stay as they are and «Επαναφορά» brings it back. An archived one, another doctor's or an unknown id answers 404; an expired PAYMENTS licence answers 403. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). The tax number travels only masked, `taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-40); the whole number never leaves the server, and only the issued document prints it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpTraderView"];
+                    };
+                };
+            };
+        };
+    };
+    updateErpTrader: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                traderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    name?: string;
+                    taxNumber?: string;
+                    country?: string;
+                    address?: string;
+                    jobTitle?: string | null;
+                    postalCode?: string;
+                    city?: string;
+                    taxOffice?: string | null;
+                    phoneNumber?: string | null;
+                    /** @enum {string} */
+                    type?: "customer" | "supplier" | "citizen";
+                    /** @enum {string} */
+                    vatCategory?: "standard" | "reduced" | "zero";
+                    email?: string | null;
+                    patientId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The changed counterpart. `taxNumber` and `country` never change: either in the body answers 422 `ERP_TRADER_IDENTITY_LOCKED` (D-W62-51). On a counterpart the registry checked (`isValidated`), a change of `name`, `taxOffice`, `address`, `postalCode`, `city` or `jobTitle` answers 409 `ERP_TRADER_REGISTRY_FIELDS_LOCKED` — those change only with the update from the registry (D-W62-52); typed by hand, they change here. At least one field; an archived counterpart, another doctor's or an unknown id answers 404. Every text 1–255 characters (postal code 1–50, phone up to 20) without a control, zero-width or bidi character; `jobTitle`, `taxOffice` and `phoneNumber` optional (a Greek phone is 10 digits, spaces dropped); `email` up to 254 characters by the address rule, `null` to remove it: 422 otherwise (D-W62-57). `patientId` must be a patient of the doctor (404 `ERP_TRADER_PATIENT_NOT_FOUND`), of a counterpart in Greece (422 `ERP_TRADER_PATIENT_LINK_OUTSIDE_GREECE`), not linked to another active counterpart (409 `ERP trader is already linked to this patient.`); `null` unlinks (D-W62-53). An expired PAYMENTS licence answers 403 and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). The tax number travels only masked, `taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-40); the whole number never leaves the server, and only the issued document prints it. The email for the invoices travels only masked, `emailMasked` (`l***o@example.gr`, `null` without one, D-W62-50); it is stored encrypted and only the server reads it whole, to send an invoice. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpTraderView"];
+                    };
+                };
+            };
+        };
+    };
+    restoreErpTrader: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                traderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The counterpart, active again with its old invoices (D-W62-42); an active one comes back as it is. One per doctor: an active counterpart with the same tax number answers 409 `ERP trader taxNumber already exists for doctor.`, one linked to the same patient 409 `ERP trader is already linked to this patient.`, and nothing changes. Another doctor's counterpart or an unknown id answers 404; an expired PAYMENTS licence answers 403. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). The tax number travels only masked, `taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-40); the whole number never leaves the server, and only the issued document prints it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpTraderView"];
+                    };
+                };
+            };
+        };
+    };
+    listErpTraderPatientLinks: {
+        parameters: {
+            query?: {
+                tenantUserId?: string;
+                patientId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every active counterpart of the doctor linked to a patient (`patientId`, `traderId`, `name`), by name; with `patientId`, the one of that patient or none (D-W62-53). For the patient picker («Συνδεδεμένος με άλλον πελάτη») and the business line of the patient card. An expired PAYMENTS licence still reads. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpTraderPatientLinkListView"];
+                    };
+                };
+            };
+        };
+    };
+    checkErpTraderRegistry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                traderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Step 1 of «Ενημέρωση από το μητρώο» / «Έλεγχος στο μητρώο» (D-W62-52), always 200 for the registry's answer. `SAME`: the registry writes the same `name`, `taxOffice`, `address`, `postalCode`, `city` and `jobTitle` (a field it does not answer is no change), and the check is written (`validatedAt` = `checkedAt`, a counterpart typed by hand becomes checked). `CHANGED`: `changes` names each field with the counterpart's and the registry's value, `registry` every value the registry answered, and `receiptId` / `receiptExpiresAt` the receipt step 2 takes within 15 minutes; nothing changed yet. `NOT_FOUND` (`errorCode` `TAX_NUMBER_NOT_FOUND`, `INACTIVE_TAX_NUMBER`, `INVALID_VAT_NUMBER`) and `UNAVAILABLE` (the registry did not answer, refused the credentials or has none for the doctor) change nothing. An archived counterpart, another doctor's or an unknown id answers 404; an expired PAYMENTS licence 403. Rate limited per account under the `erp-live-check` class (20 an hour), one budget for every live call to the provider or the registry, 429 past it (D-W61-48). The tax number travels only masked, `taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-40); the whole number never leaves the server, and only the issued document prints it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpTraderRegistryCheckView"];
+                    };
+                };
+            };
+        };
+    };
+    applyErpTraderRegistry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                traderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    receiptId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Step 2 of the update from the registry (D-W62-52): writes the details stored with the receipt of step 1 (never a value of the body) and the check they came from (`validationSource`, `validatedAt`); invoices already issued keep their own copy. A receipt of another doctor, of another counterpart's tax number or an unknown one answers 409 `ERP_TRADER_REGISTRY_RECEIPT_INVALID`, an expired one 409 `ERP_TRADER_REGISTRY_RECEIPT_EXPIRED` (check again); nothing changes. An archived counterpart, another doctor's or an unknown id answers 404; an expired PAYMENTS licence 403. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). The tax number travels only masked, `taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-40); the whole number never leaves the server, and only the issued document prints it. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -21249,7 +23108,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description What the registry returned. The call spends the issuer own registry credentials, so it carries its own per-IP budget. */
+            /** @description What the registry returned. The call spends the issuer own registry credentials, so it carries its own per-IP budget. When the registry found the business, `receiptId` / `receiptExpiresAt` name the validation receipt it left (15 minutes): `createErpTrader` and `setErpCartCounterpart` (`registry`) take the registry details from it (D-W62-A3); else both are `null`. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -21305,7 +23164,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The active series of the office; with `archived=true` only its archived ones, the latest archived first, each with `archivedAt`. `archived` is `true` or `false`, `search` and `myDataType` narrow either list, and another parameter answers 422 `VALIDATION_ERROR` (EC422). `isDefault` and `isStart` are the flags as they hold among the active series of the office (D-W61-51): the default of a myDATA type is the series flagged so, else the first created of that type; the start series, the one «Νέα απόδειξη» opens with, is the flagged one, else the default of the first of 11.2, 2.1, 11.1, 1.1 the office has, never a credit series, else none. An archived series holds neither. `nextNumber` is the number the next document takes, `busy` is `true` while a card payment holds one of its numbers, and `lastDocument` (`{ kind: receipt | invoice | credit, issuedAt }`, the kind read from the myDATA type of the series) is its latest issued document or `null`. The numbers come from ONE read of the financial documents for the whole list. A PAYMENTS licence that expired still reads both lists; a revoked one or none answers 403. */
+            /** @description The active series of the office; with `archived=true` only its archived ones, the latest archived first, each with `archivedAt`. `archived` is `true` or `false`, `search` and `myDataType` narrow either list, and another parameter answers 422 `VALIDATION_ERROR` (EC422). `isDefault` and `isStart` are the flags as they hold among the active series of the office (D-W61-51): the default of a myDATA type is the series flagged so, else the first created of that type; the start series, the one «Νέα απόδειξη» opens with, is the flagged one, else the default of the first of 11.2, 2.1, 11.1, 1.1 the office has, never a credit series, else none. An archived series holds neither. `nextNumber` is the number the next document takes, `busy` is `true` while a card payment holds one of its numbers, and `lastDocument` (`{ kind: receipt | invoice | credit, issuedAt }`, the kind read from the myDATA type of the series) is its latest issued document or `null`. `serviceOnly` is `true` for a type that takes services only (2.1, 11.2, 2.2, 2.3), the one rule the series of a cart answers with: a cart holding a good is refused on it at `validate` and `checkout` (D-W62-92). The numbers come from ONE read of the financial documents for the whole list. A PAYMENTS licence that expired still reads both lists; a revoked one or none answers 403. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -21413,7 +23272,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The series as the active list shows it, with `issuedCount` (the documents it issued, any status), `isOnlyOfKind` (no other active series of its myDATA type in the office) and `afterRemoval` — `{ defaultSeries, startSeries }`, each `{ id, name }` (the abbreviation) or `null`: the default of its type and the series «Νέα απόδειξη» opens with once this one leaves, by the same rule as the flags. `isDefault` and `isStart` are the flags as they hold among the active series of the office (D-W61-51): the default of a myDATA type is the series flagged so, else the first created of that type; the start series, the one «Νέα απόδειξη» opens with, is the flagged one, else the default of the first of 11.2, 2.1, 11.1, 1.1 the office has, never a credit series, else none. An archived series holds neither. `nextNumber` is the number the next document takes, `busy` is `true` while a card payment holds one of its numbers, and `lastDocument` (`{ kind: receipt | invoice | credit, issuedAt }`, the kind read from the myDATA type of the series) is its latest issued document or `null`. An archived series, one of another doctor or an unknown id answers 404. A PAYMENTS licence that expired still reads it; a revoked one or none answers 403. */
+            /** @description The series as the active list shows it, with `issuedCount` (the documents it issued, any status), `isOnlyOfKind` (no other active series of its myDATA type in the office) and `afterRemoval` — `{ defaultSeries, startSeries }`, each `{ id, name }` (the abbreviation) or `null`: the default of its type and the series «Νέα απόδειξη» opens with once this one leaves, by the same rule as the flags. `isDefault` and `isStart` are the flags as they hold among the active series of the office (D-W61-51): the default of a myDATA type is the series flagged so, else the first created of that type; the start series, the one «Νέα απόδειξη» opens with, is the flagged one, else the default of the first of 11.2, 2.1, 11.1, 1.1 the office has, never a credit series, else none. An archived series holds neither. `nextNumber` is the number the next document takes, `busy` is `true` while a card payment holds one of its numbers, and `lastDocument` (`{ kind: receipt | invoice | credit, issuedAt }`, the kind read from the myDATA type of the series) is its latest issued document or `null`. `serviceOnly` is `true` for a type that takes services only (2.1, 11.2, 2.2, 2.3), the one rule the series of a cart answers with: a cart holding a good is refused on it at `validate` and `checkout` (D-W62-92). An archived series, one of another doctor or an unknown id answers 404. A PAYMENTS licence that expired still reads it; a revoked one or none answers 403. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -21549,7 +23408,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The series as the active list shows it. The start flag leaves the other series of the office and lands on this one in one transaction; sent again it changes nothing. A credit series answers 422 `VALIDATION_ERROR` whose `errorMessage` carries `SERIES_START_CREDIT`, an archived one 422 with `SERIES_ARCHIVED`; a request racing another one onto the same office may answer 409 `ALREADY_EXIST` with `SERIES_START_TAKEN`. The body is `{}`; a field or no body answers 422 `VALIDATION_ERROR` (EC422). A series of another doctor or an unknown one answers 404. `isDefault` and `isStart` are the flags as they hold among the active series of the office (D-W61-51): the default of a myDATA type is the series flagged so, else the first created of that type; the start series, the one «Νέα απόδειξη» opens with, is the flagged one, else the default of the first of 11.2, 2.1, 11.1, 1.1 the office has, never a credit series, else none. An archived series holds neither. `nextNumber` is the number the next document takes, `busy` is `true` while a card payment holds one of its numbers, and `lastDocument` (`{ kind: receipt | invoice | credit, issuedAt }`, the kind read from the myDATA type of the series) is its latest issued document or `null`. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            /** @description The series as the active list shows it. The start flag leaves the other series of the office and lands on this one in one transaction; sent again it changes nothing. A credit series answers 422 `VALIDATION_ERROR` whose `errorMessage` carries `SERIES_START_CREDIT`, an archived one 422 with `SERIES_ARCHIVED`; a request racing another one onto the same office may answer 409 `ALREADY_EXIST` with `SERIES_START_TAKEN`. The body is `{}`; a field or no body answers 422 `VALIDATION_ERROR` (EC422). A series of another doctor or an unknown one answers 404. `isDefault` and `isStart` are the flags as they hold among the active series of the office (D-W61-51): the default of a myDATA type is the series flagged so, else the first created of that type; the start series, the one «Νέα απόδειξη» opens with, is the flagged one, else the default of the first of 11.2, 2.1, 11.1, 1.1 the office has, never a credit series, else none. An archived series holds neither. `nextNumber` is the number the next document takes, `busy` is `true` while a card payment holds one of its numbers, and `lastDocument` (`{ kind: receipt | invoice | credit, issuedAt }`, the kind read from the myDATA type of the series) is its latest issued document or `null`. `serviceOnly` is `true` for a type that takes services only (2.1, 11.2, 2.2, 2.3), the one rule the series of a cart answers with: a cart holding a good is refused on it at `validate` and `checkout` (D-W62-92). The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -21580,7 +23439,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The series as the archived list shows it. A series that issued documents is archived too; its documents keep their numbers. It runs under the lock every issuance of the series holds, so it waits for one in progress, and an issuance that read the series before is refused as for an archived series once it gets the lock. It gives up its flags, so the next series of its type becomes the default and the start series falls back by the rule below, and every active cart of the doctor that chose it is left, in the same transaction, without a series, its copy or its taxes (one `version` more, `SERIES_MISSING`). Refused, with nothing changed, by 409 `ALREADY_EXIST` (EC415) whose `errorMessage` carries `SERIES_BUSY` while a card payment holds one of its numbers. An archived series sent again changes nothing. `DELETE` keeps refusing a series that issued documents. The body is `{}`; a field or no body answers 422 `VALIDATION_ERROR` (EC422). A series of another doctor or an unknown one answers 404. `isDefault` and `isStart` are the flags as they hold among the active series of the office (D-W61-51): the default of a myDATA type is the series flagged so, else the first created of that type; the start series, the one «Νέα απόδειξη» opens with, is the flagged one, else the default of the first of 11.2, 2.1, 11.1, 1.1 the office has, never a credit series, else none. An archived series holds neither. `nextNumber` is the number the next document takes, `busy` is `true` while a card payment holds one of its numbers, and `lastDocument` (`{ kind: receipt | invoice | credit, issuedAt }`, the kind read from the myDATA type of the series) is its latest issued document or `null`. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            /** @description The series as the archived list shows it. A series that issued documents is archived too; its documents keep their numbers. It runs under the lock every issuance of the series holds, so it waits for one in progress, and an issuance that read the series before is refused as for an archived series once it gets the lock. It gives up its flags, so the next series of its type becomes the default and the start series falls back by the rule below, and every active cart of the doctor that chose it is left, in the same transaction, without a series, its copy or its taxes (one `version` more, `SERIES_MISSING`). Refused, with nothing changed, by 409 `ALREADY_EXIST` (EC415) whose `errorMessage` carries `SERIES_BUSY` while a card payment holds one of its numbers. An archived series sent again changes nothing. `DELETE` keeps refusing a series that issued documents. The body is `{}`; a field or no body answers 422 `VALIDATION_ERROR` (EC422). A series of another doctor or an unknown one answers 404. `isDefault` and `isStart` are the flags as they hold among the active series of the office (D-W61-51): the default of a myDATA type is the series flagged so, else the first created of that type; the start series, the one «Νέα απόδειξη» opens with, is the flagged one, else the default of the first of 11.2, 2.1, 11.1, 1.1 the office has, never a credit series, else none. An archived series holds neither. `nextNumber` is the number the next document takes, `busy` is `true` while a card payment holds one of its numbers, and `lastDocument` (`{ kind: receipt | invoice | credit, issuedAt }`, the kind read from the myDATA type of the series) is its latest issued document or `null`. `serviceOnly` is `true` for a type that takes services only (2.1, 11.2, 2.2, 2.3), the one rule the series of a cart answers with: a cart holding a good is refused on it at `validate` and `checkout` (D-W62-92). The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -21611,7 +23470,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The series as the active list shows it, active again with no flag of its own, numbering on from its documents. A series name or abbreviation another active series of the office took meanwhile answers 409 `ALREADY_EXIST` (EC415) whose `errorMessage` carries `SERIES_NAME_TAKEN`, and nothing changes. An active series sent again changes nothing. The body is `{}`; a field or no body answers 422 `VALIDATION_ERROR` (EC422). A series of another doctor or an unknown one answers 404. `isDefault` and `isStart` are the flags as they hold among the active series of the office (D-W61-51): the default of a myDATA type is the series flagged so, else the first created of that type; the start series, the one «Νέα απόδειξη» opens with, is the flagged one, else the default of the first of 11.2, 2.1, 11.1, 1.1 the office has, never a credit series, else none. An archived series holds neither. `nextNumber` is the number the next document takes, `busy` is `true` while a card payment holds one of its numbers, and `lastDocument` (`{ kind: receipt | invoice | credit, issuedAt }`, the kind read from the myDATA type of the series) is its latest issued document or `null`. The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            /** @description The series as the active list shows it, active again with no flag of its own, numbering on from its documents. A series name or abbreviation another active series of the office took meanwhile answers 409 `ALREADY_EXIST` (EC415) whose `errorMessage` carries `SERIES_NAME_TAKEN`, and nothing changes. An active series sent again changes nothing. The body is `{}`; a field or no body answers 422 `VALIDATION_ERROR` (EC422). A series of another doctor or an unknown one answers 404. `isDefault` and `isStart` are the flags as they hold among the active series of the office (D-W61-51): the default of a myDATA type is the series flagged so, else the first created of that type; the start series, the one «Νέα απόδειξη» opens with, is the flagged one, else the default of the first of 11.2, 2.1, 11.1, 1.1 the office has, never a credit series, else none. An archived series holds neither. `nextNumber` is the number the next document takes, `busy` is `true` while a card payment holds one of its numbers, and `lastDocument` (`{ kind: receipt | invoice | credit, issuedAt }`, the kind read from the myDATA type of the series) is its latest issued document or `null`. `serviceOnly` is `true` for a type that takes services only (2.1, 11.2, 2.2, 2.3), the one rule the series of a cart answers with: a cart holding a good is refused on it at `validate` and `checkout` (D-W62-92). The doctor of the session only: a backoffice account is refused with 403 by its role. A PAYMENTS licence that is not active — expired, revoked or none — is refused with 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing is written. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
             200: {
                 headers: {
                     [name: string]: unknown;

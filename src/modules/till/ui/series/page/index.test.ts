@@ -229,13 +229,16 @@ const reads = (calls: Call[], archived: boolean) =>
 			(call.search.archived === 'true') === archived
 	);
 
-/** The rows of a group, each as its words (code, each tag, description, line; the tags are pills of their own). */
+/**
+ * The rows of a group, each as its words (code, each tag, description, line; the tags are pills of their own). D-W62-95
+ * (card w62-w9): the code is the shared `CodeChip` now (the sale's series window shows it too).
+ */
 const groupRows = (group: string) =>
 	within(screen.getByTestId(`till-series-list-${group}`))
 		.getAllByRole('listitem')
 		.map((row) =>
 			[
-				'[data-slot="till-series-code"]',
+				'[data-slot="code-chip"]',
 				'[data-slot="till-series-tag"]',
 				'[data-slot="till-series-words"]',
 				'[data-slot="till-series-line"]'

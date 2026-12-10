@@ -5,16 +5,46 @@ import type { TillReadinessBlocker } from '$modules/till/api/readiness';
 type Locale = 'el' | 'en';
 
 /** The sections of «Ρυθμίσεις ταμείου» built so far (D-W61-08: each joins with its screen, D-W45-02). */
-export type TillSettingsSectionId = 'business' | 'offices' | 'provider' | 'series' | 'items';
+export type TillSettingsSectionId =
+	| 'business'
+	| 'offices'
+	| 'provider'
+	| 'series'
+	| 'items'
+	| 'pay'
+	| 'terminals';
 
 export type TillSettingsSection = {
 	id: TillSettingsSectionId;
 	/**
 	 * The row's 24 glyph (`till.js` `TI`): «Στοιχεία επιχείρησης» the building, «Έδρα και ιατρεία» the pin, «Σύνδεση με τον
-	 * πάροχο» the plug, «Σειρές παραστατικών» the list, «Είδη και τιμές» the price tag.
+	 * πάροχο» the plug, «Σειρές παραστατικών» the list, «Είδη και τιμές» the price tag, «Τρόποι πληρωμής» the wallet, «Τερματικά
+	 * καρτών» the terminal (`till.js` `pos`: Ionicons' `calculator-outline`, its screen and keys).
 	 */
 	icon: IoniconName;
 };
+
+/**
+ * 🔴 D-W62-46 (U-287.1, `till.js` `TSET` `customers`): the rows of «Ρυθμίσεις ταμείου» that lead OUT of it — «Πελατολόγιο»
+ * (the people, screen 118), which opens the doctor's «Πελατολόγιο» at «Επιχειρήσεις»: never a section, never open beside
+ * the list, never a dot.
+ */
+export type TillSettingsLinkId = 'customers';
+
+export type TillSettingsLink = { link: TillSettingsLinkId; icon: IoniconName };
+
+/** A row of the register: one of its sections, or a row that leads out of it (D-W62-46). */
+export type TillSettingsRow = TillSettingsSection | TillSettingsLink;
+
+/** 🔴 D-W62-46: whether a row leads out of «Ρυθμίσεις ταμείου» (a link) rather than to one of its sections. */
+export function isTillSettingsLink(row: TillSettingsRow): row is TillSettingsLink {
+	return 'link' in row;
+}
+
+/** A row's one name in its group (a section's id, a link's). */
+export function tillSettingsRowKey(row: TillSettingsRow): string {
+	return isTillSettingsLink(row) ? row.link : row.id;
+}
 
 /**
  * 🔴 D-W61-2I · U-252 (`review/wave6/till.js` `TSET`, `98-settings.html` «Οι δέκα γραμμές, σε τέσσερις ομάδες»): the closed
@@ -22,9 +52,11 @@ export type TillSettingsSection = {
  * is set up. The prototype's final look is ten rows in four groups; each row joins with its screen (D-W61-08): since screen
  * 99 one group with «Στοιχεία επιχείρησης» alone; 🔴 since screen 100 (D-W61-39) «Έδρα και ιατρεία» second in it; 🔴 since
  * screen 101 (D-W61-4D) «Σύνδεση με τον πάροχο» third; 🔴 since screen 102 (D-W61-59) a SECOND group, «Σειρές
- * παραστατικών» in it, 🔴 and since screen 104 (D-W61-77) «Είδη και τιμές» under it, no dot of its own.
+ * παραστατικών» in it, 🔴 and since screen 104 (D-W61-77) «Είδη και τιμές» under it, no dot of its own; 🔴 since screen 120
+ * (D-W62-14, wave 6.2) a THIRD group with «Τρόποι πληρωμής» alone in it; 🔴 since screen 121 (D-W62-2D) «Τερματικά
+ * καρτών» under it; 🔴 since screen 118 (D-W62-46) the door «Πελατολόγιο» after «Είδη και τιμές» (a link out, the people).
  */
-export const tillSettingsGroups: readonly (readonly TillSettingsSection[])[] = [
+export const tillSettingsGroups: readonly (readonly TillSettingsRow[])[] = [
 	[
 		{ id: 'business', icon: 'business-outline' },
 		{ id: 'offices', icon: 'location-outline' },
@@ -32,12 +64,30 @@ export const tillSettingsGroups: readonly (readonly TillSettingsSection[])[] = [
 	],
 	[
 		{ id: 'series', icon: 'list-outline' },
-		{ id: 'items', icon: 'pricetag-outline' }
+		{ id: 'items', icon: 'pricetag-outline' },
+		{ link: 'customers', icon: 'people-outline' }
+	],
+	[
+		{ id: 'pay', icon: 'wallet-outline' },
+		{ id: 'terminals', icon: 'calculator-outline' }
 	]
 ];
 
-/** Every section of the register, in its order: from 950 the list's own address opens the first beside it. */
-export const tillSettingsSections: readonly TillSettingsSection[] = tillSettingsGroups.flat();
+/**
+ * Every section of the register, in its order (a link out is none): from 950 the list's own address opens the first
+ * beside it.
+ */
+export const tillSettingsSections: readonly TillSettingsSection[] = tillSettingsGroups
+	.flat()
+	.filter((row): row is TillSettingsSection => !isTillSettingsLink(row));
+
+/** 🔴 D-W62-46 · D-W62-44 (U-173: one word): a link's name — «Πελατολόγιο», the word of «Μενού» and of the page itself. */
+export function tillSettingsLinkLabel(id: TillSettingsLinkId, locale: Locale): string {
+	switch (id) {
+		case 'customers':
+			return m.doctor_patients_title({}, { locale });
+	}
+}
 
 /** A section's name as the list and its own page write it. */
 export function tillSettingsSectionLabel(id: TillSettingsSectionId, locale: Locale): string {
@@ -52,20 +102,29 @@ export function tillSettingsSectionLabel(id: TillSettingsSectionId, locale: Loca
 			return m.till_settings_series({}, { locale });
 		case 'items':
 			return m.till_settings_items({}, { locale });
+		case 'pay':
+			return m.till_settings_pay({}, { locale });
+		case 'terminals':
+			return m.till_settings_terminals({}, { locale });
 	}
 }
 
 /**
  * What each section owes the till: the readiness's blockers its own screen clears. 🔴 D-W61-59: «Σειρές παραστατικών»
  * none — the readiness counts the doctor's series, not each office's; its dot is an office of a till without any
- * (`tillSeriesGapsQuery`, the page's own read). 🔴 D-W61-77: «Είδη και τιμές» none, and no dot of its own either.
+ * (`tillSeriesGapsQuery`, the page's own read). 🔴 D-W61-77: «Είδη και τιμές» none, and no dot of its own either. 🔴
+ * D-W62-18: «Τρόποι πληρωμής» none — `ERP_PAYMENT_METHOD_MISSING` is every office at once; its dot is an office of a till
+ * whose menu does not work (`tillPayAttention`, the readiness' own fact of each office). 🔴 D-W62-2D: «Τερματικά
+ * καρτών» none, and no dot of its own (`till.js` `tsWarn`).
  */
 const SECTION_BLOCKERS: Record<TillSettingsSectionId, readonly TillReadinessBlocker[]> = {
 	business: ['ERP_ISSUER_MISSING'],
 	offices: ['ERP_ISSUER_HQ_MISSING'],
 	provider: ['ESP_MISSING', 'ESP_UNVERIFIED'],
 	series: [],
-	items: []
+	items: [],
+	pay: [],
+	terminals: []
 };
 
 /**
@@ -79,4 +138,14 @@ export function tillSectionNeedsAttention(
 	blockers: readonly TillReadinessBlocker[]
 ): boolean {
 	return SECTION_BLOCKERS[id].some((code) => blockers.includes(code));
+}
+
+/**
+ * 🔴 D-W62-18 (`w62-b1` γύρος 2, `till.js` `tsWarn` «K.st === 'setup' && id === 'pay'»): the dot of «Τρόποι πληρωμής» — an
+ * office with a till whose menu does not work (the readiness' `workingPaymentMethodExists` of each office).
+ */
+export function tillPayAttention(
+	offices: readonly { till: boolean; payWorks: boolean }[]
+): boolean {
+	return offices.some((office) => office.till && !office.payWorks);
 }

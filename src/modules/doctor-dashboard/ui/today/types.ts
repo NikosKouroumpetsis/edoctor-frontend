@@ -1,7 +1,9 @@
+import type { Snippet } from 'svelte';
 import type {
 	DoctorAppointmentStep,
 	DoctorAppointmentsTab
 } from '$modules/doctor-dashboard/lib/paths';
+import type { DoctorAppointmentReceiptSlot } from '$modules/doctor-dashboard/lib/receipt';
 
 /**
  * «Σήμερα»'s page: its language, the address of «Όλα τα ραντεβού» (screen 67, D-W51-31), of one appointment (screen
@@ -24,6 +26,11 @@ export type DoctorTodayProps = {
 		step: DoctorAppointmentStep,
 		tab: DoctorAppointmentsTab
 	) => string;
+	/**
+	 * 🔴 D-W62-G7 (screen 117): the screen's «Απόδειξη» of a card of «Ολοκληρώθηκαν σήμερα» (the till draws it, D-W61-03) —
+	 * «Απόδειξη», «Συνέχεια απόδειξης» or the number in the place of its answers.
+	 */
+	receipt?: Snippet<[DoctorAppointmentReceiptSlot]>;
 };
 
 /** What the page draws: its wait, a read that failed, the groups, or «Δεν δέχεστε ακόμη ραντεβού» (D-W51-22 (4)). */

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient } from '@tanstack/svelte-query';
 import { goto } from '$app/navigation';
 import { resetServerClock } from '$shared/lib/server-clock';
+import { DoctorStanding, type DoctorStandingKind } from '$shared/state/doctor-standing';
 import { TODAY_NOW } from '$modules/doctor-dashboard/api/appointments/doctor-appointment.sample';
 import type { DoctorPatientsAddress } from '$modules/doctor-dashboard/lib/paths';
 import Harness from './patients.harness.svelte';
@@ -75,14 +76,34 @@ function serve(next: Record<string, Page>) {
 const links = {
 	menu: '/doctor/menu',
 	card: (key: { kind: string; id: string }) => `/doctor/patients/${key.kind}/${key.id}`,
-	newAppointment: '/doctor/appointments/new'
+	newAppointment: '/doctor/appointments/new',
+	list: '/doctor/patients',
+	businesses: '/doctor/patients/businesses'
 };
 
-function open(address: DoctorPatientsAddress = { view: 'list' }) {
+/** The account as the layout reads it (D-W61-18): its kind and its licence of the till. */
+function standingOf(kind: DoctorStandingKind, till: 'NONE' | 'ACTIVE' | 'EXPIRED') {
+	return new DoctorStanding({
+		facts: () => ({
+			kind,
+			notice: null,
+			lastMode: 'DOCTOR',
+			card: null,
+			till: { status: till, endsAt: till === 'NONE' ? null : '2026-10-31T21:59:59.000Z' }
+		}),
+		switchTo: vi.fn(async () => true)
+	});
+}
+
+function open(
+	address: DoctorPatientsAddress = { view: 'list' },
+	standing?: DoctorStanding,
+	businessesListed = false
+) {
 	const client = new QueryClient({
 		defaultOptions: { queries: { retry: false, gcTime: Infinity } }
 	});
-	return render(Harness, { props: { client, address, links } });
+	return render(Harness, { props: { client, address, links, standing, businessesListed } });
 }
 
 const wideScreen = (matches: boolean) =>
@@ -125,7 +146,8 @@ describe('screen 73 «Οι ασθενείς μου», the list (D-W51-74)', () =
 		serve({ '|': { items: [NIKOS, IOANNA, ZERVA], nextCursor: null } });
 		open();
 		await settled('ready');
-		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Οι ασθενείς μου');
+		// Rewritten by D-W62-44 (wave 6.2, card w62-w4, screen 118; U-287.1, U-173): the title is «Πελατολόγιο».
+		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Πελατολόγιο');
 		expect(screen.getByTestId('doctor-patients-lead')).toHaveTextContent(
 			'Όσοι έκλεισαν ή ζήτησαν ραντεβού μαζί σας, και όσους προσθέσατε εσείς.'
 		);
@@ -309,5 +331,142 @@ describe('🔴 D-W51-73 · split 1128 / 950 / 402', () => {
 		expect(split()).toHaveAttribute('data-solo');
 		expect(page()).toHaveClass('px-gutter-sm', 'laptop:max-w-none', 'laptop:pb-pane-inset-lg');
 		expect(page()).not.toHaveClass('laptop:pl-pane-inset');
+	});
+});
+
+describe('🔴 wave 6.2 · screen 118 «Πελατολόγιο» (U-286, U-287; D-W62-44 … 47)', () => {
+	it('D-W62-45: marketplace and a licence of the till — «Ασθενείς · Επιχειρήσεις» (the solid pills of 66) under the title, «Ασθενείς» chosen on the patients; a pill is an address, in place', async () => {
+		serve({ '|': { items: [NIKOS], nextCursor: null } });
+		open({ view: 'list' }, standingOf('doctor', 'ACTIVE'));
+		await settled('ready');
+		const pills = screen.getByTestId('doctor-patients-pills');
+		expect(within(pills).getByRole('tablist')).toHaveAccessibleName('Πελατολόγιο');
+		expect(
+			within(pills)
+				.getAllByRole('tab')
+				.map((tab) => tab.textContent?.trim())
+		).toEqual(['Ασθενείς', 'Επιχειρήσεις']);
+		expect(screen.getByTestId('doctor-patients-pill-patients')).toHaveAttribute(
+			'aria-selected',
+			'true'
+		);
+		expect(screen.getByTestId('doctor-patients-pill-patients')).toHaveAttribute(
+			'data-variant',
+			'solid'
+		);
+		// The pills between the title and the lead (`sw.js` `ptsPage`).
+		const heading = screen.getByRole('heading', { level: 1 });
+		expect(heading.compareDocumentPosition(pills) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(
+			pills.compareDocumentPosition(screen.getByTestId('doctor-patients-lead')) &
+				Node.DOCUMENT_POSITION_FOLLOWING
+		).toBeTruthy();
+		await userEvent.click(screen.getByTestId('doctor-patients-pill-businesses'));
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/patients/businesses', {
+			replaceState: true,
+			noScroll: true,
+			keepFocus: true
+		});
+	});
+
+	it('D-W62-45 · D-W62-47: at «Επιχειρήσεις» the till’s list the screen composes, in the place of the patients’ lead, search and rows — NO patient is read; ONE column (nothing on the right until 119); «Ασθενείς» back to the list', async () => {
+		wideScreen(true);
+		serve({ '|': { items: [NIKOS], nextCursor: null } });
+		open({ view: 'businesses' }, standingOf('doctor', 'EXPIRED'));
+		await waitFor(() => expect(screen.getByTestId('businesses')).toBeInTheDocument());
+		expect(page()).toHaveAttribute('data-view', 'businesses');
+		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Πελατολόγιο');
+		expect(screen.getByTestId('doctor-patients-pill-businesses')).toHaveAttribute(
+			'aria-selected',
+			'true'
+		);
+		for (const testId of [
+			'doctor-patients-lead',
+			'doctor-patients-search',
+			'doctor-patients-loading',
+			'doctor-patients-list',
+			'doctor-patients-empty'
+		]) {
+			expect(screen.queryByTestId(testId), testId).toBeNull();
+		}
+		// The screen's pane draws a card only for a card's address: nothing on the right.
+		expect(screen.getByTestId('pane').textContent?.trim()).toBe('');
+		await vi.advanceTimersByTimeAsync(400);
+		expect(reads).toEqual([]);
+		expect(split()).toHaveAttribute('data-solo');
+		expect(split()).not.toHaveAttribute('data-open');
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		await userEvent.click(screen.getByTestId('doctor-patients-pill-patients'));
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/patients', {
+			replaceState: true,
+			noScroll: true,
+			keepFocus: true
+		});
+	});
+
+	it('🔴 D-W62-58 (screen 119, the end of D-W62-47): from 1128 a list WITH businesses stands beside the right column («Διαλέξτε…», the screen’s); a business’s card, its pages and «Νέος πελάτης» open on the right — no patient read', async () => {
+		wideScreen(true);
+		serve({ '|': { items: [NIKOS], nextCursor: null } });
+		const listed = open({ view: 'businesses' }, standingOf('doctor', 'ACTIVE'), true);
+		await waitFor(() => expect(screen.getByTestId('businesses')).toBeInTheDocument());
+		expect(split()).not.toHaveAttribute('data-solo');
+		expect(split()).not.toHaveAttribute('data-open');
+		listed.unmount();
+		const card = open(
+			{ view: 'business', traderId: id(3), step: null },
+			standingOf('doctor', 'ACTIVE'),
+			true
+		);
+		await waitFor(() => expect(screen.getByTestId('pane')).toHaveTextContent(`business:${id(3)}:`));
+		expect(page()).toHaveAttribute('data-view', 'businesses');
+		expect(screen.getByTestId('businesses')).toBeInTheDocument();
+		expect(split()).toHaveAttribute('data-open');
+		expect(split()).not.toHaveAttribute('data-solo');
+		card.unmount();
+		open({ view: 'new-business' }, standingOf('payments', 'ACTIVE'));
+		await waitFor(() => expect(screen.getByTestId('pane')).toHaveTextContent('new-business'));
+		expect(split()).toHaveAttribute('data-open');
+		await vi.advanceTimersByTimeAsync(400);
+		expect(reads).toEqual([]);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+	});
+
+	it('D-W62-45 (negative): the marketplace alone — «Πελατολόγιο» with its patients and NO pill; the till’s licence alone — its businesses and NO pill, no patient read', async () => {
+		serve({ '|': { items: [NIKOS], nextCursor: null } });
+		const marketplace = open({ view: 'list' }, standingOf('doctor', 'NONE'));
+		await settled('ready');
+		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Πελατολόγιο');
+		expect(screen.queryByTestId('doctor-patients-pills')).toBeNull();
+		expect(screen.queryByRole('tablist')).toBeNull();
+		marketplace.unmount();
+		serve({ '|': { items: [NIKOS], nextCursor: null } });
+		open({ view: 'businesses' }, standingOf('payments', 'ACTIVE'));
+		await waitFor(() => expect(screen.getByTestId('businesses')).toBeInTheDocument());
+		expect(screen.queryByTestId('doctor-patients-pills')).toBeNull();
+		await vi.advanceTimersByTimeAsync(400);
+		expect(reads).toEqual([]);
+	});
+
+	it('D-W62-44: in English «Customers», «Patients · Businesses»', async () => {
+		serve({ '|': { items: [NIKOS], nextCursor: null } });
+		const client = new QueryClient({
+			defaultOptions: { queries: { retry: false, gcTime: Infinity } }
+		});
+		render(Harness, {
+			props: {
+				client,
+				address: { view: 'list' },
+				links,
+				locale: 'en',
+				standing: standingOf('doctor', 'ACTIVE')
+			}
+		});
+		await settled('ready');
+		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Customers');
+		expect(
+			within(screen.getByTestId('doctor-patients-pills'))
+				.getAllByRole('tab')
+				.map((tab) => tab.textContent?.trim())
+		).toEqual(['Patients', 'Businesses']);
 	});
 });

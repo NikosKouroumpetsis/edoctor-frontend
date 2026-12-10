@@ -1,8 +1,10 @@
+import type { Snippet } from 'svelte';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import type {
 	DoctorAppointmentStep,
 	DoctorPatientAddressKey
 } from '$modules/doctor-dashboard/lib/paths';
+import type { DoctorAppointmentReceiptSlot } from '$modules/doctor-dashboard/lib/receipt';
 
 /**
  * Every address screen 68 leads to, in the page's language and resolved by the screen (a module knows no route): «‹»
@@ -32,6 +34,11 @@ export type DoctorAppointmentProps = {
 	appointmentId: string;
 	links: DoctorAppointmentLinks;
 	solo?: boolean;
+	/**
+	 * 🔴 D-W62-G7 (screen 117): the screen's «Απόδειξη» of the visit (the till draws it, D-W61-03), under what asks for an
+	 * answer — drawn only where the receipt is shown.
+	 */
+	receipt?: Snippet<[DoctorAppointmentReceiptSlot]>;
 };
 
 /** What the page draws: its wait, the appointment, one not found (another doctor's too, D-W51-06), a read that failed. */

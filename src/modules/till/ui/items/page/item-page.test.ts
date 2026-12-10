@@ -291,7 +291,8 @@ afterEach(() => {
 });
 
 describe('«Το είδος» — an item of the doctor’s (wave 6.1 · screen 105, D-W61-87 … 89)', () => {
-	it('🔴 D-W61-87 · D-W61-89 · U-260 (`105-item/shots/m-open.png`): below 950 a page of its own — «‹» to «Είδη και τιμές», the SAVED description as the title (two lines at most), «Περιγραφή στην απόδειξη» with what it is and that the profile’s name does not change, «Ίδια με το προφίλ: «Απλή επίσκεψη»», the final price with two decimals, «ΦΠΑ» whole with its reason, «Περισσότερα», «Όρια προειδοποίησης» closed, «Αρχειοθέτηση είδους»; «Αποθήκευση» waits for a change', async () => {
+	// U-274.1 · D-W62-8D (card w62-w8): «Όρια προειδοποίησης» ⇒ «Όρια» — the limits stop the receipt, they do not only warn.
+	it('🔴 D-W61-87 · D-W61-89 · U-260 (`105-item/shots/m-open.png`): below 950 a page of its own — «‹» to «Είδη και τιμές», the SAVED description as the title (two lines at most), «Περιγραφή στην απόδειξη» with what it is and that the profile’s name does not change, «Ίδια με το προφίλ: «Απλή επίσκεψη»», the final price with two decimals, «ΦΠΑ» whole with its reason, «Περισσότερα», «Όρια» closed, «Αρχειοθέτηση είδους»; «Αποθήκευση» waits for a change', async () => {
 		open({ server: cardiologist(), page: ITEM(VISIT_ITEM) });
 		await ready();
 		expect(screen.getByTestId('till-item-back')).toHaveAttribute(
@@ -472,13 +473,18 @@ describe('«Το είδος» — an item of the doctor’s (wave 6.1 · screen 
 		expect(writes(calls)[0].body).toEqual({ type: 'product', measurementUnit: 'kilogram' });
 	});
 
-	it('🔴 D-W61-89 (`m-limits.png`): «Όρια προειδοποίησης» open — two optional fields and what they do; a limit under the price, a limit that is no amount, a quantity that is no number stop «Αποθήκευση» with their words; a good one is sent in cents', async () => {
+	// U-274.1 · D-W62-8D (card w62-w8): the words of the limits say what the server does — the receipt is not issued.
+	it('🔴 D-W61-89 (`m-limits.png`): «Όρια» open — two optional fields and what they do; a limit under the price, a limit that is no amount, a quantity that is no number stop «Αποθήκευση» with their words; a good one is sent in cents', async () => {
 		const { calls } = open({ server: cardiologist(), page: ITEM(VISIT_ITEM) });
 		await ready();
+		expect(screen.getByTestId('till-item-limits')).toHaveTextContent(/^Όρια$/u);
 		await user().click(screen.getByTestId('till-item-limits'));
 		expect(screen.getByTestId('till-item-limits')).toHaveAttribute('aria-expanded', 'true');
 		expect(screen.getByTestId('till-item-limits-fields')).toHaveTextContent(
-			'Αν μια γραμμή τα ξεπεράσει, η απόδειξη σάς προειδοποιεί πριν κοπεί. Δεν σας εμποδίζει. Πιάνει ένα μηδενικό παραπάνω, π.χ. 600 αντί για 60.'
+			'Αν μια γραμμή τα ξεπεράσει, η απόδειξη δεν κόβεται μέχρι να τη διορθώσετε. Πιάνει ένα μηδενικό παραπάνω, π.χ. 600 αντί για 60.'
+		);
+		expect(screen.getByTestId('till-item-limits-fields')).not.toHaveTextContent(
+			'Δεν σας εμποδίζει'
 		);
 		await user().type(field('till-item-max-price'), '50');
 		await user().type(field('till-item-max-quantity'), '1,234');
@@ -697,7 +703,8 @@ describe('«Το είδος» — the page goes to the first problem (D-W61-8G, 
 		expect(scroll).toHaveBeenCalledWith({ block: 'center' });
 	});
 
-	it('🔴 D-W61-8G: a limit the first problem while «Όρια προειδοποίησης» is closed — they open first, then its line', async () => {
+	// U-274.1 · D-W62-8D (card w62-w8): «Όρια προειδοποίησης» ⇒ «Όρια».
+	it('🔴 D-W61-8G: a limit the first problem while «Όρια» is closed — they open first, then its line', async () => {
 		const { calls } = open({ server: cardiologist(), page: ITEM(VISIT_ITEM) });
 		await ready();
 		await user().click(screen.getByTestId('till-item-limits'));

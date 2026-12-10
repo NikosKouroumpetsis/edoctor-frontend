@@ -623,6 +623,52 @@ Wave 6.1 · screen 102 «Σειρές παραστατικών» (card w61-w5; �
   is on its way (102's «Η «Νέα απόδειξη» ανοίγει με»). A template because it composes `ActionDialog` (a layer never
   imports one above it). Every word comes in by props (U-02.1).
 
+Wave 6.2 · screen 120 «Τρόποι πληρωμής» (card w62-w1; 🔴 D-W62-14):
+
+- `templates/choice-picker`: `ChoiceDialog` and `ChoicePicker` take an optional `note`, a muted line UNDER the choices —
+  what another choice would cost (120's «Οι αλλαγές που δεν αποθηκεύσατε σε αυτό το ιατρείο χάνονται.», `sale.js`
+  `pmSheet` `.w-php`); the window's `lead` stays the line over them. Nothing changes for a caller that does not name it.
+- `icons/ionicon`: `wallet-outline` (Ionicons, the prototype's wallet of the row «Τρόποι πληρωμής»), extracted from the
+  application's font the same way (`tooling/scripts/w61-w4-glyph-extract.py`, checked byte for byte on `card-outline` and
+  `cash-outline` first).
+
+Wave 6.2 · screen 121 «Τερματικά καρτών» (card w62-w2; 🔴 D-W62-2D):
+
+- `icons/ionicon`: `calculator-outline` (Ionicons, the prototype's terminal `pos` of the row «Τερματικά καρτών»: a device
+  with its screen and its keys), extracted from the application's font the same way (checked byte for byte on
+  `card-outline` first).
+
+Wave 6.2 · screen 108 «Προσθήκη στην απόδειξη» (card w62-w7; 🔴 D-W62-78, U-273):
+
+- `molecules/numeric-keypad` (`NumericKeypad`): the amount typed on the phone — twelve keys in three columns (1 … 9, the
+  caller's decimal sign, 0, ⌫), each 64 high, fully round, the figures 28 (U-273's 26 is not on the scale: the nearest
+  above, `heading-lg`), the chip's fill, a press dims, no colour under the pointer (U-100). Controlled (`value`,
+  `onChange` only when a key changed it), `maxDigits` (every digit counted, 7 by default) and `maxDecimals` (2); the
+  names of ⌫ and of the group are the caller's. No word of a till: 112 takes it again. Story «Playground», «Dot As The
+  Sign».
+- `lib/amount`: `typeAmountKey(value, key, rules)` (the keypad's rules: a digit past the digits or the decimals is not
+  taken, the sign once, «0,» first, a lone «0» gives way) and `keepAmountTyped(raw, rules)` (the same rules over a field's
+  whole text: a comma or a dot is the sign, anything else left out) — a field and the keypad keep the same amounts.
+- `molecules/amount-field`: `size="lg"` — the amount alone on its page (the whole column, its name shown over the figure,
+  30 / 600, the 16 corner; `symbol=""` draws no sign); and the field now shows what the caller KEPT of a keystroke (a
+  letter it refused leaves nothing). Story «Large».
+- `templates/choice-picker`: `ChoiceDialog` takes `after` (what stands under the rows, a box that goes with the choice)
+  and `footer` (the window's own buttons, `ActionDialog`'s footer) — with `closeOnPick={false}` a press only chooses and
+  the buttons decide. Story «A Choice With A Box And Buttons».
+- `templates/step-screen`: `backNarrow` — «‹» below 744 only (U-243.1), for a form whose «Άκυρο» is the way back on the
+  wide web (105's form inside the sale).
+
+Wave 6.2 · screen 115 «Εκδόθηκε» (card w62-w14; 🔴 D-W62-E6):
+
+- `lib/qr` (`encodeQr(text)`, `qrVersionFor(text)`): our own QR encoder, no dependency — ISO/IEC 18004 in byte mode (the
+  text's UTF-8 bytes), level M, versions 1 … 40 (a link of the server's 1 000 characters fits: version 26), the mask of the
+  lowest penalty by the rules of the encoder the application draws with, so the same text draws the same symbol on both
+  sides (`qr-reference.fixture.json`: 12 reference matrices, equal cell by cell); a text no version holds is `null`.
+- `primitives/qr-code` (`QrCode`): the symbol as SVG in the page — dark on a white square in both themes, a quiet zone of
+  four modules, `role="img"` named by the caller, the caller's square size; nothing for `null`. Stories «Playground»,
+  «Lengths».
+- `design/tokens` (web names): `qr-code` 112 — the receipt's QR (`sale.css:279` `.q-dqr`).
+
 Wave 6.1 · screen 103 «Η σειρά» (card w61-w6; 🔴 D-W61-6G / 6C):
 
 - `lib/amount` (`readAmountInCents(text, maxCents)`, `readAmount(text, max)`): the site's ONE reader of an amount typed —

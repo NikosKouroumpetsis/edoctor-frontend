@@ -8,15 +8,12 @@ import type {
 	TillReceiptFacts,
 	TillUnbilledFacts
 } from '$modules/till/api/documents';
-import type { TillPaymentMethod, TillPaymentMethodRow } from '$modules/till/api/payment-methods';
+import type { TillOfficeMenuRow, TillPaymentMethod } from '$modules/till/api/payment-methods';
 import type { TillReadinessBlocker, TillReadinessOffice } from '$modules/till/api/readiness';
 import { tillAmountText } from '$modules/till/lib/items';
 import type { TillOfficePlace } from '$modules/till/lib/offices';
-import {
-	isTillSetupMenuOffered,
-	TILL_SETUP_STEPS,
-	type TillSetupStep
-} from '$modules/till/lib/setup';
+import { isTillPayOfficeWorking, tillMenuWorkingWays } from '$modules/till/lib/pay-methods';
+import { TILL_SETUP_STEPS, type TillSetupStep } from '$modules/till/lib/setup';
 
 /*
  * Wave 6.1 · screen 96 «Ταμείο», the tab's home (D-W61-B5 … B9; `review/wave6/till.js` Screen 96 `:83-147`, `96-home.html`):
@@ -95,31 +92,51 @@ export type TillHomeSetupRow = {
 
 /**
  * 🔴 D-W61-B7 (`till.js` `STEPS`, `w61-b11` §4): what the first set-up reads — the till's blockers, the office of this device
- * as the readiness tells it (`null` none), how many offices have a till, how many items the doctor has, and the office's
- * menu of payment (`undefined` while it is not read: the readiness' blocker then). D-W61-BA: no read of its own.
+ * as the readiness tells it (`null` none), how many offices have a till, how many items the doctor has; 🔴 D-W62-1E whether
+ * an office with a till takes payment (`payWorks`, the readiness' `offices[]`: `tillHomePayOffice`) and that office's
+ * menu with `configured` (screen 120's read; `undefined` while it is not read), whose ways make the done line.
+ * D-W61-BA: no read of its own.
  */
 export type TillHomeSetupReads = {
 	blockers: readonly TillReadinessBlocker[];
 	office: TillHomeOffice | null;
 	tills: number;
 	items: number;
-	payments?: readonly TillPaymentMethodRow[];
+	payWorks: boolean;
+	payments?: readonly TillOfficeMenuRow[];
 };
 
-/** 🔴 D-W61-BA: the ways a menu offers (switched on, with a place), in the menu's order, each once. */
-export function tillHomeMenuWays(rows: readonly TillPaymentMethodRow[]): TillPaymentMethod[] {
-	const offered = rows
-		.filter((row) => row.enabled && row.priority >= 1)
-		.sort((a, b) => a.priority - b.priority)
-		.map((row) => row.method);
-	return [...new Set(offered)];
+/**
+ * 🔴 D-W62-1E (`w62-w1` Κρίσεις 1 replaced): the office «Τρόποι πληρωμής» of the first set-up stands on — an office with a
+ * till whose menu works, as the readiness says (`isTillPayOfficeWorking`): this device's office when it is one, else the
+ * first in the doctor's order. `null` while there is none: the row says «Λείπει», without a line (never the menu of an
+ * office without a till, which works by «Μετρητά» by default).
+ */
+export function tillHomePayOffice(
+	office: TillHomeOffice | null,
+	offices: readonly TillHomeOffice[],
+	tills: readonly TillReadinessOffice[]
+): TillHomeOffice | null {
+	const works = (entry: TillHomeOffice) =>
+		tills.some((fact) => fact.officeId === entry.id && isTillPayOfficeWorking(fact));
+	if (office && works(office)) return office;
+	return offices.find(works) ?? null;
+}
+
+/**
+ * 🔴 D-W61-BA · D-W62-15: the ways a menu offers in the «Πληρωμή», in the menu's order, each once — only what works
+ * (screen 120's rule: «Κάρτα» once for every card terminal; a card without a terminal never).
+ */
+export function tillHomeMenuWays(rows: readonly TillOfficeMenuRow[]): TillPaymentMethod[] {
+	return tillMenuWorkingWays(rows);
 }
 
 /**
  * 🔴 D-W61-B7: the six rows, in the wizard's order (97's `TILL_SETUP_STEPS`) — «Στοιχεία επιχείρησης» without the issuer's
  * blocker; «Έδρα και ιατρεία» with a seat and a till in this office; «Σύνδεση με τον πάροχο» without `ESP_MISSING` (a
  * provider that needs a check is a set-up till, state 5); «Σειρές παραστατικών» with an active series of this office;
- * «Είδη και τιμές» with an item; «Τρόποι πληρωμής» with a menu that offers a way (97's rule).
+ * «Είδη και τιμές» with an item; «Τρόποι πληρωμής» — 🔴 D-W62-1E — when an office with a till takes payment (the server's
+ * readiness), its ways from that office's menu once read.
  */
 export function tillHomeSetupRows(reads: TillHomeSetupReads): TillHomeSetupRow[] {
 	const missing = (code: TillReadinessBlocker) => reads.blockers.includes(code);
@@ -129,14 +146,12 @@ export function tillHomeSetupRows(reads: TillHomeSetupReads): TillHomeSetupRow[]
 		provider: !missing('ESP_MISSING'),
 		series: (reads.office?.series ?? 0) > 0,
 		items: reads.items > 0,
-		pay: reads.payments
-			? isTillSetupMenuOffered(reads.payments)
-			: !missing('ERP_PAYMENT_METHOD_MISSING')
+		pay: reads.payWorks
 	};
 	return TILL_SETUP_STEPS.map((step): TillHomeSetupRow => {
 		if (step === 'offices') return { step, ready: ready[step], count: reads.tills };
 		if (step === 'items') return { step, ready: ready[step], count: reads.items };
-		if (step === 'pay' && reads.payments) {
+		if (step === 'pay' && reads.payWorks && reads.payments) {
 			return { step, ready: ready[step], ways: tillHomeMenuWays(reads.payments) };
 		}
 		return { step, ready: ready[step] };
@@ -200,7 +215,8 @@ export function tillHomeReceiptsText(count: number, locale: Locale): string {
 
 /**
  * 🔴 D-W61-B6: a way of payment in the till's words — the profile's «Μετρητά · Κάρτα · IRIS», the first set-up's «Κατάθεση σε
- * τράπεζα · Επιταγή · Επί πιστώσει» (one word in the till, U-173), the application's «Web banking», «Χωρίς χρέωση».
+ * λογαριασμό · Επιταγή · Επί πιστώσει» (one word in the till, U-173, D-W62-1B), the application's «Web banking», «Χωρίς χρέωση», 🔴 (U-289,
+ * D-W62-19) «IRIS από απόσταση».
  */
 export function tillHomeWayLabel(method: TillPaymentMethod, locale: Locale): string {
 	const options = { locale };
@@ -221,6 +237,8 @@ export function tillHomeWayLabel(method: TillPaymentMethod, locale: Locale): str
 			return m.payments_method_web_banking({}, options);
 		case 'free':
 			return m.payments_method_free({}, options);
+		case 'iris-remote':
+			return m.payments_method_iris_remote({}, options);
 	}
 }
 
@@ -286,6 +304,18 @@ export function tillHomeCartLine(cart: TillOpenCartFacts, locale: Locale): strin
 			? m.till_home_open_one({}, options)
 			: m.till_home_open_count({ count: cart.count }, options);
 	return [cart.lines.join(', '), count].filter(Boolean).join(' · ');
+}
+
+/**
+ * 🔴 D-W62-ED (`sale.js` `askSheet`): what «Υπάρχει ανοιχτή απόδειξη» says of the open receipt — its customer, its lines
+ * and how many, its total («Αντώνης Πέτρου · Επίσκεψη, Ηλεκτροκαρδιογράφημα · 2 είδη · 90,00 €»).
+ */
+export function tillHomeOpenFacts(cart: TillOpenCartFacts, locale: Locale): string {
+	return [
+		tillHomeCustomer(cart.customer, locale),
+		tillHomeCartLine(cart, locale),
+		tillAmountText(cart.totalInCents, locale)
+	].join(' · ');
 }
 
 /** 🔴 D-W61-B6 (`till.js` `.k-ap`): an appointment's line — its services and its final price («Επίσκεψη · 60,00 €»). */

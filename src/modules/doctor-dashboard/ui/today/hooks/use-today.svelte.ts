@@ -1,10 +1,11 @@
-import { createQuery } from '@tanstack/svelte-query';
+import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import {
 	doctorDayQuery,
 	doctorRequestsQuery,
 	doctorUpcomingQuery
 } from '$modules/doctor-dashboard/api/appointments';
+import { doctorDashboardQueryKeys } from '$modules/doctor-dashboard/api/keys';
 import { doctorReadinessQuery } from '$modules/doctor-dashboard/api/readiness';
 import {
 	doctorDayWindow,
@@ -27,6 +28,7 @@ const NO_GROUPS: DoctorTodayGroups = { requests: [], outcome: [], next: [], done
  *   the earliest deadline makes the request go with «Το αίτημα έληξε», an answer is ONE tap.
  */
 export function useDoctorToday(options: { locale: () => SupportedLocale }) {
+	const client = useQueryClient();
 	const requests = createQuery(() => doctorRequestsQuery());
 	const desk = useDoctorDesk({
 		locale: options.locale,
@@ -93,6 +95,10 @@ export function useDoctorToday(options: { locale: () => SupportedLocale }) {
 		},
 		retry() {
 			for (const read of reads) if (read.isError) void read.refetch();
+		},
+		/** 🔴 D-W62-G8 (screen 117): the day read again (a receipt opened or found issued meanwhile). */
+		reread() {
+			void client.invalidateQueries({ queryKey: doctorDashboardQueryKeys.appointments() });
 		}
 	};
 }

@@ -9,6 +9,7 @@
 	import { Button } from '$shared/ui/primitives/button';
 	import { IconButton } from '$shared/ui/primitives/icon-button';
 	import { buildLicenceNotice } from '$modules/doctor-dashboard/lib/notice';
+	import { doctorCardReceiptSlot } from '$modules/doctor-dashboard/lib/receipt';
 	import {
 		buildDoctorTodayCard,
 		doctorTodayDateLabel,
@@ -30,7 +31,8 @@
 		hoursHref,
 		accountHref,
 		appointmentHref,
-		appointmentStepHref
+		appointmentStepHref,
+		receipt
 	}: DoctorTodayProps = $props();
 
 	const options = $derived({ locale });
@@ -67,6 +69,15 @@
 			label: doctorUpcomingDayLabel(entry.day, locale),
 			cards: cardsOf('upcoming', entry.items)
 		}))
+	);
+	// 🔴 D-W62-G7 (screen 117): «Απόδειξη» on a completed card of «Ολοκληρώθηκαν σήμερα» alone — the screen's to draw.
+	const receiptSlots = $derived(
+		today.groups.done.flatMap((appointment) => {
+			const slot = doctorCardReceiptSlot(appointment, standing?.tillReadOnly ?? false, () =>
+				today.reread()
+			);
+			return slot ? [slot] : [];
+		})
 	);
 	const emptyToday = $derived(isDoctorTodayEmpty(today.groups));
 	const nextLabel = $derived(doctorTodayNextLabel(today.upcoming, today.now, locale));
@@ -305,6 +316,8 @@
 			{answeringOf}
 			onAnswer={answer}
 			hrefOf={hrefOf('done')}
+			{receipt}
+			receiptOf={(id) => receiptSlots.find((slot) => slot.id === id) ?? null}
 			{locale}
 		/>
 		{@render allAppointments()}

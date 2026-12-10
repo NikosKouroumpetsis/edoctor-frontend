@@ -3,5 +3,7 @@ export type {
 	TillSettingsLinks,
 	TillSettingsOffices,
 	TillSettingsPageProps,
-	TillSettingsSeries
+	TillSettingsPay,
+	TillSettingsSeries,
+	TillSettingsTerminals
 } from './types';

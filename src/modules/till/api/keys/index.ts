@@ -18,10 +18,30 @@
  * item (`…/reference-data`) a key of their own (no write changes them). 🔴 D-W61-A3 (screen 97): the active series of
  * several offices at once (under `series()`), the starter catalogue as it would be born for the doctor (under `items()`:
  * a write of «Στοιχεία επιχείρησης» or of an item reads it again) and the menus of payment of the offices (their own root).
+ * 🔴 D-W62-13 (screen 120): ONE office's menu with `configured` (`officeMenu`, from its bundle) under that same root, so a
+ * write of «Τρόποι πληρωμής» or of the first set-up makes every menu old at once; 🔴 D-W62-1A (screen 97) those of several
+ * offices at once (`officeMenusOf`) there too.
+ * 🔴 D-W62-28 · D-W62-2C (screen 121): ONE office's devices with their cards, its IRIS and the Worldline account
+ * (`cardTerminals`), and its WebECR terminals (`webEcrOf`) — under `terminals()`, so a write of «Τερματικά καρτών» makes
+ * both old at once (and 120's line of «Κάρτα», which reads the devices too). 🔴 D-W62-38 (screen 122): ONE WebECR terminal
+ * (`webEcrOne`) and the doctor's every terminal (`webEcrAll`, for «Αυτό το τερματικό υπάρχει ήδη: «…»») under it too, so a
+ * write of a terminal makes 121's lists and its page old at once; the banks the environment routes (`webEcrRoutes`) a key
+ * of their own (no write changes them).
+ * 🔴 D-W62-48 (screen 118 «Πελατολόγιο»): the doctor's businesses (`GET /erp-trader/traders?type=customer`), the active ones
+ * for the words searched (page after page) and the archived ones — under `customers()`, so «Επαναφορά» makes both old at once.
+ * 🔴 D-W62-55 · D-W62-53 (screen 119 «Ο πελάτης»): ONE business's card (`customerCard`, `GET …/traders/{id}`) and the doctor's
+ * links of a patient to a business (`patientLinks`, `GET …/traders/patient-links`, every one or one patient's) — under
+ * `customers()` too, so every write of a business (a change, the registry, a link, an archive, a new one) makes the lists,
+ * the card and the links old at once. 🔴 D-W62-5K (α): the doctor's businesses of ONE tax number (`customersOfTaxNumber`,
+ * «Νέος πελάτης» asks them before the registry) under it too, never kept once read.
  * 🔴 D-W61-B5 … B8 (screen 96): the readiness with each office's till (`readiness()` under it: what makes one old makes
  * both), how many items the doctor has (under `items()`), whether the provider's account is blocked for an office, and the
  * day of one office — its takings, what needs attention, its open receipt, its latest receipts, its appointments without a
  * receipt — all under `day()`, so one invalidation reads the whole day again.
+ * 🔴 D-W62-C7 · C8 (screen 113 «Κάρτα σε εξέλιξη»): ONE running payment of the sale (`saleRun`, `GET …/payment-attempts/{id}`)
+ * under the sale's root, beside its receipt.
+ * 🔴 D-W62-E4 … E8 (screen 115 «Εκδόθηκε»): the issued receipt (`saleDone`, `GET …/documents/{id}`) with what may be sent
+ * again under it (`saleDoneFollowUp`), and «Δόθηκαν» as 112 leaves it for 115 in the page's memory alone (`saleGiven`).
  */
 export const tillQueryKeys = {
 	all: ['till'] as const,
@@ -51,10 +71,30 @@ export const tillQueryKeys = {
 	itemsProfileServices: () => [...tillQueryKeys.items(), 'profile-services'] as const,
 	itemsDefaults: () => [...tillQueryKeys.items(), 'defaults'] as const,
 	itemsCatalogue: () => [...tillQueryKeys.items(), 'catalogue'] as const,
+	itemsAmount: () => [...tillQueryKeys.items(), 'amount-item'] as const,
 	itemReference: () => [...tillQueryKeys.all, 'item-reference'] as const,
 	paymentMethods: () => [...tillQueryKeys.all, 'payment-methods'] as const,
 	paymentMethodsOf: (officeIds: readonly string[]) =>
 		[...tillQueryKeys.paymentMethods(), officeIds.join(',')] as const,
+	officeMenu: (officeId: string) =>
+		[...tillQueryKeys.paymentMethods(), 'office', officeId] as const,
+	officeMenusOf: (officeIds: readonly string[]) =>
+		[...tillQueryKeys.paymentMethods(), 'offices', officeIds.join(',')] as const,
+	terminals: () => [...tillQueryKeys.all, 'terminals'] as const,
+	cardTerminals: (officeId: string) => [...tillQueryKeys.terminals(), 'card', officeId] as const,
+	webEcrOf: (officeId: string) => [...tillQueryKeys.terminals(), 'webecr', officeId] as const,
+	webEcrAll: () => [...tillQueryKeys.terminals(), 'webecr-all'] as const,
+	webEcrOne: (terminalId: string) =>
+		[...tillQueryKeys.terminals(), 'webecr-one', terminalId] as const,
+	webEcrRoutes: () => [...tillQueryKeys.all, 'webecr-routes'] as const,
+	customers: () => [...tillQueryKeys.all, 'customers'] as const,
+	customersActive: (search: string) => [...tillQueryKeys.customers(), 'active', search] as const,
+	customersArchived: () => [...tillQueryKeys.customers(), 'archived'] as const,
+	customerCard: (traderId: string) => [...tillQueryKeys.customers(), 'card', traderId] as const,
+	customersOfTaxNumber: (taxNumber: string) =>
+		[...tillQueryKeys.customers(), 'of-tax-number', taxNumber] as const,
+	patientLinks: (patientId: string | null) =>
+		[...tillQueryKeys.customers(), 'patient-links', patientId ?? 'all'] as const,
 	readinessOffices: () => [...tillQueryKeys.readiness(), 'offices'] as const,
 	itemsCount: () => [...tillQueryKeys.items(), 'count'] as const,
 	accountBlocked: (officeId: string) => [...tillQueryKeys.provider(), 'account', officeId] as const,
@@ -66,5 +106,17 @@ export const tillQueryKeys = {
 	dayReceipts: (officeId: string, day: string | null) =>
 		[...tillQueryKeys.day(), 'receipts', officeId, day ?? 'any'] as const,
 	dayUnbilled: (officeId: string, day: string) =>
-		[...tillQueryKeys.day(), 'unbilled', officeId, day] as const
+		[...tillQueryKeys.day(), 'unbilled', officeId, day] as const,
+	sale: () => [...tillQueryKeys.all, 'sale'] as const,
+	saleCart: (cartId: string) => [...tillQueryKeys.sale(), 'cart', cartId] as const,
+	saleRun: (attemptId: string) => [...tillQueryKeys.sale(), 'run', attemptId] as const,
+	// 🔴 D-W62-ED (screen 96): the newest payment of one document, read on «Δείτε την πληρωμή» alone.
+	saleRunOf: (documentId: string) => [...tillQueryKeys.sale(), 'run-of', documentId] as const,
+	saleDone: (documentId: string) => [...tillQueryKeys.sale(), 'done', documentId] as const,
+	saleDoneFollowUp: (documentId: string) =>
+		[...tillQueryKeys.saleDone(documentId), 'follow-up'] as const,
+	saleGiven: (documentId: string) => [...tillQueryKeys.sale(), 'given', documentId] as const,
+	// 🔴 D-W62-E9: ONE press of «Εκτύπωση» — each press its own read, never kept past its print.
+	salePrint: (documentId: string, press: number) =>
+		[...tillQueryKeys.sale(), 'print', documentId, press] as const
 };

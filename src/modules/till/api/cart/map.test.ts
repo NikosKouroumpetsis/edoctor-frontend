@@ -24,6 +24,7 @@ const cart = (extra: Record<string, unknown> = {}) => ({
 		}
 	},
 	notes: 'σημείωση',
+	// D-W62-EF (`w62-b14b`): the whole email is no field of the cart any more — planted, as a server of before sent it.
 	email: 'patient@seed.edoctor.test',
 	lines: [line('Ιατρική επίσκεψη'), line('Ιατρική πράξη')],
 	totals: { totalAmountInCents: 10000 },
@@ -38,6 +39,8 @@ describe('🔴 D-W61-B6 · «Ανοιχτή απόδειξη» (wave 6.1, screen
 	it('🔴 D-W61-B6 · U-169: the customer’s NAME, the lines’ descriptions, the total — no tax number, address, phone, email or notes kept', () => {
 		const open = mapTillOpenCart(cart() as never);
 		expect(open).toEqual({
+			// 🔴 D-W62-ED (card w62-w14b): its server id too — «Συνέχεια» and «Υπάρχει ανοιχτή απόδειξη» open its 107.
+			id: '0199a0d0-0000-7000-8000-0000000000d1',
 			customer: 'Αντώνης Πέτρου',
 			lines: ['Ιατρική επίσκεψη', 'Ιατρική πράξη'],
 			count: 2,
@@ -50,6 +53,7 @@ describe('🔴 D-W61-B6 · «Ανοιχτή απόδειξη» (wave 6.1, screen
 		expect(
 			mapTillOpenCart(cart({ counterpart: null, lines: [line('<b>Πράξη</b>')] }) as never)
 		).toEqual({
+			id: '0199a0d0-0000-7000-8000-0000000000d1',
 			customer: null,
 			lines: ['<b>Πράξη</b>'],
 			count: 1,
@@ -74,6 +78,8 @@ describe('🔴 D-W61-B6 · «Ανοιχτή απόδειξη» (wave 6.1, screen
 			cart({ status: 'CHECKING_OUT' }),
 			cart({ status: 'ABANDONED' }),
 			cart({ totals: { totalAmountInCents: '100' } }),
+			// D-W62-ED: an id that is no server id is no receipt to open.
+			cart({ id: 'x' }),
 			'cart',
 			[]
 		]) {

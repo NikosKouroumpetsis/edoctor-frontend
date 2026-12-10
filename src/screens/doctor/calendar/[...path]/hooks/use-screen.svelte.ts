@@ -18,6 +18,8 @@ import {
 	doctorPatientPath,
 	doctorReviewsPath,
 	doctorReviewsSearch,
+	doctorTillSaleCartPath,
+	doctorTillSaleDonePath,
 	type DoctorCalendarState
 } from '$modules/doctor-dashboard/lib/paths';
 import type { DoctorAppointmentLinks } from '$modules/doctor-dashboard/ui/appointment';
@@ -25,6 +27,7 @@ import type { DoctorCalendarLinks } from '$modules/doctor-dashboard/ui/calendar'
 import type { DoctorMoveLinks } from '$modules/doctor-dashboard/ui/move';
 import type { DoctorNewLinks } from '$modules/doctor-dashboard/ui/new';
 import type { DoctorReasonLinks } from '$modules/doctor-dashboard/ui/reason';
+import type { TillAppointmentReceiptLinks } from '$modules/till/ui/appointment-receipt';
 import {
 	doctorConversationPath,
 	doctorNewConversationPath,
@@ -103,6 +106,13 @@ export function useDoctorCalendarScreen(data: () => DoctorCalendarScreenData) {
 		},
 		get newLinks() {
 			return newLinks;
+		},
+		/** 🔴 D-W62-G8 (screen 117): the appointment's «Απόδειξη» — 107 of its receipt, 115 of its issued document. */
+		get receiptLinks(): TillAppointmentReceiptLinks {
+			return {
+				cart: (cartId) => href(doctorTillSaleCartPath(cartId)),
+				done: (documentId) => href(doctorTillSaleDonePath(documentId))
+			};
 		},
 		/** A choice of the calendar, written into the address in place (no step of the history, no scroll). */
 		choose(next: DoctorCalendarState) {

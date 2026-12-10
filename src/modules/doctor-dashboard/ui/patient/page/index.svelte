@@ -24,7 +24,7 @@
 	import { useDoctorPatientCard } from '../hooks';
 	import type { DoctorPatientProps } from '../types';
 
-	let { locale, patientKey, links }: DoctorPatientProps = $props();
+	let { locale, patientKey, links, business }: DoctorPatientProps = $props();
 
 	const options = $derived({ locale });
 	const read = useDoctorPatientCard({ patientKey: () => patientKey });
@@ -260,6 +260,9 @@
 				/>
 			{/if}
 		</section>
+
+		<!-- 🔴 D-W62-5F «Και από τις δύο πλευρές»: the business the patient also is (screen 119), the screen's (the till's). -->
+		{@render business?.()}
 
 		<Appointments
 			title={m.doctor_patients_past({}, options)}

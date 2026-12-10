@@ -16,9 +16,13 @@ import type { DoctorPatientsView } from '../types';
  * Wave 5.1 · screen 73 «Οι ασθενείς μου» (D-W51-64, D-W51-74): the list's ONE read — the words typed, quiet a moment
  * (screen 72's 300 ms) and cut at 40 (U-65.6), none for every patient; page after page in the server's order (first
  * whoever has a visit ahead or a request, then by the latest visit), each next as the end of the list nears the screen.
- * «σήμερα» in the rows follows the server's clock, a minute at a time.
+ * «σήμερα» in the rows follows the server's clock, a minute at a time. 🔴 D-W62-45 (screen 118): nothing is read while the
+ * page shows the businesses of «Πελατολόγιο» (`read` false) — the till's licence alone never reads a patient.
  */
-export function useDoctorPatients(options: { locale: () => SupportedLocale }) {
+export function useDoctorPatients(options: {
+	locale: () => SupportedLocale;
+	read?: () => boolean;
+}) {
 	let query = $state('');
 	let now = $state(readServerNow());
 	$effect(() => {
@@ -32,7 +36,7 @@ export function useDoctorPatients(options: { locale: () => SupportedLocale }) {
 	);
 	const list = createInfiniteQuery(() => ({
 		...doctorPatientsQuery(words.current),
-		enabled: browser
+		enabled: browser && (options.read?.() ?? true)
 	}));
 	// 🔴 Every field the page needs is READ every time (the library tells a result only what it saw read, 66's gotcha).
 	const read = $derived({

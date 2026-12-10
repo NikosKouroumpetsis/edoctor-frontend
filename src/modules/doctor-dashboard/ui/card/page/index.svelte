@@ -15,7 +15,9 @@
 		rejectHref,
 		moveHref,
 		selected = false,
-		inPlace = false
+		inPlace = false,
+		receipt,
+		receiptSlot = null
 	}: DoctorCardProps = $props();
 
 	const options = $derived({ locale });
@@ -73,7 +75,13 @@
 </script>
 
 {#snippet stack()}
-	<ButtonStack actions={actionList} testId={`${testIdPrefix}-answers`} />
+	{#if actionList.length > 0}
+		<ButtonStack actions={actionList} testId={`${testIdPrefix}-answers`} />
+	{/if}
+	{#if receipt && receiptSlot}
+		<!-- 🔴 D-W62-G7 (`sw.js` `apRowBtn`): the screen's «Απόδειξη» in the place of the answers. -->
+		{@render receipt(receiptSlot)}
+	{/if}
 {/snippet}
 
 <!-- The doctor's card of screens 66 and 67 (D-W51-03, the shared `VisitCard`): 🔴 D-W51-36 (step 4) the whole card opens
@@ -96,7 +104,7 @@
 		footnote={card.footnote}
 		tag={card.tag}
 		dim={card.dim}
-		actions={actionList.length > 0 ? stack : undefined}
+		actions={actionList.length > 0 || (receipt && receiptSlot) ? stack : undefined}
 		{href}
 		{selected}
 		selectFrom="laptop"

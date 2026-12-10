@@ -120,6 +120,16 @@ describe('StepScreen (U-102: a step is a screen of its own, never a modal; share
 		lacks(backBox, 'split:hidden', 'laptop:hidden', 'split:absolute');
 	});
 
+	it('🔴 U-243.1 · D-W62-79 (`backNarrow`): «‹» below 744 only — hidden from 744, its link and name kept; none hidden by default', () => {
+		const narrow = render(Harness, { props: { ...base, placement: 'page', backNarrow: true } });
+		const box = screen.getByTestId('back').parentElement as HTMLElement;
+		expect(box).toHaveClass('tablet:hidden');
+		expect(screen.getByTestId('back')).toHaveAttribute('href');
+		narrow.unmount();
+		render(Harness, { props: { ...base, placement: 'page' } });
+		lacks(screen.getByTestId('back').parentElement as HTMLElement, 'tablet:hidden');
+	});
+
 	it('🔴 D-W52-40 · U-167 · U-217: `menu` stands alone below 950 and from 950 takes the centre of a menu’s right column whole — the section’s smaller title, and no «‹» beside the menu', () => {
 		render(Harness, {
 			props: { ...base, placement: 'menu', backIcon: 'chevron-back', besideList: true }

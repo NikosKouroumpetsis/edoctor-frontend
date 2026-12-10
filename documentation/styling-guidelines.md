@@ -620,6 +620,19 @@ words; the web's own idiom only where the platform needs it, e.g. an `aria-label
   transition runs (`floating-label.consumers.test.ts`), and a first draw with a value is floated with no motion.
 - `StepProgress` (`thickness` `sm | md | lg` = `h-0.5 | h-1 | h-1.5`, U-06.9) and `UploadRing` (the indeterminate
   quarter arc turns every 900 ms, `animate-upload-ring`) are the application's.
+- `RunningLine` (primitive, D-W62-C6; the application's `atoms/running-line`, same name and states): the line of a wait — `running` (two fifths run across the `bg-chip` track once a
+  second, `animate-mode-run`, always: U-12), `done` (full, `bg-foreground`), `still` (the track alone); 4 high, the
+  caller's width and corners. Screen 64's `ModeTransition` draws it round at `w-cta-w`, screen 113's card edge to edge.
+- `QrCode` (primitive, D-W62-E6; screen 115): a QR drawn in the page as SVG by our own encoder (`$shared/lib/qr`) — dark
+  modules on a white square in BOTH themes (a scanner reads dark on light): the square `fill-media-scrim` (the white of
+  both themes), the modules `fill-foreground` / `dark:fill-background`; a quiet zone of four modules; `role="img"` named by
+  the caller; the caller's square size (`size-qr-code`, 112). A text no version holds draws nothing.
+- **A print of part of a page** (D-W62-E9, screen 115's «Εκτύπωση»): the part is drawn in a _print sheet_ — an element
+  with `data-print-sheet`, `hidden print:block`, moved to the body (`use:portal`) only while it prints. `layout.css`
+  (`@layer base`, `@media print`) gives the printer that sheet ALONE while it stands in the body (every other child of the
+  body `display: none !important`, the body white `media-scrim`) on its A4 page (`@page print-sheet`, margins
+  `section-lg`); without a sheet a print of the site is unchanged. Its colours are the document's own (`style:` from
+  checked `#rrggbb` values, never the theme's: the paper is white in both themes); no frame, no new window, no HTML.
 - `MediaBadge` `width="badge"` is a minimum (`min-w-badge-w`): it grows with its words to the photo less its insets
   (`besideAction`: a touch box short of the end), two lines, then «…»; its whole words are its `title` (U-06.3).
 - The vertical `Divider` has the same 16 on both sides of its line (`mx-4`, U-06.6).

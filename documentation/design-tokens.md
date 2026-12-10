@@ -303,6 +303,7 @@ variable only where CSS reads it, never for a `style` alone; `tests/architecture
 hatched with `bg-hatch` (the chip's lines at 135°), a busy time of the connected calendar with `bg-hatch-busy` (the same
 over the page's colour). Screen 92's cards (`64-switch/sw.css:923` `.w-ckic`): the tile of a provider's mark
 `provider-tile` 44; its blue (Outlook's mark, the line of «Τι ακριβώς») is the theme's `primary-text`, no hex (U-128).
+Screen 115 «Εκδόθηκε» (`sale.css:279` `.q-dqr`): the receipt's QR `qr-code` 112, a square (`size-qr-code`).
 
 The patient's appointments and relatives (wave 4.0, screens 50–55, web only, the `SplitView` template; the approved
 prototype's `appt.css:227-333`, `55-relatives/appt.css:456-463`): from 950 `grid-split` sets the list `split-list-w` 420

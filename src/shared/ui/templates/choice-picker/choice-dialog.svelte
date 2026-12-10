@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { RadioRows } from '$shared/ui/molecules/radio-rows';
 	import { ActionDialog } from '$shared/ui/templates/action-dialog';
 
@@ -12,6 +13,7 @@
 		title,
 		wrapTitle = false,
 		lead,
+		note,
 		label,
 		value,
 		options,
@@ -19,6 +21,8 @@
 		closeOnPick = true,
 		disabled = false,
 		onPick,
+		after,
+		footer,
 		testId
 	}: {
 		open?: boolean;
@@ -28,6 +32,8 @@
 		wrapTitle?: boolean;
 		/** What the choice means, over the rows (muted); none by default. */
 		lead?: string;
+		/** What a choice would cost, under the rows (muted, e.g. what is lost); none by default. */
+		note?: string;
 		/** The rows' name for assistive tech; the title by default. */
 		label?: string;
 		/** The chosen one, `null` for none. */
@@ -41,15 +47,20 @@
 		disabled?: boolean;
 		/** Another choice was pressed (the chosen one again changes nothing). */
 		onPick: (value: string) => void;
+		/** What stands under the rows and their line (a box that goes with the choice, `sale.js` `.q-ikeep`). */
+		after?: Snippet;
+		/** The window's buttons, under its scroll (`ActionDialog`'s own): a choice made with them, not with a press. */
+		footer?: Snippet;
 		testId?: string;
 	} = $props();
 </script>
 
 <!-- 🔴 D-W61-5A (screen 89's «Ιατρείο», D-W53-67; `sw.js` `hrSheet`, `till.js` `srSheet`): a choice over the page — the
      shared `ActionDialog` (a sheet from below under 744, the window from 744), an optional line of what it means, and the
-     choices one under the other as framed rows with the chosen one checked. A press of another closes it (or leaves that
-     to the caller) and hands the choice on. Every word a text node (U-65.6). -->
-<ActionDialog bind:open {title} {wrapTitle} {closeLabel} {testId}>
+     choices one under the other as framed rows with the chosen one checked, and an optional line under them of what a
+     choice would cost (`sale.js` `pmSheet` `.w-php`). A press of another closes it (or leaves that to the caller) and hands
+     the choice on. Every word a text node (U-65.6). -->
+<ActionDialog bind:open {title} {wrapTitle} {closeLabel} {footer} {testId}>
 	{#if lead}
 		<p
 			data-testid={testId ? `${testId}-lead` : undefined}
@@ -70,4 +81,15 @@
 		}}
 		testId={testId ? `${testId}-rows` : undefined}
 	/>
+	{#if note}
+		<p
+			data-testid={testId ? `${testId}-note` : undefined}
+			class="mt-3 text-body-md text-muted-foreground"
+		>
+			{note}
+		</p>
+	{/if}
+	{#if after}
+		<div class="mt-3">{@render after()}</div>
+	{/if}
 </ActionDialog>

@@ -1,4 +1,5 @@
 import { PLATFORM_TIME_ZONE } from '$shared/config/time-zone';
+import { readAppointmentReceipt } from '$shared/lib/appointment-receipt';
 import { zonedDay } from '$shared/lib/format';
 import { isUuid } from '$shared/lib/ids';
 import type { TillPaymentMethod } from '$modules/till/api/payment-methods';
@@ -16,12 +17,14 @@ import type {
 	TillUnbilledFacts
 } from './types';
 
-// The contract's eight ways (`ErpFinancialDocumentPaymentMethod`), in the order a tie of totals keeps.
+// The contract's ways (`ErpFinancialDocumentPaymentMethod`), in the order a tie of totals keeps — 🔴 D-W62-19 (U-289): the
+// daily report names «IRIS από απόσταση» and web banking by the application's values (`iris-remote`, `web-banking`).
 const METHODS: readonly TillPaymentMethod[] = [
 	'cash',
 	'pos',
 	'iris',
 	'deposit',
+	'iris-remote',
 	'web-banking',
 	'check',
 	'credit',
@@ -165,15 +168,6 @@ export function mapTillReceipts(view: TillDocumentsView | null | undefined): Til
 	return list;
 }
 
-/** 🔴 D-W61-B1: the appointments a page of documents names (their `appointmentId`), each a server id. */
-export function mapTillBilledAppointments(view: TillDocumentsView | null | undefined): string[] {
-	const items = record(view)?.items;
-	return (Array.isArray(items) ? items.slice(0, MAX_ROWS) : []).flatMap((entry) => {
-		const id = record(entry)?.appointmentId;
-		return typeof id === 'string' && isUuid(id) ? [id] : [];
-	});
-}
-
 /** The person who came: the relative when it was booked for one, else the account's holder; first and last name. */
 function personOf(appointment: Record<string, unknown>): string | null {
 	const relative = record(appointment.relativeSnapshot);
@@ -202,13 +196,17 @@ function priceInCents(value: unknown): number | null {
 	return Math.round(value * 100);
 }
 
+// 🔴 D-W62-G7 · U-270.1: who «Ήρθε» (still at the office) and who completed the visit — the two states of a receipt.
+const RECEIPTABLE = ['checked_in', 'completed'];
+
 /**
- * 🔴 D-W61-B1 · U-169 (screen 96 «Ραντεβού χωρίς απόδειξη»): the completed appointments of `day` (`YYYY-MM-DD`, on the
- * platform's calendar), each once, in their order of the day — a server id, its start, the person's name, the services,
- * the final price. Every other fact of the answer (the person's phone, email, ΑΜΚΑ, ΑΦΜ, notes) is
- * dropped here.
+ * 🔴 D-W61-B1 · U-169 · 🔴 D-W62-G5 · G7 · U-270.1 (screen 96 «Ραντεβού χωρίς απόδειξη», screen 117): the appointments of
+ * `day` (`YYYY-MM-DD`, on the platform's calendar) that arrived or were completed and have no receipt issued (the server's
+ * `receipt` beside each: none, or open and not paid yet), each once, in their order of the day — a server id, its start,
+ * whether the patient is still at the office («στο ιατρείο»), the person's name, the services, the final price, the
+ * receipt. Every other fact of the answer (the person's phone, email, ΑΜΚΑ, ΑΦΜ, notes) is dropped here.
  */
-export function mapTillCompletedAppointments(
+export function mapTillUnbilledAppointments(
 	view: TillAppointmentsView | null | undefined,
 	day: string
 ): TillUnbilledFacts[] {
@@ -216,18 +214,22 @@ export function mapTillCompletedAppointments(
 	const list: TillUnbilledFacts[] = [];
 	for (const entry of Array.isArray(items) ? items.slice(0, MAX_ROWS) : []) {
 		const appointment = record(entry);
-		if (!appointment || appointment.status !== 'completed') continue;
+		if (!appointment || !RECEIPTABLE.includes(String(appointment.status))) continue;
 		const id = appointment.id;
 		const startTime = instant(appointment.startTime);
 		if (typeof id !== 'string' || !isUuid(id) || !startTime) continue;
 		if (zonedDay(Date.parse(startTime), PLATFORM_TIME_ZONE) !== day) continue;
 		if (list.some((known) => known.id === id)) continue;
+		const receipt = readAppointmentReceipt(appointment.receipt);
+		if (receipt?.state === 'issued') continue;
 		list.push({
 			id,
 			startTime,
+			arrived: appointment.status === 'checked_in',
 			name: personOf(appointment),
 			service: servicesOf(appointment.serviceLines),
-			totalInCents: priceInCents(appointment.finalTotalAmount)
+			totalInCents: priceInCents(appointment.finalTotalAmount),
+			receipt
 		});
 	}
 	return list.sort((left, right) => Date.parse(left.startTime) - Date.parse(right.startTime));

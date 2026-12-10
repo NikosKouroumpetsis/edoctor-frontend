@@ -68,11 +68,52 @@ describe('🔴 D-W61-B0 · the till’s home reads each office’s till (wave 6.
 			} as never)
 		).toEqual({
 			blockers: ['ESP_UNVERIFIED'],
+			// Widened by D-W62-18 (card w62-w1): each office's menu works unless the server says `false` (absent here).
 			offices: [
-				{ officeId: A, till: true, series: 6 },
-				{ officeId: B, till: false, series: 0 }
+				{ officeId: A, till: true, series: 6, payWorks: true },
+				{ officeId: B, till: false, series: 0, payWorks: true }
 			]
 		});
+	});
+
+	it('🔴 D-W62-18 (`w62-b1` γύρος 2): `workingPaymentMethodExists` of each office — only the server’s own `false` says its menu does not work (98’s dot); `true`, absent or anything else is no dot', () => {
+		const C = '0199a0d0-0000-7000-8000-0000000000b3';
+		const D = '0199a0d0-0000-7000-8000-0000000000b4';
+		expect(
+			mapTillReadinessOffices({
+				blockers: [],
+				facts: {
+					payments: {
+						offices: [
+							{
+								officeId: A,
+								branchExists: true,
+								activeSeriesCount: 6,
+								workingPaymentMethodExists: true
+							},
+							{
+								officeId: B,
+								branchExists: true,
+								activeSeriesCount: 0,
+								workingPaymentMethodExists: false
+							},
+							{ officeId: C, branchExists: true, activeSeriesCount: 1 },
+							{
+								officeId: D,
+								branchExists: true,
+								activeSeriesCount: 1,
+								workingPaymentMethodExists: 'no'
+							}
+						]
+					}
+				}
+			} as never).offices.map((office) => [office.officeId, office.payWorks])
+		).toEqual([
+			[A, true],
+			[B, false],
+			[C, true],
+			[D, true]
+		]);
 	});
 
 	it('U-65.6 (negative): no server id, an office twice, a till that is no `true`, a count that is no whole number — none or 0; a broken answer is no office', () => {
@@ -94,8 +135,8 @@ describe('🔴 D-W61-B0 · the till’s home reads each office’s till (wave 6.
 		).toEqual({
 			blockers: [],
 			offices: [
-				{ officeId: A, till: false, series: 0 },
-				{ officeId: B, till: true, series: 0 }
+				{ officeId: A, till: false, series: 0, payWorks: true },
+				{ officeId: B, till: true, series: 0, payWorks: true }
 			]
 		});
 		expect(mapTillReadinessOffices(null)).toEqual({ blockers: [], offices: [] });
@@ -107,6 +148,8 @@ describe('🔴 D-W61-B0 · the till’s home reads each office’s till (wave 6.
 		});
 	});
 
+	// Widened by D-W62-18 (card w62-w1): «Ρυθμίσεις ταμείου» (98) reads this one too, for the dot of «Τρόποι πληρωμής»; its
+	// blockers are `mapTillReadiness`'s, unchanged.
 	it('🔴 D-W61-B0: one read for the page, under the readiness’ root (what makes one old makes both), personal, read again at the front; 98’s reader unchanged', () => {
 		const options = tillReadinessOfficesQuery();
 		expect(options.queryKey).toEqual(['till', 'readiness', 'offices']);

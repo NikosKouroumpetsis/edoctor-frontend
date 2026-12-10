@@ -1,8 +1,15 @@
-import { createQuery } from '@tanstack/svelte-query';
+import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 import { browser } from '$app/environment';
+import { goto } from '$app/navigation';
+import { m } from '$paraglide/messages.js';
+import { ApiError } from '$shared/lib/http';
 import { msUntilNextPlatformDay } from '$shared/lib/format-day-time';
 import { readServerNow } from '$shared/lib/server-clock';
+import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import { getDoctorStandingOptional } from '$shared/state/doctor-standing';
+import { getSessionOptional } from '$shared/state/session';
+import { getToastsOptional } from '$shared/ui/molecules/toast';
+import { tillSaleRunOfQuery, tillSaleRunQuery } from '$modules/till/api/attempts';
 import { tillOpenCartQuery } from '$modules/till/api/cart';
 import {
 	tillAttentionQuery,
@@ -11,7 +18,8 @@ import {
 	tillUnbilledQuery
 } from '$modules/till/api/documents';
 import { tillItemsCountQuery } from '$modules/till/api/items';
-import { tillPaymentMethodsQuery } from '$modules/till/api/payment-methods';
+import { tillQueryKeys } from '$modules/till/api/keys';
+import { tillOfficeMenuQuery } from '$modules/till/api/payment-methods';
 import { tillAccountBlockedQuery } from '$modules/till/api/provider';
 import { tillReadinessOfficesQuery } from '$modules/till/api/readiness';
 import {
@@ -19,14 +27,18 @@ import {
 	tillHomeNeedsSetup,
 	tillHomeOffice,
 	tillHomeOffices,
+	tillHomePayOffice,
 	tillHomeProviderNeedsCheck,
 	tillHomeSetupRows,
 	type TillHomePage
 } from '$modules/till/lib/home';
 import type { TillOfficePlace } from '$modules/till/lib/offices';
+import type { TillHomeLinks } from '../types';
 
 /** What the tab draws: its wait, a read that got no answer, or one of its three pages (D-W61-B6 / B7 / B8). */
 export type TillHomeView = 'loading' | 'failed' | TillHomePage;
+
+type Press = 'done' | 'skipped' | 'refused';
 
 /**
  * Wave 6.1 · screen 96 «Ταμείο» (D-W61-B5 … B8): the module's ONE home of the tab's reads — READS ONLY, nothing is written
@@ -34,15 +46,23 @@ export type TillHomeView = 'loading' | 'failed' | TillHomePage;
  * - «now» is the server's (D-118), drawn again at the platform's midnight: the day of every read;
  * - the readiness with each office's till (D-W61-B0), the doctor's offices (the screen's), how many items (B7): which page;
  * - an ended licence (U-245.7): the latest receipts of any day and nothing of the day's sale (B8);
- * - the first set-up: its six rows, the office's menu of payment read only then (97's rule);
+ * - the first set-up: its six rows; 🔴 D-W62-1E «Τρόποι πληρωμής» done when an office with a till takes payment (the
+ *   readiness), its ways from THAT office's menu (screen 120's read, only then), its link to that office;
  * - the day: takings, «Θέλουν προσοχή», the open receipt, the latest receipts, the appointments without a receipt (both
- *   licences only) and whether the provider's account is blocked — each again every 60″ while the page shows.
+ *   licences only) and whether the provider's account is blocked — each again every 60″ while the page shows;
+ * - 🔴 D-W62-ED: «Δείτε την πληρωμή» of a card payment that has not closed — its newest payment and that payment's receipt
+ *   read on the press alone, then its 113 / 114 (the page of the payment says which).
  */
 export function useTillHome(options: {
 	places: () => readonly TillOfficePlace[] | null;
 	placesFailed: () => boolean;
 	office: () => string | null;
+	locale: () => SupportedLocale;
+	links: () => TillHomeLinks;
 }) {
+	const client = useQueryClient();
+	const session = getSessionOptional();
+	const toasts = getToastsOptional();
 	const standing = getDoctorStandingOptional();
 	const readOnly = $derived(standing?.tillReadOnly ?? false);
 	const bothLicences = $derived(!(standing?.tillOnly ?? false));
@@ -75,8 +95,17 @@ export function useTillHome(options: {
 	// 🔴 D-W61-BA: «{ν} ιατρεία» of a done «Έδρα και ιατρεία» — the offices with a till.
 	const tills = $derived(offices ? offices.filter((entry) => entry.till).length : 0);
 
+	// 🔴 D-W62-1E: the office with a till that takes payment (this device's first), else none — «Λείπει».
+	const payOffice = $derived(
+		offices && setupReads.readiness.data
+			? tillHomePayOffice(office, offices, setupReads.readiness.data.offices)
+			: null
+	);
+	const payOfficeId = $derived(payOffice?.id ?? null);
+	const payWorks = $derived(payOfficeId !== null);
+
 	const firstRows = $derived(
-		tillHomeSetupRows({ blockers, office, tills, items: setupReads.items.data ?? 0 })
+		tillHomeSetupRows({ blockers, office, tills, items: setupReads.items.data ?? 0, payWorks })
 	);
 
 	// Which page the reads say, before the first set-up's own read of the office's menu.
@@ -91,14 +120,15 @@ export function useTillHome(options: {
 		return tillHomeNeedsSetup(firstRows) ? 'setup' : 'day';
 	});
 
-	// 🔴 D-W61-B7: «Τρόποι πληρωμής» of the first set-up — the office's menu, read only while the set-up shows; the rows wait
-	// for it (no ✓ that turns into «Λείπει»), a read that got no answer leaves the readiness' blocker.
+	// 🔴 D-W61-B7 · D-W62-1E: the ways of «Τρόποι πληρωμής» — the menu of the office that takes payment, read only while the
+	// set-up shows and only when there is one; the rows wait for it (the line comes with the ✓), a read that got no answer
+	// leaves the ✓ without its line. D-W62-15: the menu with `configured` (screen 120's own read of the office's bundle).
 	const payments = createQuery(() => ({
-		...tillPaymentMethodsQuery(officeId ? [officeId] : []),
-		enabled: browser && page === 'setup' && officeId !== null
+		...tillOfficeMenuQuery(payOfficeId ?? ''),
+		enabled: browser && page === 'setup' && payOfficeId !== null
 	}));
 	const payRead = $derived({ data: payments.data, isError: payments.isError });
-	const payRows = $derived(officeId ? payRead.data?.[officeId]?.rows : undefined);
+	const payRows = $derived(payOfficeId ? payRead.data?.rows : undefined);
 	const rows = $derived(
 		payRows
 			? tillHomeSetupRows({
@@ -106,12 +136,13 @@ export function useTillHome(options: {
 					office,
 					tills,
 					items: setupReads.items.data ?? 0,
+					payWorks,
 					payments: payRows
 				})
 			: firstRows
 	);
 	const view = $derived<TillHomeView>(
-		page === 'setup' && officeId !== null && payRead.data === undefined && !payRead.isError
+		page === 'setup' && payOfficeId !== null && payRead.data === undefined && !payRead.isError
 			? 'loading'
 			: page
 	);
@@ -150,6 +181,37 @@ export function useTillHome(options: {
 		Object.values(dayReads).some((read) => read.isError && read.data === undefined)
 	);
 
+	// 🔴 D-W62-ED: the document whose payment is being opened (its button busy, presses refused).
+	let opening = $state<string | null>(null);
+
+	/**
+	 * 🔴 D-W62-ED · DB (`till.js` «Δείτε την πληρωμή»): a card payment of «Θέλουν προσοχή» — its newest payment, then that
+	 * payment's page read (the cache the page reads at once), then its 113 / 114 by its receipt and its id. Nothing written;
+	 * a read that got no answer, or a payment of no receipt (no sale's: its page has no address), says so — the page stays.
+	 */
+	async function openPayment(documentId: string): Promise<Press> {
+		if (opening !== null || officeId === null) return 'skipped';
+		opening = documentId;
+		const unread = () => {
+			toasts?.show({ message: m.doctor_dashboard_load_error({}, { locale: options.locale() }) });
+			return 'refused' as const;
+		};
+		try {
+			const attemptId = await client.fetchQuery(tillSaleRunOfQuery(documentId, officeId));
+			const run = attemptId ? await client.fetchQuery(tillSaleRunQuery(attemptId)) : null;
+			if (!attemptId || !run?.cartId) return unread();
+			// eslint-disable-next-line svelte/no-navigation-without-resolve
+			void goto(options.links().run(run.cartId, attemptId));
+			return 'done';
+		} catch (error) {
+			if (!(error instanceof ApiError && error.status === 401)) return unread();
+			session?.expire({});
+			return 'refused';
+		} finally {
+			opening = null;
+		}
+	}
+
 	return {
 		get view() {
 			return view;
@@ -172,6 +234,10 @@ export function useTillHome(options: {
 		/** The office this device's till stands in (U-251.3). */
 		get office() {
 			return office;
+		},
+		/** 🔴 D-W62-1E: the office with a till that takes payment — where «Τρόποι πληρωμής» opens 120 (`null` none). */
+		get payOffice() {
+			return payOffice;
 		},
 		/** 🔴 D-W61-B7: the six rows of the first set-up. */
 		get rows() {
@@ -198,6 +264,15 @@ export function useTillHome(options: {
 		},
 		get dayFailed() {
 			return dayFailed;
+		},
+		/** 🔴 D-W62-ED: the document whose payment is being opened (`null` none). */
+		get opening() {
+			return opening;
+		},
+		openPayment,
+		/** 🔴 D-W62-G8 (screen 117): the day read again — an appointment's receipt was issued or opened meanwhile. */
+		rereadDay() {
+			void client.invalidateQueries({ queryKey: tillQueryKeys.day() });
 		},
 		/** A read that got no answer, asked again (the page's «Δοκιμάστε ξανά»). */
 		retry() {

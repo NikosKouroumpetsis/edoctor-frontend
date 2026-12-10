@@ -43,6 +43,8 @@ type Server = {
 	issuer?: unknown;
 	vat?: unknown;
 	blockers?: string[];
+	/** Screen 120 (card w62-w1): each office's facts of the readiness (`facts.payments.offices`). */
+	offices?: unknown[];
 	post?: Reply;
 	patch?: Reply;
 	put?: Reply;
@@ -81,7 +83,10 @@ function serve(server: Server) {
 					reply = server.put ?? ok({ ...TAXED, chosenByDoctor: true, changedItems: 0 });
 			}
 			if (path === '/doctor/activation/readiness') {
-				reply = ok({ blockers: (server.blockers ?? []).map((code) => ({ code })) });
+				reply = ok({
+					blockers: (server.blockers ?? []).map((code) => ({ code })),
+					facts: { payments: { setupExists: true, offices: server.offices ?? [] } }
+				});
 			}
 			if (path === '/erp-financial-settings/doctor/esp-settings' && server.esp !== undefined) {
 				reply = ok(server.esp);
@@ -176,6 +181,10 @@ describe('«Ρυθμίσεις ταμείου» — the list and its frame (wave
 	// Widened by D-W61-4D (card w61-w4, screen 101): «Σύνδεση με τον πάροχο» joins it, third (the plug).
 	// Widened by D-W61-59 (card w61-w5, screen 102): a SECOND group, «Σειρές παραστατικών» alone in it (the list).
 	// Widened by D-W61-77 (card w61-w7, screen 104): «Είδη και τιμές» under it in the second group (the price tag).
+	// Widened by D-W62-14 (card w62-w1, screen 120): a THIRD group, «Τρόποι πληρωμής» alone in it (the wallet).
+	// Widened by D-W62-2D (card w62-w2, screen 121): «Τερματικά καρτών» under it in the third group (the terminal).
+	// Widened by D-W62-46 (card w62-w4, screen 118): the door «Πελατολόγιο» after «Είδη και τιμές» (the people), a link OUT
+	// of the settings to the doctor's «Πελατολόγιο» at «Επιχειρήσεις».
 	it('🔴 D-W61-2I · D-W61-08 · D-W61-39 · D-W61-4D · D-W61-59 · D-W61-77 (`98-settings/shots/m-list.png`): below 950 the list — «‹» to «Μενού», the title, «Όσα ρυθμίζετε μία φορά, και τα είδη σας.», a group with «Στοιχεία επιχείρησης» (the building, «›»), «Έδρα και ιατρεία» (the pin) and «Σύνδεση με τον πάροχο» (the plug), a second with «Σειρές παραστατικών» (the list) and «Είδη και τιμές» (the price tag), each a link to its page; no section beside it', async () => {
 		open({ server: { issuer: ROOT } });
 		const menu = screen.getByTestId('till-settings-menu');
@@ -194,7 +203,10 @@ describe('«Ρυθμίσεις ταμείου» — the list and its frame (wave
 			['Έδρα και ιατρεία', '/doctor/till-settings/offices'],
 			['Σύνδεση με τον πάροχο', '/doctor/till-settings/provider'],
 			['Σειρές παραστατικών', '/doctor/till-settings/series'],
-			['Είδη και τιμές', '/doctor/till-settings/items']
+			['Είδη και τιμές', '/doctor/till-settings/items'],
+			['Πελατολόγιο', '/doctor/patients/businesses'],
+			['Τρόποι πληρωμής', '/doctor/till-settings/pay'],
+			['Τερματικά καρτών', '/doctor/till-settings/terminals']
 		]);
 		expect(rows[0].querySelector('[data-icon="business-outline"]')).not.toBeNull();
 		expect(rows[1].querySelector('[data-icon="location-outline"]')).not.toBeNull();
@@ -210,15 +222,28 @@ describe('«Ρυθμίσεις ταμείου» — the list and its frame (wave
 		expect(rows[0]).not.toHaveAttribute('aria-current');
 		expect(rows[0].className).not.toMatch(/hover:/u);
 		expect(screen.getByTestId('till-settings-group-0')).toBeInTheDocument();
-		expect(screen.queryByTestId('till-settings-group-2')).toBeNull();
+		expect(rows[5].querySelector('[data-icon="people-outline"]')).not.toBeNull();
+		expect(rows[5].closest('ul')).toBe(screen.getByTestId('till-settings-group-1'));
+		expect(rows[5]).toHaveAttribute('data-testid', 'till-settings-customers');
+		expect(rows[5]).toHaveAttribute('data-link');
+		expect(rows[6].querySelector('[data-icon="wallet-outline"]')).not.toBeNull();
+		expect(rows[6].closest('ul')).toBe(screen.getByTestId('till-settings-group-2'));
+		expect(screen.getByTestId('till-settings-group-2')).toHaveClass('border-t', 'border-line');
+		expect(rows[7].querySelector('[data-icon="calculator-outline"]')).not.toBeNull();
+		expect(rows[7].closest('ul')).toBe(screen.getByTestId('till-settings-group-2'));
+		expect(rows[7]).not.toHaveAttribute('data-attention');
+		expect(screen.queryByTestId('till-settings-group-3')).toBeNull();
 		expect(screen.getByTestId('till-settings')).not.toHaveAttribute('data-section');
 		expect(screen.queryByTestId('till-business')).toBeNull();
 		// 🔴 D-W61-20 / D-W61-08 / D-W61-30: nothing of the other rows of the prototype, nothing of the AADE registry.
 		// Widened by D-W61-4D (card w61-w4): «πάροχο» left this list — its row is here now.
 		// Widened by D-W61-59 (card w61-w5): «Σειρές» left it too (screen 102); never «Σειρές» alone (U-250).
 		// Widened by D-W61-77 (card w61-w7): «Είδη» left it too (screen 104), only as «Είδη και τιμές».
+		// Widened by D-W62-14 (card w62-w1): «Τρόποι» left it too (screen 120), only as «Τρόποι πληρωμής»; never
+		// «Τερματικά» (D-W62-08: with screen 121).
+		// Widened by D-W62-2D (card w62-w2): «Τερματικά» left it too (screen 121), only as «Τερματικά καρτών».
 		expect(menu).not.toHaveTextContent(
-			/Είδη(?! και τιμές)|Τρόποι|Τερματικά|Συσκευές|Εμφάνιση|Αποστολή|μητρώο|Σειρές(?! παραστατικών)/u
+			/Είδη(?! και τιμές)|Τρόποι(?! πληρωμής)|Τερματικά(?! καρτών)|Συσκευές|Εμφάνιση|Αποστολή|μητρώο|Σειρές(?! παραστατικών)/u
 		);
 	});
 
@@ -301,6 +326,68 @@ describe('«Ρυθμίσεις ταμείου» — the list and its frame (wave
 		expect(screen.queryByTestId('till-settings-note')).toBeNull();
 		expect(screen.queryByTestId('till-pane-note')).toBeNull();
 		expect(screen.queryByTestId('till-section-note')).toBeNull();
+	});
+});
+
+describe('«Τρόποι πληρωμής» in the list (wave 6.2 · screen 120, D-W62-18)', () => {
+	const A = '0199a0d0-0000-7000-8000-0000000000b1';
+	const B = '0199a0d0-0000-7000-8000-0000000000b2';
+	const C = '0199a0d0-0000-7000-8000-0000000000b3';
+
+	it('🔴 D-W62-18 (`till.js` `tsWarn` «setup && pay», `120-pay-methods/shots/m-tsetup.png`): the dot on the wallet while an office of a till has no way that works', async () => {
+		open({
+			server: {
+				issuer: ROOT,
+				offices: [
+					{
+						officeId: A,
+						branchExists: true,
+						activeSeriesCount: 6,
+						workingPaymentMethodExists: true
+					},
+					{
+						officeId: B,
+						branchExists: true,
+						activeSeriesCount: 0,
+						workingPaymentMethodExists: false
+					}
+				]
+			}
+		});
+		const row = screen.getByTestId('till-settings-pay');
+		await waitFor(() => expect(row).toHaveAttribute('data-attention', 'true'));
+		const dot = row.querySelector('[data-slot="till-settings-dot"]') as HTMLElement;
+		expect(dot.parentElement?.querySelector('[data-icon="wallet-outline"]')).not.toBeNull();
+	});
+
+	it('(negative) D-W62-18: no dot while every office of a till works — an office WITHOUT a till does not count, nor the doctor’s `ERP_PAYMENT_METHOD_MISSING` alone', async () => {
+		const { calls } = open({
+			server: {
+				issuer: ROOT,
+				blockers: ['ERP_PAYMENT_METHOD_MISSING'],
+				offices: [
+					{
+						officeId: A,
+						branchExists: true,
+						activeSeriesCount: 6,
+						workingPaymentMethodExists: true
+					},
+					{
+						officeId: C,
+						branchExists: false,
+						activeSeriesCount: 0,
+						workingPaymentMethodExists: false
+					}
+				]
+			}
+		});
+		await waitFor(() =>
+			expect(calls.some((call) => call.path === '/doctor/activation/readiness')).toBe(true)
+		);
+		await new Promise((done) => setTimeout(done, 0));
+		expect(screen.getByTestId('till-settings-pay')).not.toHaveAttribute('data-attention');
+		// One read of the readiness for the whole list (its blockers and each office's facts).
+		expect(calls.filter((call) => call.path === '/doctor/activation/readiness')).toHaveLength(1);
 	});
 });
 
@@ -1047,4 +1134,26 @@ describe('«Συμπλήρωση από το μητρώο της ΑΑΔΕ» in �
 		expect(field('till-business-name').value).toBe('<img src=x>ΑΕ');
 		expect(page.querySelector('img')).toBeNull();
 	});
+});
+
+describe('🔴 D-W62-46 · the door «Πελατολόγιο» (wave 6.2 · screen 118, U-287.1)', () => {
+	it.each([
+		['doctor', 'ACTIVE'],
+		['doctor', 'EXPIRED'],
+		['payments', 'ACTIVE'],
+		['payments', 'EXPIRED']
+	] as const)(
+		'🔴 D-W62-46: %s with a %s licence — from 950 «Πελατολόγιο» leads OUT to «Επιχειρήσεις»: never the current row, never a dot, the first section still beside the list',
+		async (kind, till) => {
+			open({ wide: true, kind, till, server: { issuer: ROOT } });
+			const door = screen.getByTestId('till-settings-customers');
+			expect(door).toHaveTextContent('Πελατολόγιο');
+			expect(door).toHaveAttribute('href', '/doctor/patients/businesses');
+			expect(door).not.toHaveAttribute('aria-current');
+			expect(door).not.toHaveAttribute('data-selected');
+			expect(door).not.toHaveAttribute('data-attention');
+			expect(door.className).not.toMatch(/hover:/u);
+			expect(screen.getByTestId('till-settings')).toHaveAttribute('data-section', 'business');
+		}
+	);
 });

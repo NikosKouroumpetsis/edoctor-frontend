@@ -58,7 +58,8 @@ describe('«Μενού» of the doctor as 5.1 ships it on the web (D-W51-04, scr
 		).toEqual([
 			['Το προφίλ μου', '/doctor/profile'],
 			// D-W51-73 (card w51-w9): «Οι ασθενείς μου», since step 9 (D-W51-04).
-			['Οι ασθενείς μου', '/doctor/patients'],
+			// Rewritten by D-W62-44 (wave 6.2, card w62-w4, screen 118; U-287.1): «Πελατολόγιο», the same address.
+			['Πελατολόγιο', '/doctor/patients'],
 			['Κριτικές', '/doctor/reviews'],
 			['Τα άρθρα μου', '/doctor/articles'],
 			['Ρυθμίσεις ιατρείου', '/doctor/practice-settings'],
@@ -126,8 +127,10 @@ describe('🔴 wave 6.1 · screen 95 — «Μενού» of the till’s licence 
 
 	// Rewritten by round 2 of card w61-w1 (`95-entry/shots/m-only-menu.png`: the bell at the title, as every doctor's).
 	// Widened by D-W61-2H · D-W61-2B (card w61-w2, screen 98): «Ρυθμίσεις ταμείου» the first row of his first group.
+	// Widened by D-W62-45 (wave 6.2, card w62-w4, screen 118; `118-customers/shots/m-onlymenu.png`): «Πελατολόγιο» after it,
+	// a link to his businesses.
 	it.each(['ACTIVE', 'EXPIRED'] as const)(
-		'🔴 D-W61-1A · D-W61-16 · D-W61-2H: three groups — Ρυθμίσεις ταμείου · Λογαριασμός γιατρού · Ρυθμίσεις λογαριασμού | Βρείτε βοήθεια · Όροι γιατρών | Αποσύνδεση; the name card; the bell at the title (no row «Ειδοποιήσεις»), no «Ταμείο» (a licence %s)',
+		'🔴 D-W61-1A · D-W61-16 · D-W61-2H · D-W62-45: three groups — Ρυθμίσεις ταμείου · Πελατολόγιο · Λογαριασμός γιατρού · Ρυθμίσεις λογαριασμού | Βρείτε βοήθεια · Όροι γιατρών | Αποσύνδεση; the name card; the bell at the title (no row «Ειδοποιήσεις»), no «Ταμείο» (a licence %s)',
 		(status) => {
 			drawTillMenu(status);
 			const page = screen.getByTestId('doctor-menu');
@@ -142,6 +145,7 @@ describe('🔴 wave 6.1 · screen 95 — «Μενού» of the till’s licence 
 			).toEqual([
 				[
 					['Ρυθμίσεις ταμείου', '/doctor/till-settings'],
+					['Πελατολόγιο', '/doctor/patients/businesses'],
 					['Λογαριασμός γιατρού', '/doctor/practice-settings/account'],
 					['Ρυθμίσεις λογαριασμού', '/profile/account-settings']
 				],

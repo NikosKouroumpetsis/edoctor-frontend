@@ -13,9 +13,12 @@ import {
 	doctorHoursPath,
 	doctorNewAppointmentPath,
 	doctorNewAppointmentSearch,
+	doctorTillSaleCartPath,
+	doctorTillSaleDonePath,
 	type DoctorAppointmentStep,
 	type DoctorAppointmentsTab
 } from '$modules/doctor-dashboard/lib/paths';
+import type { TillAppointmentReceiptLinks } from '$modules/till/ui/appointment-receipt';
 
 /**
  * Wave 5.1 · «Σήμερα» of the doctor (D-W51-16, `/doctor`): the page's language, where «Όλα τα ραντεβού» leads (screen
@@ -46,6 +49,13 @@ export function useDoctorTodayScreen() {
 		/** 🔴 D-W51-69: «+» opens screen 72 alone in the middle (`?from=today`). */
 		get newAppointmentHref() {
 			return `${href(doctorNewAppointmentPath)}${doctorNewAppointmentSearch({ from: 'today' })}`;
+		},
+		/** 🔴 D-W62-G8 (screen 117): a completed card's «Απόδειξη» — 107 of its receipt, 115 of its document. */
+		get receiptLinks(): TillAppointmentReceiptLinks {
+			return {
+				cart: (cartId) => href(doctorTillSaleCartPath(cartId)),
+				done: (documentId) => href(doctorTillSaleDonePath(documentId))
+			};
 		},
 		appointmentHref: (appointmentId: string, tab: DoctorAppointmentsTab) =>
 			`${href(doctorAppointmentPath(appointmentId))}${doctorAppointmentsSearch(tab, null)}`,

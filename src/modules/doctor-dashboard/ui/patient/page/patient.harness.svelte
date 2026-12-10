@@ -14,7 +14,8 @@
 		patientKey,
 		links,
 		memory = null,
-		locale = 'el'
+		locale = 'el',
+		withBusiness = false
 	}: {
 		client: QueryClient;
 		patientKey: DoctorPatientAddressKey;
@@ -22,6 +23,8 @@
 		/** The screen's memory of what «Στοιχεία ασθενή» or the join just wrote (D-W51-76). */
 		memory?: DoctorPatientMemory | null;
 		locale?: 'el' | 'en';
+		/** 🔴 D-W62-5F: a stand-in of the business the screen composes (the till's row). */
+		withBusiness?: boolean;
 	} = $props();
 
 	untrack(() => {
@@ -29,7 +32,11 @@
 	});
 </script>
 
+{#snippet business()}
+	<p data-testid="business-slot">Επιχείρηση · Αθανάσιος Δήμου</p>
+{/snippet}
+
 <!-- Tests only: a patient's card under the page tree's query client. -->
 <QueryClientProvider {client}>
-	<DoctorPatient {locale} {patientKey} {links} />
+	<DoctorPatient {locale} {patientKey} {links} business={withBusiness ? business : undefined} />
 </QueryClientProvider>

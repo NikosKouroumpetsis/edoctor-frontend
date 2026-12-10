@@ -4,6 +4,7 @@ import type {
 	AppointmentConfirmationMode,
 	AppointmentStatus
 } from '$shared/lib/api-client';
+import { readAppointmentReceipt } from '$shared/lib/appointment-receipt';
 import { isUuid } from '$shared/lib/ids';
 import { readInstant } from '$shared/lib/instant';
 import { clampTextLength } from '$shared/lib/text';
@@ -197,7 +198,8 @@ export function mapDoctorAppointment(
 		officeId: text(appointment.officeId),
 		canceledBy: actorOf(appointment.canceledBy),
 		rejectedBy: actorOf(appointment.rejectedBy),
-		actions: mapActions(appointment.actions)
+		actions: mapActions(appointment.actions),
+		receipt: readAppointmentReceipt(appointment.receipt)
 	};
 }
 
@@ -450,7 +452,9 @@ export function mapDoctorAppointmentDetail(
 		visitsWithDoctor: mapVisits(appointment.visitsWithDoctor),
 		patientCancellation: mapPatientCancellation(appointment.patientCancellation),
 		conversationId: conversation && isUuid(conversation) ? conversation : null,
-		patientKey: patientKeyOf(appointment)
+		patientKey: patientKeyOf(appointment),
+		officeId: serverId(appointment.officeId),
+		receipt: readAppointmentReceipt(appointment.receipt)
 	};
 }
 

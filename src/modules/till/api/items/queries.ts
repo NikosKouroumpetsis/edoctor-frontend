@@ -4,6 +4,7 @@ import { personalQueryMeta } from '$shared/query';
 import { isFinalTillRefusal } from '$modules/till/api/failure';
 import { tillQueryKeys } from '$modules/till/api/keys';
 import {
+	getTillAmountItem,
 	getTillItem,
 	getTillItemCatalogue,
 	getTillItemDefaults,
@@ -139,6 +140,22 @@ export function tillItemCatalogueQuery() {
 	return queryOptions({
 		queryKey: tillQueryKeys.itemsCatalogue(),
 		queryFn: ({ signal }) => getTillItemCatalogue(signal),
+		staleTime: 0,
+		refetchOnWindowFocus: false,
+		refetchOnReconnect: false,
+		retry: (failures, error) => !isFinalTillRefusal(error) && failures < 1,
+		meta: personalQueryMeta
+	});
+}
+
+/**
+ * 🔴 D-W62-70 · D-W62-75 (screen 108): the item «Ποσό» opens with — under `items()`, so a write of an item (an archive
+ * makes it fall back) reads it again; read each time the page opens, never by itself.
+ */
+export function tillAmountItemQuery() {
+	return queryOptions({
+		queryKey: tillQueryKeys.itemsAmount(),
+		queryFn: ({ signal }) => getTillAmountItem(signal),
 		staleTime: 0,
 		refetchOnWindowFocus: false,
 		refetchOnReconnect: false,

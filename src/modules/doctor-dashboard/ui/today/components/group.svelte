@@ -1,5 +1,7 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { SupportedLocale } from '$shared/preferences/i18n/locales';
+	import type { DoctorAppointmentReceiptSlot } from '$modules/doctor-dashboard/lib/receipt';
 	import type { DoctorTodayCard, DoctorTodayGroup } from '$modules/doctor-dashboard/lib/today';
 	import Card, { type DoctorCardAnswer } from '$modules/doctor-dashboard/ui/card';
 
@@ -14,6 +16,8 @@
 		hrefOf,
 		rejectHrefOf,
 		moveHrefOf,
+		receipt,
+		receiptOf,
 		locale
 	}: {
 		group: DoctorTodayGroup;
@@ -31,6 +35,9 @@
 		rejectHrefOf?: (id: string) => string;
 		/** 🔴 D-W51-51: screen 70's address of a request's «Αλλαγή» (the requests' group only). */
 		moveHrefOf?: (id: string) => string;
+		/** 🔴 D-W62-G7: the screen's «Απόδειξη» of a card, and the cards that show it (screen 117). */
+		receipt?: Snippet<[DoctorAppointmentReceiptSlot]>;
+		receiptOf?: (id: string) => DoctorAppointmentReceiptSlot | null;
 		locale: SupportedLocale;
 	} = $props();
 
@@ -75,6 +82,8 @@
 					href={hrefOf(card.id)}
 					rejectHref={rejectHrefOf?.(card.id)}
 					moveHref={moveHrefOf?.(card.id)}
+					{receipt}
+					receiptSlot={receiptOf?.(card.id) ?? null}
 				/>
 			{/each}
 		</ul>

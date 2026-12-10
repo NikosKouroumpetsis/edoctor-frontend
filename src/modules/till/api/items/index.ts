@@ -1,5 +1,7 @@
 export {
 	archiveTillItem,
+	getTillAmountItem,
+	saveTillAmountItem,
 	createTillItem,
 	createTillItemsFromServices,
 	getTillItem,
@@ -16,6 +18,7 @@ export {
 	updateTillItem
 } from './endpoints';
 export {
+	mapTillAmountItem,
 	mapTillItem,
 	mapTillItemCatalogue,
 	mapTillItemDefaults,
@@ -34,6 +37,7 @@ export {
 	toTillItemUpdateBody
 } from './map';
 export {
+	tillAmountItemQuery,
 	tillItemCatalogueQuery,
 	tillItemDefaultsQuery,
 	tillItemQuery,
@@ -44,6 +48,8 @@ export {
 	tillUnlinkedServicesQuery
 } from './queries';
 export type {
+	TillAmountItem,
+	TillAmountItemSource,
 	TillItemCatalogueCode,
 	TillItemCatalogueEntry,
 	TillItemChange,

@@ -11,6 +11,7 @@
 	import type { TillItemsPage } from '$modules/till/ui/items';
 	import type { TillProviderForm } from '$modules/till/ui/provider';
 	import type { TillSeriesPage } from '$modules/till/ui/series';
+	import type { TillWebEcrPage } from '$modules/till/lib/webecr';
 	import TillSettings from './index.svelte';
 
 	let {
@@ -31,6 +32,9 @@
 		seriesOffice = null,
 		seriesPage = null,
 		itemsPage = null,
+		payOffice = null,
+		terminalsOffice = null,
+		terminalsPage = null,
 		onWrite = () => {}
 	}: {
 		client: QueryClient;
@@ -53,6 +57,12 @@
 		seriesPage?: TillSeriesPage | null;
 		/** Screen 105 (card w61-w8): the page under «Είδη και τιμές» the address names. */
 		itemsPage?: TillItemsPage | null;
+		/** Screen 120 (card w62-w1): the office the address names (`?office=`), with the same offices as screen 102's. */
+		payOffice?: string | null;
+		/** Screen 121 (card w62-w2): the office the address names (`?office=`), with the same offices as screen 120's. */
+		terminalsOffice?: string | null;
+		/** Screen 122 (card w62-w3): the WebECR page under «Τερματικά καρτών» the address names. */
+		terminalsPage?: TillWebEcrPage | null;
 		onWrite?: () => void;
 	} = $props();
 
@@ -104,7 +114,16 @@
 			newItem: '/doctor/till-settings/items/new',
 			itemPage: (id) => `/doctor/till-settings/items/${id}`,
 			fromServices: '/doctor/till-settings/items/from-services',
-			profileServices: '/doctor/profile/services'
+			profileServices: '/doctor/profile/services',
+			payOffice: (id) => '/doctor/till-settings/pay?office=' + id,
+			terminalsOffice: (id) => '/doctor/till-settings/terminals?office=' + id,
+			newWebEcr: (id) => '/doctor/till-settings/terminals/webecr/new' + (id ? '?office=' + id : ''),
+			webEcr: (id, office) =>
+				`/doctor/till-settings/terminals/webecr/${id}` + (office ? '?office=' + office : ''),
+			webEcrStep: (id, step, office) =>
+				`/doctor/till-settings/terminals/webecr/${id}/${step}` +
+				(office ? '?office=' + office : ''),
+			customers: '/doctor/patients/businesses'
 		}}
 		{prefill}
 		{specialty}
@@ -120,6 +139,14 @@
 		{providerForm}
 		series={{ officeId: seriesOffice, page: seriesPage, places, placesFailed, onRetryPlaces }}
 		{itemsPage}
+		pay={{ officeId: payOffice, places, placesFailed, onRetryPlaces }}
+		terminals={{
+			officeId: terminalsOffice,
+			page: terminalsPage,
+			places,
+			placesFailed,
+			onRetryPlaces
+		}}
 		{onWrite}
 	/>
 </QueryClientProvider>

@@ -11,8 +11,9 @@ import { tillBranchesQuery } from '$modules/till/api/branches';
 import { tillIssuerQuery } from '$modules/till/api/issuer';
 import { tillItemsQuery } from '$modules/till/api/items';
 import { tillQueryKeys } from '$modules/till/api/keys';
-import { tillPaymentMethodsQuery } from '$modules/till/api/payment-methods';
+import { tillOfficeMenusQuery, tillPaymentMethodsQuery } from '$modules/till/api/payment-methods';
 import { tillProviderQuery } from '$modules/till/api/provider';
+import { tillReadinessOfficesQuery } from '$modules/till/api/readiness';
 import { tillSeriesOfOfficesQuery } from '$modules/till/api/series';
 import {
 	TILL_SETUP_STAGES,
@@ -34,8 +35,9 @@ export type TillSetupPage = 'loading' | 'failed' | TillSetupView;
  * Wave 6.1 · screen 97 «Οδηγός πρώτης ρύθμισης» (U-245.4, U-248, U-253, U-247.1; D-W61-A3, D-W61-A6; `setup.js` `STEPS`,
  * `go`, `bar`, `top`): the wizard's controller.
  * - 🔴 D-W61-A3: the reads each step's «έγινε» stands on (`w61-b10` §4) — the issuer, the tills, the provider, the series and
- *   the menus of payment of each office with a till, the active items; the wizard OPENS on the first step missing, once,
- *   and from then on moves only by «Επόμενο» / «Πίσω» (a read again never moves it). The step lives in the page's memory
+ *   the menus of payment of each office with a till (as stored, and as the checkout computes them), the active items, and
+ *   🔴 D-W62-1E the readiness' offices (whether one with a till takes payment); the wizard OPENS on the first step
+ *   missing, once, and from then on moves only by «Επόμενο» / «Πίσω» (a read again never moves it). The step lives in the page's memory
  *   alone: never in the address, a storage or a log.
  * - The frame: «Βοήθεια» (the sign-up's), «Αποθήκευση και έξοδος» (the step saved when it is complete, then back where the
  *   doctor came from, said once), the progress in three stages, «Πίσω» (no write; «Έξοδος» on the first step).
@@ -66,6 +68,12 @@ export function useTillSetup(options: {
 		...tillPaymentMethodsQuery(tillIds),
 		enabled: browser && tillIds.length > 0
 	}));
+	const menusRead = createQuery(() => ({
+		...tillOfficeMenusQuery(tillIds),
+		enabled: browser && tillIds.length > 0
+	}));
+	// 🔴 D-W62-1E: whether an office with a till takes payment — the server's readiness, 96's ✓.
+	const readinessRead = createQuery(() => ({ ...tillReadinessOfficesQuery(), enabled: browser }));
 
 	// 🔴 Every field the page needs is READ every time (the library tells a result only what it saw read, 66's gotcha).
 	const reads = $derived<TillSetupReads>({
@@ -74,7 +82,9 @@ export function useTillSetup(options: {
 		provider: providerRead.data,
 		series: tillIds.length === 0 ? {} : seriesRead.data,
 		items: itemsRead.data?.length,
-		payments: tillIds.length === 0 ? {} : paymentsRead.data
+		payments: tillIds.length === 0 ? {} : paymentsRead.data,
+		menus: tillIds.length === 0 ? {} : menusRead.data,
+		offices: readinessRead.data?.offices
 	});
 	const errors = $derived([
 		issuerRead.error,
@@ -82,14 +92,23 @@ export function useTillSetup(options: {
 		providerRead.error,
 		itemsRead.error,
 		seriesRead.error,
-		paymentsRead.error
+		paymentsRead.error,
+		menusRead.error,
+		readinessRead.error
 	]);
 	const first = $derived(tillSetupFirstMissing(reads));
 	const failed = $derived(
 		first === null &&
-			[issuerRead, branchesRead, providerRead, itemsRead, seriesRead, paymentsRead].some(
-				(read) => read.isError && read.data === undefined
-			)
+			[
+				issuerRead,
+				branchesRead,
+				providerRead,
+				itemsRead,
+				seriesRead,
+				paymentsRead,
+				menusRead,
+				readinessRead
+			].some((read) => read.isError && read.data === undefined)
 	);
 
 	// 🔴 D-W61-A6: the first step missing, taken ONCE — a step's own write must never move the doctor elsewhere.
@@ -162,6 +181,10 @@ export function useTillSetup(options: {
 		get payments() {
 			return tillIds.length === 0 ? {} : paymentsRead.data;
 		},
+		/** 🔴 D-W62-1A: each till's menu as the checkout computes it (`configured`; `undefined` while read). */
+		get menus() {
+			return tillIds.length === 0 ? {} : menusRead.data;
+		},
 		/** How many active items the doctor has (`undefined` while read). */
 		get items() {
 			return itemsRead.data?.length;
@@ -185,7 +208,9 @@ export function useTillSetup(options: {
 				providerRead,
 				itemsRead,
 				seriesRead,
-				paymentsRead
+				paymentsRead,
+				menusRead,
+				readinessRead
 			]) {
 				if (read.isError) void read.refetch();
 			}

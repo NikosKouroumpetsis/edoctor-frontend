@@ -528,11 +528,24 @@ lastMethod }` for «Καλωσορίσατε και πάλι»; the tab keeps on
   WITHOUT a licence of the till to the doctor's home; `standing.tillReadOnly` makes the till's pages read only (their
   note, no bar) and keeps «Στοιχεία επιχείρησης» and one office of «Έδρα και ιατρεία» under the capsule below 744 (no bar
   to push over them; with an active licence both are pushed over it, `isDoctorTillBusinessPage`, `isDoctorTillOfficePage`);
-  the two forms of «Σύνδεση με τον πάροχο» the same way (`isDoctorTillProviderFormPage`), the page of its state never.
+  the two forms of «Σύνδεση με τον πάροχο» the same way (`isDoctorTillProviderFormPage`), the page of its state never;
+  «Τρόποι πληρωμής» (screen 120, D-W62-14) the same way as «Στοιχεία επιχείρησης» (`isDoctorTillPayPage`). Its order of
+  «Στην πληρωμή» lives in the runes of the open page alone (`draft` by the office it was changed in, over the menu the
+  server computes — `tillOfficeMenuQuery`, never copied into runes), dropped by «Άκυρο» and by another office; a write
+  makes every menu (`tillQueryKeys.paymentMethods()`, the bundle's read among them) and the readiness old (96 / 98's dots).
   🔴 U-168 · D-W61-4F (screen 101): the provider's and the registry's secrets live in the runes of the form that is open
   and nowhere else — not the query cache (the reads hold masked names and `has…` only), not a TanStack mutation (its
   cache keeps the variables until collected, so the two writes are plain calls), not a storage, the history or an
-  address; a done write empties the fields, a closed form takes them with it.
+  address; a done write empties the fields, a closed form takes them with it. 🔴 D-W62-28 · U-169 (screen 121): the
+  Worldline account's name the same way (`ui/terminals` `useTillWorldline`: its runes alone, a plain call, emptied when
+  its window closes; the stored one only as the server's mask in «Τώρα: …»); «Τερματικά καρτών» keeps in runes only
+  which window is open and for which device (its id), never a read's answer — its office rides in 102's search.
+  🔴 D-W62-39 (screen 122): the code a WebECR terminal prints lives in the runes of «Ενεργοποίηση» alone (`ui/webecr`
+  `useTillWebEcrActivate`) and in the `provision` request's body — a plain call (`activateTillWebEcrTerminal`), never a
+  TanStack mutation, a query key, an address, a storage, a log, a toast or a message; after «η τράπεζα δεν απάντησε» it
+  stays in the field (D-129 Α5), and the page that leaves takes it with it. Step 1's bank, TID and name and the name's
+  window are the page's runes too; which terminal Step 1 just made («Βήμα 2 από 2») is the slice's memory only (a reload
+  forgets it). 121's office rides in the search of every WebECR page.
 - **`nameLocked`** (D-W52-47 / D-W52-50, U-207.1): the same read says whether the doctor's first licence locked the
   account's name — the server's own `true`, whatever the kind (a revoked licence is `pending` and its name stays
   locked). `DoctorStanding.nameLocked` is `false` before the answer and for a guest: the server refuses such a write by
@@ -726,6 +739,261 @@ record`, `id` a uuid) and a record's `/edit` («Στοιχεία ασθενή»)
   invalidated, `saved` / `merged` in the screen's `DoctorPatientMemory` (by the card's `kind:id`, never the address),
   back to the card, which says «Αποθηκεύτηκε.» / «Οι καρτέλες ενώθηκαν.». `422` names its fields under them, `409`
   «δεν αλλάζει πια» / «δεν είναι πια δυνατή», `404` gone, `429` / a lost request its words, `401` the sign-in.
+
+## «Πελατολόγιο» · «Επιχειρήσεις» (wave 6.2, screen 118)
+
+- **The address** (D-W62-47): `/doctor/patients/businesses` — the same route and parser as screen 73; the pills
+  «Ασθενείς · Επιχειρήσεις» (marketplace AND till) are ADDRESSES written in place (`goto(…, { replaceState })`), never a
+  rune; without a licence of the till the frame sends it home, the till's licence alone has only this page of it.
+- **The reads** (all personal, `till/api/traders`, under `tillQueryKeys.customers()`): the active businesses for the words
+  of «Επωνυμία ή ΑΦΜ» (cut at 200, hidden characters dropped, asked after 300 ms; the SERVER searches — the tax number
+  travels only masked, so no digit is matched in the browser), 50 a page by offset as the end nears the screen; the first
+  page's `total` / `archivedTotal` are the counts; the archived ones every page, read only while «Αρχειοθετημένοι» is
+  open. The page keeps of a tax number only its four last characters (U-169). The patients are not read there.
+- **The write**: «Επαναφορά» `POST …/traders/{id}/restore` with `{}` (no window), then every list under `customers()` read
+  again and «Επανήλθε: {επωνυμία}»; a refusal reads them again and says 121's «η αλλαγή δεν αποθηκεύτηκε» (`429` only its
+  words, `401` the sign-in). With an ended licence there is no «Επαναφορά» (U-245.7).
+
+## «Ο πελάτης» (wave 6.2, screen 119)
+
+- **The addresses** (D-W62-58): `/doctor/patients/businesses/<traderId>` (the card), its `/contact` and `/edit` (pages
+  of change, U-102), `/doctor/patients/businesses/new` — the same route and parser as screen 73. From 1128 beside the
+  list (the open row filled), below a page of its own; «‹» only below 950 (U-243.1).
+- **The reads** (personal, `till/api/traders`, under `tillQueryKeys.customers()`): the card `GET …/traders/{id}` (archived
+  too) with its invoices and five latest documents; `patient-links` (every one for «Σύνδεση με ασθενή», one patient's for
+  73's row). The card keeps of a tax number its four last characters and of an email only its mask (U-169). The doctor's
+  patients for the picker and the linked patient's card are the screen's reads of `doctor-dashboard`, only with the
+  marketplace (D-W62-5D), the picker's only while its window is open.
+- **The writes** (each reads `customers()` again): `PATCH` with only what changed (contact, details typed by hand,
+  `patientId` / `null`), `DELETE` (archive ⇒ the list, a toast), `registry-check` (`{}`) then `registry-apply` with the
+  receipt alone (the registry's answer stays the mutation's, never a rune), `restore`, `lookup`, `POST` (409 ⇒ the
+  holder from `details`). 🔴 D-W62-5K (α): «Αναζήτηση στο μητρώο» first reads the doctor's businesses of the typed number
+  (`customersOfTaxNumber`, `fetchQuery`, never kept); one of his, told by the mask, shows only its note — no registry.
+  What a page of change saved is the screen's memory (`TillCustomerMemory`, «Αποθηκεύτηκε.» once on its card); «Νέος
+  πελάτης με ΑΦΜ …» hands the number in that memory, never the address. Refusals in the till's words
+  (`readTillCustomerFailure`); an ended licence or an archived business writes nothing (U-245.7).
+
+## «Νέα απόδειξη» (wave 6.2, screen 107)
+
+- **The address** (D-W62-66): `/doctor/till-sale/<cartId>` — the open receipt's server id, so the page stands a reload;
+  a sister of «Ρυθμίσεις ταμείου», never under the tab. Nothing of 96 leads there before 115 (D-W62-09).
+- **The reads** (personal): the receipt `GET /erp-cart/carts/{cartId}` under `tillQueryKeys.saleCart()` (again when the
+  page comes back to the front) and the till's readiness (the provider's check, the offices for the office before the
+  day). Opening writes NOTHING (D-W62-67). A receipt that is not open any more (paid, being paid, cancelled elsewhere) or
+  a 404 / 403, and an ended licence, give the page's place to «Ταμείο» (`goto(…, { replaceState: true })`), no word.
+- **The writes** (D-W62-69, one writer): «−» / «+» (`PATCH …/lines/{n}` with `quantity`; «−» on 1 or less `DELETE …/lines/{n}`
+  and «Το είδος αφαιρέθηκε»), «Τέλος» of the note (`PATCH` with `notes`, empty ⇒ `null`; unchanged ⇒ nothing sent),
+  «Ακύρωση απόδειξης» after its window (`DELETE` ⇒ «Ταμείο» + «Η απόδειξη ακυρώθηκε», the day's keys made old). Every
+  write waits for the one before (a promise chain in the hook), is planned on the receipt the last answer left and states
+  its `expectedVersion`; its answer takes the receipt's place (`setQueryDefaults` with `personalQueryMeta`, then
+  `setQueryData`). A 409 reads the receipt again with no word and drops the writes asked before it (no automatic
+  repeat); `429` and any other refusal say the 5.3 forms' words; `401` the sign-in. The note's words live in the runes of
+  the open field alone; the totals and the VAT are the server's only (D-W62-6A).
+
+## «Προσθήκη στην απόδειξη» (wave 6.2, screen 108)
+
+- **The address** (D-W62-75): `/doctor/till-sale/<cartId>/add`; «Ποσό» is `?tab=amount` (a capsule leads to the other
+  address in place of this one). «Νέο είδος» (105's form) has no address: it lives in the page's memory and gives its
+  place back to 108 — nothing is ever written by an address.
+- **The reads** (personal, on opening only): the receipt (107's query), the doctor's active items (104's
+  `tillItemsQuery(false)`, searched in the browser, no call by keystroke) and the item «Ποσό» opens with
+  (`GET /erp-item/items/amount-item` under `tillQueryKeys.itemsAmount()`, so a write of an item reads it again).
+- **The writes**: every line through 107's ONE writer (`expectedVersion`, a 409 read again with no word): «+»
+  (`POST …/lines`, or one more of the item's first line if the last answer holds it), − / + (107's), the price window and
+  «Ποσό» (`grossUnitPriceInCents`, always a new line), a good on a receipt of services only (the line with
+  `documentSeriesId`, ONE write). «Να ανοίγει πάντα με αυτό το είδος» is `PUT /erp-item/items/amount-item` (its answer
+  `setQueryData` with the sign-out's mark); without it the item is this page's choice alone.
+- **The page's memory**: the words searched and the filter, the price and the amount typed (the keypad's rules, the
+  language's decimal sign), the item for this time, the open sheet — never an address, a storage or a log.
+
+## «Η γραμμή» (wave 6.2, screen 109)
+
+- **The address** (D-W62-84): `/doctor/till-sale/<cartId>/line/<n>`, the line by its number; a line that is not (or no
+  longer) on the open receipt gives the page's place to 107, a receipt that is not open any more to «Ταμείο». 105's form
+  of «Αλλαγή ορίων» has no address: it lives in the page's memory and gives its place back to 109.
+- **The reads** (personal): the receipt (107's query, the same hook) — opening writes NOTHING. Back from «Αλλαγή ορίων»
+  the receipt is read again: its line's limits are the item's as they are now (D-W62-80, the server's).
+- **The writes** (D-W62-8B, 107's ONE writer): «Αποθήκευση» is ONE `PATCH …/lines/{n}` with `quantity` and
+  `grossUnitPriceInCents`, planned on the receipt the last answer left; nothing changed ⇒ nothing sent, back to 107.
+  «Επαναφορά» only puts the item's price back in the field (sent, it makes `ownPrice` false). «Αφαίρεση από την
+  απόδειξη» is `DELETE …/lines/{n}` with no question. Done ⇒ 107 in place of the page + «Αποθηκεύτηκε» / «Αφαιρέθηκε:
+  {είδος}». A 409 reads the receipt again with no word and the form stays as typed; `429` and any other refusal say 107's
+  words; `401` the sign-in.
+- **The page's memory**: the quantity and the price as typed (in euros, the language's sign; «Σύνολο γραμμής» a
+  preview to the cent — the server's sums hold after the write) and whether «Αποθήκευση» was tried — never an address, a
+  storage or a log. The problems of the field (0 / empty after a try, past the item's maximum amount or quantity at once)
+  stop «Αποθήκευση» with no write (D-W62-88).
+
+## «Παραστατικό για αυτή την απόδειξη» and «Φόροι του τιμολογίου» (wave 6.2, screen 110)
+
+- **No address** (D-W62-94): «Αλλαγή» of «Παραστατικό» opens a window over 107 (`ActionDialog`: a sheet below 744, a
+  window in the middle from 744); whether it is open lives in the page's memory (`hooks/use-series`).
+- **The reads** (personal): the office's series with 102's read (`tillSeriesQuery(officeId, false)`), enabled ONLY while
+  the window is open — read again at each opening (`staleTime: 0`), never on opening 107. The catalogue of 103's taxes
+  (`tillTaxCatalogueQuery`) only on 107 and only for a receipt with a tax that asks (its kind's words). Opening 107 or
+  the window writes NOTHING.
+- **The writes** (107's ONE writer): a series is ONE `PUT …/series` with the version (D-W62-97) — the window closes at
+  once, the series the receipt has writes nothing, «Αυτή η απόδειξη: {όνομα} ({κωδικός})» once the server took it; the
+  office's default is never named (U-251.3 §4). «Ναι» / «Όχι» of a tax is ONE `PUT …/taxes/answers` with the tax's id and
+  the version of the LAST answer (the ids are new at every write, `w62-b9`): the tax is found by its series' rule
+  (`sourceDocumentSeriesTaxId`); the same answer, or a tax that no longer asks, writes nothing (D-W62-90, D-W62-9C). A
+  409 reads the receipt again with no word; `429` and any other refusal say 107's words.
+- **Nothing computed here** (D-W62-91, D-W62-99): «Ναι · −{ποσό}» is `amountIfGrantedInCents`, the card's and «Σύνολο»'s
+  amounts the server's; «αυτό είναι {ποσό}» the server's net + VAT. A series of services only is closed by the server's
+  `serviceOnly` while the receipt holds a good (D-W62-96, `tests/architecture/till-rules.test.ts`).
+
+## «Πελάτης» of the receipt (wave 6.2, screen 111)
+
+- **The addresses** (D-W62-A7): `/doctor/till-sale/<cartId>/customer` («Ιδιώτης», `?tab=business` «Επιχείρηση») and
+  `…/customer/new`; the tax number typed lives in the page's memory alone (never an address, a storage or a log), and
+  only its last four are ever shown.
+- **The reads** (personal; opening writes NOTHING): the receipt (107's), the doctor's patients only on «Ιδιώτης» and only
+  with the marketplace (screen 73's `doctorPatientsQuery`, composed by the screen, from three characters a moment after
+  the last key, D-W62-A8 / 45), 118's businesses only on «Επιχείρηση» (`tillCustomersQuery`, the same rule of three).
+- **The writes** (107's ONE writer, D-W62-AB): a patient or «Χωρίς όνομα» is ONE `PATCH` (`patient: { kind, id }` or
+  `null`, on an invoice with `documentSeriesId` of `privateSeries`); a business ONE `PUT …/counterpart` (on a receipt with
+  `businessSeries`) — the registry's receipt `TRADER` («Να μείνει…» on) or `MANUAL`, the details by hand `MANUAL`, by hand
+  and kept two writes (119's `POST /traders`, then the receipt). The choice the receipt has writes nothing; success ⇒ 107
+  (`replaceState`) and its toast of the server's answer; a 409 reads the receipt again with no word, an archived tax
+  number (409 + `details`) its note with «Επαναφορά», an expired receipt the number searched again. 🔴 D-W62-AE: 119's
+  «Αποθήκευση πελάτη» from the registry sends ITS RECEIPT alone (never the registry's values) — one creation for both.
+
+## «Πληρωμή» of the receipt (wave 6.2, screen 112)
+
+- **The address** (D-W62-B7): `/doctor/till-sale/<cartId>/pay`. 107's «Πληρωμή» opens it when nothing locks it
+  (`checkoutBlockers` in the server's order, offline first); 🔴 D-W62-EC (round B of 115): the gate of D-W62-BD is gone as
+  a notion — «Έκδοση» / «Χρέωση» send the checkout, and it leads to 113 of its payment (card / IRIS) or to 115 of the
+  issued receipt (with «Δόθηκαν» in the page's memory), in place of 112.
+- **The reads** (personal; opening writes NOTHING): the receipt (107's: its ways `allowedPaymentMethods`, the mobile and
+  the email ONLY masked with their source, whether an SMS goes now and 🔴 D-W62-BJ the SMS units left — a number when
+  the platform sends it, `null` when the receipt provider does, then no «μένουν {ν} SMS»; the whole values are never
+  read, U-169), the office's devices (121's read, `prints`) and WebECR terminals. No read of the SMS packages.
+- **The page's memory**: the way, where, the receipt's way, «Δόθηκαν» (only for the change — NEVER sent), «Αναφορά της
+  τράπεζας», the mobile / email typed, whether «Έκδοση» was tried; and 🔴 the payment's `Idempotency-Key`
+  (`till-sale:<cartId>:<uuid>`) — in the hook alone, never a storage: a second press while one runs is none, an answer
+  that never came (no network, 5xx) keeps the key (the same payment), a refusal of the server frees it.
+- **The browser's station** (D-W62-BB): with the first payment in an office this browser becomes a `BROWSER_CLIENT`
+  station («edoctor web», «(2)» … while the office holds the name); its id alone is remembered by office
+  (`edoctor.<appEnv>.till-station.v1`, `SH/storage/till-station-storage`), forgotten at a sign-out with the till's office.
+  Never written on opening of 96 or 112. 🔴 D-W62-EI: read and written in ONE place, `api/stations/browser`
+  (`ensureTillBrowserStation` for 112's payment and 115's sends, `readTillBrowserStation` for 114's «Δοκιμάστε ξανά»).
+
+## «Κάρτα σε εξέλιξη» (wave 6.2, screen 113)
+
+- **The address** (D-W62-C5): `/doctor/till-sale/<cartId>/payments/<attemptId>` — the payment's id is the ONLY fact of it
+  the browser keeps, and only there (D-W62-CB). A reload or a new tab reads the same payment again; the browser's «back»
+  cancels nothing. A payment of another receipt than the address's, or not there for the doctor (404 / 403), ⇒ «Ταμείο».
+- **The read** (personal, `tillQueryKeys.saleRun(attemptId)`; opening writes NOTHING): FACTS of the page's closed fields
+  alone (D-W62-C0 · C7, never the provider's words or codes, a whole mobile or email); read again every `pollIntervalMs`
+  of the server (1″ … 60″, else 2″), 🔴 ALSO with the page in the background (`refetchIntervalInBackground: true`), until
+  the phase is settled; every 10″ after a 429; never after a refusal that is an answer (401 / 403 / 404). No retry of its
+  own: the next read is the retry. A miss (no network, 5xx) is silent; three in a row show «Χωρίς σύνδεση· η πληρωμή
+  συνεχίζει. Ξαναδοκιμάζουμε…» and the page stays (the counter in the hook, reset by any answer).
+- **The clock** (D-W62-C7): `expiresAt − serverNow` at the answer (`leftMs`) with the page's `performance.now()` of that
+  answer (`readAt`); the page's monotonic clock ticks each second while it runs — never `Date.now()` for the count; under
+  0 «0:00» until the next answer. On a device of the office «δεν την άνοιξε ακόμη» at 30″ or less before its acceptance
+  ends (D-W62-CC); «Συνέχεια αναμονής» (a rune of the page) shows «Στάλθηκε» again until the server's own end.
+- **The cancel** (D-W62-C9): only while the server says `cancellable` (never at a WebECR terminal, never for a payment that
+  this device of the application holds, never with an ended licence); ONE `POST …/cancel` with the press's
+  `clientResultId` — in the hook alone, never a storage, kept for an answer that never came (the same cancel again),
+  freed by the server's refusal. Done ⇒ 112 in place of 113 with «Η χρέωση ακυρώθηκε · δεν χρεώθηκε τίποτα» (the
+  receipt and the day read again); refused (it opened meanwhile, 409) ⇒ the payment read again, its new phase, no word.
+- **The end** (D-W62-CA · DD): ONE rule from the read (`tillSaleRunRoute`, `lib/sale-fail`) — an `outcome` ⇒ 114 at the
+  same address (below); else the receipt issued (`documentId`) ⇒ «Πληρώθηκε» with «Πίσω στο ταμείο» until 115; an end with
+  neither (a fallback) «Η πληρωμή δεν ολοκληρώθηκε» with «Πίσω στην απόδειξη».
+
+## «Η πληρωμή δεν ολοκληρώθηκε» (wave 6.2, screen 114)
+
+- **The address** (D-W62-D4 · DD): 113's own — the payment's `outcome` draws 114 (`ui/run/components/fail`), with no
+  second navigation; a refresh is the same page. Two outcomes leave at once, on a refresh too: the doctor's own cancel
+  (`CANCELLED_BEFORE_START`) ⇒ 112 with «Η χρέωση ακυρώθηκε · δεν χρεώθηκε τίποτα»; stated «Δεν πληρώθηκε»
+  (`DECLARED_NOT_PAID`) ⇒ 112 with «Το τερματικό ελευθερώθηκε · πατήστε ξανά «Χρέωση»». `?from=<cartId>` (a uuid alone,
+  written only by `tillSaleHeldAddress`) names the receipt that waits open while this earlier payment holds the WebECR
+  terminal: 114 reads that receipt (its amount, nothing written) and draws «Πρώτα μια προηγούμενη πληρωμή».
+- **The read** is 113's (the same query, the same pace): a device's answer still awaited (`AWAITING_TARGET_ANSWER`, a
+  running phase) is read on and the page changes by itself when the server closes it; a settled one is read again only
+  when the page comes back to the front. The mapper reads the outcome, the server's instants, `awaitsDecision`, `closesAt`
+  and the provider's last word from closed lists (an outcome off the list is no payment of the page) — never its text.
+- **The statement** (D-W62-D7): the pick lives in the page's runes; «Δήλωση» with none says «Διαλέξτε τι έδειξε το
+  τερματικό.» and calls nothing; else ONE `POST …/decision` with its `Idempotency-Key` (in the hook alone, kept for an
+  answer that never came and the same pick). «Πληρώθηκε» ⇒ «Ταμείο» until 115 (D-W62-DB); «Δεν πληρώθηκε» ⇒ the receipt's
+  112, the terminal released; the earlier payment of `?from` ⇒ that receipt's 112, the terminal released. A 409 (another
+  statement, a payment that closed) is read again with no word. «Δήλωση αργότερα» ⇒ «Ταμείο» with its toast.
+- **The question** («Ρωτήστε ξανά τον πάροχο»): ONE `POST …/verify` — «Ρωτάμε τον πάροχο…», then its answer written into
+  the payment's read (the key marked personal first): the provider's word with the server's time; nothing closes (D-130).
+- **«Δοκιμάστε ξανά»** (D-W62-D6 · DB · EC): it reads the receipt, the office's places and this browser's station (read,
+  never written) and sends ONE new checkout with a new key through 112's plan — the same way, place (🔴 D-W62-DE: by the
+  server's `place.id`, never its name) and receipt's way; anything missing ⇒ 112. Done ⇒ 113 of the new payment (115 of
+  the issued receipt when no payment came back); the terminal held by an earlier payment ⇒ that payment's 114 with `?from`; «Δήλωση:
+  πληρώθηκε» ⇒ 115; 113 whose receipt is issued ⇒ 115 too, in place of itself; an answer that never came ⇒
+  «Η σύνδεση χάθηκε τη στιγμή της χρέωσης» with «Συνέχεια» (the same plan and key, in the hook alone).
+- **112's lost charge** (D-W62-D4 · D9): a card's or an IRIS's checkout whose answer never came shows 114's «Η σύνδεση
+  χάθηκε…» in 112's own address (`use-pay` keeps the plan and the key it sent); «Συνέχεια» sends them again, once. The
+  checkout refused with the earlier payment's ids (409 `WEBECR_TERMINAL_AWAITS_DECISION` + `details`) opens that payment's
+  114 with this receipt as `?from`.
+
+## «Εκδόθηκε» (wave 6.2, screen 115)
+
+- **The address** (D-W62-E4): `/doctor/till-sale/done/<documentId>` in the sale's closed list — the issued document by its
+  id, no receipt of a sale in it (`{ page: 'done', documentId }`). Opening it only reads: `GET …/documents/{id}` (`api/issued`,
+  ONE mapper to the page's closed fields — the AADE's state, the reason, the send's way and state each from its closed
+  list; the MARK and the QR link (`transmission.qrUrl`, D-W62-EH) only once transmitted, the link only `https:` without
+  credentials, 1 000 at most; the recipient only masked; `trader` only as «a business»). A receipt not the doctor's (404)
+  or an ended licence ⇒ «Ταμείο» in place of the page.
+- **The read again** (D-W62-E5): at the server's `pollIntervalMs` while the transmission or a send moves (2″ / 30″, 1″ …
+  60″ kept, 10″ after a 429), in front only, and never once it is `null`: the page changes by itself and stops.
+- **«Δόθηκαν · Ρέστα»** (D-W62-B9 · E5): only from the page's memory of 112 — `rememberTillSaleGiven` writes the given
+  cents into the tab's query cache under `saleGiven(documentId)` (marked personal first), 115 reads it once
+  (`recallTillSaleGiven`); never an address, a storage or the server, gone with a refresh. 112 writes it (D-W62-EC) right
+  before it opens 115 — a payment in cash with something typed alone (`lib/sale-pay` `tillSalePayGivenCents`).
+- **«Στείλτε ξανά»** (D-W62-E1 · E8): the shared `ActionDialog`, no address of its own. Opening it reads what may be sent
+  (`GET …/delivery/documents/{id}/follow-up`, `api/delivery`: each way as the server allows it, the kept recipient ONLY as
+  `phoneMasked` / `emailMasked`). The pick, the mobile / email typed and «Αποστολή» pressed live in the hook's runes. No way ⇒
+  «Διαλέξτε πώς.», a recipient typed wrong ⇒ its field, and neither calls the server; else ONE `POST …/delivery/jobs` from
+  this browser's station (remembered by office, else created with this press, as 112) with its `Idempotency-Key` — kept in
+  the hook alone for an answer that never came and the same send, freed by a refusal. «Το SMS φεύγει» / «Το email
+  φεύγει», the receipt read again. The server's reason (no SMS left …) in its words, a refused recipient in its field.
+- **«Ξανά»** (D-W62-E7): ONE `POST …/jobs/{jobId}/actions` on the failed send's job, or for the issuance's SMS (no job) ONE
+  send of the same way to the kept recipient — with its key.
+- **«Νέα απόδειξη»** (D-W62-EA · ED · EI, round B): 96's ONE action (`ui/new-receipt` `useTillNewReceipt`). The office's
+  open receipt is read fresh (`GET /erp-cart/carts/active`, into the query cache the 96 reads too; the question's facts are
+  read from there, never copied into a rune): a begun one ⇒ «Υπάρχει ανοιχτή απόδειξη» — «Συνέχεια αυτής» ⇒ its 107,
+  «Ακύρωση και νέα απόδειξη» ⇒ ONE `POST /erp-cart/carts?replace=true` ⇒ the new one's 107 with «Η προηγούμενη απόδειξη
+  ακυρώθηκε»; none ⇒ ONE `POST /erp-cart/carts` with the office alone (the server's start series) ⇒ its 107. A 409
+  meanwhile reads again: begun ⇒ the question, else (an empty receipt, nothing begun, D-W61-B6) it is replaced. 115 says
+  «Νέα απόδειξη» as the new receipt opens; 96 says nothing.
+- **96's ways in** (D-W62-ED): «Νέα απόδειξη» (off while the till cannot sell), «Συνέχεια» (107 of the open receipt's
+  id) and «Δείτε την πληρωμή» (a card payment not closed: its newest payment `GET …/payment-attempts?documentId&officeId&
+limit=1`, then its page for the receipt — both on the press alone, nothing written ⇒ its 113 / 114).
+- **The browser's print** (D-W62-E9, card w62-w14p): «Εκτύπωση» of «Στον ασθενή», or «Εκτύπωση» picked in «Στείλτε
+  ξανά» (the window closes; no server write, no station). Each press is a number in the hook's runes and has its OWN query
+  (`tillQueryKeys.salePrint(documentId, press)`, `tillSaleReceiptPrintQuery`: `gcTime: 0`, no retry, no read again on
+  focus or a timer, personal) — a NEW read of the print model and the doctor's template, never kept. The receipt in words
+  is `$derived` from that query (never copied into a rune) and drawn in a print sheet; once it is in the page, ONE
+  `window.print()`; `afterprint` (printed or cancelled) ends the press — the sheet leaves the page and the press's query is
+  removed from the cache. A second press while one runs is none. A read that fails (or answers no receipt): the page's
+  common error as a toast and NO print (401: the session's end). Nothing of it in a storage, an address or a log.
+
+## «Απόδειξη από ραντεβού» (wave 6.2, screen 117)
+
+- **The reads** (D-W62-G5 · G7): nothing new is asked. The appointment's own read (68's detail, 66's day, the calendar's 68) carries `receipt`, mapped once into the facts (`SH/lib/appointment-receipt`, a closed union; none read ⇒ no section).
+  96's «Ραντεβού χωρίς απόδειξη» is ONE `GET /appointment/appointments?status=checked_in,completed` of the office's day;
+  an issued one leaves the list, an open one stays with its 107. A receipt's read carries `appointment`
+  (`TillSaleCart.appointment`: its services, each with its item or «λείπει είδος»). Opening any of these pages writes
+  nothing (D-W62-67).
+- **«Απόδειξη»** (D-W62-G8 · GC): ONE `POST /erp-cart/carts` with the office and the appointment alone
+  (`useTillNewReceipt().startAppointment`) ⇒ its 107; the appointment's read is invalidated (68 / 66: the detail and the
+  day; 96: the day's reads). The office's other open receipt (409) reads it fresh: begun ⇒ «Υπάρχει ανοιχτή απόδειξη»
+  («Ακύρωση και νέα απόδειξη» ⇒ ONE `?replace=true` with the same appointment), empty ⇒ replaced without a word. The
+  appointment issued meanwhile, no longer «ήρθε», another office's (`isTillAppointmentRefusal`) ⇒ read again, no 107. A
+  press on its way takes no second one (the mutation's `isPending` and the hook's runes). Nothing in an address but the
+  receipt's id.
+- **«Διαλέξτε είδος»** (D-W62-GA · G1): the window's service, its pick and «Να κόβεται πάντα» (on) live in the runes of
+  `use-appointment-item` alone. The items are 104's `tillItemsQuery(false)`, read while a service waits. «Προσθήκη» with
+  no pick ⇒ «Διαλέξτε ένα είδος.», no call; else ONE `POST …/lines` through the receipt's one writer (`use-sale`
+  `addServiceLine`: the item, the service, `linkDoctorService` only with «πάντα», the version last read; never a quantity
+  or a price), written only while the service still waits. The toast reads the answer: tied ⇒ «… θα κόβεται πάντα ως
+  …», else «Προστέθηκε: …».
 
 ## The doctor's «Το προφίλ μου» (wave 5.2, screen 77)
 

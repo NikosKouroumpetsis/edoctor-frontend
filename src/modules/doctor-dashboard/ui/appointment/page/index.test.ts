@@ -1,5 +1,6 @@
+import { createRawSnippet } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/svelte';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { QueryClient } from '@tanstack/svelte-query';
 import { goto } from '$app/navigation';
@@ -16,6 +17,7 @@ import {
 	sampleReviewId,
 	sampleReviewRow
 } from '$modules/doctor-dashboard/api/reviews/reviews.sample';
+import type { DoctorAppointmentReceiptSlot } from '$modules/doctor-dashboard/lib/receipt';
 import { DoctorAppointmentMemory } from '$modules/doctor-dashboard/ui/memory';
 import Harness from './appointment.harness.svelte';
 
@@ -999,5 +1001,53 @@ describe('🔴 D-W53-82 · screen 90: 68 opened from «Ημερολόγιο» (c
 		const back = screen.getByTestId('doctor-appointment-back');
 		expect(back).toHaveAttribute('href', '/doctor/calendar?date=2026-11-16');
 		expect(back.className).not.toContain('laptop:hidden');
+	});
+});
+
+describe('🔴 D-W62-G7 · the screen’s «Απόδειξη» on 68 (card w62-w16, screen 117)', () => {
+	const NONE = { state: 'NONE', cartId: null, startedAt: null, document: null };
+	/** The screen's snippet, drawn with the slot it gets (a marker for the spec: the id, the state, the price). */
+	const receipt = createRawSnippet((slot: () => DoctorAppointmentReceiptSlot) => ({
+		render: () =>
+			`<p data-testid="slot" data-state="${slot().receipt.state}" data-office="${slot().officeId}">${slot().services.join(', ')} · ${slot().totalInCents}</p>`
+	}));
+	const openWith = (read: ReturnType<typeof doctorAppointmentDetailRow>) => {
+		serve({ read });
+		const toasts = new ToastState();
+		const client = new QueryClient({
+			defaultOptions: { queries: { retry: false, gcTime: Infinity } }
+		});
+		render(Harness, { props: { toasts, client, appointmentId: ID, links, receipt } });
+	};
+
+	it('D-W62-G7: a completed visit with a receipt read — the screen’s «Απόδειξη» under what asks first, with the office, the services and the final price in cents', async () => {
+		openWith(
+			doctorAppointmentDetailRow({
+				status: 'completed',
+				startTime: '2026-11-14T07:00:00.000Z',
+				finalTotalAmount: 45,
+				receipt: NONE
+			})
+		);
+		await ready();
+		const slot = screen.getByTestId('slot');
+		expect(slot).toHaveAttribute('data-state', 'none');
+		expect(slot).toHaveAttribute('data-office', '0193d000-0000-7000-8000-0000000000f1');
+		expect(slot).toHaveTextContent('Επανέλεγχος · 4500');
+		// Under the block that asks first, over the patient's box (`sw.js` `${block}${rcpt}${box}`).
+		const facts = screen.getByTestId('doctor-appointment-facts');
+		expect(slot.compareDocumentPosition(facts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	});
+
+	it('🔴 D-W62-G7 (negative): a visit still ahead, and a doctor without a till (no receipt read) — no «Απόδειξη»', async () => {
+		openWith(doctorAppointmentDetailRow({ receipt: NONE }));
+		await ready();
+		expect(screen.queryByTestId('slot')).toBeNull();
+		cleanup();
+		openWith(
+			doctorAppointmentDetailRow({ status: 'completed', startTime: '2026-11-14T07:00:00.000Z' })
+		);
+		await ready();
+		expect(screen.queryByTestId('slot')).toBeNull();
 	});
 });

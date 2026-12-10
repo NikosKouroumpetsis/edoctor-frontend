@@ -983,7 +983,8 @@ describe('the doctor’s frame (wave 5.1 · screen 65, D-W51-16)', () => {
 			['Ειδοποιήσεις', '/doctor/notifications'],
 			['Το προφίλ μου', '/doctor/profile'],
 			// D-W51-73 (card w51-w9): «Οι ασθενείς μου», since step 9 (D-W51-04).
-			['Οι ασθενείς μου', '/doctor/patients'],
+			// Rewritten by D-W62-44 (wave 6.2, card w62-w4, screen 118; U-287.1): «Πελατολόγιο», the same address.
+			['Πελατολόγιο', '/doctor/patients'],
 			['Κριτικές', '/doctor/reviews'],
 			['Τα άρθρα μου', '/doctor/articles'],
 			['Ρυθμίσεις ιατρείου', '/doctor/practice-settings'],
@@ -1238,7 +1239,8 @@ describe('🔴 wave 6.1 · screen 95 — the till’s licence alone in the docto
 	// Rewritten by round 2 of card w61-w1 (`95-entry/shots/w-only-menu-1440.png`): «Ειδοποιήσεις» first, as every doctor's,
 	// with its dot; the messages' dot stays away (he has no messages).
 	// Widened by D-W61-2H · D-W61-2B (card w61-w2, screen 98): «Ρυθμίσεις ταμείου» the first row of his group.
-	it('🔴 D-W61-1A · D-W61-16 · D-W61-2H: the ☰ — Ειδοποιήσεις (its dot) | Ρυθμίσεις ταμείου · Λογαριασμός γιατρού · Ρυθμίσεις λογαριασμού | Κέντρο βοήθειας · Όροι γιατρών | Λειτουργία ασθενή (744–1127) · Αποσύνδεση', async () => {
+	// Widened by D-W62-45 (wave 6.2, card w62-w4, screen 118): «Πελατολόγιο» after it, his businesses.
+	it('🔴 D-W61-1A · D-W61-16 · D-W61-2H · D-W62-45: the ☰ — Ειδοποιήσεις (its dot) | Ρυθμίσεις ταμείου · Πελατολόγιο · Λογαριασμός γιατρού · Ρυθμίσεις λογαριασμού | Κέντρο βοήθειας · Όροι γιατρών | Λειτουργία ασθενή (744–1127) · Αποσύνδεση', async () => {
 		const user = userEvent.setup();
 		visit(ACCOUNT);
 		drawTillAlone({ fresh: 2 });
@@ -1255,6 +1257,7 @@ describe('🔴 wave 6.1 · screen 95 — the till’s licence alone in the docto
 		).toEqual([
 			['Ειδοποιήσεις', '/doctor/notifications'],
 			['Ρυθμίσεις ταμείου', '/doctor/till-settings'],
+			['Πελατολόγιο', '/doctor/patients/businesses'],
 			['Λογαριασμός γιατρού', ACCOUNT],
 			['Ρυθμίσεις λογαριασμού', '/profile/account-settings'],
 			['Κέντρο βοήθειας', '/help'],
@@ -1545,6 +1548,24 @@ describe('🔴 wave 6.1 · screens 98 / 99 — «Ρυθμίσεις ταμείο
 		expect(vi.mocked(goto)).not.toHaveBeenCalled();
 	});
 
+	it('🔴 D-W62-14 · U-81.2 (`120-pay-methods/shots/m-pay.png`, `m-expired.png`; `till.js` `noTabs` «pay»): «Τρόποι πληρωμής» is pushed over the capsule below 744 (its own «Άκυρο · Αποθήκευση», 99’s way) — not with an ended licence; the till’s licence alone opens it', () => {
+		for (const kind of ['payments', 'doctor'] as const) {
+			visit(`${TILL}/pay`);
+			const view = drawWith({ kind, till: 'ACTIVE' });
+			expect(screen.getByTestId('doctor-frame'), kind).toHaveAttribute('data-gate', 'open');
+			expect(capsuleOf(), kind).toBeNull();
+			view.unmount();
+		}
+		visit(`${TILL}/pay`);
+		drawWith({ kind: 'doctor', till: 'EXPIRED' });
+		const ended = capsuleOf() as HTMLElement;
+		expect(within(ended).getByRole('link', { name: 'Μενού' })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+	});
+
 	it('🔴 D-W61-78 · U-81.2 (`104-items/shots/m-list.png`, `m-only.png`, `m-expired.png`): «Είδη και τιμές» keeps the capsule below 744 — with both licences, the till’s alone and an ended one — «Μενού» current; the till’s licence alone opens it', () => {
 		for (const facts of [
 			{ kind: 'payments', till: 'ACTIVE' },
@@ -1704,6 +1725,263 @@ describe('🔴 wave 6.1 · screens 98 / 99 — «Ρυθμίσεις ταμείο
 		expect(within(listNav).getByRole('link', { name: 'Μενού' })).toHaveAttribute(
 			'aria-current',
 			'page'
+		);
+	});
+});
+
+describe('🔴 wave 6.2 · screen 118 — «Πελατολόγιο» at «Επιχειρήσεις» in the doctor’s frame (U-286, U-287; D-W62-45, D-W62-47)', () => {
+	const BUSINESSES = '/doctor/patients/businesses';
+
+	function drawAs(kind: DoctorStandingKind, till: 'ACTIVE' | 'EXPIRED' | null) {
+		const facts: DoctorStandingFacts = {
+			kind,
+			notice: null,
+			lastMode: 'DOCTOR',
+			card: null,
+			...(till ? { till: { status: till, endsAt: '2026-11-17T22:00:00.000Z' } } : {})
+		};
+		return render(Harness, {
+			props: {
+				session: sessionOf('member'),
+				standing: new DoctorStanding({ facts: () => facts, switchTo: vi.fn(async () => true) }),
+				children
+			}
+		});
+	}
+
+	it.each([
+		['doctor', 'ACTIVE'],
+		['doctor', 'EXPIRED'],
+		['payments', 'ACTIVE'],
+		['payments', 'EXPIRED']
+	] as const)(
+		'🔴 D-W62-45: %s with a %s licence of the till — the businesses open inside «Μενού» (its current tab), the capsule stays; nobody moved',
+		(kind, till) => {
+			visit(BUSINESSES);
+			drawAs(kind, till);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+			expect(screen.getByRole('heading', { name: 'Σήμερα σελίδα' })).toBeInTheDocument();
+			const nav = capsuleOf() as HTMLElement;
+			expect(within(nav).getByRole('link', { name: 'Μενού' })).toHaveAttribute(
+				'aria-current',
+				'page'
+			);
+			expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		}
+	);
+
+	it.each([BUSINESSES, `/en${BUSINESSES}`])(
+		'🔴 D-W62-45 (negative, U-287: the businesses are the till’s): %s without a licence of the till ⇒ the doctor’s home, in the page’s place — the page never drawn',
+		async (path) => {
+			visit(path);
+			drawAs('doctor', null);
+			const home = path.startsWith('/en/') ? '/en/doctor' : '/doctor';
+			await waitFor(() =>
+				expect(vi.mocked(goto)).toHaveBeenCalledWith(home, { replaceState: true })
+			);
+			expect(vi.mocked(goto)).toHaveBeenCalledTimes(1);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+			expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
+		}
+	);
+
+	it.each([
+		['doctor', 'ACTIVE'],
+		['payments', 'ACTIVE'],
+		['payments', 'EXPIRED']
+	] as const)(
+		'🔴 D-W62-58 (screen 119): %s with a %s licence of the till — a business’s card opens inside «Μενού» with the capsule; its two pages of change and «Νέος πελάτης» are pushed over the tabs (no capsule); nobody moved',
+		(kind, till) => {
+			const ID = '0199a0d0-0000-7000-8000-000000000101';
+			for (const [path, navs] of [
+				[`${BUSINESSES}/${ID}`, 2],
+				[`${BUSINESSES}/${ID}/contact`, 1],
+				[`${BUSINESSES}/${ID}/edit`, 1],
+				[`${BUSINESSES}/new`, 1]
+			] as const) {
+				visit(path);
+				const view = drawAs(kind, till);
+				expect(screen.getByTestId('doctor-frame'), path).toHaveAttribute('data-gate', 'open');
+				expect(screen.getAllByRole('navigation', { name: 'Καρτέλες γιατρού' }), path).toHaveLength(
+					navs
+				);
+				view.unmount();
+			}
+			expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		}
+	);
+
+	it('🔴 D-W62-58 (negative, U-287): a business’s card or «Νέος πελάτης» without a licence of the till ⇒ the doctor’s home', async () => {
+		for (const path of [
+			`${BUSINESSES}/0199a0d0-0000-7000-8000-000000000101`,
+			`${BUSINESSES}/new`
+		]) {
+			visit(path);
+			const view = drawAs('doctor', null);
+			await waitFor(() =>
+				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+			);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+			view.unmount();
+			vi.mocked(goto).mockClear();
+		}
+	});
+
+	it('🔴 D-W62-45 (negative): the till’s licence alone never sees the patients — `/doctor/patients` and a card ⇒ his «Ταμείο»', async () => {
+		for (const path of [
+			'/doctor/patients',
+			'/doctor/patients/account/0193d000-0000-7000-8000-000000000001'
+		]) {
+			visit(path);
+			const view = drawAs('payments', 'ACTIVE');
+			await waitFor(() =>
+				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			);
+			expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
+			view.unmount();
+			vi.mocked(goto).mockClear();
+		}
+	});
+});
+
+describe('🔴 wave 6.2 · screen 107 «Νέα απόδειξη» in the doctor’s frame (D-W62-66, card w62-w6)', () => {
+	const SALE = '/doctor/till-sale/0199a0d0-0000-7000-8000-0000000000d1';
+
+	function drawAs(kind: DoctorStandingKind, till: 'ACTIVE' | 'EXPIRED' | null) {
+		const facts: DoctorStandingFacts = {
+			kind,
+			notice: null,
+			lastMode: 'DOCTOR',
+			card: null,
+			...(till ? { till: { status: till, endsAt: '2026-11-17T22:00:00.000Z' } } : {})
+		};
+		return render(Harness, {
+			props: {
+				session: sessionOf('member'),
+				standing: new DoctorStanding({ facts: () => facts, switchTo: vi.fn(async () => true) }),
+				children
+			}
+		});
+	}
+
+	it.each([
+		['doctor', 'ACTIVE'],
+		['doctor', 'EXPIRED'],
+		['payments', 'ACTIVE'],
+		['payments', 'EXPIRED']
+	] as const)(
+		'D-W62-66 · U-81.2 (`sale.js:1766` `noTabs`): %s with a %s licence of the till — the sale opens, «Ταμείο» the current tab of the bar, no capsule below 744; nobody moved',
+		(kind, till) => {
+			visit(SALE);
+			drawAs(kind, till);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+			expect(screen.getByRole('heading', { name: 'Σήμερα σελίδα' })).toBeInTheDocument();
+			expect(screen.getByTestId('doctor-nav-till')).toHaveAttribute('aria-current', 'page');
+			expect(capsuleOf()).toBeNull();
+			expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		}
+	);
+
+	it.each([
+		['doctor', `${SALE}/customer`],
+		['payments', `${SALE}/customer`],
+		['doctor', `${SALE}/customer/new`],
+		['payments', `${SALE}/customer/new`],
+		// D-W62-B7 (card w62-w11, screen 112): «Πληρωμή» of the same receipt.
+		['doctor', `${SALE}/pay`],
+		['payments', `${SALE}/pay`],
+		// D-W62-C5 (card w62-w12, screen 113): «Κάρτα σε εξέλιξη», one payment of the same receipt.
+		['doctor', `${SALE}/payments/0199a0d0-0000-7000-8000-0000000000a1`],
+		['payments', `${SALE}/payments/0199a0d0-0000-7000-8000-0000000000a1`]
+	] as const)(
+		'🔴 D-W62-A7 (card w62-w10, screen 111): %s at %s — «Πελάτης» of the sale opens in the frame, «Ταμείο» current, no capsule below 744',
+		(kind, path) => {
+			visit(path);
+			drawAs(kind, 'ACTIVE');
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+			expect(screen.getByTestId('doctor-nav-till')).toHaveAttribute('aria-current', 'page');
+			expect(capsuleOf()).toBeNull();
+			expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		}
+	);
+
+	it('D-W62-66 (negative): without a licence of the till the sale goes to the doctor’s home — the page never drawn', async () => {
+		visit(SALE);
+		drawAs('doctor', null);
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+		expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
+	});
+
+	it('D-W62-66 (negative): a look-alike of the sale is no page of the till’s licence alone — his home, in its place', async () => {
+		visit('/doctor/till-sale/x');
+		drawAs('payments', 'ACTIVE');
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+	});
+
+	it.each([
+		['doctor', 'ACTIVE'],
+		['payments', 'ACTIVE']
+	] as const)(
+		'D-W62-75 (card w62-w7, screen 108): `…/add` for %s with a %s licence — the same frame as 107: «Ταμείο» current, no capsule below 744',
+		(kind, till) => {
+			visit(`${SALE}/add`);
+			drawAs(kind, till);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+			expect(screen.getByTestId('doctor-nav-till')).toHaveAttribute('aria-current', 'page');
+			expect(capsuleOf()).toBeNull();
+			expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		}
+	);
+
+	it('D-W62-75 (negative): `…/add` without a licence of the till goes to the doctor’s home; a page under it is no page of the till’s licence alone', async () => {
+		visit(`${SALE}/add`);
+		const view = drawAs('doctor', null);
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+		);
+		view.unmount();
+		vi.mocked(goto).mockClear();
+		visit(`${SALE}/add/x`);
+		drawAs('payments', 'ACTIVE');
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+		);
+	});
+
+	it.each([
+		['doctor', 'ACTIVE'],
+		['payments', 'ACTIVE'],
+		['payments', 'EXPIRED']
+	] as const)(
+		'D-W62-84 (card w62-w8, screen 109): `…/line/<n>` for %s with a %s licence — the same frame as 107: «Ταμείο» current, no capsule below 744',
+		(kind, till) => {
+			visit(`${SALE}/line/1`);
+			drawAs(kind, till);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+			expect(screen.getByTestId('doctor-nav-till')).toHaveAttribute('aria-current', 'page');
+			expect(capsuleOf()).toBeNull();
+			expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		}
+	);
+
+	it('D-W62-84 (negative): `…/line/<n>` without a licence of the till goes to the doctor’s home; a look-alike of it is no page of the till’s licence alone', async () => {
+		visit(`${SALE}/line/1`);
+		const view = drawAs('doctor', null);
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+		);
+		view.unmount();
+		vi.mocked(goto).mockClear();
+		visit(`${SALE}/line/0`);
+		drawAs('payments', 'ACTIVE');
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
 		);
 	});
 });

@@ -2,13 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { ApiError } from '$shared/lib/http';
 import {
 	isFinalTillRefusal,
+	isTillAppointmentRefusal,
 	readTillBranchFailure,
+	readTillCustomerFailure,
+	readTillCustomerHolder,
+	readTillCustomersFailure,
 	readTillItemFormFailure,
 	readTillItemsFailure,
 	readTillLiveFailure,
 	readTillPaymentMethodsFailure,
+	readTillSaleFailure,
+	readTillSaleHeld,
 	readTillSeedFailure,
 	readTillSeriesFailure,
+	readTillTerminalsFailure,
+	readTillWebEcrActivationFailure,
+	readTillWebEcrFailure,
 	readTillWriteFailure
 } from './index';
 
@@ -495,5 +504,400 @@ describe('🔴 D-W61-A0 / A1 / A2 · the refusals of the first set-up (wave 6.1,
 			readTillPaymentMethodsFailure(words(422, 'no PAYMENT_METHODS_NONE_OFFERED here', 'EC422'))
 		).toBe('invalid');
 		expect(readTillPaymentMethodsFailure(null)).toBe('unknown');
+	});
+
+	it('🔴 D-W62-10 · D-W62-14 (card w62-w1, screen 120): none that WORKS — the same `none-offered`; an office gone — `gone`; the session, too many, no network', () => {
+		expect(
+			readTillPaymentMethodsFailure(
+				words(
+					422,
+					'Validation Error: PAYMENT_METHODS_NONE_OFFERED: no method of the menu works; switch on, at a visible position, at least one the office is set up for.',
+					'EC422'
+				)
+			)
+		).toBe('none-offered');
+		expect(readTillPaymentMethodsFailure(words(404, 'Not found', 'EC404'))).toBe('gone');
+		expect(readTillPaymentMethodsFailure(words(401, 'Unauthorized', 'EC401'))).toBe('session');
+		expect(readTillPaymentMethodsFailure(words(429, 'Too many', 'EC429'))).toBe('rate-limited');
+		expect(readTillPaymentMethodsFailure(new TypeError('Failed to fetch'))).toBe('unknown');
+	});
+});
+
+describe('a refused write of «Τερματικά καρτών» (wave 6.2, card w62-w2, screen 121; `w62-b2` §5 «Κωδικοί άρνησης»)', () => {
+	const words = (status: number, message: string, code: string) =>
+		new ApiError(message, status, '/erp-financial-settings', code);
+
+	it('🔴 D-W62-27 / 28: a closed list — a device, its card or the stored row gone (404), changed meanwhile (409; a provider the office no longer has, 422 `IRIS_PROVIDER_NOT_IN_OFFICE`), then the till’s settings’ own', () => {
+		expect(readTillTerminalsFailure(words(404, 'Not found', 'EC404'))).toBe('gone');
+		expect(readTillTerminalsFailure(words(409, 'Already exist: x', 'EC415'))).toBe('changed');
+		expect(
+			readTillTerminalsFailure(
+				words(422, 'Validation Error: IRIS_PROVIDER_NOT_IN_OFFICE:viva', 'EC422')
+			)
+		).toBe('changed');
+		expect(
+			readTillTerminalsFailure(words(422, 'Validation Error: STATION_CARD_TID_LENGTH', 'EC422'))
+		).toBe('invalid');
+		expect(readTillTerminalsFailure(words(403, 'Forbidden', 'EC403'))).toBe('forbidden');
+		expect(readTillTerminalsFailure(words(401, 'Unauthorized', 'EC401'))).toBe('session');
+		expect(readTillTerminalsFailure(words(429, 'Too many', 'EC429'))).toBe('rate-limited');
+		expect(readTillTerminalsFailure(new TypeError('Failed to fetch'))).toBe('unknown');
+		expect(readTillTerminalsFailure(null)).toBe('unknown');
+	});
+
+	it('(negative) the IRIS code only as the prefix of the server’s words, under a 422', () => {
+		expect(
+			readTillTerminalsFailure(words(422, 'the IRIS_PROVIDER_NOT_IN_OFFICE rule', 'EC422'))
+		).toBe('invalid');
+		expect(
+			readTillTerminalsFailure(words(500, 'Error: IRIS_PROVIDER_NOT_IN_OFFICE:viva', 'EC500'))
+		).toBe('unknown');
+	});
+});
+
+describe('a refused write of a WebECR terminal (wave 6.2, card w62-w3, screen 122; `w62-b3` §5 «Κωδικοί άρνησης»)', () => {
+	const words = (status: number, message: string, code: string) =>
+		new ApiError(message, status, '/erp-financial-settings', code);
+
+	it('🔴 D-W62-30 … 35: a closed list by the CODE in the server’s words — the four of the TID, the same terminal, activated meanwhile, its last office, a payment that waits, gone; then the till’s settings’ own', () => {
+		for (const [code, reason] of [
+			['WEBECR_TID_REQUIRED', 'tid-required'],
+			['WEBECR_TID_SPACES', 'tid-spaces'],
+			['WEBECR_TID_CHARACTERS', 'tid-characters'],
+			['WEBECR_TID_LENGTH', 'tid-length'],
+			['WEBECR_TERMINAL_DISABLED', 'gone']
+		] as const) {
+			expect(readTillWebEcrFailure(words(422, `Validation Error: ${code}`, 'EC422')), code).toBe(
+				reason
+			);
+		}
+		expect(
+			readTillWebEcrFailure(words(409, 'Already exist: WEBECR_TERMINAL_ALREADY_EXISTS', 'EC415'))
+		).toBe('exists');
+		expect(
+			readTillWebEcrFailure(words(409, 'Already exist: WEBECR_ALREADY_PROVISIONED', 'EC415'))
+		).toBe('activated');
+		expect(
+			readTillWebEcrFailure(words(409, 'Conflict: WEBECR_TERMINAL_LAST_OFFICE', 'EC409'))
+		).toBe('last-office');
+		expect(
+			readTillWebEcrFailure(
+				words(
+					409,
+					'Conflict: WEBECR_TERMINAL_PAYMENT_UNDECIDED:0199a0d0-0000-7000-8000-0000000000c1',
+					'EC409'
+				)
+			)
+		).toBe('undecided');
+		expect(readTillWebEcrFailure(words(404, 'Not found', 'EC404'))).toBe('gone');
+		expect(
+			readTillWebEcrFailure(
+				words(422, 'Validation Error: WEBECR_ROUTE_NOT_CONFIGURED:x/y', 'EC422')
+			)
+		).toBe('invalid');
+		expect(readTillWebEcrFailure(words(403, 'Forbidden', 'EC403'))).toBe('forbidden');
+		expect(readTillWebEcrFailure(words(401, 'Unauthorized', 'EC401'))).toBe('session');
+		expect(readTillWebEcrFailure(words(429, 'Too many', 'EC429'))).toBe('rate-limited');
+		expect(readTillWebEcrFailure(new TypeError('Failed to fetch'))).toBe('unknown');
+	});
+
+	it('(negative) a code only as a whole word and under its own status — never a part of a longer code, never under another status', () => {
+		expect(readTillWebEcrFailure(words(422, 'Validation Error: WEBECR_TID_LENGTHS', 'EC422'))).toBe(
+			'invalid'
+		);
+		expect(readTillWebEcrFailure(words(422, 'Validation Error: XWEBECR_TID_SPACES', 'EC422'))).toBe(
+			'invalid'
+		);
+		expect(
+			readTillWebEcrFailure(words(500, 'Error: WEBECR_TERMINAL_ALREADY_EXISTS', 'EC500'))
+		).toBe('unknown');
+		expect(readTillWebEcrFailure(words(409, 'Already exist: x', 'EC415'))).toBe('unknown');
+	});
+
+	it('🔴 D-W62-39 · D-129 Α5: an activation the bank refused — a code that is not valid (422), no terminal with this TID (404), the terminal closed to the account (502 of the key / terminal), no answer (every other 502 / 503 / 504), activated meanwhile (409), gone', () => {
+		expect(
+			readTillWebEcrActivationFailure(
+				words(422, 'Validation Error: WEBECR_INVALID_AUTH_CODE', 'EC422')
+			)
+		).toBe('code');
+		expect(
+			readTillWebEcrActivationFailure(words(404, 'Not found: WEBECR_TERMINAL_NOT_IN_NSP', 'EC404'))
+		).toBe('not-found');
+		for (const code of [
+			'WEBECR_TERMINAL_NOT_PROVISIONED',
+			'WEBECR_TERMINAL_KEY_INVALID',
+			'WEBECR_TERMINAL_KEY_MISSING',
+			'WEBECR_PROVIDER_DATA_REQUIRED'
+		]) {
+			expect(
+				readTillWebEcrActivationFailure(words(502, `Bad Gateway: ${code}:${code}`, 'EC502')),
+				code
+			).toBe('closed');
+		}
+		for (const message of [
+			'Bad Gateway: WEBECR_NSP_ERROR:WEBECR_SERVER_ERROR',
+			'Bad Gateway: WEBECR_NSP_ERROR:PAYMENT_TIMEOUT',
+			'Bad Gateway: WEBECR_AUTH_ERROR:WEBECR_AUTH_ERROR'
+		]) {
+			expect(readTillWebEcrActivationFailure(words(502, message, 'EC502')), message).toBe(
+				'no-answer'
+			);
+		}
+		expect(readTillWebEcrActivationFailure(words(504, 'Gateway Timeout', 'EC504'))).toBe(
+			'no-answer'
+		);
+		expect(
+			readTillWebEcrActivationFailure(
+				words(409, 'Already exist: WEBECR_ALREADY_PROVISIONED', 'EC415')
+			)
+		).toBe('activated');
+		expect(readTillWebEcrActivationFailure(words(404, 'Not found', 'EC404'))).toBe('gone');
+		expect(
+			readTillWebEcrActivationFailure(
+				words(422, 'Validation Error: WEBECR_TERMINAL_DISABLED', 'EC422')
+			)
+		).toBe('gone');
+		expect(readTillWebEcrActivationFailure(words(429, 'Too many', 'EC429'))).toBe('rate-limited');
+		expect(readTillWebEcrActivationFailure(words(401, 'Unauthorized', 'EC401'))).toBe('session');
+		expect(readTillWebEcrActivationFailure(words(403, 'Forbidden', 'EC403'))).toBe('forbidden');
+		expect(readTillWebEcrActivationFailure(new TypeError('Failed to fetch'))).toBe('unknown');
+	});
+
+	it('(negative) the bank’s codes only under their own status — a «not in NSP» under a 422, an invalid code under a 502, any other 422 is the check’s', () => {
+		expect(
+			readTillWebEcrActivationFailure(
+				words(422, 'Validation Error: WEBECR_TERMINAL_NOT_IN_NSP', 'EC422')
+			)
+		).toBe('invalid');
+		expect(
+			readTillWebEcrActivationFailure(words(502, 'Bad Gateway: WEBECR_INVALID_AUTH_CODE', 'EC502'))
+		).toBe('no-answer');
+		expect(readTillWebEcrActivationFailure(words(422, 'Validation Error: authCode', 'EC422'))).toBe(
+			'invalid'
+		);
+	});
+});
+
+describe('🔴 D-W62-42 · a refused «Επαναφορά» of a business (wave 6.2, screen 118; `w62-b4` §6 «Κωδικοί άρνησης»)', () => {
+	const said = (status: number, message: string, code: string) =>
+		new ApiError(message, status, '/erp-trader', code);
+
+	it('🔴 D-W62-42: a closed list by the status alone — the same tax number or patient active (409), gone (404), the till’s own refusals', () => {
+		expect(
+			readTillCustomersFailure(
+				said(409, 'Already exist: ERP trader taxNumber already exists for doctor.', 'EC415')
+			)
+		).toBe('taken');
+		expect(
+			readTillCustomersFailure(
+				said(409, 'Already exist: ERP trader is already linked to this patient.', 'EC415')
+			)
+		).toBe('taken');
+		// D-W62-4C (round 2): the live 409 carries the server's own word, not a code of the page — still `taken`.
+		expect(readTillCustomersFailure(said(409, 'Already exist', 'ALREADY_EXIST'))).toBe('taken');
+		expect(readTillCustomersFailure(said(404, 'Not found', 'EC404'))).toBe('gone');
+		expect(
+			readTillCustomersFailure(said(403, 'Doctor PAYMENTS license must be active', 'EC403'))
+		).toBe('forbidden');
+		expect(readTillCustomersFailure(said(429, 'Too many', 'EC429'))).toBe('rate-limited');
+		expect(readTillCustomersFailure(said(401, 'Unauthorized', 'EC401'))).toBe('session');
+		expect(readTillCustomersFailure(said(422, 'Validation Error', 'EC422'))).toBe('invalid');
+	});
+
+	it('(negative) never the server’s words: a 409 with any words is `taken`, a network failure or nothing `unknown`', () => {
+		expect(readTillCustomersFailure(said(409, '<b>x</b>', 'EC415'))).toBe('taken');
+		expect(readTillCustomersFailure(said(500, 'Internal', 'EC500'))).toBe('unknown');
+		expect(readTillCustomersFailure(new TypeError('Failed to fetch'))).toBe('unknown');
+		expect(readTillCustomersFailure(undefined)).toBe('unknown');
+	});
+});
+
+describe('🔴 D-W62-51 … 54 · a refused write of «Ο πελάτης» (wave 6.2, card w62-w5, screen 119; `w62-b5` §2 «Κωδικοί»)', () => {
+	const said = (status: number, message: string, code: string, details?: Record<string, unknown>) =>
+		new ApiError(message, status, '/erp-trader', code, details as never);
+	const ID = '0199a0d0-0000-7000-8000-000000000102';
+
+	it('🔴 D-W62-51 … 54: a closed list by the CODE the server writes as a prefix — the receipt, a locked detail, the patient, abroad, the rule «one per doctor», gone, then the till’s own', () => {
+		expect(
+			readTillCustomerFailure(
+				said(409, 'Already exist: ERP_TRADER_REGISTRY_RECEIPT_INVALID: no receipt', 'EC415')
+			)
+		).toBe('receipt');
+		expect(
+			readTillCustomerFailure(
+				said(409, 'Already exist: ERP_TRADER_REGISTRY_RECEIPT_EXPIRED: expired', 'EC415')
+			)
+		).toBe('receipt');
+		expect(
+			readTillCustomerFailure(
+				said(
+					409,
+					'Already exist: ERP_TRADER_REGISTRY_FIELDS_LOCKED: address of a counterpart',
+					'EC415'
+				)
+			)
+		).toBe('locked-fields');
+		expect(
+			readTillCustomerFailure(
+				said(422, 'Validation Error: ERP_TRADER_IDENTITY_LOCKED: tax', 'EC422')
+			)
+		).toBe('locked-fields');
+		expect(
+			readTillCustomerFailure(
+				said(404, 'Not found: ERP_TRADER_PATIENT_NOT_FOUND: patient', 'EC404')
+			)
+		).toBe('patient-gone');
+		expect(
+			readTillCustomerFailure(
+				said(422, 'Validation Error: ERP_TRADER_PATIENT_LINK_OUTSIDE_GREECE: abroad', 'EC422')
+			)
+		).toBe('abroad');
+		expect(
+			readTillCustomerFailure(
+				said(409, 'Already exist: ERP trader is already linked to this patient.', 'EC415')
+			)
+		).toBe('taken');
+		expect(readTillCustomerFailure(said(404, 'Not found', 'EC404'))).toBe('gone');
+		expect(readTillCustomerFailure(said(403, 'Forbidden', 'EC403'))).toBe('forbidden');
+		expect(readTillCustomerFailure(said(429, 'Too many', 'EC429'))).toBe('rate-limited');
+		expect(readTillCustomerFailure(said(401, 'Unauthorized', 'EC401'))).toBe('session');
+		expect(readTillCustomerFailure(said(422, 'Validation Error: email', 'EC422'))).toBe('invalid');
+	});
+
+	it('(negative) a code only as a prefix and under its own statuses — never inside a sentence, never under a 500; never the server’s words', () => {
+		expect(
+			readTillCustomerFailure(
+				said(409, 'Already exist: something ERP_TRADER_REGISTRY_RECEIPT_INVALID said', 'EC415')
+			)
+		).toBe('taken');
+		expect(
+			readTillCustomerFailure(said(500, 'ERP_TRADER_REGISTRY_FIELDS_LOCKED: x', 'EC500'))
+		).toBe('unknown');
+		expect(readTillCustomerFailure(said(409, '<img src=x onerror=alert(1)>', 'EC415'))).toBe(
+			'taken'
+		);
+		expect(readTillCustomerFailure(new TypeError('Failed to fetch'))).toBe('unknown');
+		expect(readTillCustomerFailure(null)).toBe('unknown');
+	});
+
+	it('🔴 D-W62-54: the holder of a new tax number from the 409’s `details` — active, archived; nothing for anything else', () => {
+		expect(
+			readTillCustomerHolder(
+				said(409, 'Already exist: ERP trader taxNumber already exists for doctor.', 'EC415', {
+					traderId: ID
+				})
+			)
+		).toEqual({ traderId: ID, archived: false });
+		expect(
+			readTillCustomerHolder(
+				said(409, 'Already exist: ERP_TRADER_TAX_NUMBER_ARCHIVED: archived', 'EC415', {
+					traderId: ID,
+					archived: true
+				})
+			)
+		).toEqual({ traderId: ID, archived: true });
+	});
+
+	it('(negative) a holder only as a server id under a 409 — a word, a path, another status or no details is none', () => {
+		for (const traderId of ['x', '../traders', `${ID}/restore`, 42, null]) {
+			expect(readTillCustomerHolder(said(409, 'Already exist', 'EC415', { traderId }))).toBeNull();
+		}
+		expect(readTillCustomerHolder(said(422, 'Validation', 'EC422', { traderId: ID }))).toBeNull();
+		expect(readTillCustomerHolder(said(409, 'Already exist', 'EC415'))).toBeNull();
+		expect(readTillCustomerHolder(new TypeError('Failed to fetch'))).toBeNull();
+	});
+});
+
+describe('a refused write of «Νέα απόδειξη» (wave 6.2, screen 107, D-W62-69; `w62-b6` §2)', () => {
+	it('D-W62-69: another device changed the receipt (409 of `expectedVersion`), the receipt is not there (404), then the till’s settings’ rules', () => {
+		expect(readTillSaleFailure(refusal(409, 'EC415'))).toBe('changed');
+		expect(readTillSaleFailure(refusal(404, 'EC404'))).toBe('gone');
+		expect(readTillSaleFailure(refusal(422, 'EC422'))).toBe('invalid');
+		expect(readTillSaleFailure(refusal(429, 'EC429'))).toBe('rate-limited');
+		expect(readTillSaleFailure(refusal(401))).toBe('session');
+		expect(readTillSaleFailure(refusal(403, 'EC403'))).toBe('forbidden');
+		expect(readTillSaleFailure(refusal(500))).toBe('unknown');
+	});
+
+	it('D-W62-69 (negative): no answer of the server’s is no refusal of the receipt’s', () => {
+		expect(readTillSaleFailure(new Error('Failed to fetch'))).toBe('unknown');
+		expect(readTillSaleFailure(null)).toBe('unknown');
+		expect(readTillSaleFailure(new ApiError('changed', 0, '/erp'))).toBe('unknown');
+	});
+});
+
+describe('🔴 D-W62-D1 · D4 · DD · the earlier payment that holds the terminal (screen 114, card w62-w13; `w62-b13` §4)', () => {
+	const HELD = '0199a0d0-0000-7000-8000-0000000000a0';
+	const CART = '0199a0d0-0000-7000-8000-0000000000c0';
+	const DOCUMENT = '0199a0d0-0000-7000-8000-0000000000d0';
+	const held = (
+		details: Record<string, string | number | boolean | null> | undefined,
+		message = `Already exist: WEBECR_TERMINAL_AWAITS_DECISION:${HELD}`,
+		status = 409
+	) => new ApiError(message, status, '/erp-cart/carts/x/checkout', 'EC415', details);
+
+	it('D-W62-D1 · D4: the checkout’s 409 with its `details` names the earlier payment and its receipt', () => {
+		expect(readTillSaleHeld(held({ attemptId: HELD, documentId: DOCUMENT, cartId: CART }))).toEqual(
+			{
+				attemptId: HELD,
+				cartId: CART
+			}
+		);
+	});
+
+	it('D-W62-DD (negative): another office’s (no ids), no receipt, ids that are no server ids, another refusal — none', () => {
+		expect(
+			readTillSaleHeld(held(undefined, 'Already exist: WEBECR_TERMINAL_AWAITS_DECISION'))
+		).toBeNull();
+		expect(
+			readTillSaleHeld(held({ attemptId: HELD, documentId: DOCUMENT, cartId: null }))
+		).toBeNull();
+		expect(readTillSaleHeld(held({ attemptId: '../x', cartId: CART }))).toBeNull();
+		expect(readTillSaleHeld(held({ attemptId: HELD, cartId: '<b>' }))).toBeNull();
+		expect(
+			readTillSaleHeld(held({ attemptId: HELD, cartId: CART }, 'Already exist: SERIES_BUSY'))
+		).toBeNull();
+		expect(readTillSaleHeld(held({ attemptId: HELD, cartId: CART }, undefined, 422))).toBeNull();
+		expect(readTillSaleHeld(new Error('offline'))).toBeNull();
+	});
+});
+
+describe('🔴 D-W62-G3 · G4 · G8 · «Απόδειξη» of an appointment refused because it changed (screen 117, card w62-w16; `w62-b16` §2)', () => {
+	const DOCUMENT = '0199a0d0-0000-7000-8000-0000000011d0';
+	const refused = (status: number, message: string, details?: Record<string, string>) =>
+		new ApiError(message, status, '/erp-cart/carts', status === 409 ? 'EC415' : 'EC422', details);
+
+	it('D-W62-G3 · G4: issued meanwhile (409 with its document), no longer «ήρθε», another office’s, not the doctor’s (Ζ-16) — read the appointment again', () => {
+		expect(
+			isTillAppointmentRefusal(
+				refused(409, 'Already exist: ERP_CART_APPOINTMENT_ALREADY_ISSUED: issued', {
+					documentId: DOCUMENT
+				})
+			)
+		).toBe(true);
+		expect(
+			isTillAppointmentRefusal(
+				refused(422, 'Validation Error: ERP_CART_APPOINTMENT_NOT_ARRIVED: x')
+			)
+		).toBe(true);
+		expect(
+			isTillAppointmentRefusal(
+				refused(422, 'Validation Error: ERP_CART_APPOINTMENT_OF_ANOTHER_OFFICE: x')
+			)
+		).toBe(true);
+		expect(isTillAppointmentRefusal(refused(422, 'Validation Error: trd0016: x'))).toBe(true);
+	});
+
+	it('D-W62-GC (negative): the office’s other open receipt (the plain 409) is the question, never this; another refusal is none of it', () => {
+		expect(
+			isTillAppointmentRefusal(
+				refused(409, 'Already exist: An active cart already exists for this office.')
+			)
+		).toBe(false);
+		expect(isTillAppointmentRefusal(refused(422, 'Validation Error: SERIES_MISSING'))).toBe(false);
+		expect(
+			isTillAppointmentRefusal(refused(403, 'Forbidden: ERP_CART_APPOINTMENT_NOT_ARRIVED'))
+		).toBe(false);
+		expect(isTillAppointmentRefusal(new Error('offline'))).toBe(false);
 	});
 });

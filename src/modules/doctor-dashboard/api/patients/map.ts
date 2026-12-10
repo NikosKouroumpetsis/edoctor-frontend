@@ -159,7 +159,7 @@ function keyOf(value: unknown): DoctorPatientKey | null {
 
 /**
  * 🔴 Screen 73 (D-W51-64, D-W51-74; U-65.6): one row of «Οι ασθενείς μου» — the search's facts (`mapDoctorPatient`), the
- * nearest open appointment only with an instant (`pending` a request), the times the patient did not come.
+ * nearest open appointment only with an instant (`pending` a request, `checked_in` arrived, D-W62-A8), the no-shows.
  */
 export function mapDoctorPatientRow(value: unknown): DoctorPatientRowFacts | null {
 	const patient = mapDoctorPatient(value);
@@ -169,7 +169,9 @@ export function mapDoctorPatientRow(value: unknown): DoctorPatientRowFacts | nul
 	const startTime = readInstant(next?.startTime);
 	return {
 		...patient,
-		next: startTime ? { startTime, request: next?.status === 'pending' } : null,
+		next: startTime
+			? { startTime, request: next?.status === 'pending', arrived: next?.status === 'checked_in' }
+			: null,
 		noShows: count(row?.noShows)
 	};
 }

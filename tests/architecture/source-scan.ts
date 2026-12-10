@@ -9,6 +9,8 @@ const SKIPPED_DIRECTORIES = ['src/generated', 'src/shared/design/tokens'];
 
 export type SourceFile = { path: string; text: string };
 
+let sourceFiles: SourceFile[] | undefined;
+
 /**
  * The body of the block that opens right after `head`, braces matched (empty when `head` is gone): how the guards read
  * a function of the backend's where it lives (`server-rules`, `calendar-golden`).
@@ -31,6 +33,15 @@ export function bodyAfter(text: string, head: string): string {
  * blanked (same length, same line numbers) so a commented-out class is never reported.
  */
 export function readSourceFiles(): SourceFile[] {
+	sourceFiles ??= walkSourceFiles();
+	return [...sourceFiles];
+}
+
+/**
+ * One walk of `src/` per test file: the sources do not change during a run, and a guard that walked the tree on every
+ * call could pass the 5 s test limit on a loaded machine (D-W62 close).
+ */
+function walkSourceFiles(): SourceFile[] {
 	const files: SourceFile[] = [];
 	const walk = (directory: string) => {
 		for (const entry of readdirSync(directory)) {

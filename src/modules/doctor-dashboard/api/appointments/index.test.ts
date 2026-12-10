@@ -70,8 +70,44 @@ describe('🔴 D-W51-21 · the doctor’s side of a row, as FACTS', () => {
 				canEditCharges: false,
 				outcomes: [],
 				correction: null
-			}
+			},
+			// D-W62-G5 (card w62-w16, screen 117): the receipt beside the appointment joined the facts — none read here
+			// (shape, not decision).
+			receipt: null
 		});
+	});
+
+	it('🔴 D-W62-G5 · G7 (screen 117): the receipt the server reads beside a row and beside the detail — a closed union; the detail’s office', () => {
+		const receipt = {
+			state: 'OPEN',
+			cartId: '0199a0d0-0000-7000-8000-0000000011c1',
+			startedAt: '2026-11-14T07:15:00.000Z',
+			document: null
+		};
+		expect(mapDoctorAppointment(doctorAppointmentRow({ receipt }))?.receipt).toEqual({
+			state: 'open',
+			cartId: '0199a0d0-0000-7000-8000-0000000011c1',
+			startedAt: '2026-11-14T07:15:00.000Z'
+		});
+		expect(
+			mapDoctorAppointment(doctorAppointmentRow({ receipt: { state: 'NONE' } }))?.receipt
+		).toEqual({ state: 'none' });
+		// 🔴 U-65.6 (negative): none read (no till) and a broken one are both «none shown».
+		expect(mapDoctorAppointment(doctorAppointmentRow({}))?.receipt).toBeNull();
+		expect(
+			mapDoctorAppointment(doctorAppointmentRow({ receipt: { state: 'OPEN', cartId: 'x' } }))
+				?.receipt
+		).toBeNull();
+		const detail = mapDoctorAppointmentDetail({
+			...doctorAppointmentRow({ receipt }),
+			officeId: '0193d000-0000-7000-8000-0000000000f1'
+		} as never);
+		expect(detail?.officeId).toBe('0193d000-0000-7000-8000-0000000000f1');
+		expect(detail?.receipt).toMatchObject({ state: 'open' });
+		expect(
+			mapDoctorAppointmentDetail({ ...doctorAppointmentRow({}), officeId: '../x' } as never)
+				?.officeId
+		).toBeNull();
 	});
 
 	it('the instant the system writes «Ολοκληρώθηκε» and the outcomes the server allows, each once', () => {

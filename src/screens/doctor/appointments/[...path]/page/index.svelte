@@ -9,6 +9,8 @@
 	} from '$modules/doctor-dashboard/ui/memory';
 	import DoctorMove from '$modules/doctor-dashboard/ui/move';
 	import type { DoctorNewAppointmentOrigin } from '$modules/doctor-dashboard/lib/paths';
+	import type { DoctorAppointmentReceiptSlot } from '$modules/doctor-dashboard/lib/receipt';
+	import TillAppointmentReceipt from '$modules/till/ui/appointment-receipt';
 	import DoctorNew from '$modules/doctor-dashboard/ui/new';
 	import { m } from '$paraglide/messages.js';
 	import DoctorReason from '$modules/doctor-dashboard/ui/reason';
@@ -37,6 +39,15 @@
      the 68's place (U-102); «Νέο ραντεβού» (screen 72) in the same place, or alone in the middle from «Σήμερα». The screen
      composes the slices, one per address (`#key`), each starting its own state as a route of its own would; each owns
      its reads and answers, the toast is the site frame's. -->
+{#snippet receipt(slot: DoctorAppointmentReceiptSlot)}
+	<!-- 🔴 D-W62-G7 (screen 117): the appointment's «Απόδειξη», the till's (a module never imports another, D-W61-03). -->
+	<TillAppointmentReceipt
+		locale={screen.locale}
+		appointment={slot}
+		links={screen.receiptLinks}
+		place="detail"
+	/>
+{/snippet}
 {#snippet newAppointment(from: DoctorNewAppointmentOrigin)}
 	{#if screen.address.view === 'new'}
 		<DoctorNew
@@ -97,6 +108,7 @@
 							locale={screen.locale}
 							appointmentId={screen.address.appointmentId}
 							links={screen.appointmentLinks}
+							{receipt}
 						/>
 					{/if}
 				{/key}

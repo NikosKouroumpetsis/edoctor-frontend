@@ -73,9 +73,10 @@ export const TILL_FROM_SERVICES_MAX_ROWS = 100;
 
 /**
  * 🔴 U-65.6 · D-W61-A2 (`w61-b10` §3, the contract's `replaceErpOfficePaymentMethods`): an office's menu of payment is 1 to
- * 18 rows, each at a place of -1 (hidden) or 1 … 18. The server checks each again; these only keep the body inside them.
+ * 19 rows, each at a place of -1 (hidden) or 1 … 19 — one per pair of the server (`w62-b1` §2: 18 ⇒ 19 with `iris-remote`,
+ * U-289). The server checks each again; these only keep the body inside them.
  */
-export const TILL_PAYMENT_METHODS_MAX_ROWS = 18;
+export const TILL_PAYMENT_METHODS_MAX_ROWS = 19;
 
 /**
  * 🔴 D-W61-B6 (screen 96, `till.js` `DAY`, `rows`): the day's page reads again every 60″ while it shows (never in the
@@ -87,10 +88,94 @@ export const TILL_HOME_LATEST_ROWS = 5;
 export const TILL_HOME_ATTENTION_ROWS = 20;
 
 /**
- * 🔴 U-65.6 · D-W61-B1 (`w61-b11` §2, the contract's `listErpFinancialDocuments` / `listAppointments`): «Ραντεβού χωρίς
- * απόδειξη» reads the completed appointments of the day in one page of 100 (the server's largest), then their documents
- * 50 ids at a time (the contract's `appointmentIds` most) in pages of 200 (the list's most).
+ * 🔴 U-65.6 · D-W61-B1 · 🔴 D-W62-G5 (`w62-b16` §8.9, the contract's `listAppointments`): «Ραντεβού χωρίς απόδειξη» reads the
+ * day's appointments that arrived or were completed in ONE page of 100 (the server's largest) — its `status` a list of
+ * values — each with the server's `receipt` (no read of documents any more).
  */
 export const TILL_HOME_APPOINTMENTS_LIMIT = 100;
-export const TILL_DOCUMENTS_APPOINTMENT_IDS_MAX = 50;
-export const TILL_DOCUMENTS_LIST_MAX = 200;
+export const TILL_HOME_UNBILLED_STATUSES = 'checked_in,completed';
+
+/**
+ * 🔴 U-65.6 · D-W62-30 / 32 (`w62-b3` §2, the backend's `ERP_WEBECR_TID_*` / `ERP_WEBECR_LABEL_MAX_LENGTH`, the contract's
+ * `provisionErpWebEcrTerminal`): a WebECR terminal's bank TID is WRITTEN with 4 to 64 Latin letters or digits, its name is
+ * none or 1 to 120 characters without a control character, and the code the terminal prints is 1 to 128. The server checks
+ * each again; these only keep the fields inside them.
+ */
+export const TILL_WEBECR_TID_MIN_LENGTH = 4;
+export const TILL_WEBECR_TID_MAX_LENGTH = 64;
+export const TILL_WEBECR_NAME_MAX_LENGTH = 120;
+export const TILL_WEBECR_CODE_MAX_LENGTH = 128;
+
+/**
+ * 🔴 U-65.6 · D-W62-48 (`w62-b4` §5, the contract's `listErpTraders`): «Επωνυμία ή ΑΦΜ» at most 200 characters, the server's
+ * own bound of `search` (no character of control: the page drops them before it asks), sent after a quiet moment (screen
+ * 73's 300 ms); the businesses read 50 a page as the end of the list nears the screen, the archived ones every page of the
+ * contract's most (200), at most 10 (2 000: far more than a doctor has, so a broken `total` never reads on and on).
+ */
+export const TILL_CUSTOMERS_SEARCH_MAX_LENGTH = 200;
+export const TILL_CUSTOMERS_SEARCH_DEBOUNCE_MS = 300;
+export const TILL_CUSTOMERS_PAGE_ROWS = 50;
+export const TILL_CUSTOMERS_ARCHIVED_ROWS = 200;
+export const TILL_CUSTOMERS_ARCHIVED_MAX_PAGES = 10;
+
+/**
+ * 🔴 U-65.6 · D-W62-57 (`w62-b5` §2, the contract's `createErpTrader` / `updateErpTrader`, the backend's `TraderPolicy`): a
+ * business's name, address, city, tax office and activity at most 255, its postal code 10 (the prototype's field; the
+ * server takes 50), its phone 20 (ten digits for Greece), its email for the invoices 3 to 254, an EU VAT number 2 to 12 Latin
+ * letters or digits after its country's prefix (the field takes the prefix too: 14). The server checks each again (422).
+ * The card lists the 5 latest documents (D-W62-55); the patients of «Σύνδεση με ασθενή» are asked 40 characters at most
+ * (screen 73's search), quiet a moment as the list's.
+ */
+export const TILL_CUSTOMER_NAME_MAX_LENGTH = 255;
+export const TILL_CUSTOMER_ADDRESS_MAX_LENGTH = 255;
+export const TILL_CUSTOMER_CITY_MAX_LENGTH = 255;
+export const TILL_CUSTOMER_POSTAL_CODE_MAX_LENGTH = 10;
+export const TILL_CUSTOMER_TAX_OFFICE_MAX_LENGTH = 255;
+export const TILL_CUSTOMER_ACTIVITY_MAX_LENGTH = 255;
+export const TILL_CUSTOMER_PHONE_MAX_LENGTH = 20;
+export const TILL_CUSTOMER_PHONE_DOMESTIC_DIGITS = 10;
+export const TILL_CUSTOMER_EMAIL_MIN_LENGTH = 3;
+export const TILL_CUSTOMER_EMAIL_MAX_LENGTH = 254;
+export const TILL_CUSTOMER_EU_TAX_NUMBER_MAX_LENGTH = 14;
+export const TILL_CUSTOMER_RECENT_ROWS = 5;
+export const TILL_CUSTOMER_PATIENT_SEARCH_MAX_LENGTH = 40;
+
+export const TILL_SALE_NOTE_MAX_LENGTH = 500;
+export const TILL_SALE_MAX_LINES = 500;
+export const TILL_SALE_QUANTITY_DECIMALS = 3;
+export const TILL_SALE_AMOUNT_DIGITS = 7;
+export const TILL_SALE_AMOUNT_DECIMALS = 2;
+export const TILL_SALE_AMOUNT_LENGTH = 8;
+// 🔴 D-W62-A8 · D-W62-A9 (screen 111): the server is asked from three characters, a moment after the last key.
+export const TILL_SALE_CUSTOMER_SEARCH_MIN_LENGTH = 3;
+export const TILL_SALE_CUSTOMER_SEARCH_DEBOUNCE_MS = 300;
+// D-W62-B3 · D-W62-BB (screen 112): «Αναφορά της τράπεζας» 40 (the server's), «Κινητό» 20 (`sale.js`), «Email» 254.
+export const TILL_SALE_PAY_REFERENCE_MAX_LENGTH = 40;
+export const TILL_SALE_PAY_MOBILE_MAX_LENGTH = 20;
+export const TILL_SALE_PAY_EMAIL_MAX_LENGTH = 254;
+// 🔴 D-W62-BB: the name this browser's station asks for in an office (the application's `edoctor <platform>`), then
+// «(2)», «(3)» … while the office holds it; never a fact of the person or of the computer.
+export const TILL_BROWSER_STATION_NAME = 'edoctor web';
+export const TILL_BROWSER_STATION_NAME_TRIES = 5;
+// 🔴 D-W62-C7 · C8 · C2 · CC (screen 113): the payment is read every `pollIntervalMs` of the server (2″ when the answer has
+// none or one out of 1″ … 60″), every 10″ after a 429 (it slows down, never breaks); three misses in a row say «Χωρίς
+// σύνδεση…»; «δεν την άνοιξε ακόμη» at 30″ or less before the target device's acceptance ends; the count ticks each second.
+export const TILL_SALE_RUN_POLL_MS = 2_000;
+export const TILL_SALE_RUN_POLL_MIN_MS = 1_000;
+export const TILL_SALE_RUN_POLL_MAX_MS = 60_000;
+export const TILL_SALE_RUN_SLOW_POLL_MS = 10_000;
+export const TILL_SALE_RUN_MISSES = 3;
+export const TILL_SALE_RUN_NOPICK_MS = 30_000;
+export const TILL_SALE_RUN_TICK_MS = 1_000;
+// 🔴 D-W62-EM (screen 113 ⇒ 115): «Πληρώθηκε · Εκδίδεται η απόδειξη…» stays this long once the receipt is issued, then its
+// 115 — the prototype's two ticks (`sale.js` `runTick`), the application's `PAYMENTS_SALE_RUN_DONE_AFTER_MS`.
+export const TILL_SALE_RUN_DONE_AFTER_MS = 2_000;
+// 🔴 D-W62-EH (screen 115): the receipt's QR link the page draws — `https:`, no credentials, the server's 1 000 at most.
+export const TILL_SALE_QR_URL_MAX_LENGTH = 1_000;
+// 🔴 D-W62-E9 (screen 115, the browser's print): the colours a printed receipt wears when its template gives none that is a
+// `#rrggbb` — the server's own default (`ERP_PRINT_TEMPLATE_DEFAULT_PALETTE`, the classic template's), word for word.
+export const TILL_SALE_PRINT_PALETTE = {
+	accent: '#0f4c81',
+	background: '#ffffff',
+	text: '#111111'
+} as const;

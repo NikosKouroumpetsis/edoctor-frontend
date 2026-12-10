@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/svelte';
+import { cleanup, render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import Harness from './choice-picker.harness.svelte';
 
@@ -75,6 +75,59 @@ describe('ChoicePicker / ChoiceDialog (D-W61-5A: screen 89’s «Ιατρείο�
 		await user().click(within(dialog).getAllByRole('radio')[2]);
 		expect(onPick).toHaveBeenCalledExactlyOnceWith('c');
 		expect(dialog).toHaveAttribute('data-state', 'open');
+	});
+
+	it('🔴 D-W62-14 (`sale.js` `pmSheet` `.w-php`): a line under the choices of the box’s window — what another choice would cost; none without one', async () => {
+		render(Harness, {
+			props: { note: 'Οι αλλαγές που δεν αποθηκεύσατε σε αυτό το ιατρείο χάνονται.' }
+		});
+		await user().click(screen.getByTestId('choice-box'));
+		const dialog = await screen.findByTestId('choice-window');
+		const note = within(dialog).getByTestId('choice-window-note');
+		expect(note).toHaveTextContent('Οι αλλαγές που δεν αποθηκεύσατε σε αυτό το ιατρείο χάνονται.');
+		expect(note).toHaveClass('text-body-md', 'text-muted-foreground');
+		// Under the rows, never over them (the window's `lead` is the line over them).
+		const rows = screen.getByTestId('choice-window-rows');
+		expect(rows.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	});
+
+	it('(negative) no `note`: nothing under the choices, and markup in one stays words', async () => {
+		render(Harness);
+		await user().click(screen.getByTestId('choice-box'));
+		await screen.findByTestId('choice-window');
+		expect(screen.queryByTestId('choice-window-note')).toBeNull();
+		cleanup();
+		render(Harness, { props: { note: '<img src=x onerror=alert(1)>' } });
+		await user().click(screen.getByTestId('choice-box'));
+		const note = await screen.findByTestId('choice-window-note');
+		expect(note).toHaveTextContent('<img src=x onerror=alert(1)>');
+		expect(note.querySelector('img')).toBeNull();
+	});
+
+	it('D-W62-78 (`sale.js` `.q-isheet`, screen 108): a box under the rows and the window’s own buttons — a press only chooses, the buttons decide', async () => {
+		const onPick = vi.fn();
+		const onDone = vi.fn();
+		render(Harness, {
+			props: { dialog: true, open: true, closeOnPick: false, extras: true, onPick, onDone }
+		});
+		const dialog = await screen.findByTestId('choice-dialog');
+		const box = within(dialog).getByTestId('choice-dialog-box');
+		const rows = within(dialog).getByTestId('choice-dialog-rows');
+		expect(rows.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		await user().click(within(dialog).getAllByRole('radio')[1]);
+		expect(onPick).toHaveBeenCalledExactlyOnceWith('b');
+		expect(dialog).toHaveAttribute('data-state', 'open');
+		const footer = dialog.querySelector('[data-slot="action-dialog-footer"]');
+		expect(footer).not.toBeNull();
+		await user().click(within(footer as HTMLElement).getByRole('button', { name: 'Επιλογή' }));
+		expect(onDone).toHaveBeenCalledOnce();
+	});
+
+	it('(negative) without `after` / `footer`: nothing under the rows, no footer of buttons', async () => {
+		render(Harness, { props: { dialog: true, open: true } });
+		const dialog = await screen.findByTestId('choice-dialog');
+		expect(within(dialog).queryByTestId('choice-dialog-box')).toBeNull();
+		expect(dialog.querySelector('[data-slot="action-dialog-footer"]')).toBeNull();
 	});
 
 	it('(negative) `disabled`: the choice shown, no press taken (a write on its way)', async () => {

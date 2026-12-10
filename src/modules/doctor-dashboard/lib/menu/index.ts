@@ -15,12 +15,15 @@ type Locale = 'el' | 'en';
  * 🔴 D-W52-102: «Τα άρθρα μου» (screen 85, step 9) after «Κριτικές». «Λειτουργία ασθενή» is not a row: the bar has it
  * from 1128, the ☰ below it, the page's pill below 744. 🔴 D-W61-1A · D-W61-16 (screen 95): with the till's licence alone,
  * «Λογαριασμός γιατρού» (`account`, the row of screen 94) leads his rows, after the ☰'s «Ειδοποιήσεις». 🔴 D-W61-2H
- * (screen 98): «Ρυθμίσεις ταμείου» (`till-settings`), only for an account that holds a licence of the till.
+ * (screen 98): «Ρυθμίσεις ταμείου» (`till-settings`), only for an account that holds a licence of the till. 🔴 D-W62-44
+ * (wave 6.2, screen 118, U-287.1): «Οι ασθενείς μου» is «Πελατολόγιο» (`patients`, its pill «Ασθενείς»); 🔴 D-W62-45 the
+ * till's licence alone has «Πελατολόγιο» too, at its businesses (`businesses`), after «Ρυθμίσεις ταμείου».
  */
 export type DoctorMenuRowId =
 	| 'notifications'
 	| 'profile'
 	| 'patients'
+	| 'businesses'
 	| 'reviews'
 	| 'articles'
 	| 'practice-settings'
@@ -47,7 +50,10 @@ export type DoctorMenuPlace = 'menu' | 'page';
  * — and, in the ☰, «Ειδοποιήσεις» first as every doctor's (round 2: on the page its bell is at the title, `m-only-menu.png`).
  * 🔴 D-W61-2H · D-W61-2B (screen 98, `review/wave6/till.js` `menu`, the card of the tab «Ταμείο»): with a licence of the till
  * (`till`, active or ended) «Ρυθμίσεις ταμείου» — for both licences right after «Ρυθμίσεις ιατρείου», for the till's alone
- * the FIRST row of his first group; none without one. Both licences keep the doctor's menu as it is otherwise.
+ * the FIRST row of his first group; none without one. Both licences keep the doctor's menu as it is otherwise. 🔴
+ * D-W62-45 (U-287.1, `till.js` `menu` `crmRow`, `118-customers/shots/m-onlymenu.png`): the till's licence alone has
+ * «Πελατολόγιο» (the people) right after «Ρυθμίσεις ταμείου» — his businesses; every other account its «Πελατολόγιο» in
+ * the place of «Οι ασθενείς μου» (D-W62-44: the same row, its word changed).
  */
 export function buildDoctorMenuGroups(
 	locale: Locale,
@@ -98,8 +104,18 @@ export function buildDoctorMenuGroups(
 			label: m.doctor_practice_settings_account({}, options),
 			icon: 'medkit-outline'
 		};
+		// 🔴 D-W62-45: «Πελατολόγιο» of the till's licence alone opens his businesses (screen 118) — a row of the till, so
+		// only with its licence (D-W61-01), right after «Ρυθμίσεις ταμείου».
+		const businesses: DoctorMenuRow[] = till
+			? [{ id: 'businesses', label: m.doctor_patients_title({}, options), icon: 'people-outline' }]
+			: [];
 		const own = [
-			[...tillRows, account, ...settings.filter((row) => row.id === 'account-settings')],
+			[
+				...tillRows,
+				...businesses,
+				account,
+				...settings.filter((row) => row.id === 'account-settings')
+			],
 			help,
 			signOut
 		];

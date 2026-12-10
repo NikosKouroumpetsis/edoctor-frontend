@@ -50,7 +50,7 @@ import {
 	type TillItemProblemField,
 	type TillItemValues
 } from '$modules/till/lib/item-form';
-import type { TillItemsLinks } from '../types';
+import type { TillItemFormEmbed, TillItemsLinks } from '../types';
 import { refreshAfterItemWrite } from './refresh';
 
 /** Where the page of an item stands: its reads on their way, one without an answer, or the form. */
@@ -80,7 +80,8 @@ export function useTillItem(options: {
 	itemId: () => string | null;
 	readOnly: () => boolean;
 	tillOnly: () => boolean;
-	links: () => TillItemsLinks;
+	links: () => TillItemsLinks | undefined;
+	embed?: () => TillItemFormEmbed | undefined;
 	onWrite?: () => void;
 }) {
 	const client = useQueryClient();
@@ -139,10 +140,7 @@ export function useTillItem(options: {
 	let leaving = false;
 	$effect(() => {
 		if (!gone || leaving) return;
-		leaving = true;
-		// The section's address, already resolved by the screen in the page's language.
-		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		untrack(() => void goto(options.links().list, { replaceState: true }));
+		untrack(() => toList());
 	});
 
 	// One refusal ends the session once, however often the page draws itself again.
@@ -218,12 +216,18 @@ export function useTillItem(options: {
 		draft = { ...draft, ...next };
 	}
 
-	/** Leave for the section, in place of this page in the history. */
+	/** Leave for the section, in place of this page in the history; 🔴 D-W62-79 inside a sale, back to its page. */
 	function toList() {
 		leaving = true;
+		const embed = options.embed?.();
+		if (embed) {
+			embed.onLeave();
+			return;
+		}
+		const list = options.links()?.list;
 		// The section's address, already resolved by the screen in the page's language.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(options.links().list, { replaceState: true });
+		if (list) void goto(list, { replaceState: true });
 	}
 
 	/** A refusal in a toast — the session's ends it; anything but too many reads the page's facts again first. */
@@ -305,7 +309,7 @@ export function useTillItem(options: {
 		get sheet() {
 			return sheet;
 		},
-		/** «Όρια προειδοποίησης» open — closed by default, open when the item has a limit (`till.js` `lim`). */
+		/** «Όρια» (U-274.1) open — closed by default, open when the item has a limit (`till.js` `lim`). */
 		get limitsOpen() {
 			return limitsChosen ?? Boolean(saved && (saved.maxPrice || saved.maxQuantity));
 		},
@@ -386,11 +390,12 @@ export function useTillItem(options: {
 				if (isTillItemLimitProblem(now)) limitsChosen = true;
 				return tillItemFirstProblem(now);
 			}
+			let created: TillItemDetailFacts | null = null;
 			try {
 				if (isNew) {
 					const input = tillItemInputOf(values, options.tillOnly());
 					if (!input) return null;
-					await creator.mutateAsync(input);
+					created = await creator.mutateAsync(input);
 				} else {
 					if (plan === null) return null;
 					await updater.mutateAsync(plan);
@@ -404,6 +409,12 @@ export function useTillItem(options: {
 			await refreshAfterItemWrite(client, options.onWrite);
 			draft = {};
 			tried = false;
+			const embed = options.embed?.();
+			if (embed && made) {
+				if (created) embed.onCreated(created);
+				else embed.onLeave();
+				return null;
+			}
 			toasts?.show({
 				message: made ? m.till_item_created({}, opts()) : m.doctor_photos_saved({}, opts())
 			});

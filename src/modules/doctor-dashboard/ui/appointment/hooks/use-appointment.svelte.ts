@@ -109,6 +109,16 @@ export function useDoctorAppointment(options: {
 		},
 		retry() {
 			void query.refetch();
+		},
+		/**
+		 * 🔴 D-W62-G8 (screen 117): the appointment read again with every list of the doctor's (a receipt opened or found
+		 * issued meanwhile: its «Απόδειξη» says the server's truth).
+		 */
+		reread() {
+			void client.invalidateQueries({
+				queryKey: doctorDashboardQueryKeys.detail(options.appointmentId())
+			});
+			void client.invalidateQueries({ queryKey: doctorDashboardQueryKeys.appointments() });
 		}
 	};
 }

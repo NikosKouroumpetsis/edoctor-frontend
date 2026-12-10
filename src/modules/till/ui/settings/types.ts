@@ -8,6 +8,7 @@ import type { TillProviderForm } from '$modules/till/ui/provider';
 import type { TillTaxPage } from '$modules/till/lib/series-form';
 import type { TillItemsPage } from '$modules/till/ui/items';
 import type { TillSeriesPage } from '$modules/till/ui/series';
+import type { TillWebEcrPage } from '$modules/till/lib/webecr';
 
 /**
  * The addresses «Ρυθμίσεις ταμείου» leads to, already resolved in the page's language by the screen (a module knows no
@@ -17,7 +18,11 @@ import type { TillSeriesPage } from '$modules/till/ui/series';
  * «Αλλαγή διεύθυνσης». 🔴 D-W61-4E (screen 101): the page of each form of «Σύνδεση με τον πάροχο». 🔴 D-W61-59 (screen
  * 102): «Σειρές παραστατικών» with one office named in its search (`?office=<id>`). 🔴 D-W61-69 (screen 103): «Νέα σειρά»
  * for one office (in its search too), one series' page and one of its taxes'. 🔴 D-W61-87 (screen 105): «Νέο είδος» and one
- * item's page. 🔴 D-W61-93 (screen 106): «Από τις υπηρεσίες μου», and «Υπηρεσίες και τιμές» of the profile (screen 83).
+ * item's page. 🔴 D-W61-93 (screen 106): «Από τις υπηρεσίες μου», and «Υπηρεσίες και τιμές» of the profile (screen 83). 🔴
+ * D-W62-14 (screen 120): «Τρόποι πληρωμής» with one office named in its search (`?office=<id>`, 102's). 🔴 D-W62-2D
+ * (screen 121): «Τερματικά καρτών» the same way. 🔴 D-W62-38 (screen 122): «Νέο τερματικό WebECR» for one office, one
+ * terminal's page and its two steps («Ενεργοποίηση», «Διόρθωση στοιχείων»), each with 121's office in its search. 🔴
+ * D-W62-46 (screen 118): «Πελατολόγιο» at «Επιχειρήσεις», the door that leads out of the settings.
  */
 export type TillSettingsLinks = {
 	menu: string;
@@ -36,6 +41,12 @@ export type TillSettingsLinks = {
 	itemPage: (itemId: string) => string;
 	fromServices: string;
 	profileServices: string;
+	payOffice: (officeId: string) => string;
+	terminalsOffice: (officeId: string) => string;
+	newWebEcr: (officeId: string | null) => string;
+	webEcr: (terminalId: string, officeId: string | null) => string;
+	webEcrStep: (terminalId: string, step: 'activate' | 'correct', officeId: string | null) => string;
+	customers: string;
 };
 
 /**
@@ -68,12 +79,32 @@ export type TillSettingsSeries = {
 };
 
 /**
+ * 🔴 D-W62-14: what the screen composes for «Τρόποι πληρωμής» from outside the module — the office its address names
+ * (`null` none: the first), and the doctor's offices (`null` on their way; a read that failed, and how to ask again), the
+ * same read as «Σειρές παραστατικών»'s.
+ */
+export type TillSettingsPay = {
+	officeId: string | null;
+	places: readonly TillOfficePlace[] | null;
+	placesFailed: boolean;
+	onRetryPlaces: () => void;
+};
+
+/**
+ * 🔴 D-W62-2D: what the screen composes for «Τερματικά καρτών» from outside the module — the office its address names
+ * (`null` none: 102's first), and the doctor's offices, the same read as «Τρόποι πληρωμής»'s. 🔴 D-W62-38: the WebECR page
+ * under it the address names (`null` the section, screen 121).
+ */
+export type TillSettingsTerminals = TillSettingsPay & { page?: TillWebEcrPage | null };
+
+/**
  * «Ρυθμίσεις ταμείου» (screen 98, D-W61-2I) and the section its address names (`null` the list; from 950 its first section
  * beside it), with what the screen composes from outside the module: the profile's values of the first time (U-250.2,
  * `null` for the till's licence alone), the specialty the VAT was chosen from, 🔴 «Έδρα και ιατρεία»'s offices (D-W61-38),
  * and what a write makes old outside it. 🔴 D-W61-4E: the form of «Σύνδεση με τον πάροχο» its address names (`null` the page
  * of the provider's state). 🔴 D-W61-59: «Σειρές παραστατικών»'s office and offices. 🔴 D-W61-87: the page under «Είδη
- * και τιμές» its address names (`null` the section).
+ * και τιμές» its address names (`null` the section). 🔴 D-W62-14: «Τρόποι πληρωμής»'s office and offices. 🔴 D-W62-2D:
+ * «Τερματικά καρτών»'s.
  */
 export type TillSettingsPageProps = {
 	locale: SupportedLocale;
@@ -85,5 +116,7 @@ export type TillSettingsPageProps = {
 	providerForm?: TillProviderForm | null;
 	series?: TillSettingsSeries;
 	itemsPage?: TillItemsPage | null;
+	pay?: TillSettingsPay;
+	terminals?: TillSettingsTerminals;
 	onWrite?: () => void;
 };

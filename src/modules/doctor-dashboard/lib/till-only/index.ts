@@ -7,18 +7,24 @@ import {
 	doctorAccountPath,
 	doctorFramePaths,
 	doctorMenuPath,
+	doctorPatientsBusinessesPath,
+	doctorPatientsNewBusinessPath,
 	doctorTillNewItemPath,
 	doctorTillNewOfficeStepPath,
 	doctorTillNewSeriesPath,
+	doctorTillNewWebEcrPath,
 	doctorTillPath,
 	doctorTillProviderFormPath,
 	doctorTillSettingsPath,
 	doctorTillSettingsSectionPath,
 	doctorTillSetupPath,
 	doctorTodayPath,
+	isDoctorPatientsBusinessesPage,
 	isDoctorTillItemPage,
 	isDoctorTillOfficePage,
-	isDoctorTillSeriesPage
+	isDoctorTillSalePage,
+	isDoctorTillSeriesPage,
+	isDoctorTillWebEcrPage
 } from '$modules/doctor-dashboard/lib/paths';
 
 /**
@@ -40,7 +46,11 @@ export const doctorTillOnlyHomePath = doctorTillPath;
  * (screen 102) «Σειρές παραστατικών» (a section, above; its office rides in the search, not in the path); 🔴 D-W61-69
  * (screen 103) its «Νέα σειρά» (the one or the other office in the search, too); 🔴 D-W61-78 (screen 104) «Είδη και τιμές»
  * (a section, above); 🔴 D-W61-87 (screen 105) its «Νέο είδος»; 🔴 D-W61-A6 (screen 97) «Οδηγός πρώτης ρύθμισης»; 🔴
- * D-W61-B5 (screen 96) the tab «Ταμείο», his home.
+ * D-W61-B5 (screen 96) the tab «Ταμείο», his home; 🔴 D-W62-14 (wave 6.2, screen 120) «Τρόποι πληρωμής» (a section, above;
+ * its office in the search); 🔴 D-W62-2D (screen 121) «Τερματικά καρτών» (a section, above; its office in the search); 🔴
+ * D-W62-38 (screen 122) its «Νέο τερματικό WebECR» (the office in the search, too); 🔴 D-W62-45 (screen 118, U-287.1)
+ * «Πελατολόγιο» at «Επιχειρήσεις» — ONLY that address: his «Πελατολόγιο» has no patients, nothing of `/doctor/patients`
+ * else is his; 🔴 D-W62-58 (screen 119) and «Νέος πελάτης» under it (a business's card and its pages: below).
  */
 export const DOCTOR_TILL_ONLY_PAGES: readonly string[] = [
 	doctorTillPath,
@@ -54,23 +64,30 @@ export const DOCTOR_TILL_ONLY_PAGES: readonly string[] = [
 	...DOCTOR_TILL_PROVIDER_FORMS.map(doctorTillProviderFormPath),
 	doctorTillNewSeriesPath,
 	doctorTillNewItemPath,
-	doctorTillSetupPath
+	doctorTillNewWebEcrPath,
+	doctorTillSetupPath,
+	doctorPatientsBusinessesPath,
+	doctorPatientsNewBusinessPath
 ];
 
 /**
  * 🔴 D-W61-1A: a path of the site (before the language, no slash at its end) is a page of the till's licence alone — one
  * of the closed list, or 🔴 (D-W61-39 / 3E) one office of «Έδρα και ιατρεία» and the steps of its address, 🔴 (D-W61-69)
- * one series of «Σειρές παραστατικών» and its two taxes, 🔴 (D-W61-87) one item of «Είδη και τιμές» (an id in the path: the
- * closed list of `readDoctorTillSettingsAddress`, never a look-alike). 🔴 D-W61-93: «Από τις υπηρεσίες μου» is NOT in his
- * closed list (nothing of the profile is his); as a page under «Είδη και τιμές» it passes the frame, and its screen sends
- * him back to the section (screen 104), not to his home.
+ * one series of «Σειρές παραστατικών» and its two taxes, 🔴 (D-W61-87) one item of «Είδη και τιμές», 🔴 (D-W62-38) one WebECR
+ * terminal and its two steps (an id in the path: the closed list of `readDoctorTillSettingsAddress`, never a look-alike);
+ * 🔴 (D-W62-58) one business's card and its two pages of change (the closed list of `readDoctorPatientsAddress`).
+ * 🔴 D-W61-93: «Από τις υπηρεσίες μου» is NOT in his closed list (nothing of the profile is his); as a page under «Είδη και
+ * τιμές» it passes the frame, and its screen sends him back to the section (screen 104), not to his home.
  */
 export function isDoctorTillOnlyPage(basePath: string): boolean {
 	return (
 		DOCTOR_TILL_ONLY_PAGES.includes(basePath) ||
 		isDoctorTillOfficePage(basePath) ||
 		isDoctorTillSeriesPage(basePath) ||
-		isDoctorTillItemPage(basePath)
+		isDoctorTillItemPage(basePath) ||
+		isDoctorTillWebEcrPage(basePath) ||
+		isDoctorTillSalePage(basePath) ||
+		isDoctorPatientsBusinessesPage(basePath)
 	);
 }
 

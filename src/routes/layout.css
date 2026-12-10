@@ -510,6 +510,10 @@
 	bottom: calc(--spacing(4) + env(safe-area-inset-bottom));
 }
 
+@utility bottom-page-bar {
+	bottom: var(--page-bar-room, var(--spacing-bar-booking));
+}
+
 @utility bottom-above-page-bar {
 	bottom: calc(var(--page-bar-room, var(--spacing-bar-booking)) + var(--spacing) * 4);
 }
@@ -829,4 +833,31 @@
 	[aria-disabled='true'] {
 		cursor: not-allowed;
 	}
+
+	/*
+	 * 🔴 D-W62-E9 (wave 6.2, screen 115, the browser's print): while a print sheet (`[data-print-sheet]`, drawn `hidden
+	 * print:block` and moved to the body) stands in the page, the printer gets it ALONE — the frame, the page, toasts and
+	 * windows stay off the paper, on white (`media-scrim`, the same in both themes), on the sheet's A4 page. Without one, a
+	 * print of the site is what it always was. In `base`: `!important` beats the body wrapper's inline `display: contents`.
+	 */
+	@media print {
+		body:has(> [data-print-sheet]) {
+			background-color: var(--color-media-scrim);
+		}
+		body:has(> [data-print-sheet]) > :not([data-print-sheet]) {
+			display: none !important;
+		}
+		body > [data-print-sheet] {
+			page: print-sheet;
+		}
+	}
+}
+
+/*
+ * 🔴 D-W62-E9: the print sheet's page — A4, its margins a size of the scale, written as its value (`inline`): the page box
+ * reads no custom property of the document.
+ */
+@page print-sheet {
+	size: A4;
+	margin: --theme(--spacing-section-lg inline);
 }

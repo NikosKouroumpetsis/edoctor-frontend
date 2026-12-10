@@ -2,6 +2,7 @@
 	import { m } from '$paraglide/messages.js';
 	import { APPOINTMENT_DAY_TIME_SEPARATOR } from '$shared/lib/appointment-when';
 	import { isPlainClick, useHistorySteps } from '$shared/lib/navigation';
+	import { getDoctorStandingOptional } from '$shared/state/doctor-standing';
 	import { ButtonStack, type ButtonStackAction } from '$shared/ui/molecules/button-stack';
 	import { EmptyState } from '$shared/ui/molecules/empty-state';
 	import { FactRow } from '$shared/ui/molecules/fact-row';
@@ -26,6 +27,7 @@
 		type DoctorAppointmentBlock
 	} from '$modules/doctor-dashboard/lib/detail';
 	import type { DoctorAppointmentStep } from '$modules/doctor-dashboard/lib/paths';
+	import { doctorAppointmentReceiptSlot } from '$modules/doctor-dashboard/lib/receipt';
 	import { buildDoctorReviewCard } from '$modules/doctor-dashboard/lib/reviews';
 	import type { DoctorCardAnswer } from '$modules/doctor-dashboard/ui/card';
 	import { getDoctorAppointmentMemoryOptional } from '$modules/doctor-dashboard/ui/memory';
@@ -34,7 +36,7 @@
 	import { useDoctorAppointment } from '../hooks';
 	import type { DoctorAppointmentProps } from '../types';
 
-	let { locale, appointmentId, links, solo = false }: DoctorAppointmentProps = $props();
+	let { locale, appointmentId, links, solo = false, receipt }: DoctorAppointmentProps = $props();
 
 	const options = $derived({ locale });
 	const read = useDoctorAppointment({
@@ -42,6 +44,15 @@
 		locale: () => locale
 	});
 	const appointment = $derived(read.appointment);
+	// 🔴 D-W62-G7 (screen 117): «Απόδειξη» of the visit, the screen's to draw — from «Ήρθε», with a till.
+	const standing = getDoctorStandingOptional();
+	const receiptSlot = $derived(
+		appointment
+			? doctorAppointmentReceiptSlot(appointment, standing?.tillReadOnly ?? false, () =>
+					read.reread()
+				)
+			: null
+	);
 
 	const head = $derived(
 		appointment ? buildDoctorAppointmentHead(appointment, read.now, locale) : null
@@ -325,6 +336,11 @@
 				testId={`doctor-appointment-${block.kind}`}
 				class="mb-4"
 			/>
+		{/if}
+
+		{#if receipt && receiptSlot}
+			<!-- 🔴 D-W62-G7 (`sw.js` `apptBody`: `${block}${rcpt}${box}`): the screen's «Απόδειξη» under what asks first. -->
+			{@render receipt(receiptSlot)}
 		{/if}
 
 		<section

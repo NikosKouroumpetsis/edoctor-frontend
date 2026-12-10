@@ -48,5 +48,11 @@ export const doctorModeStorageKey = `edoctor.${appEnv}.doctor-mode.v1`;
  * server id only (never a name, never a fact of the person); a sign-out forgets it.
  */
 export const tillOfficeStorageKey = `edoctor.${appEnv}.till-office.v1`;
+/**
+ * 🔴 D-W62-BB (wave 6.2, screen 112): this browser's station of the till in each office — written with its first payment
+ * there, never on opening — by the office's server id and the station's alone (never a name, never a fact of the person);
+ * a sign-out forgets it with the office.
+ */
+export const tillStationStorageKey = `edoctor.${appEnv}.till-station.v1`;
 /** 🔴 D-W3-37: the tabs' channel of the session, by its name only (it carries one event, never a fact of the person). */
 export const sessionChannelName = `edoctor.${appEnv}.session.v1`;

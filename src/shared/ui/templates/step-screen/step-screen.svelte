@@ -64,6 +64,8 @@
 		bar?: boolean;
 		/** From 950 the list stands beside the screen: its rows are the way back, so «←» hides there. */
 		besideList?: boolean;
+		/** 🔴 U-243.1: «‹» below 744 only — none on the wide web, where the screen's own bar is the way back. */
+		backNarrow?: boolean;
 		/**
 		 * A line that must ALWAYS be in sight, in the bar over «Άκυρο / action» (a limit the content reached, however
 		 * long the content is), already localized. `''` keeps its place ready and empty — a reader of the screen hears
@@ -151,6 +153,7 @@
 		cancelDisabled = false,
 		bar = true,
 		besideList = false,
+		backNarrow = false,
 		barNote,
 		footer,
 		onCancel,
@@ -187,7 +190,13 @@
 >
 	<div class={cn('relative mx-auto w-full', columnClasses[placement])}>
 		{#if backHref !== null}
-			<div class={cn(backClasses[placement], besideList && 'split:hidden')}>
+			<div
+				class={cn(
+					backClasses[placement],
+					besideList && 'split:hidden',
+					backNarrow && 'tablet:hidden'
+				)}
+			>
 				<RoundLink
 					href={backHref}
 					label={backLabel}

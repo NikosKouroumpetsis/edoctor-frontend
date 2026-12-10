@@ -11,6 +11,7 @@
 		options,
 		closeLabel,
 		icon,
+		note,
 		onPick,
 		testId,
 		dialogTestId,
@@ -26,6 +27,8 @@
 		closeLabel: string;
 		/** The glyph in the box's 40 tile (the caller's, at its `icon-md` size). */
 		icon?: Snippet;
+		/** A line under the window's choices (what another choice would cost); none by default. */
+		note?: string;
 		/** Another choice was pressed: the window is closed already. */
 		onPick: (value: string) => void;
 		/** The box's test id. */
@@ -73,6 +76,7 @@
 	{value}
 	{options}
 	{closeLabel}
+	{note}
 	{onPick}
 	testId={dialogTestId}
 />

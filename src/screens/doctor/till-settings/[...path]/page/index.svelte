@@ -60,8 +60,10 @@
      another, D-W61-03) — its addresses, the profile's values of the first time (the name, the specialty, the main office's
      phone, U-250.2), the offices of «Έδρα και ιατρεία» with screen 86's card and the open office's phone, the steps of an
      address for the till's licence alone, 🔴 (screen 102) the office «Σειρές παραστατικών» shows (its search) with the
-     same offices, 🔴 (screen 103) the page under it, 🔴 (screen 105) the page under «Είδη και τιμές», and the doctor's
-     readiness made old by a write. -->
+     same offices, 🔴 (screen 103) the page under it, 🔴 (screen 105) the page under «Είδη και τιμές», 🔴 (screen 120,
+     D-W62-14) the office «Τρόποι πληρωμής» shows (its search) with the same offices, 🔴 (screen 121, D-W62-2D) the office
+     «Τερματικά καρτών» shows the same way, 🔴 (screen 122, D-W62-38) the WebECR page under it, and the doctor's readiness
+     made old by a write. -->
 <TillSettings
 	locale={screen.locale}
 	section={screen.section}
@@ -86,5 +88,18 @@
 		onRetryPlaces: () => screen.retryPlaces()
 	}}
 	itemsPage={screen.itemsPage}
+	pay={{
+		officeId: screen.payOffice,
+		places: screen.places,
+		placesFailed: screen.placesFailed,
+		onRetryPlaces: () => screen.retryPlaces()
+	}}
+	terminals={{
+		officeId: screen.terminalsOffice,
+		page: screen.terminalsPage,
+		places: screen.places,
+		placesFailed: screen.placesFailed,
+		onRetryPlaces: () => screen.retryPlaces()
+	}}
 	onWrite={() => screen.onWrite()}
 />

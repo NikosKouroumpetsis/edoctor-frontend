@@ -269,11 +269,70 @@ describe('the frame’s rules per page', () => {
 			'/doctor/till-settings/items/from-services/x',
 			'/doctor/till-settings/items/From-services',
 			'/doctor/till-settings/items/fromservices',
+			// Widened by D-W62-14 (wave 6.2, card w62-w1): «Τρόποι πληρωμής» is the doctor's frame now (below); a look-alike,
+			// another case and a level more keep the site's.
+			'/doctor/till-settings/payx',
+			'/doctor/till-settings/Pay',
+			'/doctor/till-settings/pay/x',
+			// Widened by D-W62-2D (wave 6.2, card w62-w2): «Τερματικά καρτών» is the doctor's frame now (below); a look-alike,
+			// another case and a level more keep the site's.
+			'/doctor/till-settings/terminalsx',
+			'/doctor/till-settings/Terminals',
+			'/doctor/till-settings/terminals/x',
+			// Widened by D-W62-38 (wave 6.2, card w62-w3): screen 122's WebECR pages are the doctor's frame now (below); a word
+			// alone, another case, an id's look-alike, a step it does not have and a level more keep the site's.
+			'/doctor/till-settings/terminals/webecr',
+			'/doctor/till-settings/terminals/WebECR/new',
+			'/doctor/till-settings/terminals/webecr/New',
+			'/doctor/till-settings/terminals/webecr/new/x',
+			'/doctor/till-settings/terminals/webecr/x',
+			'/doctor/till-settings/terminals/webecr/0193d000-0000-7000-8000-000000000100/x',
+			'/doctor/till-settings/terminals/webecr/0193d000-0000-7000-8000-000000000100/activate/x',
+			'/doctor/till-settings/terminals/0193d000-0000-7000-8000-000000000100',
 			// Widened by D-W61-A6 (wave 6.1, card w61-w10): «Οδηγός πρώτης ρύθμισης» is the doctor's frame now (below); a
 			// look-alike, another case and a word under it keep the site's.
 			'/doctor/till-setupx',
 			'/doctor/till-setup/business',
 			'/doctor/Till-setup',
+			// D-W62-66 (wave 6.2, card w62-w6, screen 107): «Νέα απόδειξη» of one receipt is the doctor's frame now (below); the
+			// sale without a receipt, a word in the id's place, a page that comes with its screen and a look-alike keep the site's.
+			'/doctor/till-sale',
+			'/doctor/till-sale/x',
+			// D-W62-75 (card w62-w7, screen 108): `…/add` is the doctor's frame now (below); a page under it and a look-alike
+			// keep the site's.
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/add/x',
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/adds',
+			// D-W62-84 (card w62-w8, screen 109): `…/line/<n>` is the doctor's frame now (below); its look-alikes keep the site's.
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/line',
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/line/0',
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/line/01',
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/line/1.5',
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/line/x',
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/line/1/y',
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/lines/1',
+			// D-W62-A7 (card w62-w10, screen 111): `…/customer` and `…/customer/new` are the doctor's frame now (below); their
+			// look-alikes (a tax number in the step's place among them) keep the site's.
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/customers',
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/customer/x',
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/customer/094014201',
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/customer/new/x',
+			// D-W62-B7 (card w62-w11, screen 112): `…/pay` is the doctor's frame now (below); its look-alikes keep the site's.
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/pay/x',
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/pays',
+			// D-W62-C5 (card w62-w12, screen 113): `…/payments/<id>` is the doctor's frame now (below); its look-alikes keep the
+			// site's.
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/payments',
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/payments/x',
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/payments/0193d000-0000-7000-8000-000000000100/x',
+			'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/payment/0193d000-0000-7000-8000-000000000100',
+			// D-W62-E4 (card w62-w14, screen 115): `done/<documentId>` is the doctor's frame now (above); a word in the id's
+			// place, a level more and a look-alike keep the site's.
+			'/doctor/till-sale/done',
+			'/doctor/till-sale/done/x',
+			'/doctor/till-sale/done/0193d000-0000-7000-8000-000000000100/x',
+			'/doctor/till-sale/dones/0193d000-0000-7000-8000-000000000100',
+			'/doctor/till-salex/0193d000-0000-7000-8000-000000000100',
+			'/doctor/till/0193d000-0000-7000-8000-000000000100',
 			// Widened by D-W53-82 (wave 5.3, screen 90): `/doctor/calendar` and what it opens are the doctor's frame now
 			// (above); a look-alike, a word in an id's place, a step it does not have and a slash more keep the site's.
 			'/doctor/calendarx',
@@ -842,6 +901,12 @@ describe('the frame’s rules per page', () => {
 				'/doctor/patients',
 				'/doctor/patients/account/0193d000-0000-7000-8000-000000000001',
 				'/doctor/patients/record/0193d000-0000-7000-8000-000000000002/edit',
+				// Widened by D-W62-47 (wave 6.2, card w62-w4, screen 118): «Πελατολόγιο» at «Επιχειρήσεις».
+				'/doctor/patients/businesses',
+				// Widened by D-W62-58 (card w62-w5, screen 119): a business's card, its two pages, «Νέος πελάτης».
+				'/doctor/patients/businesses/0199a0d0-0000-7000-8000-000000000101',
+				'/doctor/patients/businesses/0199a0d0-0000-7000-8000-000000000101/contact',
+				'/doctor/patients/businesses/new',
 				'/doctor/messages',
 				'/doctor/messages/0193d000-0000-7000-8000-000000000003',
 				// Widened by D-W53-82 (wave 5.3, screen 90): «Ημερολόγιο», its 72, one appointment it opened and its steps.
@@ -981,12 +1046,45 @@ describe('the frame’s rules per page', () => {
 				// Widened by D-W61-93 (wave 6.1, card w61-w9): «Από τις υπηρεσίες μου».
 				'/doctor/till-settings/items/from-services',
 				'/doctor/till-settings/items/from-services/',
+				// Widened by D-W62-14 (wave 6.2, card w62-w1): «Τρόποι πληρωμής».
+				'/doctor/till-settings/pay',
+				'/doctor/till-settings/pay/',
+				// Widened by D-W62-2D (wave 6.2, card w62-w2): «Τερματικά καρτών».
+				'/doctor/till-settings/terminals',
+				'/doctor/till-settings/terminals/',
+				// Widened by D-W62-38 (wave 6.2, card w62-w3): «Νέο τερματικό WebECR», one terminal and its two steps.
+				'/doctor/till-settings/terminals/webecr/new',
+				'/doctor/till-settings/terminals/webecr/0193d000-0000-7000-8000-000000000100',
+				'/doctor/till-settings/terminals/webecr/0193d000-0000-7000-8000-000000000100/activate',
+				'/doctor/till-settings/terminals/webecr/0193d000-0000-7000-8000-000000000100/correct/',
 				// Widened by D-W61-A6 (wave 6.1, card w61-w10): «Οδηγός πρώτης ρύθμισης» (its own steps' frame).
 				'/doctor/till-setup',
 				'/doctor/till-setup/',
 				// Widened by D-W61-B5 (wave 6.1, card w61-w11): the tab «Ταμείο» (screen 96).
 				'/doctor/till',
-				'/doctor/till/'
+				'/doctor/till/',
+				// D-W62-66 (wave 6.2, card w62-w6): «Νέα απόδειξη» of one receipt (screen 107).
+				'/doctor/till-sale/0193d000-0000-7000-8000-000000000100',
+				'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/',
+				// D-W62-75 (card w62-w7): «Προσθήκη στην απόδειξη» of the same receipt (screen 108).
+				'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/add',
+				'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/add/',
+				// D-W62-84 (card w62-w8): «Η γραμμή» of the same receipt (screen 109).
+				'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/line/1',
+				'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/line/12/',
+				// D-W62-A7 (card w62-w10): «Πελάτης» and its new customer of the same receipt (screen 111).
+				'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/customer',
+				'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/customer/',
+				'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/customer/new',
+				// D-W62-B7 (card w62-w11): «Πληρωμή» of the same receipt (screen 112).
+				'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/pay',
+				'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/pay/',
+				// D-W62-C5 (card w62-w12): «Κάρτα σε εξέλιξη», one payment of the same receipt (screen 113).
+				'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/payments/0193d000-0000-7000-8000-000000000100',
+				'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/payments/0193d000-0000-7000-8000-000000000100/',
+				// D-W62-E4 (card w62-w14): «Εκδόθηκε», the issued receipt by its document (screen 115).
+				'/doctor/till-sale/done/0193d000-0000-7000-8000-000000000100',
+				'/doctor/till-sale/done/0193d000-0000-7000-8000-000000000100/'
 			]) {
 				expect(frameHeaderOf(path), path).toBe('none');
 				expect(showsBottomNav(path), path).toBe(false);

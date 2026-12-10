@@ -165,6 +165,41 @@ beforeEach(() => {
 					archivedAt: null
 				});
 			}
+			// Screen 121 (card w62-w2): an office's devices — one with Viva — and no WebECR terminal.
+			if (path === '/erp-financial-settings/office/card-terminals') {
+				return ok({
+					officeId: url.searchParams.get('officeId'),
+					stations: [
+						{
+							id: '0199c000-0000-7000-8000-0000000000a2',
+							name: 'Sunmi V3H',
+							platform: 'android',
+							providers: ['viva', 'worldline', 'nexi', 'nbg', 'epay'],
+							card: { provider: 'viva', tid: '16004521' },
+							cardWorks: true,
+							stopsIris: false
+						}
+					],
+					iris: { provider: 'viva', configured: true, options: ['viva'] },
+					worldline: { required: false, missing: false, account: null }
+				});
+			}
+			if (path === '/erp-financial-settings/doctor/webecr-terminals') return ok([]);
+			// Screen 120 (card w62-w1): an office's menu with `configured`, from its bundle — cash alone.
+			if (path === '/erp-financial-settings/bundle') {
+				return ok({
+					doctor: { esp: null, gsis: null, worldlineDoctor: null },
+					office: {
+						paymentMethods: [
+							{ method: 'cash', provider: null, priority: 1, enabled: true, configured: true },
+							{ method: 'deposit', provider: null, priority: -1, enabled: true, configured: true }
+						],
+						webEcrTerminals: []
+					},
+					health: null,
+					account: { blocked: false }
+				});
+			}
 			if (path === '/erp-issuer/headquarters') {
 				const seat = branches.find((entry) => (entry as { isHq: boolean }).isHq) ?? null;
 				return ok({ headquarters: seat, waiting: false, candidates: [] });
@@ -765,5 +800,205 @@ describe('the screen of «Το είδος» (wave 6.1 · screen 105, D-W61-87)',
 			})
 		);
 		expect(screen.queryByTestId('till-item')).toBeNull();
+	});
+});
+
+describe('the screen of «Τρόποι πληρωμής» (wave 6.2 · screen 120, D-W62-14)', () => {
+	const bundleReads = () => calls.filter((call) => call.path === '/erp-financial-settings/bundle');
+
+	beforeEach(() => {
+		issuer = {
+			id: '0199c000-0000-7000-8000-000000000099',
+			businessName: 'Ελένη Παππά',
+			taxNumber: '800000026',
+			jobTitle: 'Καρδιολόγος',
+			vatCategory: 'standard',
+			telephoneNumber: null,
+			others: null,
+			registryTaxOffice: null,
+			createdAt: '2026-11-27T18:00:00.000Z',
+			updatedAt: '2026-11-27T18:00:00.000Z'
+		};
+		branches = [branchRow(SAMPLE_OFFICE_A, 0), branchRow(SAMPLE_OFFICE_B, 1)];
+	});
+
+	it('🔴 D-W62-14: the office its search names is the one shown — the doctor’s offices (screen 86’s read, once) in the box, its menu from its bundle; another is the section’s address with it, in place of this one; «‹» to the list', async () => {
+		(page as { url: URL }).url = new URL(
+			`http://localhost/doctor/till-settings/pay?office=${SAMPLE_OFFICE_B}`
+		);
+		drawAt({ section: 'pay' });
+		const body = await screen.findByTestId('till-pay-methods-body');
+		await waitFor(() => expect(body).toHaveAttribute('data-office', SAMPLE_OFFICE_B));
+		expect(screen.getByTestId('till-pay-methods-office')).toHaveTextContent('Πατησίων 45');
+		expect(screen.getByTestId('till-pay-methods-back')).toHaveAttribute(
+			'href',
+			'/doctor/till-settings'
+		);
+		expect(officeReads().map((call) => call.path)).toEqual(['/doctor/profile/offices']);
+		expect(bundleReads().length).toBeGreaterThan(0);
+		await userEvent.setup({ delay: null }).click(screen.getByTestId('till-pay-methods-office'));
+		const dialog = await screen.findByTestId('till-pay-methods-offices');
+		await userEvent.setup({ delay: null }).click(within(dialog).getAllByRole('radio')[0]);
+		expect(vi.mocked(goto)).toHaveBeenCalledWith(
+			`/doctor/till-settings/pay?office=${SAMPLE_OFFICE_A}`,
+			{ replaceState: true, keepFocus: true }
+		);
+	});
+
+	it('(negative) U-65.6 · D-W62-14: a search that names no office of the doctor’s — none, another’s, markup, two — the seat', async () => {
+		for (const search of [
+			'',
+			'?office=0199c000-0000-7000-8000-000000000999',
+			'?office=%3Cscript%3E',
+			`?office=${SAMPLE_OFFICE_B}&office=${SAMPLE_OFFICE_B}`
+		]) {
+			(page as { url: URL }).url = new URL(`http://localhost/doctor/till-settings/pay${search}`);
+			drawAt({ section: 'pay' });
+			const body = await screen.findByTestId('till-pay-methods-body', {}, { timeout: 2000 });
+			await waitFor(() => expect(body).toHaveAttribute('data-office', SAMPLE_OFFICE_A), {
+				timeout: 2000
+			});
+			cleanup();
+		}
+	});
+
+	it('🔴 D-W62-14: the till’s licence alone — the same page, his offices read for the box, nothing of the profile', async () => {
+		(page as { url: URL }).url = new URL('http://localhost/doctor/till-settings/pay');
+		drawAt({ section: 'pay' }, 'payments');
+		const body = await screen.findByTestId('till-pay-methods-body');
+		await waitFor(() => expect(body).toHaveAttribute('data-office', SAMPLE_OFFICE_A));
+		expect(calls.some((call) => call.path === '/erp-issuer/issuer')).toBe(false);
+	});
+});
+
+describe('the screen of «Τερματικά καρτών» (wave 6.2 · screen 121, D-W62-2D)', () => {
+	const terminalReads = () =>
+		calls.filter((call) => call.path === '/erp-financial-settings/office/card-terminals');
+
+	beforeEach(() => {
+		// Not the first time: «Στοιχεία επιχείρησης» are there, so nothing of the profile is read for them.
+		issuer = {
+			id: '0199c000-0000-7000-8000-000000000099',
+			businessName: 'Ελένη Παππά',
+			taxNumber: '800000026',
+			jobTitle: 'Καρδιολόγος',
+			vatCategory: 'standard',
+			telephoneNumber: null,
+			others: null,
+			registryTaxOffice: null,
+			createdAt: '2026-11-27T18:00:00.000Z',
+			updatedAt: '2026-11-27T18:00:00.000Z'
+		};
+		branches = [branchRow(SAMPLE_OFFICE_A, 0), branchRow(SAMPLE_OFFICE_B, 1)];
+	});
+
+	it('🔴 D-W62-2D: the office its search names is the one shown — the doctor’s offices (screen 86’s read, once) in the box, its devices from 121’s read; another is the section’s address with it; «‹» to the list; «Τρόποι πληρωμής» with the same office', async () => {
+		(page as { url: URL }).url = new URL(
+			`http://localhost/doctor/till-settings/terminals?office=${SAMPLE_OFFICE_B}`
+		);
+		// Widened by D-W62-38 (card w62-w3): 121's address names no WebECR page under it (`page: null`).
+		drawAt({ section: 'terminals', page: null });
+		const body = await screen.findByTestId('till-terminals-body', {}, { timeout: 2000 });
+		await waitFor(() => expect(body).toHaveAttribute('data-office', SAMPLE_OFFICE_B));
+		expect(screen.getByTestId('till-terminals-office')).toHaveTextContent('Πατησίων 45');
+		expect(screen.getByTestId('till-terminals-back')).toHaveAttribute(
+			'href',
+			'/doctor/till-settings'
+		);
+		expect(screen.getByTestId('till-terminals-pay')).toHaveAttribute(
+			'href',
+			`/doctor/till-settings/pay?office=${SAMPLE_OFFICE_B}`
+		);
+		expect(officeReads().map((call) => call.path)).toEqual(['/doctor/profile/offices']);
+		expect(terminalReads()).toHaveLength(1);
+		await userEvent.setup({ delay: null }).click(screen.getByTestId('till-terminals-office'));
+		const dialog = await screen.findByTestId('till-terminals-offices');
+		await userEvent.setup({ delay: null }).click(within(dialog).getAllByRole('radio')[0]);
+		expect(vi.mocked(goto)).toHaveBeenCalledWith(
+			`/doctor/till-settings/terminals?office=${SAMPLE_OFFICE_A}`,
+			{ replaceState: true, keepFocus: true }
+		);
+	});
+
+	it('(negative) U-65.6 · D-W62-2D: a search that names no office of the doctor’s — none, another’s, markup, two — the seat', async () => {
+		for (const search of [
+			'',
+			'?office=0199c000-0000-7000-8000-000000000999',
+			'?office=%3Cscript%3E',
+			`?office=${SAMPLE_OFFICE_B}&office=${SAMPLE_OFFICE_B}`
+		]) {
+			(page as { url: URL }).url = new URL(
+				`http://localhost/doctor/till-settings/terminals${search}`
+			);
+			drawAt({ section: 'terminals', page: null });
+			const body = await screen.findByTestId('till-terminals-body', {}, { timeout: 2000 });
+			await waitFor(() => expect(body).toHaveAttribute('data-office', SAMPLE_OFFICE_A), {
+				timeout: 2000
+			});
+			cleanup();
+		}
+	});
+});
+
+describe('the screen of «Τερματικό WebECR» (wave 6.2 · screen 122, D-W62-38, D-W62-01)', () => {
+	const TERMINAL = '0199c000-0000-7000-8000-0000000000e3';
+
+	it('🔴 D-W62-38: the WebECR page the address names is the module’s — Step 1 for the office its search names (its «‹» to 121 of that office), a step of a terminal with its «‹» to the terminal’s page', async () => {
+		(page as { url: URL }).url = new URL(
+			`http://localhost/doctor/till-settings/terminals/webecr/new?office=${SAMPLE_OFFICE_B}`
+		);
+		drawAt({ section: 'terminals', page: { kind: 'new' } });
+		expect(await screen.findByTestId('till-webecr-details-back')).toHaveAttribute(
+			'href',
+			`/doctor/till-settings/terminals?office=${SAMPLE_OFFICE_B}`
+		);
+		cleanup();
+		(page as { url: URL }).url = new URL(
+			`http://localhost/doctor/till-settings/terminals/webecr/${TERMINAL}/activate?office=${SAMPLE_OFFICE_B}`
+		);
+		drawAt({
+			section: 'terminals',
+			page: { kind: 'terminal', terminalId: TERMINAL, step: 'activate' }
+		});
+		expect(await screen.findByTestId('till-webecr-activate-back')).toHaveAttribute(
+			'href',
+			`/doctor/till-settings/terminals/webecr/${TERMINAL}?office=${SAMPLE_OFFICE_B}`
+		);
+	});
+
+	it('🔴 D-W62-01 · D-W62-38 (negative): with an ended licence Step 1’s address goes back to 121, a step’s to its terminal’s page — each with the office it named', async () => {
+		(page as { url: URL }).url = new URL(
+			`http://localhost/doctor/till-settings/terminals/webecr/new?office=${SAMPLE_OFFICE_B}`
+		);
+		drawAt({ section: 'terminals', page: { kind: 'new' } }, 'doctor', 'EXPIRED');
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith(
+				`/doctor/till-settings/terminals?office=${SAMPLE_OFFICE_B}`,
+				{ replaceState: true }
+			)
+		);
+		expect(screen.queryByTestId('till-webecr-details')).toBeNull();
+		cleanup();
+		vi.mocked(goto).mockClear();
+		for (const step of ['activate', 'correct'] as const) {
+			(page as { url: URL }).url = new URL(
+				`http://localhost/doctor/till-settings/terminals/webecr/${TERMINAL}/${step}?office=${SAMPLE_OFFICE_B}`
+			);
+			drawAt(
+				{ section: 'terminals', page: { kind: 'terminal', terminalId: TERMINAL, step } },
+				'doctor',
+				'EXPIRED'
+			);
+			await waitFor(() =>
+				expect(vi.mocked(goto), step).toHaveBeenCalledWith(
+					`/doctor/till-settings/terminals/webecr/${TERMINAL}?office=${SAMPLE_OFFICE_B}`,
+					{ replaceState: true }
+				)
+			);
+			expect(screen.queryByTestId('till-webecr-activate')).toBeNull();
+			expect(screen.queryByTestId('till-webecr-details')).toBeNull();
+			cleanup();
+			vi.mocked(goto).mockClear();
+		}
 	});
 });

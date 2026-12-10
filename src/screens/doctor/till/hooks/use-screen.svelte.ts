@@ -11,6 +11,9 @@ import { doctorOfficeCardsQuery } from '$modules/doctor-dashboard/api/offices';
 import { doctorOfficePlace } from '$modules/doctor-dashboard/lib/offices';
 import {
 	doctorAccountPath,
+	doctorTillPayPath,
+	doctorTillSaleCartPath,
+	doctorTillSaleRunPath,
 	doctorTillSeriesOfficeSearch,
 	doctorTillSeriesPath,
 	doctorTillSettingsSectionPath,
@@ -27,15 +30,17 @@ const ADDRESS_OF: Record<TillSettingsSectionId, DoctorTillSettingsSection> = {
 	offices: 'offices',
 	provider: 'provider',
 	series: 'series',
-	items: 'items'
+	items: 'items',
+	pay: 'pay',
+	terminals: 'terminals'
 };
 
 /**
  * Wave 6.1 · screen 96 «Ταμείο» (D-W61-B5; `/doctor/till`): the page's language and what only the screen may compose from two
  * modules (D-W61-03, the `till-settings` screen's way):
- * - the addresses — «Συνέχεια ρύθμισης» and «Τρόποι πληρωμής» the first set-up (97), each other row its section of
- *   «Ρυθμίσεις ταμείου», «Σειρές παραστατικών» with the office in its search, «Λογαριασμός γιατρού» (94); 🔴 D-W61-B9: none
- *   of 6.2 / 6.4;
+ * - the addresses — «Συνέχεια ρύθμισης» the first set-up (97), each row its section of «Ρυθμίσεις ταμείου», «Σειρές
+ *   παραστατικών» and 🔴 (D-W62-15) «Τρόποι πληρωμής» with the office in their search, «Λογαριασμός γιατρού» (94); 🔴
+ *   D-W62-ED: 107 of a receipt and 113 / 114 of a payment; 🔴 D-W61-B9: none of 6.4;
  * - the doctor's offices (screen 86's read) as the till takes them;
  * - 🔴 U-251.3 (3) · D-W61-B5: the office of THIS device — the browser's memory, read once in the browser, written by a
  *   choice and by nothing else; the server is never told (nothing is written on opening, nor by a choice).
@@ -56,7 +61,11 @@ export function useDoctorTillScreen() {
 		setup: href(doctorTillSetupPath),
 		section: (id) => href(doctorTillSettingsSectionPath(ADDRESS_OF[id])),
 		seriesOffice: (id) => `${href(doctorTillSeriesPath)}${doctorTillSeriesOfficeSearch(id)}`,
-		account: href(doctorAccountPath)
+		payOffice: (id) => `${href(doctorTillPayPath)}${doctorTillSeriesOfficeSearch(id)}`,
+		account: href(doctorAccountPath),
+		// 🔴 D-W62-ED: 107 of a receipt and 113 / 114 of a payment — the sale's addresses.
+		cart: (cartId) => href(doctorTillSaleCartPath(cartId)),
+		run: (cartId, attemptId) => href(doctorTillSaleRunPath(cartId, attemptId))
 	});
 
 	return {

@@ -49,7 +49,15 @@ const SCOPE = new RegExp(
 		// 🔴 D-W61-B5 (card w61-w11, screen 96): the tab «Ταμείο»'s screen and route — the day's receipts, customers and
 		// appointments in the page's memory alone; the office of this device goes through `$shared/storage` alone.
 		'screens/doctor/till/',
-		'routes/doctor/\\(dashboard\\)/till/'
+		'routes/doctor/\\(dashboard\\)/till/',
+		// 🔴 D-W62-45 · D-W62-48 (card w62-w4, screen 118): «Πελατολόγιο», whose screen and route compose the till's
+		// businesses — the words searched in the page's memory alone, never an address, a storage or a log.
+		'screens/doctor/patients/',
+		'routes/doctor/\\(dashboard\\)/patients/',
+		// D-W62-66 … 6B (card w62-w6, screen 107): the sale's screen and route — the receipt, its customer and its note in
+		// the page's memory alone, never an address beyond the receipt's id, a storage or a log.
+		'screens/doctor/till-sale/',
+		'routes/doctor/\\(dashboard\\)/till-sale/'
 	].join('|')})`,
 	'u'
 );
@@ -65,6 +73,8 @@ const OWN_READS =
 const SESSIONLESS_READS = /^src\/modules\/appointments\/ui\/cancel-link\//u;
 /** The only file that writes the address's search: the booking's closed, non-personal hints (P-W3 §3.2.5). */
 const HINTS_WRITER = 'src/modules/appointments/lib/booking/url/index.ts';
+// D-W62-D4 (card w62-w13, screen 114): the till's ONE writer of an address's search — `?from=<a receipt's uuid>` alone.
+const HELD_WRITER = 'src/modules/till/lib/sale-fail/index.ts';
 
 const WAYS_OUT: { pattern: RegExp; reason: string }[] = [
 	{ pattern: /\b(localStorage|sessionStorage|indexedDB)\b/u, reason: 'a storage' },
@@ -118,7 +128,7 @@ function findings(files: SourceFile[]): string[] {
 		if (/\.ts$/u.test(file.path) && MODULE_MUTABLE.test(file.text)) {
 			found.push(`${file.path}: mutable state at the module's top level`);
 		}
-		if (file.path !== HINTS_WRITER && ADDRESS_WRITE.test(file.text)) {
+		if (![HINTS_WRITER, HELD_WRITER].includes(file.path) && ADDRESS_WRITE.test(file.text)) {
 			found.push(`${file.path}: an address's search written`);
 		}
 		if (/\.svelte$/u.test(file.path)) {
@@ -307,7 +317,115 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 			'src/modules/till/ui/home/hooks/use-home.svelte.ts',
 			'src/modules/till/ui/home/page/index.svelte',
 			'src/screens/doctor/till/hooks/use-screen.svelte.ts',
-			'src/routes/doctor/(dashboard)/till/+page.svelte'
+			'src/routes/doctor/(dashboard)/till/+page.svelte',
+			// 🔴 D-W62-14 (card w62-w1, screen 120): «Τρόποι πληρωμής» — the office's menu from its bundle and its write, the
+			// page whose order lives in its memory alone (never in an address, a storage or a log), and the rules it keeps.
+			'src/modules/till/api/payment-methods/map.ts',
+			'src/modules/till/lib/pay-methods/index.ts',
+			'src/modules/till/ui/pay-methods/hooks/use-pay-methods.svelte.ts',
+			'src/modules/till/ui/pay-methods/page/index.svelte',
+			'src/modules/till/ui/pay-methods/components/row.svelte',
+			// D-W62-66 … 6B (card w62-w6, screen 107): «Νέα απόδειξη» — the receipt's read and writes, its mapper, the page
+			// whose note is typed in its memory alone, its screen and route.
+			'src/modules/till/api/cart/endpoints.ts',
+			'src/modules/till/api/cart/map.ts',
+			'src/modules/till/lib/sale/index.ts',
+			'src/modules/till/ui/sale/hooks/use-sale.svelte.ts',
+			'src/modules/till/ui/sale/page/index.svelte',
+			'src/modules/till/ui/sale/components/note.svelte',
+			'src/screens/doctor/till-sale/[...path]/hooks/use-screen.svelte.ts',
+			'src/screens/doctor/till-sale/[...path]/page/index.svelte',
+			'src/routes/doctor/(dashboard)/till-sale/[...path]/+page.ts',
+			// D-W62-75 … 7A (card w62-w7, screen 108): «Προσθήκη στην απόδειξη» — the item «Ποσό» opens with (its read and its
+			// write), the page whose search, price and amount typed live in its memory alone, its sheets and the rules they keep.
+			'src/modules/till/api/items/map.ts',
+			'src/modules/till/ui/sale/hooks/use-add.svelte.ts',
+			'src/modules/till/ui/sale/components/add.svelte',
+			'src/modules/till/ui/sale/components/catalogue.svelte',
+			'src/modules/till/ui/sale/components/amount.svelte',
+			'src/modules/till/ui/sale/components/sheets.svelte',
+			// D-W62-84 … 8B (card w62-w8, screen 109): «Η γραμμή» — its one write through the receipt's writer, the page whose
+			// quantity and price live in its memory alone (never in an address, a storage or a log), and the rules they keep.
+			'src/modules/till/lib/sale-line/index.ts',
+			'src/modules/till/ui/sale/hooks/use-line.svelte.ts',
+			'src/modules/till/ui/sale/components/line.svelte',
+			// D-W62-94 … 99 (card w62-w9, screen 110): «Παραστατικό για αυτή την απόδειξη» and «Φόροι του τιμολογίου» — the
+			// office's series read while the window is open, the series and the tax's answer through the receipt's one writer.
+			'src/modules/till/lib/sale-series/index.ts',
+			'src/modules/till/lib/sale-taxes/index.ts',
+			'src/modules/till/ui/sale/hooks/use-series.svelte.ts',
+			'src/modules/till/ui/sale/components/series-sheet.svelte',
+			'src/modules/till/ui/sale/components/taxes.svelte',
+			// D-W62-A7 … AB (card w62-w10, screen 111): «Πελάτης» — the patient's and the business's write through the
+			// receipt's one writer, the words searched and the tax number typed in the page's memory alone (never an address,
+			// a storage or a log), the new customer of 119 with the receipt's end.
+			'src/modules/till/lib/sale-customer/index.ts',
+			'src/modules/till/ui/sale/hooks/use-customer.svelte.ts',
+			'src/modules/till/ui/sale/components/customer.svelte',
+			'src/modules/till/ui/sale/components/customer-new.svelte',
+			'src/modules/till/ui/sale/components/choice-rows.svelte',
+			'src/modules/till/ui/customer/hooks/use-new.svelte.ts',
+			'src/modules/till/ui/customer/components/new.svelte',
+			// D-W62-B7 … BD (card w62-w11, screen 112): «Πληρωμή» — the choices, the mobile / email typed and the payment's key
+			// in the page's memory alone (never an address, a storage or a log); this browser's station by its id alone.
+			'src/modules/till/lib/sale-pay/index.ts',
+			'src/modules/till/api/stations/endpoints.ts',
+			// 🔴 D-W62-EI (card w62-w14b): this browser's station, read and written in ONE place for 112, 114 and 115.
+			'src/modules/till/api/stations/browser.ts',
+			'src/modules/till/ui/sale/hooks/use-pay.svelte.ts',
+			'src/modules/till/ui/sale/components/pay.svelte',
+			'src/modules/till/ui/sale/components/pay-bar.svelte',
+			// D-W62-C5 … CB (card w62-w12, screen 113): «Κάρτα σε εξέλιξη» — the payment's read and its one cancel, its mapper
+			// (the closed fields alone), the page's words and the page: the press's id in the page's memory alone.
+			'src/modules/till/api/attempts/endpoints.ts',
+			'src/modules/till/api/attempts/map.ts',
+			'src/modules/till/api/attempts/queries.ts',
+			'src/modules/till/lib/sale-run/index.ts',
+			'src/modules/till/ui/run/hooks/use-run.svelte.ts',
+			'src/modules/till/ui/run/components/view.svelte',
+			'src/modules/till/ui/run/page/index.svelte',
+			// D-W62-D4 … DC (card w62-w13, screen 114): «Η πληρωμή δεν ολοκληρώθηκε» — the statement and the question to the
+			// provider, the pick and the keys in the page's memory alone; the page's words; «Δοκιμάστε ξανά» reads this
+			// browser's station by the office's id (never writes it), and 112's «Η σύνδεση χάθηκε…» keeps its plan in memory.
+			'src/modules/till/lib/sale-fail/index.ts',
+			'src/modules/till/ui/run/hooks/use-fail.svelte.ts',
+			'src/modules/till/ui/run/components/fail.svelte',
+			// D-W62-E4 … EB (card w62-w14, screen 115): «Εκδόθηκε» — the issued receipt read only, «Δόθηκαν» in the page's memory,
+			// «Στείλτε ξανά» with its picks, its typed recipient and its key in the page's memory alone; this browser's station.
+			'src/modules/till/api/issued/map.ts',
+			'src/modules/till/api/issued/queries.ts',
+			'src/modules/till/api/delivery/map.ts',
+			'src/modules/till/api/delivery/endpoints.ts',
+			'src/modules/till/lib/sale-done/index.ts',
+			'src/modules/till/ui/done/hooks/use-done.svelte.ts',
+			'src/modules/till/ui/done/hooks/given.ts',
+			'src/modules/till/ui/done/components/view.svelte',
+			'src/modules/till/ui/done/components/again.svelte',
+			'src/modules/till/ui/done/page/index.svelte',
+			// 🔴 D-W62-E9 (card w62-w14p, screen 115): the browser's print — the print model read anew with each press (the tax
+			// numbers an invoice prints among it), the template's layout, the paper's words, the sheet; nothing of it kept.
+			'src/modules/till/api/receipt-print/endpoints.ts',
+			'src/modules/till/api/receipt-print/map.ts',
+			'src/modules/till/api/receipt-print/queries.ts',
+			'src/modules/till/lib/sale-print/index.ts',
+			'src/modules/till/ui/done/components/receipt.svelte',
+			// 🔴 D-W62-ED (card w62-w14b, round B of 115): «Νέα απόδειξη» of 96 and 115 and its question, the open receipt read
+			// in the query cache alone; 96's way to a payment's 113 / 114, read on the press alone.
+			'src/modules/till/ui/new-receipt/hooks/use-new-receipt.svelte.ts',
+			'src/modules/till/ui/new-receipt/page/index.svelte',
+			'src/modules/till/ui/home/hooks/use-home.svelte.ts',
+			// 🔴 D-W62-G7 … GB (card w62-w16, screen 117): «Απόδειξη από ραντεβού» — the appointment's receipt in its three
+			// forms, its one write and the question; 107's «Ραντεβού», the service without an item and its window (the
+			// choice and «πάντα» in the page's memory alone, never an address, a storage or a log).
+			'src/modules/till/lib/appointment-receipt/index.ts',
+			'src/modules/till/lib/sale-appointment/index.ts',
+			'src/modules/till/ui/appointment-receipt/hooks/use-appointment-receipt.svelte.ts',
+			'src/modules/till/ui/appointment-receipt/components/block.svelte',
+			'src/modules/till/ui/appointment-receipt/components/row.svelte',
+			'src/modules/till/ui/appointment-receipt/page/index.svelte',
+			'src/modules/till/ui/sale/hooks/use-appointment-item.svelte.ts',
+			'src/modules/till/ui/sale/components/missing.svelte',
+			'src/modules/till/ui/sale/components/item-dialog.svelte'
 		])
 			expect(paths, path).toContain(path);
 		expect(paths.every((path) => SCOPE.test(path))).toBe(true);
@@ -315,6 +433,119 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 
 	it('🔴 U-112.2 / U-65.6: κανένα προσωπικό στοιχείο σε storage, URL, log — no code of the drafts holds a way out', () => {
 		expect(findings(scoped())).toEqual([]);
+	});
+
+	// Rewritten by D-W62-EI (card w62-w14b, round B of 115): «the one storage 112 touches is this browser's station» — still
+	// so, through the till's ONE place of the station (`api/stations/browser.ts`), never a copy in a page.
+	it('🔴 D-W62-BD · D-W62-BB · EI (cards w62-w11, w62-w14b, screen 112): the payment’s key lives in the page’s memory alone — the one storage 112 touches is this browser’s station, by two ids, in ONE place', () => {
+		const pay = scoped().filter((file) =>
+			/till\/(?:ui\/sale|lib\/sale-pay|api\/stations)\//u.test(file.path)
+		);
+		expect(pay.length).toBeGreaterThan(4);
+		const stores = pay.flatMap((file) =>
+			[...file.text.matchAll(/from '\$shared\/storage[^']*'/gu)].map(
+				(match) => `${file.path}: ${match[0]}`
+			)
+		);
+		expect(stores).toEqual([
+			"src/modules/till/api/stations/browser.ts: from '$shared/storage/till-station-storage'"
+		]);
+		const station = pay.find((file) => file.path.endsWith('api/stations/browser.ts'))?.text ?? '';
+		expect(
+			[...station.matchAll(/(?:read|write|forget)TillStation\w*\(([^)]*)\)/gu)].map((m) => m[0])
+		).toEqual([
+			'readTillStation(officeId)',
+			'readTillStation(officeId)',
+			'writeTillStation(officeId, station)'
+		]);
+		const hook = pay.find((file) => file.path.endsWith('use-pay.svelte.ts'))?.text ?? '';
+		expect(hook).toMatch(/ensureTillBrowserStation\(officeId\)/u);
+		expect(hook).not.toMatch(/writeTill\w*\([^)]*(?:key|reservation)/u);
+	});
+
+	it('🔴 D-W62-EI (negative): no page of the till reads or writes this browser’s station itself — `api/stations/browser.ts` alone', () => {
+		const touching = scoped()
+			.filter((file) => /\b(?:read|write|forget)TillStation\w*\(/u.test(file.text))
+			.map((file) => file.path);
+		expect(touching).toEqual(['src/modules/till/api/stations/browser.ts']);
+	});
+
+	it('🔴 D-W62-CB (card w62-w12, screen 113): nothing of a running payment is kept by the browser — its files touch no storage at all, its id lives in the address alone, the cancel’s id in the page’s memory', () => {
+		const run = scoped().filter((file) =>
+			/till\/(?:ui\/run|lib\/sale-run|lib\/sale-fail|api\/attempts)\//u.test(file.path)
+		);
+		expect(run.length).toBeGreaterThan(9);
+		const stores = run.flatMap((file) =>
+			[...file.text.matchAll(/from '\$shared\/storage[^']*'/gu)].map(
+				(match) => `${file.path}: ${match[0]}`
+			)
+		);
+		// D-W62-D6 · DB (card w62-w13, screen 114): «Δοκιμάστε ξανά» READS this browser's station by the office's id — the
+		// one storage of 113 / 114, never written there, nothing of the payment in it. Rewritten by D-W62-EI (card w62-w14b):
+		// read through the till's ONE place of the station (`api/stations`) — no storage import in 113 / 114 any more.
+		expect(stores).toEqual([]);
+		const fail = run.find((file) => file.path.endsWith('use-fail.svelte.ts'))?.text ?? '';
+		const stored = [...fail.matchAll(/(?:read|write|ensure|forget)Till\w*Station\w*\([^)]*\)/gu)];
+		expect(stored.map((match) => match[0])).toEqual(['readTillBrowserStation(cart.officeId)']);
+		const hook = run.find((file) => file.path.endsWith('use-run.svelte.ts'))?.text ?? '';
+		expect(hook).toMatch(/let reservation: string \| null = null;/u);
+		expect(hook).not.toMatch(/\$state[^;]*reservation|reservation[^;]*\$state/u);
+		// D-W62-D4: the one search 114 writes is `?from=` with a receipt's uuid, checked before it is written.
+		const writer = run.find((file) => file.path === HELD_WRITER)?.text ?? '';
+		expect(writer.match(/[?&][\w-]+=\$\{/gu)).toEqual(['?from=${']);
+		expect(writer).toMatch(
+			/isUuid\(fromCartId\) \? `\$\{runAddress\}\?from=\$\{encodeURIComponent\(fromCartId\)\}`/u
+		);
+		// D-W62-D7 · D9: the statement's key and «Δοκιμάστε ξανά»'s plan in the page's memory alone, never a rune.
+		expect(fail).toMatch(
+			/let decision: \{ key: string; pick: TillSaleFailPick \} \| null = null;/u
+		);
+		expect(fail).not.toMatch(
+			/\$state[^;]*(?:decision|again)\b[^;]*;|(?:decision|again) = \$state/u
+		);
+	});
+
+	it('🔴 D-W62-E4 … EB (card w62-w14, screen 115): nothing of the issued receipt is kept by the browser — its one storage is this browser’s station by two ids, «Δόθηκαν» lives in the page’s memory (marked), the send’s key never in a rune, no address written', () => {
+		const done = scoped().filter((file) =>
+			/till\/(?:ui\/done|lib\/sale-done|api\/issued|api\/delivery)\//u.test(file.path)
+		);
+		expect(done.length).toBeGreaterThan(9);
+		const stores = done.flatMap((file) =>
+			[...file.text.matchAll(/from '\$shared\/storage[^']*'/gu)].map(
+				(match) => `${file.path}: ${match[0]}`
+			)
+		);
+		// D-W62-E1 · BB: «Στείλτε ξανά» sends from this browser's station — read by the office's id, written once with a press.
+		// Rewritten by D-W62-EI (card w62-w14b): through the till's ONE place of the station (`api/stations`) — no storage
+		// import in 115 any more.
+		expect(stores).toEqual([]);
+		const hook = done.find((file) => file.path.endsWith('use-done.svelte.ts'))?.text ?? '';
+		expect(hook).toMatch(/ensureTillBrowserStation\(officeId\)/u);
+		expect(hook).not.toMatch(/(?:read|write|forget)TillStation\w*\(/u);
+		expect(hook).toMatch(/let reservation: \{ send: string; key: string \} \| null = null;/u);
+		expect(hook).not.toMatch(/\$state[^;]*reservation|reservation[^;]*= \$state/u);
+		// D-W62-B9 · E5: «Δόθηκαν» only in the page's memory — the query cache of the tab, marked for the sign-out.
+		const given = done.find((file) => file.path.endsWith('hooks/given.ts'))?.text ?? '';
+		expect(given).toMatch(/setQueryDefaults\(key, \{ meta: personalQueryMeta \}\)/u);
+		expect(
+			done.filter((file) => /\bsetQueryData\b/u.test(file.text)).map((file) => file.path)
+		).toEqual(['src/modules/till/ui/done/hooks/given.ts']);
+		expect(done.filter((file) => ADDRESS_WRITE.test(file.text))).toEqual([]);
+	});
+
+	it('🔴 D-W62-E9 (card w62-w14p, screen 115): nothing of the printed receipt is kept by the browser — its files touch no storage, write no cache by hand and no address; its read lives in the query cache alone, removed after its print', () => {
+		const print = scoped().filter((file) =>
+			/till\/(?:api\/receipt-print|lib\/sale-print)\/|till\/ui\/done\/components\/receipt\.svelte$/u.test(
+				file.path
+			)
+		);
+		expect(print.length).toBeGreaterThan(4);
+		expect(print.filter((file) => /from '\$shared\/storage/u.test(file.text))).toEqual([]);
+		expect(print.filter((file) => /\bsetQueryData\b/u.test(file.text))).toEqual([]);
+		expect(print.filter((file) => ADDRESS_WRITE.test(file.text))).toEqual([]);
+		const hook = scoped().find((file) => file.path.endsWith('done/hooks/use-done.svelte.ts'));
+		expect(hook?.text).toMatch(/client\.removeQueries\(\{\s*queryKey: tillQueryKeys\.salePrint\(/u);
+		expect(hook?.text).not.toMatch(/\$state[^;]*TillSaleReceipt/u);
 	});
 
 	it('🔴 U-112.2: provider στη ρίζα, όχι module singleton — the root layout composes the sign-up’s host inside the session and around the frame', () => {

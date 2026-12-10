@@ -14,6 +14,8 @@ import {
 	doctorPatientPath,
 	doctorReviewsPath,
 	doctorReviewsSearch,
+	doctorTillSaleCartPath,
+	doctorTillSaleDonePath,
 	doctorTodayPath
 } from '$modules/doctor-dashboard/lib/paths';
 import type { DoctorAppointmentLinks } from '$modules/doctor-dashboard/ui/appointment';
@@ -21,6 +23,7 @@ import type { DoctorAppointmentsLinks } from '$modules/doctor-dashboard/ui/appoi
 import type { DoctorMoveLinks } from '$modules/doctor-dashboard/ui/move';
 import type { DoctorNewLinks } from '$modules/doctor-dashboard/ui/new';
 import type { DoctorReasonLinks } from '$modules/doctor-dashboard/ui/reason';
+import type { TillAppointmentReceiptLinks } from '$modules/till/ui/appointment-receipt';
 import {
 	doctorConversationPath,
 	doctorNewConversationPath,
@@ -87,6 +90,12 @@ export function useDoctorAppointmentsScreen(data: () => DoctorAppointmentsScreen
 					: links.list(address.tab, address.officeId),
 		appointment: (appointmentId) => links.appointment(appointmentId, 'upcoming', null)
 	});
+	// 🔴 D-W62-G8 (screen 117): «Απόδειξη» of the appointment — 107 of its receipt, 115 of its issued document (the sale's own
+	// addresses; one step on: «back» returns to the appointment).
+	const receiptLinks: TillAppointmentReceiptLinks = {
+		cart: (cartId) => href(doctorTillSaleCartPath(cartId)),
+		done: (documentId) => href(doctorTillSaleDonePath(documentId))
+	};
 	return {
 		get locale() {
 			return locale;
@@ -112,6 +121,10 @@ export function useDoctorAppointmentsScreen(data: () => DoctorAppointmentsScreen
 		/** Screen 72's own addresses (D-W51-69 / 70): where it goes back to, and the 68 of what it booked. */
 		get newLinks() {
 			return newLinks;
+		},
+		/** 🔴 D-W62-G8: the addresses of the appointment's «Απόδειξη» (screen 117). */
+		get receiptLinks() {
+			return receiptLinks;
 		}
 	};
 }

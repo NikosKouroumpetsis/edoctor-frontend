@@ -5,8 +5,12 @@
 	import { Ionicon } from '$shared/ui/icons/ionicon';
 	import { IconButton } from '$shared/ui/primitives/icon-button';
 	import {
+		isTillSettingsLink,
+		tillSettingsLinkLabel,
+		tillSettingsRowKey,
 		tillSettingsSectionLabel,
-		type TillSettingsSection,
+		type TillSettingsLinkId,
+		type TillSettingsRow,
 		type TillSettingsSectionId
 	} from '$modules/till/lib/settings';
 
@@ -16,17 +20,20 @@
 		selectedId,
 		backHref,
 		hrefOf,
+		linkHrefOf,
 		needsAttention,
 		note
 	}: {
 		locale: SupportedLocale;
-		groups: readonly (readonly TillSettingsSection[])[];
+		groups: readonly (readonly TillSettingsRow[])[];
 		/** From 950 the section open beside the menu. */
 		selectedId: TillSettingsSectionId | null;
 		/** «‹» below 950: «Μενού». */
 		backHref: string;
 		/** A section's page, already resolved in the page's language (a module knows no route). */
 		hrefOf: (id: TillSettingsSectionId) => string;
+		/** 🔴 D-W62-46: where a row that leads out of the settings goes, already resolved by the screen. */
+		linkHrefOf: (id: TillSettingsLinkId) => string;
 		/** A section whose step is missing: the dot on its glyph. */
 		needsAttention: (id: TillSettingsSectionId) => boolean;
 		/** What stands under the lead below 950 (the note of an ended licence). */
@@ -44,7 +51,8 @@
      open one on the grey pill, bold, `aria-current="page"`. The groups are told apart by ONE line, no titles, the same
      space over and under each line (the prototype's own fix, measured at 950 / 1440 / 2560). A step that is missing wears
      the 8 dot on its glyph (`.p-row .ic i`), never before «›». Every row is a link to its section's own address. No colour
-     under the pointer (U-100). -->
+     under the pointer (U-100). 🔴 D-W62-46: «Πελατολόγιο» after «Είδη και τιμές» is a row of the same look that leads OUT
+     (the doctor's «Πελατολόγιο» at «Επιχειρήσεις», screen 118): never open beside the list, never a dot. -->
 <div
 	data-testid="till-settings-menu"
 	class="px-gutter-sm pt-3 pb-pane-inset-lg tablet:pt-section split:p-0"
@@ -72,21 +80,24 @@
 		{@render note?.()}
 		<nav aria-label={title}>
 			<div class="mt-5 flex flex-col gap-2 split:mt-0">
-				{#each groups as group, index (group[0]?.id ?? index)}
+				{#each groups as group, index (group[0] ? tillSettingsRowKey(group[0]) : index)}
 					<ul
 						data-testid={`till-settings-group-${index}`}
 						class={['flex flex-col', index > 0 && 'border-t border-line pt-2']}
 					>
-						{#each group as section (section.id)}
-							{@const selected = selectedId === section.id}
-							{@const attention = needsAttention(section.id)}
+						{#each group as row (tillSettingsRowKey(row))}
+							{@const link = isTillSettingsLink(row) ? row.link : null}
+							{@const section = isTillSettingsLink(row) ? null : row.id}
+							{@const selected = section !== null && selectedId === section}
+							{@const attention = section !== null && needsAttention(section)}
 							<li>
 								<!-- The section's address, already resolved (a module knows no route). -->
 								<!-- eslint-disable svelte/no-navigation-without-resolve -->
 								<a
-									href={hrefOf(section.id)}
+									href={link ? linkHrefOf(link) : section ? hrefOf(section) : undefined}
 									aria-current={selected ? 'page' : undefined}
-									data-testid={`till-settings-${section.id}`}
+									data-testid={`till-settings-${tillSettingsRowKey(row)}`}
+									data-link={link ? '' : undefined}
 									data-selected={selected || undefined}
 									data-attention={attention || undefined}
 									class={[
@@ -95,7 +106,7 @@
 									]}
 								>
 									<span class="relative grid size-6 shrink-0 place-items-center">
-										<Ionicon name={section.icon} class="icon-lg" />
+										<Ionicon name={row.icon} class="icon-lg" />
 										{#if attention}
 											<span
 												aria-hidden="true"
@@ -104,7 +115,13 @@
 											></span>
 										{/if}
 									</span>
-									<span class="flex-1">{tillSettingsSectionLabel(section.id, locale)}</span>
+									<span class="flex-1"
+										>{link
+											? tillSettingsLinkLabel(link, locale)
+											: section
+												? tillSettingsSectionLabel(section, locale)
+												: ''}</span
+									>
 									<Ionicon
 										name="chevron-forward"
 										class="icon-md shrink-0 text-muted-foreground split:hidden"

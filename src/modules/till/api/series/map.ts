@@ -89,6 +89,7 @@ export function mapTillSeries(
 		isCredit: row.isCredit === true,
 		isDefault: row.isDefault === true,
 		isStart: row.isStart === true,
+		serviceOnly: row.serviceOnly === true,
 		nextNumber: next,
 		busy: row.busy === true,
 		createdAt: instant(row.createdAt) ?? '',

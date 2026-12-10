@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+	isTillSettingsLink,
+	tillPayAttention,
 	tillSectionNeedsAttention,
 	tillSettingsGroups,
+	tillSettingsLinkLabel,
+	tillSettingsRowKey,
 	tillSettingsSectionLabel,
 	tillSettingsSections
 } from './index';
@@ -11,6 +15,10 @@ describe('the register of «Ρυθμίσεις ταμείου» (wave 6.1, scree
 	// Widened by D-W61-4D (card w61-w4, screen 101): «Σύνδεση με τον πάροχο» joins with its screen, third (the plug).
 	// Widened by D-W61-59 (card w61-w5, screen 102): a SECOND group, «Σειρές παραστατικών» alone in it (the list).
 	// Widened by D-W61-77 (card w61-w7, screen 104): «Είδη και τιμές» joins the second group, under it (the price tag).
+	// Widened by D-W62-14 (card w62-w1, screen 120): a THIRD group, «Τρόποι πληρωμής» alone in it (the wallet).
+	// Widened by D-W62-2D (card w62-w2, screen 121): «Τερματικά καρτών» under it in the third group (the terminal).
+	// Widened by D-W62-46 (card w62-w4, screen 118): the door «Πελατολόγιο» after «Είδη και τιμές» (the people) — a link out,
+	// never a section (the sections stay seven).
 	it('🔴 D-W61-08 · D-W61-2I · D-W61-39 · D-W61-4D · D-W61-59 · D-W61-77: in groups — «Στοιχεία επιχείρησης» (the building), «Έδρα και ιατρεία» (the pin) and «Σύνδεση με τον πάροχο» (the plug); since screen 102 a second group with «Σειρές παραστατικών» (the list), since screen 104 «Είδη και τιμές» under it (the price tag); every other row joins with its screen', () => {
 		expect(tillSettingsGroups).toEqual([
 			[
@@ -20,7 +28,12 @@ describe('the register of «Ρυθμίσεις ταμείου» (wave 6.1, scree
 			],
 			[
 				{ id: 'series', icon: 'list-outline' },
-				{ id: 'items', icon: 'pricetag-outline' }
+				{ id: 'items', icon: 'pricetag-outline' },
+				{ link: 'customers', icon: 'people-outline' }
+			],
+			[
+				{ id: 'pay', icon: 'wallet-outline' },
+				{ id: 'terminals', icon: 'calculator-outline' }
 			]
 		]);
 		expect(tillSettingsSections.map((section) => section.id)).toEqual([
@@ -28,8 +41,14 @@ describe('the register of «Ρυθμίσεις ταμείου» (wave 6.1, scree
 			'offices',
 			'provider',
 			'series',
-			'items'
+			'items',
+			'pay',
+			'terminals'
 		]);
+		expect(tillSettingsSectionLabel('pay', 'el')).toBe('Τρόποι πληρωμής');
+		expect(tillSettingsSectionLabel('terminals', 'el')).toBe('Τερματικά καρτών');
+		expect(tillSettingsSectionLabel('terminals', 'en')).toBe('Card terminals');
+		expect(tillSettingsSectionLabel('pay', 'en')).toBe('Payment methods');
 		expect(tillSettingsSectionLabel('series', 'el')).toBe('Σειρές παραστατικών');
 		expect(tillSettingsSectionLabel('series', 'en')).toBe('Document series');
 		expect(tillSettingsSectionLabel('items', 'el')).toBe('Είδη και τιμές');
@@ -88,5 +107,46 @@ describe('the register of «Ρυθμίσεις ταμείου» (wave 6.1, scree
 				'PAYMENTS_SETUP_MISSING'
 			])
 		).toBe(false);
+	});
+
+	it('🔴 D-W62-18: «Τρόποι πληρωμής» wears the dot while an office of a till has no way that works — no blocker of the readiness is its own (`ERP_PAYMENT_METHOD_MISSING` is every office at once)', () => {
+		expect(
+			tillPayAttention([
+				{ till: true, payWorks: true },
+				{ till: true, payWorks: false }
+			])
+		).toBe(true);
+		expect(
+			tillPayAttention([
+				{ till: true, payWorks: true },
+				{ till: false, payWorks: false }
+			])
+		).toBe(false);
+		expect(tillPayAttention([])).toBe(false);
+		expect(tillSectionNeedsAttention('pay', ['ERP_PAYMENT_METHOD_MISSING'])).toBe(false);
+	});
+});
+
+describe('🔴 D-W62-46 · the door «Πελατολόγιο» of «Ρυθμίσεις ταμείου» (wave 6.2, screen 118, U-287.1)', () => {
+	it('🔴 D-W62-46 · D-W62-44: one row leads out — «Πελατολόγιο» (the menu’s word, U-173), after «Είδη και τιμές»; a link is never a section', () => {
+		const rows = tillSettingsGroups.flat();
+		expect(rows.filter(isTillSettingsLink)).toEqual([
+			{ link: 'customers', icon: 'people-outline' }
+		]);
+		expect(rows.map(tillSettingsRowKey)).toEqual([
+			'business',
+			'offices',
+			'provider',
+			'series',
+			'items',
+			'customers',
+			'pay',
+			'terminals'
+		]);
+		expect(tillSettingsSections.some((section) => (section.id as string) === 'customers')).toBe(
+			false
+		);
+		expect(tillSettingsLinkLabel('customers', 'el')).toBe('Πελατολόγιο');
+		expect(tillSettingsLinkLabel('customers', 'en')).toBe('Customers');
 	});
 });

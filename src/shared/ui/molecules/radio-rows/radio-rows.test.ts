@@ -55,6 +55,17 @@ describe('RadioRows (U-112: one choice as rows, never tiles; shared since D-W51-
 		expect(screen.getByRole('radiogroup').className).toContain('tablet:border-0');
 	});
 
+	it('D-W62-98: `none` — never framed (rows inside a card that frames them), a line between two rows still', () => {
+		render(RadioRows, {
+			props: { label: 'Λόγος', value: null, options: OPTIONS, onChange: vi.fn(), frame: 'none' }
+		});
+		const group = screen.getByRole('radiogroup');
+		expect(group.className).not.toMatch(/\bborder\b|rounded-md|px-4/u);
+		const rows = screen.getAllByRole('radio');
+		expect(rows[0].className).not.toContain('border-t');
+		expect(rows[1].className).toContain('border-t');
+	});
+
 	it('(negative, U-65.6) a label is text, never HTML; no colour under the pointer (U-100)', () => {
 		render(RadioRows, {
 			props: {

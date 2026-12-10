@@ -3,6 +3,7 @@ import type {
 	AppointmentConfirmationMode,
 	AppointmentStatus
 } from '$shared/lib/api-client';
+import type { AppointmentReceipt } from '$shared/lib/appointment-receipt';
 import type { OfficeAddress } from '$shared/lib/office';
 
 export type { AppointmentStatus };
@@ -97,6 +98,11 @@ export type DoctorAppointmentFacts = {
 	/** 🔴 D-W51-29: who refused a `rejected` one («Απορρίφθηκε από εσάς» when it was the doctor). */
 	rejectedBy: DoctorAppointmentActor | null;
 	actions: DoctorAppointmentActions;
+	/**
+	 * 🔴 D-W62-G5 · G7 (screen 117): the appointment's receipt as the server reads it for a doctor with a till — none, open,
+	 * issued; `null` when the answer carries none (no till: no «Απόδειξη» anywhere).
+	 */
+	receipt: AppointmentReceipt | null;
 };
 
 /** One page of the doctor's side of the list: the rows the page can name, the cursor, the count. */
@@ -249,6 +255,10 @@ export type DoctorAppointmentDetailFacts = {
 	 * (`relativeId`), else the account (`patientId`); `null` when the answer names no server id.
 	 */
 	patientKey: { kind: 'account' | 'relative' | 'record'; id: string } | null;
+	/** 🔴 D-W62-G4 (screen 117): the office the visit is at — the receipt opens in it (a server id, `null` none). */
+	officeId: string | null;
+	/** 🔴 D-W62-G5 · G7 (screen 117): the receipt of the visit, the list's own (`null`: no till, no «Απόδειξη»). */
+	receipt: AppointmentReceipt | null;
 };
 
 /**

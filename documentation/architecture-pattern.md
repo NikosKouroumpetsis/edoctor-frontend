@@ -1809,7 +1809,7 @@ widths="menu" centred`, the first section beside the list from 950); an ended li
   `lib/series-form` (102 / 103), `ui/items` `TillItemPickRow` and `lib/from-services` (104 / 106). New reads and writes:
   `api/series` `getTillSeriesOfOffices` and `bootstrapTillSeries(officeId, startNumbers)` (11.2 / 2.1 only, 1 … 9 999 999),
   `api/items` `getTillItemCatalogue` and `seedTillItems(choice)` (codes, prices in cents; `{}` as 104 sends), the new
-  `api/payment-methods` (an office's menu and what the profile declares; `PUT` of 1 … 18 rows), `api/failure`
+  `api/payment-methods` (an office's menu and what the profile declares; `PUT` of 1 … 18 rows; 19 since screen 120), `api/failure`
   `readTillSeedFailure`, `readTillPaymentMethodsFailure`. `tests/architecture/till-rules.test.ts` reads the three bodies'
   bounds from the contract.
   🔴 Screen 96 «Ταμείο», the tab's home (card w61-w11, D-W61-B5 … B9): ONE address `/doctor/till` (`DD/lib/paths`
@@ -1827,6 +1827,286 @@ widths="menu" centred`, the first section beside the list from 950); an ended li
   the amounts with two decimals). New reads: `api/documents` (the daily report, the pending list, the latest documents,
   the completed appointments of the day and their documents by `appointmentIds`, 50 a read), `api/cart` (the office's
   ACTIVE cart), `api/readiness` `tillReadinessOfficesQuery` (`facts.payments.offices`), `api/items` `getTillItemsCount`,
-  `api/provider` `getTillAccountBlocked` (the bundle's `account.blocked` alone). 🔴 D-W61-B9: on the web nothing of 6.2 /
-  6.4 — no «Νέα απόδειξη», «Παραστατικά», card buttons or pressed receipts; they come with their screens.
+  `api/provider` `getTillAccountBlocked` (the bundle's `account.blocked` alone). 🔴 D-W61-B9: on the web nothing of 6.4 —
+  no «Παραστατικά», «Διόρθωση» or pressed receipts; they come with their screens. 🔴 D-W62-ED (card w62-w14b, round B of
+  115): 6.2's ways in — «Νέα απόδειξη» (`components/new`: beside the pill from 744, floating above the tab bar below it;
+  off while the till cannot sell, its reason read with it), «Συνέχεια» of the open receipt (107 by `api/cart`'s open
+  cart `id`), «Δείτε την πληρωμή» of a card payment not closed (`use-home` `openPayment`: `api/attempts`
+  `tillSaleRunOfQuery`, the document's newest payment, then its page for the receipt ⇒ 113 / 114, read on the press
+  alone). «Νέα απόδειξη» is the slice `ui/new-receipt` (`useTillNewReceipt` + its page, the question «Υπάρχει ανοιχτή
+  απόδειξη»): the office's open receipt read fresh — begun ⇒ the question («Συνέχεια αυτής» / «Ακύρωση και νέα απόδειξη»,
+  `createTillSaleCart(officeId, true)` = `?replace=true`), none ⇒ ONE new receipt ⇒ its 107; 115's «Νέα απόδειξη» is the
+  same action. Its Storybook: `ui/home/page/entries.stories.svelte`, `Till/96 New Receipt`.
   `tests/architecture/till-rules.test.ts` reads `appointmentIds`' 50 from the contract and the list's 200 from the backend.
+  🔴 Wave 6.2 · screen 120 «Τρόποι πληρωμής» (card w62-w1, U-290, U-289; D-W62-13 … 19): the sixth section of the
+  register, alone in a THIRD group (the wallet; «Τερματικά καρτών» joined it with 121), at `…/till-settings/pay` (`DD/lib/paths`
+  `doctorTillPayPath`, `isDoctorTillPayPage` — pushed over the capsule below 744 with an active licence, 99's way; the
+  route's closed list reads `pay` and nothing under it; `SF` `DOCTOR_DASHBOARD_PAGES`; `DOCTOR_TILL_ONLY_PAGES` by the
+  sections), its office in 102's search (`?office=<id>`). `api/payment-methods` reads ONE office's menu as the checkout
+  computes it from the office's bundle (`getTillOfficeMenu`, `bundle.office.paymentMethods` with `configured`, and the
+  WebECR terminals that work by the doctor's name and the bank's TID — 🔴 D-W62-3C: `lib/pay-methods`
+  `tillPayMethodWebEcrNames` writes «Τερματικό {TID}» without a name, the bank's name never; no key's mask;
+  `tillOfficeMenuQuery` under `paymentMethods()`), knows
+  `iris-remote` (U-289) and sends 1 … 19 rows (`TILL_PAYMENT_METHODS_MAX_ROWS`, one per pair of the server). `lib/pay-methods`
+  holds the ONE rule of the row «Κάρτα» / «IRIS» both ways (D-W62-17: `tillPayMethodLines` from the server's rows, one
+  «Κάρτα» for every `pos:*` at its first working pair's place; `tillPayMethodsBody` back to the `PUT` — EVERY pair of a way
+  on at consecutive places, the set-up ones first, so a terminal added later comes in by itself; a way off hidden; `free`
+  as it was; places 1 … ν), «δουλεύει»
+  (`priority > 0 && enabled && configured`, D-W62-10), the page's presses (on ⇒ last, the last never off, ↑ ↓) and the
+  words of each way.
+  `ui/pay-methods` is the page (99's `StepScreen` with «Άκυρο · Αποθήκευση», `ChoicePicker` with its `note`, the note
+  of nothing that works, «Στην πληρωμή» / «Δεν φαίνονται» with `components/row`). 🔴 D-W62-1G: its office is 102's
+  choice (`lib/series` `tillSeriesOfficeOf` / `tillSeriesOfficeChoices` over every office, «χωρίς ταμείο»); an office
+  without a till shows 102's note (its title alone) with «Έδρα και ιατρεία» (`links.offices`), no lists, no bar, no menu
+  read. The dot of the row is each office's
+  `workingPaymentMethodExists` of the readiness (D-W62-18, `tillPayAttention`; the 98 reads `tillReadinessOfficesQuery`).
+  96's row «Τρόποι πληρωμής» opens 120 (D-W62-15); 🔴 D-W62-1E its ✓ is the server's readiness — ONE office with a till
+  whose menu works (`lib/pay-methods` `isTillPayOfficeWorking`: `branchExists` and `workingPaymentMethodExists`), found
+  by `lib/home` `tillHomePayOffice` (this device's office first); its line is that office's menu (the same read, only
+  then) and its link that office; none ⇒ «Λείπει», no line. Its «Εισπράξεις σήμερα» names `iris-remote` and `web-banking`
+  (D-W62-19). `api/failure` `readTillPaymentMethodsFailure` reads 404 as `gone`. `tests/architecture/till-rules.test.ts`
+  reads the contract's ways (`ErpPaymentMethodKind`, `ErpFinancialDocumentPaymentMethod`) against the page's eight and
+  `free`. 🔴 D-W62-1E: 97 judges its step 6 by the same readiness (`TillSetupReads.offices`, `tillReadinessOfficesQuery`)
+  in `lib/setup` `tillSetupFirstMissing`. It also reads each till's menu as the checkout computes it
+  (`TillSetupReads.menus`, `api/payment-methods` `getTillOfficeMenusOfOffices` / `tillOfficeMenusQuery` under
+  `paymentMethods()`): «Ολοκλήρωση» writes an office that nobody stored a menu for or whose menu does not work (D-W62-1A;
+  `isTillSetupMenuOffered` stays only for where the step starts and the body it never sends empty). D-W62-1D: D-W61-AG's «without a terminal» is `configured` of that
+  same menu (`tillSetupWaysUnstored`, `tillSetupMenuPlan` take it), never a stored row's provider. D-W62-1B: «Κατάθεση σε
+  λογαριασμό» in 96 / 97 too.
+  🔴 Wave 6.2 · screen 121 «Τερματικά καρτών» (card w62-w2, U-291; D-W62-28, 2C, 2D, 2E): the seventh section of the
+  register, under «Τρόποι πληρωμής» in the third group (Ionicons' `calculator-outline`, no dot of its own), at
+  `…/till-settings/terminals` (`DD/lib/paths` `doctorTillTerminalsPath`; the route's closed list reads `terminals`, and
+  since 122 its WebECR pages; `SF` `DOCTOR_DASHBOARD_PAGES`; `DOCTOR_TILL_ONLY_PAGES` by the sections), its office in
+  102's search; NOT pushed over the capsule (no bar: every window saves by itself). `api/terminals` reads ONE office's
+  devices with their cards, its IRIS and the doctor's Worldline account (`getTillCardTerminals`, the read
+  `…/office/card-terminals`, the server's order of registration, D-W62-2H; the Worldline name only as the server masked
+  it, U-169) and its WebECR terminals (`getTillWebEcrTerminals`, the existing list; name, bank, TID and a state — no key's
+  mask), both under `tillQueryKeys.terminals()`; it writes a card OFF a device (`removeTillStationCard`, the `DELETE` of
+  `…/stations/<id>/card` with the office — the web never writes a card: the device does, screen 123 of the application,
+  D-W62-2E), the IRIS (`setTillOfficeIris`: `PATCH`, and on its 404 «nothing stored yet» the same body as a `POST`;
+  «Κανένας» is `null`) and the account (`saveTillWorldline`: `POST` the first time, then `PATCH` with the switch and a
+  name only when one was typed). `api/failure` `readTillTerminalsFailure` (`gone` 404, `changed` 409 /
+  `IRIS_PROVIDER_NOT_IN_OFFICE`, the till's own). `lib/terminals` holds the page's words and rules (each device's line,
+  «… · λείπει ο λογαριασμός Worldline» while the account is missing, the WebECR line and the banks' names, the IRIS's
+  row, choices and toast, the question before a card goes with «σταματά κι αυτό» from the server's `stopsIris`, when
+  «Λογαριασμός Worldline» shows, the account's plan, and the devices for 120's line). `ui/terminals` is the page (120's
+  frame without a bar, 102's box and note for an office without a till, «Το ιατρείο δεν δέχεται ακόμη κάρτα», «Συσκευές
+  {ν}», «Τερματικά WebECR {ν}» (🔴 D-W62-38: every time, each row the link of its page, «Νέο τερματικό WebECR» under them
+  — never with an ended licence), «IRIS», «Λογαριασμός Worldline», the link of «Τρόποι
+  πληρωμής») with its windows (`components/device`, `remove` — U-255 —, `worldline`, and the IRIS's `ChoiceDialog`);
+  a write reads 121, every menu (120's line and `configured`) and the readiness again. 🔴 D-W62-2D: 120 reads the same
+  devices for its line of «Κάρτα» (`lib/pay-methods` `tillPayMethodLineText`: «Viva «Sunmi V3H» · WebECR «Ρεσεψιόν»»; not
+  read ⇒ the providers alone) and links «Τερματικά καρτών» under a card / IRIS without a terminal and in its note «κανένας
+  τρόπος» (never read-only). `tests/architecture/till-rules.test.ts` reads the contract's providers of a card and of the
+  IRIS, its banks and the Worldline name's bound and characters against the page's.
+  🔴 Wave 6.2 · screen 122 «Τερματικό WebECR» (card w62-w3, U-292; D-W62-30 … 3A): pages UNDER «Τερματικά καρτών», a closed
+  list of `DD/lib/paths` — `…/terminals/webecr/new` (Step 1, `doctorTillNewWebEcrPath`), `…/webecr/<id>` (the terminal's
+  page, `doctorTillWebEcrPath`) and `…/webecr/<id>/activate|correct` (Step 2 «Ενεργοποίηση», «Διόρθωση στοιχείων»,
+  `doctorTillWebEcrStepPath`); the address `{ section: 'terminals', page }`; each with 121's office in its search
+  (`doctorTillSeriesOfficeSearch`); `isDoctorTillWebEcrPage` passes the till's licence alone, `isDoctorTillWebEcrStepPage`
+  pushes Step 1 and the two steps over the capsule below 744 (the terminal's page keeps it, as 121); from 950 every one
+  stands in 121's place beside the list with NO «‹» (U-243.1). An ended licence sees no step that writes: the screen sends
+  Step 1 to 121 and a step to its terminal (`lib/webecr` `tillWebEcrShownPage` draws them meanwhile). `api/webecr` reads
+  the banks the environment routes (`getTillWebEcrRoutes`, a bank twice is the first network's; the network is sent with
+  the bank, never shown), ONE terminal (`getTillWebEcrTerminal`: its name — 🔴 D-W62-3C: the doctor's `label` ONLY, else «Τερματικό {TID}»; the bank's
+  `friendlyName` never, here, in 121 or in 120's «Κάρτα» —,
+  bank, TID, state, the day it was activated, the merchant, its offices, `hasUndecidedPayment`, `stopsIrisOfficeIds`;
+  nothing of the key) and the doctor's every terminal (`getTillWebEcrDoctorTerminals`, for «υπάρχει ήδη: «…»»), under
+  `terminals()` (the banks a key of their own); it writes the registration (`POST`), a change (`PATCH`, only what
+  changed), the activation (`activateTillWebEcrTerminal`, D-W62-39), an office in / out (`…/links`) and the removal
+  (`DELETE`). `api/failure` `readTillWebEcrFailure` (the TID's four codes, the same terminal, activated meanwhile, its last
+  office, a payment that waits, gone) and `readTillWebEcrActivationFailure` (a code that is not valid, no such terminal at
+  the bank, closed by the bank, no answer, activated, gone). `lib/webecr` holds the words and rules (the TID's order of
+  problems, the fields' bounds, the duplicate, the correction's plan, the bank's names, the eyebrows, the open line, the
+  rows of «Ιατρεία», the removal's words). `ui/webecr` is the slice (`page` routes the four pages, keyed; `details` is Step
+  1 and the correction with the bank's box, `activate`, `terminal` with its `name` and `remove` windows); 121's row is the
+  link of its page (`components/row` `href`). `tests/architecture/till-rules.test.ts` reads the backend's TID bounds and
+  the contract's name / code bounds and networks against the page's.
+  🔴 Wave 6.2 · screen 118 «Πελατολόγιο» (card w62-w4, U-286 / U-287; D-W62-44 … 49): OUTSIDE the till's settings, in the
+  place of screen 73. `lib/paths` `doctorPatientsBusinessesPath` (`/doctor/patients/businesses`) joins the closed list of
+  `readDoctorPatientsAddress` (`{ view: 'businesses' }`, nothing under it before 119); `isDoctorPatientsBusinessesPage`
+  sends a doctor without a licence of the till to his home (the frame's gate, D-W61-01's way) and
+  `DOCTOR_TILL_ONLY_PAGES` holds it (the till's licence alone has no patients' page). The screen
+  `screens/doctor/patients/[...path]` composes TWO modules: the `doctor-dashboard` slice `ui/patients` keeps the page (the
+  title «Πελατολόγιο» — `doctor_patients_title`, also the menu's row and a card's way back, D-W62-44 —, the «‹», and for
+  marketplace AND till the solid pills «Ασθενείς · Επιχειρήσεις», each an address written in place, the calendar's way)
+  and draws, at `businesses`, the snippet the screen hands it (no patient read: `useDoctorPatients` `read`; one column,
+  U-139.1) — the till's slice `ui/customers` (`useTillCustomers`: the active businesses for the words searched ON THE
+  SERVER, page after page, the archived ones only while open, «Επαναφορά» ⇒ «Επανήλθε: …»; no «Νέος πελάτης», no «›» before
+  119). `api/traders` reads `GET /erp-trader/traders?type=customer` (D-W62-49) and keeps of a tax number only the four last
+  characters of the server's `taxNumberMasked` (U-169), writes `POST …/{id}/restore`; `api/failure`
+  `readTillCustomersFailure` (`taken` 409, `gone` 404, the till's own); `lib/customers` holds the words (the mask «ΑΦΜ» /
+  «ΑΦΜ ΕΕ», the city and the country's name, the invoices, the tag, the archived line, the cleaned search). The menu:
+  «Πελατολόγιο» where «Οι ασθενείς μου» was; the till's licence alone gets the row `businesses` after «Ρυθμίσεις
+  ταμείου». The door of 98 (D-W62-46): `lib/settings` knows a row that LEADS OUT (`TillSettingsLink`, `isTillSettingsLink`,
+  «Πελατολόγιο» after «Είδη και τιμές»), never a section, never selected, never a dot; `TillSettingsLinks.customers`.
+  `tests/architecture/till-rules.test.ts` reads the contract's `search` bound and characters, `limit`, `type` and
+  `archived`; `drafts-privacy` holds the patients' screen and route.
+  🔴 Wave 6.2 · screen 119 «Ο πελάτης» (card w62-w5, U-288; D-W62-55 … 5F): `lib/paths` adds under `businesses` a business's
+  card `doctorPatientsBusinessPath(<traderId>)`, its two pages of change `doctorPatientsBusinessStepPath(<id>,
+'contact' | 'edit')` and `doctorPatientsNewBusinessPath` (`…/businesses/new`) — the closed list of
+  `readDoctorPatientsAddress` (`{ view: 'business', traderId, step }`, `{ view: 'new-business' }`; every look-alike a 404);
+  `isDoctorPatientsBusinessesPage` covers them all (the frame's gate, `isDoctorTillOnlyPage`), `isDoctorBusinessStepPage`
+  pushes the two pages and «Νέος πελάτης» over the tabs below 744 (a record's «Στοιχεία ασθενή» way). The screen composes:
+  the `doctor-dashboard` page puts the list on the left and the till's slice `ui/customer` on the right from 1128 (the
+  card, a page of change, «Νέος πελάτης», or «Διαλέξτε μια επιχείρηση από τη λίστα.» beside a list WITH businesses —
+  `businessesListed`, from the list's `onView`; U-139.1 one column otherwise); below 1128 one column. `ui/customers`
+  rows are links with «›» (the open one filled), «+ Νέος πελάτης» and «Νέος πελάτης με ΑΦΜ {ΑΦΜ}» (the number handed to
+  the screen's memory, never the address). `ui/customer` (`page` routes the five, keyed by the screen): `card` (one read,
+  `GET …/traders/{id}` with its invoices; «Κλήση» only; the registry's check and its windows `same` / `changed` / `found`;
+  «Σύνδεση με ασθενή» `link`, «Αποσύνδεση», «Αρχειοθέτηση» — the shared `ActionDialog`), `step` (`contact` / `edit`, the
+  shared `StepScreen`, only what changed), `new` (111's flow of the tax number: the doctor's own businesses of the number
+  first — D-W62-5K (α), one of his ⇒ ONLY its note —, then the ΑΑΔΕ for Greece, VIES for the EU, the 409's holder, by hand),
+  `choose`, and `TillPatientBusiness` (D-W62-5F, the row «Επιχείρηση · {επωνυμία}» the screen hands
+  73's card through its `business` snippet: the doctor's module never reads the till). The doctor's patients for «Σύνδεση
+  με ασθενή» and the linked patient's words come from the screen (`doctorPatientsQuery`, `doctorPatientCardQuery` ⇒
+  `TillCustomerPatients` / `TillCustomerLinkedPatient`; accounts only — D-W62-53 — and never for the till's licence
+  alone). `api/traders` adds the card, `PATCH`, `DELETE`, `registry-check` / `registry-apply`, `patient-links`, `lookup`
+  and `POST`, field by field (an email only as its mask, masked again if it is not); `api/failure`
+  `readTillCustomerFailure` / `readTillCustomerHolder`; `lib/customer` the words. `till-rules` reads the contract's bounds
+  of a business's body (D-W62-57).
+  🔴 Wave 6.2 · screen 107 «Νέα απόδειξη» (card w62-w6, U-269 / U-270; D-W62-66 … 6B): the first page of the sale, a
+  route of its own beside «Ρυθμίσεις ταμείου» — `R/till-sale/[...path]` with the closed list of `DD/lib/paths`
+  `readDoctorTillSaleAddress` (`<cartId>`, since 108 `<cartId>/add`, since 109 `<cartId>/line/<n>`; 110 has none, a window
+  over 107; since 111 `<cartId>/customer` and `<cartId>/customer/new`; 112 … 115 join with their screens; anything else a 404),
+  `doctorTillSaleCartPath`, `isDoctorTillSalePage` (the frame's gate, «Ταμείο» the current tab from 744, pushed over the
+  capsule below 744, `DOCTOR_TILL_ONLY_PAGES`' closed list; `SF` `DOCTOR_DASHBOARD_PAGES`). 🔴 D-W62-09: nothing of 96
+  leads there until 115. `screens/doctor/till-sale/[...path]` composes the addresses («Ταμείο», «Σύνδεση παρόχου»), the
+  doctor's offices and `online`, keyed by the receipt's id. `api/cart` reads ONE receipt (`getTillSaleCart`, `GET
+  /erp-cart/carts/{cartId}`, under `tillQueryKeys.saleCart()`) through `mapTillSaleCart` (D-W62-6B: field by field, the
+  customer's tax number only as the four last characters of the server's `taxNumberMasked`, nothing of the delivery's
+  email / mobile; a receipt that is not ACTIVE is `null`) and writes with the version last read: a line's quantity
+  (`PATCH …/lines/{n}`), a line out (`DELETE …/lines/{n}`), the note (`PATCH`, `notes`), the receipt abandoned
+  (`DELETE`); `api/failure` `readTillSaleFailure` (`changed` 409, `gone` 404, the till's own). `ui/sale` is the slice:
+  `hooks/use-sale` (reads only on opening; ONE writer — each write after the one before, on the receipt the last answer
+  left, its answer `setQueryData` with the sign-out's mark; a 409 reads again with no word and drops what waited; not
+  open any more / 404 / an ended licence ⇒ «Ταμείο» in its place), `components/{head,lines,quantity,note,total,bar,cancel}`
+  (screen 30's checkout: one column below 950, from 950 `grid-checkout` with «Σύνολο» sticky on the right; below 744 the
+  bar «{ποσό} · {ν} είδη»; «Ακύρωση απόδειξης» underlined with the shared `ActionDialog`, U-255). `lib/sale` the words and
+  rules (the day and the office, 104's one VAT tag, «−» / «+», the bar's count, the customer's row, the VAT rows of the
+  server's table, the note's bound and cleaning). `till-rules` reads the contract's note bound and the server's quantity
+  decimals (D-W62-61); `drafts-privacy` holds the screen and the route.
+  🔴 Wave 6.2 · screen 108 «Προσθήκη στην απόδειξη» (card w62-w7, U-271 … U-273; D-W62-75 … 7A): the closed list takes
+  `<cartId>/add` too (`doctorTillSaleAddPath`; «Ποσό» is `?tab=amount`, read by the screen), the same frame as 107. The
+  screen composes 107's, 108's and 102's addresses. `ui/sale` takes the page (`page: 'cart' | 'add'`) so ONE hook — ONE
+  writer — serves both: `addItem` («+»: a new line, or one more of the item's first line when the receipt the last answer
+  left holds it) and `addLine` (always a new line: the price of an item without one, «Ποσό», and with the goods' series
+  in the same write, D-W62-72). `hooks/use-add` holds 108's own (104's items and `api/items` `tillAmountItemQuery` — `GET
+  …/amount-item`, under `items()` — read on opening only; the words searched, the sheets, the amount typed, the item for
+  this time; `PUT …/amount-item` with «Να ανοίγει πάντα με αυτό το είδος»); `components/{add,catalogue,amount,receipt,
+  add-bar,sheets}`. The catalogue's row is 104's (`TillItemRow`, its `lead`: the price first); «Νέο είδος» is 105's form
+  (`TillItemForm` with `embed`: its «‹» / «Άκυρο» close it, the new item is handed back — no address, no write by one).
+  `api/cart` maps the series' `serviceOnly` / `goodsSeries` and the line's item and `ownPrice` (107 writes « · τιμή αυτής
+  της απόδειξης»); `lib/sale` the words and the amount's rules.
+  🔴 Wave 6.2 · screen 109 «Η γραμμή» (card w62-w8, U-274; D-W62-84 … 8D): the closed list takes `<cartId>/line/<n>` (a
+  whole number from 1, `doctorTillSaleLinePath`; `0`, a decimal, a word, a slash more are a 404), the same frame as 107;
+  107's line words are its link (`components/lines`: the whole left part, «−» / «+» apart; the server's `warnings` add
+  the red «Πάνω από το όριο του είδους…», D-W62-8C). `ui/sale` takes the page (`page: 'line'`, its `lineNumber`) and the
+  SAME writer serves it: `changeLine` (ONE `PATCH …/lines/{n}` with quantity and price, `api/cart` `changeTillSaleLine`),
+  `removeLine`, `reread`. `hooks/use-line` keeps the form (the quantity and the price typed, never cents) and
+  `components/line` draws 105's frame (`StepScreen` `page`, «‹» below 744 only, «Άκυρο · Αποθήκευση»), 107's − / +
+  one size up (`components/quantity` `size="lg"`, `floor`), the price field of 108's price window, the help, the item's
+  limits with «Αλλαγή ορίων» — 105's form over the page (`TillItemForm` `embed`, no address; back, the receipt read
+  again). `api/cart` maps the line's item price (`itemUnitInCents`) and its limits as they are now (`maxLineInCents` =
+  the item's maximum LINE amount, `maxQuantity`); `lib/sale-line` the page's rules and words (the application's
+  `payments/lib/sale-line`). `till-rules` reads the contract's line maxima (D-W62-81).
+  🔴 Wave 6.2 · screen 110 «Παραστατικό για αυτή την απόδειξη» and «Φόροι του τιμολογίου» (card w62-w9, U-275, U-251.3;
+  D-W62-94 … 99): NO address — 107's «Αλλαγή» (`components/change`, the grey pill «Σημείωση» uses too) opens
+  `components/series-sheet` (`ActionDialog`), its state and reads in `hooks/use-series` (102's series of the receipt's
+  office while it is open, 103's catalogue for a tax that asks); the SAME writer of 107 sends `chooseSeries` (`PUT
+  …/series`) and `answerTax` (`PUT …/taxes/answers`, the tax's id of the last answer). `components/taxes` is the card
+  under the items (before «Σημείωση»), `components/total` the tax's row before «Πληρωτέο». `lib/sale-series` and
+  `lib/sale-taxes` are the pure rules (the application's `payments/lib/sale-series` / `sale-taxes`); `api/cart` maps each
+  tax's state, rule, code, threshold and `amountIfGrantedInCents`, `api/series` the row's `serviceOnly`. The series' code
+  chip is the shared `CodeChip` (`shared/ui/primitives/code-chip`, 102 too); the answers are the shared `RadioRows`
+  (`frame="none"`). `till-rules` checks that «μόνο υπηρεσίες» is the server's flag, never a table of ours.
+  🔴 Wave 6.2 · screen 111 «Πελάτης» (card w62-w10, U-277; D-W62-A7 … AC): `…/<cartId>/customer` (`?tab=business`) and
+  `…/customer/new` in the same closed list (`doctorTillSaleCustomerPath`; the tax number never in an address). The screen
+  composes the doctor's patients — screen 73's read (`DD/api/patients` `doctorPatientsQuery`, from three characters, a
+  moment after the last key; never for the till's licence alone, D-W62-45) — as the till's FACTS (`TillSalePatients`);
+  `ui/sale/components/customer` + `hooks/use-customer` draw «Ιδιώτης» / «Επιχείρηση» (118's businesses,
+  `tillCustomersQuery`) with `components/choice-rows` (the arrows only move, D-W62-9D). «Νέος πελάτης» is 119's
+  `TillNewCustomer` (`ui/customer`) with another end (`TillNewCustomerEnd`: «Χρήση στην απόδειξη», «Να μείνει…»), composed
+  by `components/customer-new`. Every choice is 107's ONE writer (`choosePatient` ⇒ `PATCH`, `chooseBusiness` ⇒ `PUT
+  …/counterpart`), the series beside it from the server's `businessSeries` / `privateSeries`; `lib/sale-customer` the pure
+  rules, `lib/sale` 107's row and its «Προσθήκη» / «Αλλαγή» (`components/change` as a link).
+  🔴 Wave 6.2 · screen 112 «Πληρωμή» (card w62-w11, U-278, U-246, U-289; D-W62-B7 … BD): `…/<cartId>/pay` in the same
+  closed list (`doctorTillSalePayPath`; 113 `payments/<id>` joined with card w62-w12, 115 joins with its screen). 107's «Πληρωμή» lives
+  in «Σύνολο» (from 744) and in the bar (below 744) with ONE reason under it (`lib/sale-pay` `tillSalePayEntry`: long in
+  the card, D-W62-BG short in the bar). 🔴 D-W62-EC (card w62-w14b): the gate of D-W62-BD is gone as a notion — 107's
+  «Πληρωμή» is 112's link when nothing locks it, and 112's press leads to 113 (card / IRIS) or 115 (with «Δόθηκαν» in the
+  page's memory, `ui/done` `rememberTillSaleGiven`) through the screen's `links.run` / `links.done`. The SMS
+  left come with the receipt (D-W62-BJ, card w62-w11b: `readiness.receiptSms.unitsLeft`, `null` when the receipt provider
+  sends the SMS; the screen reads no SMS packages, and «μένουν {ν} SMS» shows only a number). `ui/sale/hooks/use-pay`
+  reads the office's devices (121's `tillCardTerminalsQuery`, with `prints`) and WebECR terminals on opening, keeps the
+  choices in runes and sends ONE checkout (`api/cart` `checkoutTillSale`, the shared `Idempotency-Key` option of
+  `SH/lib/http`) after this browser's station (🔴 D-W62-EI: the till's ONE place of it, `api/stations/browser`
+  `ensureTillBrowserStation` / `readTillBrowserStation` — `BROWSER_CLIENT` with its first payment, its id in
+  `SH/storage/till-station-storage` by office; 112, 114 and 115 hold no copy). `lib/sale-pay` the pure rules (the ways that
+  work in their order, «Πού» — WebECR terminals and the office's devices by name, D-W62-BA —, the receipt's way and its
+  default, the fields' errors, the body of each way); `components/{pay,pay-bar}` the page (`choice-rows` with a row off).
+  🔴 Wave 6.2 · screen 113 «Κάρτα σε εξέλιξη» (card w62-w12, U-279; D-W62-C5 … CC): `…/<cartId>/payments/<attemptId>` in
+  the same closed list (`doctorTillSaleRunPath`, the address `{ page: 'run', cartId, attemptId }`; 114 will live at the
+  same address, 115 joins with its screen). The screen renders the slice `ui/run` for it — never `ui/sale`, whose read of
+  the receipt leaves a receipt no longer open. `api/attempts` reads ONE payment (`GET …/payment-attempts/{id}`,
+  `mapTillSaleRun`: the closed fields of D-W62-C0 alone, `leftMs` = `expiresAt − serverNow` stamped with
+  `performance.now()`) and cancels it (`POST …/cancel`, `user_cancelled_before_launch`); `lib/sale-run` the page in words
+  (`tillSaleRunPage`: the state of `q13` from `phase` + `place`, the steps, «έως {λ:δδ}», where «Άκυρο» is, the receipt's
+  line, the buttons); `ui/run/hooks/use-run` the read, the page's clock and the one cancel; `ui/run/components/view` the
+  page itself, also drawn by the page's Storybook (`ui/run/page/run.stories.svelte`, `Till/113 Card In Progress`, the
+  samples of `lib/sale-run/run.sample.ts`, D-W62-CA). The line of the wait is the kit's `RunningLine` (`SH/ui/primitives`),
+  which screen 64's `ModeTransition` draws too.
+  🔴 Wave 6.2 · screen 114 «Η πληρωμή δεν ολοκληρώθηκε» (card w62-w13, U-280, U-282; D-W62-D4 … DD): the SAME address
+  and slice as 113 — `ui/run/page` draws `components/fail` when the payment's `outcome` says so (`tillSaleRunRoute`, ONE
+  rule: outcome ⇒ 114, else the issued receipt ⇒ 115, else 113). `api/attempts` adds the statement and the question
+  (`decideTillSaleRun` with its key, `verifyTillSaleRun`), their answers mapped as the read; `api/failure`
+  `readTillSaleHeld` reads the checkout's refusal by an earlier payment; `lib/sale-fail` the page in words
+  (`tillSaleFailPage`, the cases of `q14`), «Δοκιμάστε ξανά»'s plan through 112's (`tillSaleFailAgainPlan`) and the till's
+  one writer of an address's search (`tillSaleHeldAddress`, `?from=<uuid>`); `ui/run/hooks/use-fail` the pick, the
+  statement, the question and the checkout of «Δοκιμάστε ξανά» (🔴 D-W62-EC · DE: the payment's place by its `place.id`,
+  `w62-b14b`; ⇒ 113 / 115; «Δήλωση: πληρώθηκε» ⇒ 115; 113's issued receipt ⇒ 115 too, `use-run`). 112 shows the same
+  view for a charge whose answer never came (`ui/run`
+  exports `TillSaleFailView`). The page's Storybook: `ui/run/page/fail.stories.svelte`, `Till/114 Payment Not Completed`
+  (the samples of `lib/sale-fail/fail.sample.ts`, D-W62-DC).
+  🔴 Wave 6.2 · screen 115 «Εκδόθηκε» (card w62-w14, U-283, U-282; D-W62-E4 … EB, round A): `/doctor/till-sale/done/<id>`
+  in the same closed list (`doctorTillSaleDonePath`, the address `{ page: 'done', documentId }` — no receipt of a sale);
+  the screen renders the slice `ui/done`. `api/issued` reads ONE issued receipt (`mapTillSaleIssued`, the closed fields
+  of D-W62-E0 with `transmission.qrUrl`, D-W62-EH) at the server's pace; `api/delivery` what may be sent again and the
+  sends (`sendTillSaleAgain`, `retryTillSaleDelivery`, each with its key); «Νέα απόδειξη» is 96's (`ui/new-receipt`,
+  D-W62-EA · EI); `api/failure` `readTillSaleAgainFailure`. `lib/sale-done` the page in words (`tillSaleDonePage`: the lead,
+  the card, «Δόθηκαν · Ρέστα», the QR, the rows «ΑΑΔΕ» / «Στον ασθενή») and «Στείλτε ξανά» (`tillSaleDoneAgain`, its plan);
+  `ui/done/hooks/use-done` the read, the window and the sends (no station of this browser ⇒ the till's words, never
+  silent, D-W62-EI), `hooks/given` the page's memory of 112;
+  `components/view` and `components/again` the page and its window (`ActionDialog`, 112's `TillSaleChoiceRows`, exported by
+  `ui/sale`). The QR is the kit's `QrCode` (`SH/ui/primitives/qr-code`) on our own encoder `SH/lib/qr` (D-W62-E6: no
+  dependency). The page's Storybook: `ui/done/page/done.stories.svelte`, `Till/115 Receipt Issued` (the samples of
+  `lib/sale-done/done.sample.ts`, D-W62-EB). 🔴 The browser's print (D-W62-E9, card w62-w14p): `api/receipt-print` reads,
+  with each press of «Εκτύπωση» («Στον ασθενή», or «Στείλτε ξανά» ⇒ «Εκτύπωση»), the receipt's print model
+  (`GET …/documents/{id}/print-model`) beside the doctor's colour template (`…/doctor/delivery-preferences` ⇒
+  `…/templates/{id}`, a template not read ⇒ the default layout), ONE mapper each to a closed form (`mapTillSaleReceipt`,
+  `mapTillSaleReceiptLayout`: the template's sections as the receipt's parts in its order, its colours only as `#rrggbb`);
+  `lib/sale-print` the paper's words (`tillSaleReceiptSheet`; a card payment's «ProviderSignature» / «TransactionId»
+  from `cardSigning` after UID / MARK / code, before the QR — D-W62-EJ, card w62-w14q, `ics-vcr`
+  `ReceiptCardSigningSection`); `ui/done/components/receipt` draws them, and the page puts
+  it in a print sheet (`styling-guidelines.md`, «A print of part of a page») while `use-done` calls `window.print()` once —
+  `afterprint` removes the sheet and the read. Its Storybook: `ui/done/components/receipt.stories.svelte`,
+  `Till/115 Receipt Print` (the samples of `lib/sale-print/print.sample.ts`).
+  🔴 Wave 6.2 · screen 117 «Απόδειξη από ραντεβού» (card w62-w16, U-285, U-270; D-W62-G7 … GC): an appointment's
+  receipt on 68, 66, 96 and 107. The server reads `receipt` beside an appointment (a doctor with a till alone) and
+  `appointment` beside a receipt. The shape lives in `SH/lib/appointment-receipt` (`readAppointmentReceipt`, ONE closed
+  union `none | open | issued`, and `isAppointmentReceiptShown`: from «Ήρθε» to «Ολοκληρώθηκε», never offered new with an
+  ended licence) — shared, because `doctor-dashboard` maps it on its appointments and `till` on 96's list, and a module
+  never imports another. `doctor-dashboard` hands the slot (`lib/receipt`: the id, the office, the receipt, the active
+  services, the final price, the page's read again) to a `receipt` snippet of `DoctorAppointment` (68) and
+  `DoctorToday` (66, a card of «Ολοκληρώθηκαν σήμερα»). The screens (`screens/doctor/{appointments,calendar}/[...path]`,
+  `screens/doctor/page`) compose the till's slice `ui/appointment-receipt` into it, with `receiptLinks` (107 and 115
+  by the doctor's paths) — the way the till's settings compose an office's card. The slice draws 68's section
+  (`components/block`) or 66's row (`components/row`) from `lib/appointment-receipt`, and its press is
+  `useTillNewReceipt().startAppointment` (`ui/new-receipt`). 96 (`ui/home`) reads «ήρθε» + «ολοκληρώθηκε» in ONE read
+  (`TILL_HOME_UNBILLED_STATUSES`; the issued ones left out by their `receipt`, the documents' read of D-W61-B1 gone) and
+  puts the same press on each row. On 107 (`ui/sale`): `components/head` gains «Ραντεβού» (`lib/sale-appointment`),
+  `components/missing` the box of a service without an item, and `components/item-dialog` its window
+  (`hooks/use-appointment-item`, the items of 104 read while a service waits; «Νέο είδος» is 105's form over 107, as
+  108's). `lib/sale-pay` says the lock `APPOINTMENT_ITEM_MISSING` after the till's own and before the receipt's
+  (`sale.js:136`). Its Storybook: `ui/appointment-receipt/page/receipt.stories.svelte`, `Till/117 Appointment Receipt`
+  (68, 66), and `ui/sale/page/appointment.stories.svelte`, `Till/117 Sale From Appointment` (107's box and window).

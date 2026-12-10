@@ -64,6 +64,7 @@ const row = (id: string, extra: Record<string, unknown> = {}): never =>
 		updatedAt: '2026-11-27T10:00:00.000Z',
 		isDefault: true,
 		isStart: true,
+		serviceOnly: true,
 		nextNumber: 129,
 		busy: false,
 		archivedAt: null,
@@ -104,6 +105,7 @@ describe('the series of an office (wave 6.1 · screen 102, D-W61-52)', () => {
 			isCredit: false,
 			isDefault: true,
 			isStart: true,
+			serviceOnly: true,
 			nextNumber: 129,
 			busy: false,
 			createdAt: '2026-11-01T10:00:00.000Z',
@@ -155,6 +157,11 @@ describe('the series of an office (wave 6.1 · screen 102, D-W61-52)', () => {
 				archivedAt: 'not a date',
 				description: '<b>Δική μου</b>'
 			})
+		);
+		// D-W62-92 (card w62-w9): «takes services only» is the server's flag, `true` only when it says so.
+		expect(mapTillSeries(row(APY, { serviceOnly: 'true' }))?.serviceOnly).toBe(false);
+		expect(mapTillSeries(row(APY, { myDataType: '11.1', serviceOnly: false }))?.serviceOnly).toBe(
+			false
 		);
 		expect(loose).toMatchObject({
 			isStart: false,

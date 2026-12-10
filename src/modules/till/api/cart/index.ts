@@ -1,4 +1,53 @@
-export { getTillOpenCart, TILL_ACTIVE_CART_PATH } from './endpoints';
-export { mapTillOpenCart } from './map';
-export { tillOpenCartQuery } from './queries';
-export type { TillOpenCartFacts } from './types';
+export {
+	abandonTillSaleCart,
+	addTillSaleLine,
+	addTillSaleServiceLine,
+	answerTillSaleTax,
+	changeTillSaleLine,
+	checkoutTillSale,
+	createTillSaleCart,
+	getTillOpenCart,
+	getTillSaleCart,
+	removeTillSaleLine,
+	setTillSaleCounterpart,
+	setTillSalePatient,
+	setTillSaleQuantity,
+	setTillSaleSeries,
+	TILL_ACTIVE_CART_PATH,
+	TILL_SALE_CARTS_PATH,
+	writeTillSaleNote
+} from './endpoints';
+export { mapTillOpenCart, mapTillSaleCart, mapTillSaleCheckout } from './map';
+export { tillOpenCartQuery, tillSaleCartQuery } from './queries';
+export type {
+	TillOpenCartFacts,
+	TillSaleAppointment,
+	TillSaleAppointmentService,
+	TillSaleBlocker,
+	TillSaleCart,
+	TillSaleCheckedOut,
+	TillSaleCheckoutPlan,
+	TillSaleCounterpartChoice,
+	TillSaleCounterpartDetails,
+	TillSaleCustomer,
+	TillSaleDelivery,
+	TillSaleDeliveryRefusal,
+	TillSaleGoodsSeries,
+	TillSaleLine,
+	TillSaleLineChange,
+	TillSaleNewLine,
+	TillSalePatient,
+	TillSalePatientKey,
+	TillSalePayment,
+	TillSalePayMethod,
+	TillSalePayProvider,
+	TillSalePayRow,
+	TillSaleRecipientSource,
+	TillSaleSeries,
+	TillSaleServiceLine,
+	TillSaleTax,
+	TillSaleTaxAnswer,
+	TillSaleTaxProceed,
+	TillSaleTotals,
+	TillSaleVatRow
+} from './types';
