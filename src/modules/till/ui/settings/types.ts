@@ -22,7 +22,12 @@ import type { TillWebEcrPage } from '$modules/till/lib/webecr';
  * D-W62-14 (screen 120): «Τρόποι πληρωμής» with one office named in its search (`?office=<id>`, 102's). 🔴 D-W62-2D
  * (screen 121): «Τερματικά καρτών» the same way. 🔴 D-W62-38 (screen 122): «Νέο τερματικό WebECR» for one office, one
  * terminal's page and its two steps («Ενεργοποίηση», «Διόρθωση στοιχείων»), each with 121's office in its search. 🔴
- * D-W62-46 (screen 118): «Πελατολόγιο» at «Επιχειρήσεις», the door that leads out of the settings.
+ * D-W62-46 (screen 118): «Πελατολόγιο» at «Επιχειρήσεις», the door that leads out of the settings. 🔴 D-W63-11 (screen
+ * 124): «Συσκευές και εκτυπωτές» with one office named in its search (`?office=<id>`, 102's). 🔴 D-W63-25 (screen 125): one
+ * device's page with 124's office in its search, and 114 of a card payment that holds a device (D-W63-26). 🔴 D-W63-40
+ * (screen 127): «Εμφάνιση απόδειξης» with one office named in its search (`?office=<id>`, 102's). 🔴 D-W63-57 · D-W63-55
+ * (screen 128): «Ειδοποιήσεις και SMS» (93; `null` when it is not the doctor's — the till's licence alone) and «Email
+ * επικοινωνίας» of «Λογαριασμός γιατρού» (an account without an email).
  */
 export type TillSettingsLinks = {
 	menu: string;
@@ -47,6 +52,12 @@ export type TillSettingsLinks = {
 	webEcr: (terminalId: string, officeId: string | null) => string;
 	webEcrStep: (terminalId: string, step: 'activate' | 'correct', officeId: string | null) => string;
 	customers: string;
+	devicesOffice: (officeId: string) => string;
+	device: (stationId: string, officeId: string | null) => string;
+	saleRun: (cartId: string, attemptId: string) => string;
+	lookOffice: (officeId: string) => string;
+	notifications: string | null;
+	accountEmail: string;
 };
 
 /**
@@ -98,13 +109,27 @@ export type TillSettingsPay = {
 export type TillSettingsTerminals = TillSettingsPay & { page?: TillWebEcrPage | null };
 
 /**
+ * 🔴 D-W63-11: what the screen composes for «Συσκευές και εκτυπωτές» from outside the module — the office its address names
+ * (`null` none: this browser's till office, else 102's first), and the doctor's offices, the same read as 121's. 🔴
+ * D-W63-25: the device whose page the address names (`null` 124 itself).
+ */
+export type TillSettingsDevices = TillSettingsPay & { stationId?: string | null };
+
+/**
+ * 🔴 D-W63-58: what the screen composes for «Αποστολή με email και SMS» from outside the module — the doctor's offices (`null`
+ * on their way; a read that failed, and how to ask again), the same read as 127's: the office of its preview and its test.
+ */
+export type TillSettingsDelivery = Omit<TillSettingsPay, 'officeId'>;
+
+/**
  * «Ρυθμίσεις ταμείου» (screen 98, D-W61-2I) and the section its address names (`null` the list; from 950 its first section
  * beside it), with what the screen composes from outside the module: the profile's values of the first time (U-250.2,
  * `null` for the till's licence alone), the specialty the VAT was chosen from, 🔴 «Έδρα και ιατρεία»'s offices (D-W61-38),
  * and what a write makes old outside it. 🔴 D-W61-4E: the form of «Σύνδεση με τον πάροχο» its address names (`null` the page
  * of the provider's state). 🔴 D-W61-59: «Σειρές παραστατικών»'s office and offices. 🔴 D-W61-87: the page under «Είδη
  * και τιμές» its address names (`null` the section). 🔴 D-W62-14: «Τρόποι πληρωμής»'s office and offices. 🔴 D-W62-2D:
- * «Τερματικά καρτών»'s.
+ * «Τερματικά καρτών»'s. 🔴 D-W63-11: «Συσκευές και εκτυπωτές»'s. 🔴 D-W63-40: «Εμφάνιση απόδειξης»'s (its office and the
+ * offices, the same read as 124's). 🔴 D-W63-58: «Αποστολή με email και SMS»'s offices.
  */
 export type TillSettingsPageProps = {
 	locale: SupportedLocale;
@@ -118,5 +143,8 @@ export type TillSettingsPageProps = {
 	itemsPage?: TillItemsPage | null;
 	pay?: TillSettingsPay;
 	terminals?: TillSettingsTerminals;
+	devices?: TillSettingsDevices;
+	look?: TillSettingsPay;
+	delivery?: TillSettingsDelivery;
 	onWrite?: () => void;
 };

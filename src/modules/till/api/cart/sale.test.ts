@@ -207,13 +207,15 @@ describe('🔴 D-W62-6B · «Νέα απόδειξη» — the whole receipt, fi
 			accountBlocked: false,
 			// 🔴 D-W62-B2 · U-169 (card w62-w11, screen 112): the payment's facts — the whole mobile / email never read.
 			// D-W62-BJ (card w62-w11b): the SMS units left, `null` when the receipt provider sends the SMS.
+			// Widened by D-W63-52 (card w63-w5, screen 128 ⇒ 112): the doctor's open ways — an answer without the list keeps both.
 			payment: {
 				methods: [],
 				smsMasked: null,
 				smsSource: null,
 				emailMasked: null,
 				emailSource: null,
-				sms: { available: true, refusal: null, unitsLeft: null }
+				sms: { available: true, refusal: null, unitsLeft: null },
+				enabled: { sms: true, email: true }
 			}
 		});
 		expect(JSON.stringify(cart)).not.toMatch(/example\.test|6900000000|094259216|doctorId/u);

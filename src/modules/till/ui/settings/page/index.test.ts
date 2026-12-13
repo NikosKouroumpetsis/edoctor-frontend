@@ -185,6 +185,9 @@ describe('«Ρυθμίσεις ταμείου» — the list and its frame (wave
 	// Widened by D-W62-2D (card w62-w2, screen 121): «Τερματικά καρτών» under it in the third group (the terminal).
 	// Widened by D-W62-46 (card w62-w4, screen 118): the door «Πελατολόγιο» after «Είδη και τιμές» (the people), a link OUT
 	// of the settings to the doctor's «Πελατολόγιο» at «Επιχειρήσεις».
+	// Widened by D-W63-11 (card w63-w1, screen 124): a FOURTH group, «Συσκευές και εκτυπωτές» alone in it (the printer).
+	// Widened by D-W63-40 (card w63-w4, screen 127): «Εμφάνιση απόδειξης» under it in the fourth group (the receipt).
+	// Widened by D-W63-58 (card w63-w5, screen 128): «Αποστολή με email και SMS» third in the fourth group (the paper plane).
 	it('🔴 D-W61-2I · D-W61-08 · D-W61-39 · D-W61-4D · D-W61-59 · D-W61-77 (`98-settings/shots/m-list.png`): below 950 the list — «‹» to «Μενού», the title, «Όσα ρυθμίζετε μία φορά, και τα είδη σας.», a group with «Στοιχεία επιχείρησης» (the building, «›»), «Έδρα και ιατρεία» (the pin) and «Σύνδεση με τον πάροχο» (the plug), a second with «Σειρές παραστατικών» (the list) and «Είδη και τιμές» (the price tag), each a link to its page; no section beside it', async () => {
 		open({ server: { issuer: ROOT } });
 		const menu = screen.getByTestId('till-settings-menu');
@@ -206,7 +209,10 @@ describe('«Ρυθμίσεις ταμείου» — the list and its frame (wave
 			['Είδη και τιμές', '/doctor/till-settings/items'],
 			['Πελατολόγιο', '/doctor/patients/businesses'],
 			['Τρόποι πληρωμής', '/doctor/till-settings/pay'],
-			['Τερματικά καρτών', '/doctor/till-settings/terminals']
+			['Τερματικά καρτών', '/doctor/till-settings/terminals'],
+			['Συσκευές και εκτυπωτές', '/doctor/till-settings/devices'],
+			['Εμφάνιση απόδειξης', '/doctor/till-settings/look'],
+			['Αποστολή με email και SMS', '/doctor/till-settings/delivery']
 		]);
 		expect(rows[0].querySelector('[data-icon="business-outline"]')).not.toBeNull();
 		expect(rows[1].querySelector('[data-icon="location-outline"]')).not.toBeNull();
@@ -232,7 +238,20 @@ describe('«Ρυθμίσεις ταμείου» — the list and its frame (wave
 		expect(rows[7].querySelector('[data-icon="calculator-outline"]')).not.toBeNull();
 		expect(rows[7].closest('ul')).toBe(screen.getByTestId('till-settings-group-2'));
 		expect(rows[7]).not.toHaveAttribute('data-attention');
-		expect(screen.queryByTestId('till-settings-group-3')).toBeNull();
+		expect(rows[8].querySelector('[data-icon="print-outline"]')).not.toBeNull();
+		expect(rows[8].closest('ul')).toBe(screen.getByTestId('till-settings-group-3'));
+		expect(rows[8]).toHaveAttribute('data-testid', 'till-settings-devices');
+		expect(rows[8]).not.toHaveAttribute('data-attention');
+		expect(screen.getByTestId('till-settings-group-3')).toHaveClass('border-t', 'border-line');
+		expect(rows[9].querySelector('[data-icon="receipt-outline"]')).not.toBeNull();
+		expect(rows[9].closest('ul')).toBe(screen.getByTestId('till-settings-group-3'));
+		expect(rows[9]).toHaveAttribute('data-testid', 'till-settings-look');
+		expect(rows[9]).not.toHaveAttribute('data-attention');
+		expect(rows[10].querySelector('[data-icon="send-outline"]')).not.toBeNull();
+		expect(rows[10].closest('ul')).toBe(screen.getByTestId('till-settings-group-3'));
+		expect(rows[10]).toHaveAttribute('data-testid', 'till-settings-delivery');
+		expect(rows[10]).not.toHaveAttribute('data-attention');
+		expect(screen.queryByTestId('till-settings-group-4')).toBeNull();
 		expect(screen.getByTestId('till-settings')).not.toHaveAttribute('data-section');
 		expect(screen.queryByTestId('till-business')).toBeNull();
 		// 🔴 D-W61-20 / D-W61-08 / D-W61-30: nothing of the other rows of the prototype, nothing of the AADE registry.
@@ -242,8 +261,13 @@ describe('«Ρυθμίσεις ταμείου» — the list and its frame (wave
 		// Widened by D-W62-14 (card w62-w1): «Τρόποι» left it too (screen 120), only as «Τρόποι πληρωμής»; never
 		// «Τερματικά» (D-W62-08: with screen 121).
 		// Widened by D-W62-2D (card w62-w2): «Τερματικά» left it too (screen 121), only as «Τερματικά καρτών».
+		// Widened by D-W63-11 (card w63-w1): «Συσκευές» left it too (screen 124), only as «Συσκευές και εκτυπωτές»; never
+		// «Εμφάνιση» / «Αποστολή» (D-W63-0P: with screens 127 / 128).
+		// Widened by D-W63-40 (card w63-w4): «Εμφάνιση» left it too (screen 127), only as «Εμφάνιση απόδειξης»; never
+		// «Αποστολή» (D-W63-0P: with screen 128).
+		// Widened by D-W63-58 (card w63-w5): «Αποστολή» left it too (screen 128), only as «Αποστολή με email και SMS».
 		expect(menu).not.toHaveTextContent(
-			/Είδη(?! και τιμές)|Τρόποι(?! πληρωμής)|Τερματικά(?! καρτών)|Συσκευές|Εμφάνιση|Αποστολή|μητρώο|Σειρές(?! παραστατικών)/u
+			/Είδη(?! και τιμές)|Τρόποι(?! πληρωμής)|Τερματικά(?! καρτών)|Συσκευές(?! και εκτυπωτές)|Εμφάνιση(?! απόδειξης)|Αποστολή(?! με email και SMS)|μητρώο|Σειρές(?! παραστατικών)/u
 		);
 	});
 
@@ -1156,4 +1180,48 @@ describe('🔴 D-W62-46 · the door «Πελατολόγιο» (wave 6.2 · scre
 			expect(screen.getByTestId('till-settings')).toHaveAttribute('data-section', 'business');
 		}
 	);
+});
+
+describe('«Συσκευές και εκτυπωτές» in the list (wave 6.3 · screen 124, D-W63-04, D-W63-11, card w63-w1)', () => {
+	const A = '0199a0d0-0000-7000-8000-0000000000b1';
+	const B = '0199a0d0-0000-7000-8000-0000000000b2';
+	const office = (officeId: string, printerAttention: boolean) => ({
+		officeId,
+		branchExists: true,
+		activeSeriesCount: 6,
+		workingPaymentMethodExists: true,
+		printerAttention
+	});
+
+	it('🔴 D-W63-04 (`till.js` `tsWarn` «id === devices», `124-devices/shots/w-prerr-1440.png`): the dot on the printer while a device of an office has a printer whose last print failed', async () => {
+		open({ server: { issuer: ROOT, offices: [office(A, false), office(B, true)] } });
+		const row = screen.getByTestId('till-settings-devices');
+		await waitFor(() => expect(row).toHaveAttribute('data-attention', 'true'));
+		const dot = row.querySelector('[data-slot="till-settings-dot"]') as HTMLElement;
+		expect(dot.parentElement?.querySelector('[data-icon="print-outline"]')).not.toBeNull();
+		expect(row).toHaveAttribute('href', '/doctor/till-settings/devices');
+		// D-W63-04: never a blocker — the other rows keep no dot of it.
+		expect(screen.getByTestId('till-settings-pay')).not.toHaveAttribute('data-attention');
+	});
+
+	it('(negative) D-W63-04: no dot while no printer failed — `false`, absent, or anything but the server’s own `true`', async () => {
+		const { calls } = open({
+			server: {
+				issuer: ROOT,
+				offices: [
+					office(A, false),
+					{ ...office(B, false), printerAttention: 'true' },
+					{ officeId: '0199a0d0-0000-7000-8000-0000000000b3', branchExists: true }
+				]
+			}
+		});
+		await waitFor(() =>
+			expect(calls.some((call) => call.path === '/doctor/activation/readiness')).toBe(true)
+		);
+		await new Promise((done) => setTimeout(done, 0));
+		expect(screen.getByTestId('till-settings-devices')).not.toHaveAttribute('data-attention');
+		// D-W63-10: the list writes nothing — no station is read or made from it.
+		expect(calls.some((call) => call.path.startsWith('/erp-print-station'))).toBe(false);
+		expect(writes(calls)).toEqual([]);
+	});
 });

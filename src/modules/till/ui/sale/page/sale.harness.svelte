@@ -55,6 +55,7 @@
 		links={{
 			till: '/doctor/till',
 			provider: '/doctor/till-settings/provider',
+			delivery: '/doctor/till-settings/delivery',
 			cart: `/doctor/till-sale/${cartId}`,
 			add: `/doctor/till-sale/${cartId}/add`,
 			amount: `/doctor/till-sale/${cartId}/add?tab=amount`,

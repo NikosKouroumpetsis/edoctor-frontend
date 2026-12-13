@@ -209,6 +209,8 @@ export type TillSalePayment = {
 		refusal: TillSaleDeliveryRefusal | null;
 		unitsLeft: number | null;
 	};
+	/** 🔴 D-W63-52 (screen 128 ⇒ 112): the doctor's open ways of sending the receipt (PRINT is each device's, never here). */
+	enabled: { sms: boolean; email: boolean };
 };
 
 export type TillSaleDelivery = 'PRINT' | 'SMS' | 'EMAIL';

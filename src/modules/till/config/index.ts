@@ -170,6 +170,9 @@ export const TILL_SALE_RUN_TICK_MS = 1_000;
 // 🔴 D-W62-EM (screen 113 ⇒ 115): «Πληρώθηκε · Εκδίδεται η απόδειξη…» stays this long once the receipt is issued, then its
 // 115 — the prototype's two ticks (`sale.js` `runTick`), the application's `PAYMENTS_SALE_RUN_DONE_AFTER_MS`.
 export const TILL_SALE_RUN_DONE_AFTER_MS = 2_000;
+// 🔴 D-W63-65 · D-W63-6F (screen 129, 115 of the web): a print its device has not taken 20″ after its job was written
+// (`delivery.createdAt`), by the server's clock, is «Η {συσκευή} δεν απαντά».
+export const TILL_SALE_PRINT_SILENT_MS = 20_000;
 // 🔴 D-W62-EH (screen 115): the receipt's QR link the page draws — `https:`, no credentials, the server's 1 000 at most.
 export const TILL_SALE_QR_URL_MAX_LENGTH = 1_000;
 // 🔴 D-W62-E9 (screen 115, the browser's print): the colours a printed receipt wears when its template gives none that is a
@@ -179,3 +182,32 @@ export const TILL_SALE_PRINT_PALETTE = {
 	background: '#ffffff',
 	text: '#111111'
 } as const;
+// 🔴 D-W63-56 (screen 128 «Τι παίρνει ο ασθενής»: «το email μένει άσπρο και στο σκούρο»): the colours of the receipt's email
+// as the patient's mail shows it — the server's own (`erp-receipt-email` `INK`, `MUTED`, `FAINT`, `LINE`, its white page and
+// the head of a mail, `print.css` `.y-mhead`) — and of the phone the SMS lands on (`.y-phone`, `.y-bub`), the same in both
+// themes.
+export const TILL_RECEIPT_MESSAGE_PALETTE = {
+	paper: '#ffffff',
+	head: '#f9fafb',
+	ink: '#101828',
+	muted: '#475467',
+	faint: '#667085',
+	line: '#e4e7ec',
+	bubble: '#e9e9eb'
+} as const;
+// 🔴 D-W63-12 (screen 124, `124-devices.html` «Όσες δεν έχουν χρησιμοποιηθεί για καιρό»): a device last used more than this
+// many days ago reads «Δεν έχει χρησιμοποιηθεί από {ημερομηνία}» instead of «Τελευταία χρήση {πότε}».
+export const TILL_DEVICE_IDLE_DAYS = 30;
+// 🔴 D-W63-0M · D-W63-20 (screen 125): a device's name is 1–60 characters on a write (the server's `PRINT_STATION_NAME_MAX_LENGTH`).
+export const TILL_DEVICE_NAME_MAX_LENGTH = 60;
+// 🔴 D-W63-40 · D-W63-43 · D-W63-45 (screen 127, the server's `erp-payments/print` config): the message at the end of a
+// receipt is 255 characters at most; the logo a PNG, JPEG or WebP of 2 MB at most and 200 pixels wide at least (the server
+// checks all of it again); the A4 rendition the page draws is a `data:` image of 600 × 600 at most and 200 KB (its base64
+// a third longer, with its prefix).
+export const TILL_LOOK_MESSAGE_MAX_LENGTH = 255;
+export const TILL_LOOK_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
+export const TILL_LOOK_LOGO_MAX_BYTES = 2_097_152;
+export const TILL_LOOK_LOGO_LEAST_ACROSS = 200;
+export const TILL_LOOK_LOGO_LEAST_DOWN = 1;
+export const TILL_LOOK_LOGO_RENDITION_MOST = 600;
+export const TILL_LOOK_LOGO_DATA_MAX_LENGTH = 280_000;

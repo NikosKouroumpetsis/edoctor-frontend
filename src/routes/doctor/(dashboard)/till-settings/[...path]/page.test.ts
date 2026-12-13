@@ -86,6 +86,21 @@ describe('routes/doctor/(dashboard)/till-settings/[...path] load (wave 6.1, D-W6
 		expect(run('terminals')).toEqual({ address: { section: 'terminals', page: null } });
 	});
 
+	// Widened by D-W63-25 (card w63-w2): the section names no device (`stationId: null`); one device's page under it.
+	it('🔴 D-W63-11 (card w63-w1, screen 124): «Συσκευές και εκτυπωτές» — its office rides in the search, never in the path', () => {
+		expect(run('devices')).toEqual({ address: { section: 'devices', stationId: null } });
+		const id = '0193d000-0000-7000-8000-000000000100';
+		expect(run(`devices/${id}`)).toEqual({ address: { section: 'devices', stationId: id } });
+	});
+
+	it('🔴 D-W63-40 (card w63-w4, screen 127): «Εμφάνιση απόδειξης» — its office rides in the search, never in the path', () => {
+		expect(run('look')).toEqual({ address: { section: 'look' } });
+	});
+
+	it('🔴 D-W63-58 (card w63-w5, screen 128): «Αποστολή με email και SMS» — the doctor’s, nothing in its path', () => {
+		expect(run('delivery')).toEqual({ address: { section: 'delivery' } });
+	});
+
 	it('🔴 D-W62-38 (card w62-w3, screen 122): «Νέο τερματικό WebECR», one terminal (a server id) and its «Ενεργοποίηση» / «Διόρθωση στοιχείων» — nothing in their path but their words', () => {
 		const id = '0193d000-0000-7000-8000-000000000100';
 		expect(run('terminals/webecr/new')).toEqual({
@@ -169,6 +184,29 @@ describe('routes/doctor/(dashboard)/till-settings/[...path] load (wave 6.1, D-W6
 			'terminals/webecr/x',
 			'terminals/webecr/0193d000-0000-7000-8000-000000000100/provision',
 			'terminals/webecr/0193d000-0000-7000-8000-000000000100/activate/x',
+			// Widened by D-W63-11 (card w63-w1): `devices` has its page now (screen 124); its look-alikes and a word under it
+			// stay out. Rewrites «an id under it» by D-W63-25 (card w63-w2): an id is one device's page (screen 125); a word or
+			// a level more under it stays out.
+			'devicesx',
+			'Devices',
+			'devices/',
+			'devices/x',
+			'devices/new',
+			'devices/0193d000-0000-7000-8000-000000000100/printers',
+			// Widened by D-W63-40 (card w63-w4): `look` has its page now (screen 127); its look-alikes, a word or an id under it
+			// stay out.
+			'lookx',
+			'Look',
+			'look/',
+			'look/x',
+			'look/0193d000-0000-7000-8000-000000000100',
+			// Widened by D-W63-58 (card w63-w5): `delivery` has its page now (screen 128); its look-alikes, a word or an id
+			// under it stay out.
+			'deliveryx',
+			'Delivery',
+			'delivery/',
+			'delivery/x',
+			'delivery/0193d000-0000-7000-8000-000000000100',
 			'businessx',
 			'Business',
 			'business/',

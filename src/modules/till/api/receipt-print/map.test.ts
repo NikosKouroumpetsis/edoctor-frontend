@@ -4,6 +4,8 @@ import {
 	mapTillSaleReceipt,
 	mapTillSaleReceiptLayout,
 	TILL_SALE_RECEIPT_DEFAULT_LAYOUT,
+	tillReceiptBrandingOf,
+	tillReceiptLogoOf,
 	tillSaleReceiptTemplateIdOf
 } from './index';
 
@@ -134,6 +136,7 @@ const templateView = (layoutSchemaJson: unknown, change: Record<string, unknown>
 });
 
 describe('🔴 the print model as the paper writes it (wave 6.2, card w62-w14p; D-W62-E2 · E9)', () => {
+	// Widened by D-W63-40 (card w63-w4, screen 127): the office's logo and message beside the model (`branding`), none here.
 	it('D-W62-E9: ONE closed form — the kind, number, time, issuer, the invoice’s customer, the lines, VAT, the taxes that go on, totals, payment, signature, QR', () => {
 		const receipt = mapTillSaleReceipt(modelView() as never);
 		expect(receipt).toEqual({
@@ -179,7 +182,8 @@ describe('🔴 the print model as the paper writes it (wave 6.2, card w62-w14p; 
 			cardSigning: null,
 			qr: QR,
 			deferred: false,
-			notes: 'Εξετάσεις Νοεμβρίου.'
+			notes: 'Εξετάσεις Νοεμβρίου.',
+			branding: { message: null, logo: null }
 		});
 	});
 
@@ -336,5 +340,66 @@ describe('🔴 the colour template as the receipt’s layout (wave 6.2, card w62
 			tillSaleReceiptTemplateIdOf({ defaultColorPrintTemplateId: '../../admin' } as never)
 		).toBeNull();
 		expect(tillSaleReceiptTemplateIdOf(null)).toBeNull();
+	});
+});
+
+describe('🔴 the office’s logo and message beside the model (wave 6.3, card w63-w4; D-W63-40)', () => {
+	const PNG =
+		'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+	it('D-W63-40: the message (trimmed, its line breaks kept) and the logo — a `data:` image of PNG / JPEG / WebP and its size', () => {
+		const receipt = mapTillSaleReceipt(
+			modelView({
+				branding: {
+					message: '  Ευχαριστούμε!\nΚαλή ανάρρωση!  ',
+					logo: { dataUri: PNG, width: 600, height: 151, storageKey: 'never-read' }
+				}
+			}) as never
+		);
+		expect(receipt?.branding).toEqual({
+			message: 'Ευχαριστούμε!\nΚαλή ανάρρωση!',
+			logo: { dataUri: PNG, width: 600, height: 151 }
+		});
+		for (const type of ['jpeg', 'webp']) {
+			const dataUri = PNG.replace('image/png', `image/${type}`);
+			expect(tillReceiptLogoOf({ dataUri, width: 10, height: 10 })?.dataUri).toBe(dataUri);
+		}
+		expect(tillReceiptBrandingOf({ message: 'x'.repeat(255), logo: null }).message).toHaveLength(
+			255
+		);
+		expect(tillReceiptBrandingOf({ message: '😀'.repeat(255), logo: null }).message).not.toBeNull();
+	});
+
+	it('🔴 D-W63-40 · U-65.6 (negative): a link, SVG, another type, a broken or huge text, a size of nothing or past 600 is no logo; a message past 255, empty or no word is none', () => {
+		const logo = (change: Record<string, unknown>) =>
+			tillReceiptLogoOf({ dataUri: PNG, width: 120, height: 40, ...change });
+		for (const dataUri of [
+			'https://example.test/logo.png',
+			'javascript:alert(1)',
+			'data:image/svg+xml;base64,PHN2Zy8+',
+			'data:image/gif;base64,R0lGODlh',
+			'data:text/html;base64,PGI+eDwvYj4=',
+			'data:image/png,<svg onload=alert(1)>',
+			'data:image/png;base64,AAAA"><script>',
+			` ${PNG}`,
+			`data:image/png;base64,${'A'.repeat(280_001)}`,
+			42
+		]) {
+			expect(logo({ dataUri }), String(dataUri).slice(0, 40)).toBeNull();
+		}
+		for (const size of [0, -1, 1.5, 601, '120', null]) {
+			expect(logo({ width: size }), String(size)).toBeNull();
+			expect(logo({ height: size }), String(size)).toBeNull();
+		}
+		expect(tillReceiptLogoOf(null)).toBeNull();
+		expect(tillReceiptLogoOf([PNG])).toBeNull();
+		for (const message of ['x'.repeat(256), '   ', '', 42, null, ['a']]) {
+			expect(tillReceiptBrandingOf({ message, logo: null }).message).toBeNull();
+		}
+		expect(tillReceiptBrandingOf('<b>x</b>')).toEqual({ message: null, logo: null });
+		expect(mapTillSaleReceipt(modelView({ branding: null }) as never)?.branding).toEqual({
+			message: null,
+			logo: null
+		});
 	});
 });

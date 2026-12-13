@@ -31,6 +31,7 @@ describe('the doctor mode of the till’s licence alone (wave 6.1, screen 95, U-
 	// Widened by D-W61-87 (card w61-w8, screen 105): its «Νέο είδος» (one item's page is read by the closed list, below).
 	// Widened by D-W61-B5 (card w61-w11, screen 96): the tab «Ταμείο», his home, first.
 	// Widened by D-W62-14 (card w62-w1, screen 120): «Τρόποι πληρωμής» (a section; its office in the search).
+	// Widened by D-W63-40 (card w63-w4, screen 127): «Εμφάνιση απόδειξης» (a section; its office in the search).
 	it('🔴 D-W61-1A: the closed list — «Μενού», his «Ειδοποιήσεις», «Λογαριασμός γιατρού» and its three pages, «Ρυθμίσεις ταμείου» and its sections, the steps of «Νέο ιατρείο» of «Έδρα και ιατρεία», nothing else (the till’s screens add their own lines)', () => {
 		// 🔴 D-W61-93 (card w61-w9, negative): «Από τις υπηρεσίες μου» never joins it (nothing of the profile is his).
 		expect(DOCTOR_TILL_ONLY_PAGES).not.toContain('/doctor/till-settings/items/from-services');
@@ -51,6 +52,11 @@ describe('the doctor mode of the till’s licence alone (wave 6.1, screen 95, U-
 			'/doctor/till-settings/pay',
 			// Widened by D-W62-2D (card w62-w2): «Τερματικά καρτών» (screen 121), a section of «Ρυθμίσεις ταμείου».
 			'/doctor/till-settings/terminals',
+			// Widened by D-W63-11 (card w63-w1): «Συσκευές και εκτυπωτές» (screen 124), a section of «Ρυθμίσεις ταμείου».
+			'/doctor/till-settings/devices',
+			'/doctor/till-settings/look',
+			// Widened by D-W63-58 (card w63-w5): «Αποστολή με email και SMS» (screen 128), a section of «Ρυθμίσεις ταμείου».
+			'/doctor/till-settings/delivery',
 			'/doctor/till-settings/offices/new',
 			'/doctor/till-settings/offices/new/confirm',
 			'/doctor/till-settings/offices/new/pin',
@@ -186,6 +192,34 @@ describe('the doctor mode of the till’s licence alone (wave 6.1, screen 95, U-
 		[`/doctor/till-settings/terminals/webecr/${ID}/x`, false],
 		[`/doctor/till-settings/terminals/${ID}`, false],
 		['/doctor/practice-settings/terminals/webecr/new', false],
+		// Widened by D-W63-11 (card w63-w1): «Συσκευές και εκτυπωτές» (screen 124); its look-alikes and anything under it never
+		// (one device's page joins with screen 125).
+		['/doctor/till-settings/devices', true],
+		['/doctor/till-settings/devicesx', false],
+		['/doctor/till-settings/Devices', false],
+		['/doctor/till-settings/devices/x', false],
+		// Rewrites «anything under it never» by D-W63-25 (card w63-w2): one device's page (screen 125) is his too; a word or
+		// a slash more never.
+		[`/doctor/till-settings/devices/${ID}`, true],
+		[`/doctor/till-settings/devices/${ID}/printers`, false],
+		['/doctor/till-settings/devices/new', false],
+		['/doctor/practice-settings/devices', false],
+		// Widened by D-W63-40 (card w63-w4): «Εμφάνιση απόδειξης» (screen 127); its look-alikes and anything under it never.
+		['/doctor/till-settings/look', true],
+		['/doctor/till-settings/lookx', false],
+		['/doctor/till-settings/Look', false],
+		['/doctor/till-settings/look/', false],
+		[`/doctor/till-settings/look/${ID}`, false],
+		['/doctor/practice-settings/look', false],
+		// Widened by D-W63-58 (card w63-w5): «Αποστολή με email και SMS» (screen 128); its look-alikes and anything under it
+		// never — and its «Ειδοποιήσεις και SMS» (93) is still not his (D-W63-57).
+		['/doctor/till-settings/delivery', true],
+		['/doctor/till-settings/deliveryx', false],
+		['/doctor/till-settings/Delivery', false],
+		['/doctor/till-settings/delivery/', false],
+		[`/doctor/till-settings/delivery/${ID}`, false],
+		['/doctor/practice-settings/delivery', false],
+		['/doctor/practice-settings/notifications', false],
 		// Widened by D-W61-A6 (card w61-w10): «Οδηγός πρώτης ρύθμισης», one address; its look-alikes and anything under it never.
 		['/doctor/till-setup', true],
 		['/doctor/till-setupx', false],

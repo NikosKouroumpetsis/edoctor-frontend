@@ -6,5 +6,7 @@ export type {
 	TillSaleIssuedDelivery,
 	TillSaleIssuedDeliveryStatus,
 	TillSaleIssuedTransmission,
+	TillSalePrintFailure,
+	TillSalePrintKind,
 	TillSaleRejection
 } from './types';

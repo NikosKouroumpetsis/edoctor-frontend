@@ -43,6 +43,18 @@
 	const h2 = 'text-body-lg font-semibold text-foreground';
 </script>
 
+{#snippet toDelivery()}
+	<!-- 🔴 D-W63-52: the way on — «Αποστολή με email και SMS» (screen 128). -->
+	<Button
+		tone="outline"
+		hover={false}
+		radius="full"
+		label={m.till_settings_delivery({}, options)}
+		href={links.delivery}
+		data-testid="till-sale-pay-delivery-closed-action"
+	/>
+{/snippet}
+
 {#snippet toProvider()}
 	<Button
 		tone="outline"
@@ -206,46 +218,60 @@
 								/>
 							{/if}
 						</section>
-						<section data-testid="till-sale-pay-delivery" class="mt-6">
-							<h2 class={h2}>{m.payments_sale_pay_delivery_title({}, options)}</h2>
-							<div class="mt-3">
-								<ChoiceRows
-									label={m.payments_sale_pay_delivery_title({}, options)}
-									rows={view.deliveries}
-									dense
-									onChoose={(id) => pay.chooseDelivery(id)}
-									testId="till-sale-pay-deliveries"
-									rowTestIdPrefix="till-sale-pay-delivery"
-								/>
-							</div>
-							{#if view.field?.kind === 'sms'}
-								<div class="mt-4">
-									<TextField
-										label={m.payments_sale_pay_delivery_mobile({}, options)}
-										size="lg"
-										inputmode="tel"
-										autocomplete="off"
-										maxlength={TILL_SALE_PAY_MOBILE_MAX_LENGTH}
-										error={view.field.error ?? undefined}
-										bind:value={() => pay.draft.sms, (next: string) => pay.typeSms(next)}
-										data-testid="till-sale-pay-sms-field"
+						<!-- 🔴 D-W63-27: no way left to send it (the browser does not print, no SMS, no Email) — no section; the
+						     receipt goes out by 115's QR. 🔴 D-W63-52 (screen 128): nothing prints and the doctor keeps Email and SMS
+						     off — «Εκτύπωση» unavailable, the note and its way to 128, «Πληρωμή» locked. -->
+						{#if view.deliveries.length > 0}
+							<section data-testid="till-sale-pay-delivery" class="mt-6">
+								<h2 class={h2}>{m.payments_sale_pay_delivery_title({}, options)}</h2>
+								<div class="mt-3">
+									<ChoiceRows
+										label={m.payments_sale_pay_delivery_title({}, options)}
+										rows={view.deliveries}
+										dense
+										onChoose={(id) => pay.chooseDelivery(id)}
+										testId="till-sale-pay-deliveries"
+										rowTestIdPrefix="till-sale-pay-delivery"
 									/>
 								</div>
-							{:else if view.field?.kind === 'email'}
-								<div class="mt-4">
-									<TextField
-										label={m.payments_delivery_method_email({}, options)}
-										size="lg"
-										inputmode="email"
-										autocomplete="off"
-										maxlength={TILL_SALE_PAY_EMAIL_MAX_LENGTH}
-										error={view.field.error ?? undefined}
-										bind:value={() => pay.draft.email, (next: string) => pay.typeEmail(next)}
-										data-testid="till-sale-pay-email-field"
+								{#if view.deliveryClosed}
+									<NoticeCard
+										tone="warm"
+										title={m.payments_sale_pay_delivery_none({}, options)}
+										action={toDelivery}
+										testId="till-sale-pay-delivery-closed"
+										class="mt-4"
 									/>
-								</div>
-							{/if}
-						</section>
+								{/if}
+								{#if view.field?.kind === 'sms'}
+									<div class="mt-4">
+										<TextField
+											label={m.payments_sale_pay_delivery_mobile({}, options)}
+											size="lg"
+											inputmode="tel"
+											autocomplete="off"
+											maxlength={TILL_SALE_PAY_MOBILE_MAX_LENGTH}
+											error={view.field.error ?? undefined}
+											bind:value={() => pay.draft.sms, (next: string) => pay.typeSms(next)}
+											data-testid="till-sale-pay-sms-field"
+										/>
+									</div>
+								{:else if view.field?.kind === 'email'}
+									<div class="mt-4">
+										<TextField
+											label={m.payments_delivery_method_email({}, options)}
+											size="lg"
+											inputmode="email"
+											autocomplete="off"
+											maxlength={TILL_SALE_PAY_EMAIL_MAX_LENGTH}
+											error={view.field.error ?? undefined}
+											bind:value={() => pay.draft.email, (next: string) => pay.typeEmail(next)}
+											data-testid="till-sale-pay-email-field"
+										/>
+									</div>
+								{/if}
+							</section>
+						{/if}
 						{#if view.foot}
 							<p data-testid="till-sale-pay-foot" class="mt-5 text-body-sm text-muted-foreground">
 								{view.foot}

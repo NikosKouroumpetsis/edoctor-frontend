@@ -1922,6 +1922,96 @@ widths="menu" centred`, the first section beside the list from 950); an ended li
   1 and the correction with the bank's box, `activate`, `terminal` with its `name` and `remove` windows); 121's row is the
   link of its page (`components/row` `href`). `tests/architecture/till-rules.test.ts` reads the backend's TID bounds and
   the contract's name / code bounds and networks against the page's.
+  🔴 Wave 6.3 · screen 124 «Συσκευές και εκτυπωτές» (card w63-w1, U-300 / U-301.1; D-W63-10 … 15): the eighth section of
+  the register, alone in a FOURTH group (Ionicons' `print-outline`; «Εμφάνιση απόδειξης» and «Αποστολή με email και SMS»
+  join it with 127 / 128, D-W63-0P), at `…/till-settings/devices` (`DD/lib/paths` `doctorTillDevicesPath`; the route's
+  closed list reads `devices`, nothing under it before 125; `SF` `DOCTOR_DASHBOARD_PAGES`; `DOCTOR_TILL_ONLY_PAGES` by the
+  sections), its office in 102's search; NOT pushed over the capsule (no bar: the page changes nothing). Its dot is the
+  readiness' `printerAttention` of each office (`api/readiness` keeps it only as the server's own `true`;
+  `lib/settings` `tillDevicesAttention`; never a blocker, D-W63-04). `api/devices` reads ONE office's devices
+  (`getTillDevices`, the existing `GET …/erp-print-station/office/stations`, the server's order — the most recent use
+  first — under `tillQueryKeys.devices()`): name, whether it is a browser's station, the main printer's name and paper
+  (`58` ⇒ 57 mm), the printers' count, the last use, the main printer's last print and `printerAttention` — never a MAC,
+  an IP or the push id (D-W63-08, U-65.6). `lib/devices` holds the words and rules: `tillDeviceWhen` («σήμερα 11:20»,
+  «χθες 18:40», «12 Σεπτεμβρίου», the till's one way for 124 / 125 / 129), the printer line, the line of the last use (30
+  days ⇒ «Δεν έχει χρησιμοποιηθεί από …», `TILL_DEVICE_IDLE_DAYS`), the red line of a printer that needs a look, the
+  office shown (the address's, else the office of 96 this browser's till works in, else 102's first) and `tillDevicesModel`
+  — «Αυτός ο υπολογιστής» is this browser's station in the office (its memory, `readTillBrowserStation`, READ only), else
+  «Κόβει αποδείξεις στο ιατρείο {ιατρείο}» when the 96's office is another one, else the browser itself (D-W63-10: nothing
+  is written on opening). The browser's name («Chrome σε Mac») and «Αυτός ο browser» on a phone or a tablet come from
+  `SH/lib/user-agent` (in the browser alone, never sent). `ui/devices` is the page (121's frame and language: 102's box and
+  note for an office without a till, «Αυτός ο υπολογιστής» alone, «Άλλες συσκευές {ν}», the note); no row opens anything
+  until 125 (D-W63-14), no «Σύνδεση εκτυπωτή» on the web (126 is the application's). Story «Till/124 Devices» (D-W62-CA):
+  the states a browser on the test server does not show by itself.
+  🔴 Wave 6.3 · screen 125 «Η συσκευή» (card w63-w2, U-301; D-W63-0A, 20 … 27): ONE device under 124 at
+  `…/till-settings/devices/<stationId>` (`DD/lib/paths` `doctorTillDevicePath`, the address `{ section: 'devices',
+  stationId }`, `isDoctorTillDevicePage` for `lib/till-only`; `SF` `DOCTOR_DASHBOARD_PAGES`), 124's office in its search;
+  124's registered rows are its links («›», D-W63-25; this browser before it joins opens nothing; this browser issuing
+  receipts in another office opens its station there). `ui/device` is the page (122's frame: «‹» below 950, beside the
+  list without one from 950, U-243.1): «Αυτός ο υπολογιστής» / «Αυτός ο browser» / «Συσκευή», «Ο εκτυπωτής δεν απάντησε»
+  (122's warm note, never «Δοκιμαστική» on the web), «Όνομα» (window, 1–60, the server's `PRINT_STATION_NAME_TAKEN`),
+  «Ιατρείο» (two tills or more; `ChoiceDialog`, never an office where the same device has a station already — the other
+  tills' lists by the device's key, this browser's memory; `POST …/move`; its 409 `PRINT_STATION_AWAITS_PAYMENT` closes
+  that window and opens «Δεν αλλάζει ιατρείο ακόμη» in the removal's shape, `components/moveblock.svelte`, card w63-w2b —
+  the other refusals stay under its rows), «Εκτύπωση» (a computer «Από τον browser»,
+  another device's printers read only from `GET …/{id}/printers`, MAC / IP dropped by `api/devices`
+  `mapTillDevicePrinters`) with «Τυπώνει αποδείξεις» (the station's ONE switch of its kind), another device's card read
+  only (121's read), «Τερματικά WebECR» a box each (`api/webecr` `setTillWebEcrShownOnDevice`, `PUT` / `DELETE …/hidden`,
+  the list's `hiddenStationIds` ⇒ `TillWebEcrTerminal.hiddenStations`), «Αφαίρεση συσκευής» (U-255, another device only;
+  409 `PRINT_STATION_AWAITS_PAYMENT` ⇒ «Δεν αφαιρείται ακόμη» with «Η πληρωμή που περιμένει», 114's address from its
+  `details`). Refusals by `api/failure` `readTillDeviceFailure` / `readTillDeviceHeld` (the server's codes, never its
+  words); the words and rules in `lib/device`. 112 (`ui/sale/hooks/use-pay`, `lib/sale-pay`) reads the office's list only
+  when this browser may have a station there: a WebECR terminal its station hides is not offered, «Εκτύπωση» only while
+  the browser prints or the card is paid on a device that prints (D-W63-27), and a remembered station the fresh list no
+  longer has is forgotten before the press makes one again (D-W62-BI).
+  🔴 Wave 6.3 · screen 127 «Εμφάνιση απόδειξης» (card w63-w4, U-303; D-W63-40 … 46): the second row of the fourth group
+  (`receipt-outline`) at `…/till-settings/look` (`DD/lib/paths` `doctorTillLookPath`, `{ section: 'look' }`, nothing under
+  it; 102's `?office=`; `SF` `DOCTOR_DASHBOARD_PAGES`; `DOCTOR_TILL_ONLY_PAGES` by the section). `ui/look` is the page
+  (124's frame and office box; an office without a till ⇒ 102's note): «Λογότυπο» (the A4 rendition's `data:` image in a
+  white tile; none ⇒ the shared `FileDrop`; the device checks type / 2 MB / 200 pixels across with `SH/lib/image`
+  `measureImageFile` + `checkImageFile` before ONE `PUT …/print-settings/logo` through `httpSessionUpload('PUT')` with its
+  progress; «Αλλαγή» the same chooser; «Αφαίρεση λογοτύπου» with `ActionDialog`, U-255), «Μήνυμα στο τέλος» (its window,
+  `TextareaField` 255, the three suggestions of U-214 only while it is empty, ONE `PATCH`; empty is none), «Ίδιο … και στο
+  ιατρείο …» (one link for each other till that differs, `POST …/copy`), «A4 και PDF» (`RadioRows` «Κλασική» /
+  «Μοντέρνα»: the colour templates by their `layout`, `PATCH …/delivery-preferences { defaultColorPrintTemplateId }`, then
+  the A4 preview) and «Προεπισκόπηση» (`PillTabs` 57 mm / 80 mm / A4; beside the settings from `laptop`, held under the
+  bar): the roll is the server's PNG (`GET …/receipt-preview?paper=58|80&format=png`, `SH/lib/http` `httpSessionFile` with
+  `params`) as a `blob:` address of the page, given back at each change and on leaving; the A4 is the web's own paper
+  (`format=json`, the print model with its `branding`, beside the doctor's layout) drawn by `ui/receipt` at A4 width and
+  zoomed to the miniature (`receipt-a4` ⇒ `receipt-a4-preview`). Reads in `api/look` (`getTillLookOffices` the tills'
+  settings side by side, `getTillLookDesign`, `getTillLookRoll` / `getTillLookA4` with `gcTime: 0`), everything under
+  `tillQueryKeys.look()`; refusals by `api/failure` `readTillLookFailure` (`IMAGE_TOO_SMALL` with its width, too heavy, no
+  picture); the rules and words in `lib/look`. An ended licence: everything reads, nothing changes, the preview works.
+  🔴 D-W63-40 · D-W63-41: the A4 receipt is its own slice, `ui/receipt` (115's print and 127's preview, 129's next): the
+  print model's `branding` (`api/receipt-print` `tillReceiptBrandingOf`: the message, and the logo only as a `data:` image
+  of PNG / JPEG / WebP in base64, 600 × 600 at most) puts the logo at the top on the right in «Κλασική», under the band on
+  the left in «Μοντέρνα» (D-W63-4B, the server's own; ONE snippet, the paper's ONE `<img>`,
+  `TA/till-rules` `PRINT_LOGO`) and the message at the end; 🔴 D-W63-4D: «Μοντέρνα»'s title is a band in the template's
+  colour across the paper at its top, its words white, printed in its colour (`print-color-adjust: exact`) — on the screen
+  the paper keeps its own edge (`receipt-a4-edge`) so the band and the soft page reach the miniature's edges, on the
+  printer the sheet's 48 stays (its page without a margin, D-W63-6A) and the band spans the width inside it; 115's print waits for it to be drawn (`picturesDrawn`) before
+  `window.print()`. 🔴 D-W63-4A: a tax office stored with its own «ΔΟΥ» / «Δ.Ο.Υ.» is printed once (`lib/sale-print`
+  `tillReceiptTaxOfficeName`, the server's `taxOfficeNameOf`).
+  🔴 Wave 6.3 · screen 128 «Αποστολή με email και SMS» (card w63-w5, U-304; D-W63-50 … 58): the third row of the fourth
+  group (`send-outline`) at `…/till-settings/delivery` (`DD/lib/paths` `doctorTillDeliveryPath`, `{ section: 'delivery' }`,
+  nothing in its search or under it; `SF` `DOCTOR_DASHBOARD_PAGES`; `DOCTOR_TILL_ONLY_PAGES` by the section). `ui/delivery`
+  is the page (127's frame, no bar): «Τρόποι» (two `SwitchCard look="row"`, Email / SMS for every office, ONE `PATCH
+  …/delivery-preferences { enabledDeliveryMethods }` of the open ones — never PRINT, the server keeps it — ⇒ «Αποθηκεύτηκε.»;
+  both off ⇒ «Μόνο τυπωμένη»), «SMS» as the page's ONE read says who sends it (`receiptSms.sender`: eDoctor ⇒ «Ειδοποιήσεις
+  και SMS» with `unitsLeft`, a link to 93 only when the screen gives one — never for the till's licence alone, D-W63-57 —
+  and «Τελείωσαν τα SMS» at 0; the provider ⇒ «Από τον πάροχο»), «Email» (its sender from the preview, «Δοκιμή στο email
+  σας»: ONE `POST …/test-email { officeId }`, the address only masked, `ACCOUNT_EMAIL_MISSING` ⇒ a note with «Email
+  επικοινωνίας» of 94) and «Τι παίρνει ο ασθενής» (`PillTabs` of the open ways; beside the settings from `laptop`): the
+  email drawn by the page from `GET …/receipt-message-preview` DATA (never HTML or a frame; its colours the server's email
+  ones, `TILL_RECEIPT_MESSAGE_PALETTE`, white in both themes; drawn at `receipt-mail` and zoomed to
+  `receipt-mail-preview`; its ONE `<img>` the logo's `data:` image, `TA/till-rules` `DELIVERY_LOGO`), the SMS in a bubble
+  with «Περίπου {ν} μονάδες…», the provider's SMS told, never drawn. The office of the preview and the test: this browser's
+  till office, else 102's first with a till (no picker; none ⇒ no preview, no test). Reads in `api/delivery-settings`
+  (under `tillQueryKeys.delivery()`; the preview with `gcTime: 0`); refusals by `api/failure` `readTillDeliveryFailure`;
+  the words in `lib/delivery`. An ended licence: everything reads, the switches unavailable, no test. 🔴 D-W63-52: 112
+  reads the cart's `readiness.receiptDelivery.enabledMethods` (`api/cart` `payment.enabled`; none sent ⇒ both open) — a way
+  that is off is not shown and the default picks among the open ones; nothing prints and both are off ⇒ «Εκτύπωση»
+  unavailable, the note «Αυτή η συσκευή δεν τυπώνει…» with 128's address (`TillSaleLinks.delivery`), «Πληρωμή» locked.
   🔴 Wave 6.2 · screen 118 «Πελατολόγιο» (card w62-w4, U-286 / U-287; D-W62-44 … 49): OUTSIDE the till's settings, in the
   place of screen 73. `lib/paths` `doctorPatientsBusinessesPath` (`/doctor/patients/businesses`) joins the closed list of
   `readDoctorPatientsAddress` (`{ view: 'businesses' }`, nothing under it before 119); `isDoctorPatientsBusinessesPage`
@@ -2087,9 +2177,18 @@ widths="menu" centred`, the first section beside the list from 950); an ended li
   `mapTillSaleReceiptLayout`: the template's sections as the receipt's parts in its order, its colours only as `#rrggbb`);
   `lib/sale-print` the paper's words (`tillSaleReceiptSheet`; a card payment's «ProviderSignature» / «TransactionId»
   from `cardSigning` after UID / MARK / code, before the QR — D-W62-EJ, card w62-w14q, `ics-vcr`
-  `ReceiptCardSigningSection`); `ui/done/components/receipt` draws them, and the page puts
+  `ReceiptCardSigningSection`); `ui/receipt` (its own slice since 127, D-W63-41) draws them, and the page puts
   it in a print sheet (`styling-guidelines.md`, «A print of part of a page») while `use-done` calls `window.print()` once —
-  `afterprint` removes the sheet and the read. Its Storybook: `ui/done/components/receipt.stories.svelte`,
+  `afterprint` removes the sheet and the read (🔴 D-W63-6A: on an iPhone / iPad the next press, the page left or its focus
+  back; the page's title «Απόδειξη {σειρά} {αριθμός}» while it prints). 🔴 Wave 6.3 · screen 129 (card w63-w6, D-W63-65 ·
+  6A · 6F): the row «Στον ασθενή» of a device's print — `api/issued` its reason / take / job's station and writing,
+  `lib/sale-done` `printRowOf` its words (this browser's own station by its id), `api/delivery` `reprintTillSaleOnStation` on
+  the job's `stationId` for «Ξανά στη {συσκευή}»;
+  stories `Wwait` / `Wfail` / `Woff` / `Wexpired` / `Wdone`. 🔴 D-W63-6S (card w63-w6c): the browser's print is a job of this
+  browser's station recorded once — `api/issued` `delivery.printKind`, `lib/sale-done` `browserRowOf` /
+  `tillSaleDoneWaitingPrint`, `api/delivery` `createTillSaleBrowserPrint` (a new job, «Αντίγραφο» from `isCopy`) and
+  `recordTillSaleBrowserPrint` (the ack), `lib/sale-print` the sheet's `copy` drawn by `ui/receipt` under the title; stories
+  `Bown` / `Bprinted` / `Belse`. Its Storybook: `ui/receipt/page/receipt.stories.svelte`,
   `Till/115 Receipt Print` (the samples of `lib/sale-print/print.sample.ts`).
   🔴 Wave 6.2 · screen 117 «Απόδειξη από ραντεβού» (card w62-w16, U-285, U-270; D-W62-G7 … GC): an appointment's
   receipt on 68, 66, 96 and 107. The server reads `receipt` beside an appointment (a doctor with a till alone) and

@@ -15,6 +15,10 @@ export const DONE_JOB = doneId(0x0b);
 export const DONE_PATIENT = 'Σοφία Ρήγα';
 export const DONE_BUSINESS = 'Φαρμακευτική Αττικής Α.Ε.';
 export const DONE_SUNMI = 'Sunmi V3H ρεσεψιόν';
+export const DONE_PRINTER = 'Ενσωματωμένος εκτυπωτής';
+// 🔴 D-W63-6F: the Sunmi's station and this browser's own, by their server ids.
+export const DONE_SUNMI_STATION = doneId(0x51);
+export const DONE_BROWSER_STATION = doneId(0xe9);
 export const DONE_MOBILE = '+30 69•• ••• 001';
 export const DONE_EMAIL = 'f•••@pharm•••.gr';
 export const DONE_MARK = '400001924190841';
@@ -22,6 +26,17 @@ export const DONE_QR = 'https://example.test/receipt/q1?SIG=3A18F6D4B2907E5C';
 // 15:08 and 15:10 in Athens (EET, +2) — the issue and the server's now, the same every time.
 export const DONE_ISSUED_AT = Date.parse('2026-12-06T13:08:00.000Z');
 export const DONE_SERVER_AT = Date.parse('2026-12-06T13:10:00.000Z');
+/** 🔴 D-W63-65: none of a print's own facts (a send that is no print, or a print of before 6.3). */
+export const DONE_NO_PRINT = {
+	failure: null,
+	copy: false,
+	takenAt: null,
+	stationId: null,
+	createdAt: null,
+	printKind: null
+} as const;
+// 🔴 D-W63-6S: another computer's browser of the office, by its server id.
+export const DONE_OTHER_BROWSER_STATION = doneId(0xea);
 
 /** One receipt's facts: cash, «Ιδιώτης», transmitted with its QR, printed by nobody named — change what a state needs. */
 export function sampleIssued(change: Partial<TillSaleIssued> = {}): TillSaleIssued {
@@ -43,7 +58,8 @@ export function sampleIssued(change: Partial<TillSaleIssued> = {}): TillSaleIssu
 			recipientMasked: null,
 			printerName: null,
 			stationName: null,
-			jobId: null
+			jobId: null,
+			...DONE_NO_PRINT
 		},
 		smsUnits: 239,
 		serverAt: DONE_SERVER_AT,
@@ -63,8 +79,64 @@ const smsSent = {
 	recipientMasked: DONE_MOBILE,
 	printerName: null,
 	stationName: null,
-	jobId: null
+	jobId: null,
+	...DONE_NO_PRINT
 } as const;
+const sunmiCard = {
+	method: 'pos',
+	place: { kind: 'target-device', name: DONE_SUNMI, provider: 'viva' }
+} as const;
+
+/**
+ * 🔴 D-W63-65 (screen 129, `sale.js:502-516` `wwait` / `wfail` / `woff`): the Sunmi's print of a card it took, on its built-in
+ * printer — its job written `ago` ms before the server's now (D-W63-6F `createdAt`), on the Sunmi's station, the rest as a
+ * state needs.
+ */
+export function sampleDevicePrint(
+	ago: number,
+	change: Partial<NonNullable<TillSaleIssued['delivery']>> = {}
+): TillSaleIssued {
+	const written = DONE_SERVER_AT - ago;
+	return sampleIssued({
+		paidWith: sunmiCard,
+		delivery: {
+			method: 'PRINT',
+			status: 'pending',
+			doneAt: null,
+			recipientMasked: null,
+			printerName: DONE_PRINTER,
+			stationName: DONE_SUNMI,
+			jobId: DONE_JOB,
+			failure: null,
+			copy: false,
+			takenAt: null,
+			stationId: DONE_SUNMI_STATION,
+			createdAt: written,
+			printKind: 'device',
+			...change
+		},
+		pollMs: change.status && change.status !== 'pending' ? null : 2_000
+	});
+}
+
+/**
+ * 🔴 D-W63-6S (`w63-b6d` R1 · R3): a browser's print as the server answers it — the issuance's colour print on THIS
+ * browser's station («edoctor web», no printer, never on offer), written `ago` ms before the server's now, waiting until
+ * «Εκτύπωση» is pressed; the rest as a state needs (another computer's station, done, a reprint).
+ */
+export function sampleBrowserPrint(
+	ago: number,
+	change: Partial<NonNullable<TillSaleIssued['delivery']>> = {}
+): TillSaleIssued {
+	const print = sampleDevicePrint(ago, {
+		printerName: null,
+		stationName: 'edoctor web',
+		stationId: DONE_BROWSER_STATION,
+		printKind: 'browser',
+		...change
+	});
+	return { ...print, paidWith: { method: 'cash', place: null } };
+}
 const invoice = {
 	series: { name: 'Τιμολόγιο παροχής υπηρεσιών', code: 'ΤΠΥ-Α', number: 15 },
 	customerName: DONE_BUSINESS,
@@ -125,10 +197,7 @@ export const DONE_SAMPLES = {
 	againnew: { issued: sampleIssued(), givenInCents: null },
 	sunmi: {
 		issued: sampleIssued({
-			paidWith: {
-				method: 'pos',
-				place: { kind: 'target-device', name: DONE_SUNMI, provider: 'viva' }
-			},
+			paidWith: sunmiCard,
 			delivery: {
 				method: 'PRINT',
 				status: 'done',
@@ -136,8 +205,47 @@ export const DONE_SAMPLES = {
 				recipientMasked: null,
 				printerName: null,
 				stationName: DONE_SUNMI,
-				jobId: DONE_JOB
+				jobId: DONE_JOB,
+				...DONE_NO_PRINT
 			}
+		}),
+		givenInCents: null
+	},
+	// 🔴 D-W63-6A (card w63-w6, screen 129): the web's device states — printing there (5″, untaken), not answering (60″
+	// untaken), failed (its printer did not answer), its ten minutes out, printed.
+	wwait: { issued: sampleDevicePrint(5_000), givenInCents: null },
+	woff: { issued: sampleDevicePrint(60_000), givenInCents: null },
+	wfail: {
+		issued: sampleDevicePrint(60_000, {
+			status: 'failed',
+			failure: 'no-response',
+			takenAt: DONE_SERVER_AT - 58_000
+		}),
+		givenInCents: null
+	},
+	wexpired: {
+		issued: sampleDevicePrint(660_000, { status: 'failed', failure: 'expired' }),
+		givenInCents: null
+	},
+	wdone: {
+		issued: sampleDevicePrint(60_000, {
+			status: 'done',
+			doneAt: DONE_SERVER_AT - 55_000,
+			takenAt: DONE_SERVER_AT - 58_000
+		}),
+		givenInCents: null
+	},
+	// 🔴 D-W63-6S (card w63-w6c): a browser's print — this browser's own waiting and printed (the page knows its station:
+	// `DONE_BROWSER_STATION`), another computer's of the office waiting.
+	bown: { issued: sampleBrowserPrint(60_000), givenInCents: null },
+	bprinted: {
+		issued: sampleBrowserPrint(60_000, { status: 'done', doneAt: DONE_SERVER_AT - 30_000 }),
+		givenInCents: null
+	},
+	belse: {
+		issued: sampleBrowserPrint(60_000, {
+			stationId: DONE_OTHER_BROWSER_STATION,
+			stationName: 'edoctor web (2)'
 		}),
 		givenInCents: null
 	},

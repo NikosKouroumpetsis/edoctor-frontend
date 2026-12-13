@@ -130,12 +130,22 @@ export function mapTillCardTerminals(
 	};
 }
 
+/** 🔴 D-W63-09 (`w63-b2` §6): the stations that hide a terminal — server ids alone, each once, an office's few at most. */
+function hiddenStationsOf(value: unknown): string[] {
+	const ids: string[] = [];
+	for (const entry of Array.isArray(value) ? value.slice(0, MAX_STATIONS) : []) {
+		const id = idOf(entry);
+		if (id && !ids.includes(id)) ids.push(id);
+	}
+	return ids;
+}
+
 /**
  * 🔴 D-W62-2C · D-W62-3C · U-65.6 · U-169 (screen 121): the office's WebECR terminals field by field, in the server's
  * order — a terminal without an id or the bank's TID is none; its name ONLY the doctor's (`label`, 122's «Όνομα»; none:
  * «Τερματικό {TID}»; the bank's `friendlyName` never); its state from the server's own facts (activated ⇔
- * `provisionedAt`; active ⇔ also switched on, the server's «usable»). The key's mask, the merchant, the internal id and
- * the links are dropped here.
+ * `provisionedAt`; active ⇔ also switched on, the server's «usable»); 🔴 D-W63-09 the stations that hide it (125, 112).
+ * The key's mask, the merchant, the internal id and the links are dropped here.
  */
 export function mapTillWebEcrTerminals(
 	view: TillWebEcrTerminalsView | null | undefined
@@ -148,12 +158,15 @@ export function mapTillWebEcrTerminals(
 		const tid = textOf(terminal?.bankTerminalId, MAX_BANK_TID);
 		if (!id || !tid || terminals.some((known) => known.id === id)) continue;
 		const activated = typeof terminal?.provisionedAt === 'string';
+		const hiddenStations = hiddenStationsOf(terminal?.hiddenStationIds);
 		terminals.push({
 			id,
 			name: textOf(terminal?.label, MAX_NAME),
 			acquirer: ACQUIRERS.find((acquirer) => acquirer === terminal?.acquirerType) ?? null,
 			tid,
-			state: !activated ? 'waiting' : terminal?.isEnabled === true ? 'active' : 'off'
+			state: !activated ? 'waiting' : terminal?.isEnabled === true ? 'active' : 'off',
+			// Only when a station hides it (the 6.2 shape stays for every other terminal).
+			...(hiddenStations.length > 0 ? { hiddenStations } : {})
 		});
 	}
 	return terminals;

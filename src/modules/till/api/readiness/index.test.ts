@@ -160,3 +160,34 @@ describe('🔴 D-W61-B0 · the till’s home reads each office’s till (wave 6.
 		});
 	});
 });
+
+describe('🔴 D-W63-04 · each office’s printers in the readiness (wave 6.3, screen 124, card w63-w1)', () => {
+	const A = '0199a0d0-0000-7000-8000-0000000000b1';
+	const B = '0199a0d0-0000-7000-8000-0000000000b2';
+	const C = '0199a0d0-0000-7000-8000-0000000000b3';
+	const office = (officeId: string, printerAttention: unknown) => ({
+		officeId,
+		branchExists: true,
+		activeSeriesCount: 6,
+		workingPaymentMethodExists: true,
+		printerAttention
+	});
+
+	it('🔴 D-W63-04: `printerAttention` of each office — there only with the server’s own `true` (98’s dot); `false`, absent or anything else is none; never a blocker', () => {
+		const { blockers, offices } = mapTillReadinessOffices({
+			blockers: [],
+			facts: {
+				payments: {
+					setupExists: true,
+					offices: [office(A, true), office(B, false), office(C, 'true')]
+				}
+			}
+		} as never);
+		expect(blockers).toEqual([]);
+		expect(offices).toEqual([
+			{ officeId: A, till: true, series: 6, payWorks: true, printerAttention: true },
+			{ officeId: B, till: true, series: 6, payWorks: true },
+			{ officeId: C, till: true, series: 6, payWorks: true }
+		]);
+	});
+});

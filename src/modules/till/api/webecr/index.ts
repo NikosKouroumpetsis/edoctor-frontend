@@ -6,6 +6,7 @@ export {
 	linkTillWebEcrOffice,
 	registerTillWebEcrTerminal,
 	removeTillWebEcrTerminal,
+	setTillWebEcrShownOnDevice,
 	TILL_WEBECR_PATH,
 	TILL_WEBECR_ROUTES_PATH,
 	unlinkTillWebEcrOffice,

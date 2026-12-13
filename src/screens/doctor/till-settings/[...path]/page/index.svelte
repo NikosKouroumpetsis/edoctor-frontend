@@ -62,8 +62,11 @@
      address for the till's licence alone, 🔴 (screen 102) the office «Σειρές παραστατικών» shows (its search) with the
      same offices, 🔴 (screen 103) the page under it, 🔴 (screen 105) the page under «Είδη και τιμές», 🔴 (screen 120,
      D-W62-14) the office «Τρόποι πληρωμής» shows (its search) with the same offices, 🔴 (screen 121, D-W62-2D) the office
-     «Τερματικά καρτών» shows the same way, 🔴 (screen 122, D-W62-38) the WebECR page under it, and the doctor's readiness
-     made old by a write. -->
+     «Τερματικά καρτών» shows the same way, 🔴 (screen 122, D-W62-38) the WebECR page under it, 🔴 (screen 124, D-W63-11) the
+     office «Συσκευές και εκτυπωτές» shows the same way, 🔴 (screen 125, D-W63-25) the device's page under it, 🔴 (screen
+     127, D-W63-40) the office «Εμφάνιση απόδειξης» shows the same way, 🔴 (screen 128, D-W63-58) the offices of «Αποστολή με
+     email και SMS» with 93's address (D-W63-57) and the account's email (D-W63-55), and the
+     doctor's readiness made old by a write. -->
 <TillSettings
 	locale={screen.locale}
 	section={screen.section}
@@ -97,6 +100,24 @@
 	terminals={{
 		officeId: screen.terminalsOffice,
 		page: screen.terminalsPage,
+		places: screen.places,
+		placesFailed: screen.placesFailed,
+		onRetryPlaces: () => screen.retryPlaces()
+	}}
+	devices={{
+		officeId: screen.devicesOffice,
+		stationId: screen.deviceStation,
+		places: screen.places,
+		placesFailed: screen.placesFailed,
+		onRetryPlaces: () => screen.retryPlaces()
+	}}
+	look={{
+		officeId: screen.lookOffice,
+		places: screen.places,
+		placesFailed: screen.placesFailed,
+		onRetryPlaces: () => screen.retryPlaces()
+	}}
+	delivery={{
 		places: screen.places,
 		placesFailed: screen.placesFailed,
 		onRetryPlaces: () => screen.retryPlaces()

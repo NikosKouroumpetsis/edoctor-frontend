@@ -439,9 +439,12 @@ function maskedOf(value: unknown): string | null {
  * 🔴 D-W62-B2 · D-W62-B4 · U-169 (screen 112): what the payment reads of the receipt — the office's ways, the mobile and the
  * email ONLY masked with where they came from (the whole `smsRecipient` / `email` are never read), whether an SMS goes now
  * and 🔴 D-W62-BJ the SMS units left: a whole number ≥ 0 when the platform sends it, else `null` (the receipt provider).
+ * 🔴 D-W63-52: and the doctor's open ways (`readiness.receiptDelivery.enabledMethods`, the read the checkout decides on) —
+ * SMS / Email each open only when the list names it; an answer without the list (a server before 128) keeps both open.
  */
 function paymentOf(cart: Record<string, unknown>): TillSalePayment {
 	const sms = record(record(cart.readiness)?.receiptSms);
+	const ways = record(record(cart.readiness)?.receiptDelivery)?.enabledMethods;
 	return {
 		methods: rows(cart.allowedPaymentMethods, MAX_PAY_ROWS).flatMap((value) => {
 			const row = payRowOf(value);
@@ -455,7 +458,10 @@ function paymentOf(cart: Record<string, unknown>): TillSalePayment {
 			available: sms?.available !== false,
 			refusal: REFUSALS.find((entry) => entry === sms?.reason) ?? null,
 			unitsLeft: whole(sms?.unitsLeft)
-		}
+		},
+		enabled: Array.isArray(ways)
+			? { sms: ways.includes('SMS'), email: ways.includes('EMAIL') }
+			: { sms: true, email: true }
 	};
 }
 

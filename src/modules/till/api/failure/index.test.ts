@@ -7,6 +7,9 @@ import {
 	readTillCustomerFailure,
 	readTillCustomerHolder,
 	readTillCustomersFailure,
+	readTillDeliveryFailure,
+	readTillDeviceFailure,
+	readTillDeviceHeld,
 	readTillItemFormFailure,
 	readTillItemsFailure,
 	readTillLiveFailure,
@@ -899,5 +902,95 @@ describe('🔴 D-W62-G3 · G4 · G8 · «Απόδειξη» of an appointment re
 			isTillAppointmentRefusal(refused(403, 'Forbidden: ERP_CART_APPOINTMENT_NOT_ARRIVED'))
 		).toBe(false);
 		expect(isTillAppointmentRefusal(new Error('offline'))).toBe(false);
+	});
+});
+
+describe('🔴 D-W63-0A · D-W63-20 · a refused write of a device (wave 6.3, card w63-w2, screens 112 / 125; `w63-b2` §2 … §5)', () => {
+	const CART = '0199a0d0-0000-7000-8000-0000000000c0';
+	const ATTEMPT = '0199a0d0-0000-7000-8000-0000000000a0';
+	const refused = (
+		status: number,
+		message: string,
+		details?: Record<string, string | number | boolean | null>
+	) => new ApiError(message, status, '/erp-print-station/office/stations/x', 'EC415', details);
+
+	it('D-W63-20: the server’s codes of a 409 — a name taken, the device in the office already, a card payment that waits; 404 gone; the rest the settings’ own', () => {
+		expect(
+			readTillDeviceFailure(
+				refused(409, 'Already exist: PRINT_STATION_NAME_TAKEN: another active station …')
+			)
+		).toBe('name-taken');
+		expect(
+			readTillDeviceFailure(refused(409, 'Already exist: PRINT_STATION_DEVICE_IN_OFFICE: this …'))
+		).toBe('device-in-office');
+		expect(
+			readTillDeviceFailure(
+				refused(409, 'Already exist: PRINT_STATION_AWAITS_PAYMENT: a payment …')
+			)
+		).toBe('awaits-payment');
+		expect(readTillDeviceFailure(refused(404, 'Not found'))).toBe('gone');
+		expect(readTillDeviceFailure(refused(422, 'Validation Error: x'))).toBe('invalid');
+		expect(readTillDeviceFailure(refused(429, 'Too many'))).toBe('rate-limited');
+		expect(readTillDeviceFailure(refused(403, 'Forbidden'))).toBe('forbidden');
+		expect(readTillDeviceFailure(refused(401, 'x'))).toBe('session');
+		expect(readTillDeviceFailure(new Error('offline'))).toBe('unknown');
+	});
+
+	it('🔴 D-W63-20 (negative): the old sentence, a code inside a longer word, another status — never a code', () => {
+		expect(
+			readTillDeviceFailure(
+				refused(422, 'Validation Error: stationName must be unique per office.')
+			)
+		).toBe('invalid');
+		expect(
+			readTillDeviceFailure(refused(409, 'Already exist: XPRINT_STATION_NAME_TAKEN_OF_SOMEONE'))
+		).toBe('unknown');
+		expect(readTillDeviceFailure(refused(422, 'PRINT_STATION_NAME_TAKEN'))).toBe('invalid');
+	});
+
+	it('D-W63-26: the card payment that holds a device — its receipt and its own id, each a server id; else none', () => {
+		const message =
+			'Already exist: PRINT_STATION_AWAITS_PAYMENT: a payment on this device waits for a decision.';
+		expect(readTillDeviceHeld(refused(409, message, { cartId: CART, attemptId: ATTEMPT }))).toEqual(
+			{
+				cartId: CART,
+				attemptId: ATTEMPT
+			}
+		);
+		expect(
+			readTillDeviceHeld(refused(409, message, { cartId: null, attemptId: ATTEMPT }))
+		).toBeNull();
+		expect(
+			readTillDeviceHeld(refused(409, message, { cartId: '<b>', attemptId: ATTEMPT }))
+		).toBeNull();
+		expect(readTillDeviceHeld(refused(409, message))).toBeNull();
+		expect(
+			readTillDeviceHeld(
+				refused(409, 'Already exist: PRINT_STATION_NAME_TAKEN', {
+					cartId: CART,
+					attemptId: ATTEMPT
+				})
+			)
+		).toBeNull();
+	});
+});
+
+describe('🔴 D-W63-55 · a refused write of «Αποστολή με email και SMS» (wave 6.3, screen 128, card w63-w5)', () => {
+	it('🔴 D-W63-55: an account without an email by the code of its 422 as a whole word; else the till’s settings’ own refusals', () => {
+		const words = (status: number, message: string) => new ApiError(message, status, '/erp');
+		expect(readTillDeliveryFailure(words(422, 'Validation Error: ACCOUNT_EMAIL_MISSING'))).toBe(
+			'no-email'
+		);
+		expect(readTillDeliveryFailure(words(429, 'Too many'))).toBe('rate-limited');
+		expect(readTillDeliveryFailure(words(401, 'x'))).toBe('session');
+		expect(readTillDeliveryFailure(words(403, 'x'))).toBe('forbidden');
+	});
+
+	it('D-W63-55 (negative): the code inside a longer word, in another status, a provider’s refusal (502) or no answer are not «no email»', () => {
+		const words = (status: number, message: string) => new ApiError(message, status, '/erp');
+		expect(readTillDeliveryFailure(words(422, 'ACCOUNT_EMAIL_MISSING_X'))).toBe('invalid');
+		expect(readTillDeliveryFailure(words(400, 'ACCOUNT_EMAIL_MISSING'))).toBe('unknown');
+		expect(readTillDeliveryFailure(words(502, 'Bad gateway'))).toBe('unknown');
+		expect(readTillDeliveryFailure(new Error('ACCOUNT_EMAIL_MISSING'))).toBe('unknown');
 	});
 });

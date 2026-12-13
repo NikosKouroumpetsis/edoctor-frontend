@@ -4,6 +4,7 @@ import { formatCalendarDay } from '$shared/lib/calendar-day';
 import { formatDecimal, zonedDay } from '$shared/lib/format';
 import { qrVersionFor } from '$shared/lib/qr';
 import type {
+	TillReceiptLogo,
 	TillSaleReceipt,
 	TillSaleReceiptPalette,
 	TillSaleReceiptPart,
@@ -42,13 +43,16 @@ export type TillSaleReceiptTable = {
 
 /**
  * 🔴 D-W62-E9: ONE receipt as the browser prints it, in words — the template's style, colours and parts (in its order, only
- * those with something to write), and each part's words. Nothing of the answer beyond the receipt's own facts.
+ * those with something to write), and each part's words. Nothing of the answer beyond the receipt's own facts. 🔴 D-W63-40
+ * (screen 127): the office's A4 logo at the top on the right and its message at the end (`null` none). 🔴 D-W63-64 · D-W63-6S
+ * (screen 129): a reprint's «Αντίγραφο · {ώρα}» under the title (`null` for a first print and for 127's preview).
  */
 export type TillSaleReceiptSheet = {
 	style: 'classic' | 'modern';
 	palette: TillSaleReceiptPalette;
 	parts: TillSaleReceiptPart[];
 	title: { name: string; number: string; date: string | null };
+	copy: string | null;
 	issuer: TillSaleReceiptPartyWords;
 	customer: (TillSaleReceiptPartyWords & { heading: string }) | null;
 	note: TillSaleReceiptFact | null;
@@ -58,6 +62,8 @@ export type TillSaleReceiptSheet = {
 	payable: TillSaleReceiptFact;
 	payment: TillSaleReceiptFact;
 	signing: { lines: string[]; qr: string | null; qrLabel: string; deferred: string[] | null };
+	logo: TillReceiptLogo | null;
+	message: string | null;
 };
 
 /** A rate as the paper writes it («24 %», «13 %»). */
@@ -76,6 +82,21 @@ function dateOf(at: number | null, locale: Locale): string | null {
 	return [day, time].filter(Boolean).join(' ') || null;
 }
 
+/** 🔴 D-W63-64: «Αντίγραφο · 6 Δεκ 2026 15:12» — the reprint's time on the paper's own day and clock; none for a first print. */
+function copyOf(copyAt: number | null, locale: Locale): string | null {
+	const time = dateOf(copyAt, locale);
+	return time ? m.payments_sale_done_print_copy({ time }, { locale }) : null;
+}
+
+// 🔴 D-W63-4A: a tax office stored with its own «ΔΟΥ» / «Δ.Ο.Υ.» before its name (then a space) — the server's
+// `taxOfficeNameOf`, word for word; «ΔΟΥΚΑΣ» is a name.
+const TAX_OFFICE_PREFIX = /^Δ\.?\s*Ο\.?\s*Υ\.?\s+/u;
+
+/** 🔴 D-W63-4A: a tax office's name as the paper writes it after «ΔΟΥ» — its own «ΔΟΥ» dropped, so it is said once. */
+export function tillReceiptTaxOfficeName(taxOffice: string): string {
+	return taxOffice.replace(TAX_OFFICE_PREFIX, '') || taxOffice;
+}
+
 /** A party's lines and facts: its activity, «address, postal code city», then «ΑΦΜ» and «ΔΟΥ» when it has them. */
 function partyOf(party: TillSaleReceiptParty, locale: Locale): TillSaleReceiptPartyWords {
 	const options = { locale };
@@ -91,7 +112,7 @@ function partyOf(party: TillSaleReceiptParty, locale: Locale): TillSaleReceiptPa
 	if (party.taxOffice) {
 		facts.push({
 			label: m.till_setup_customer_data_tax_office({}, options),
-			value: party.taxOffice
+			value: tillReceiptTaxOfficeName(party.taxOffice)
 		});
 	}
 	return {
@@ -254,11 +275,13 @@ function signingOf(receipt: TillSaleReceipt, locale: Locale): TillSaleReceiptShe
  * 🔴 D-W62-E9 (the browser's print, `ics-vcr` `ReceiptTemplate` for its parts): ONE receipt in words — the title (the kind's
  * one name, the number, the date), the issuer, the customer of an invoice with the note, the lines, the totals (an invoice's
  * «Ανάλυση ΦΠΑ», 107's rows, «Πληρωτέο», «Τρόπος πληρωμής»), the transmission — in the template's parts and colours, only
- * the parts with something to write. Every word is a key of ours or a value of the model.
+ * the parts with something to write. Every word is a key of ours or a value of the model. 🔴 D-W63-64 · D-W63-6S: a reprint
+ * (`copyAt`, its job's time as the server wrote it) says «Αντίγραφο · {ώρα}», as the roll and the PDF of the server do.
  */
 export function tillSaleReceiptSheet(
 	print: TillSaleReceiptPrint,
-	locale: Locale
+	locale: Locale,
+	copyAt: number | null = null
 ): TillSaleReceiptSheet {
 	const { receipt, layout } = print;
 	const options = { locale };
@@ -292,6 +315,7 @@ export function tillSaleReceiptSheet(
 			number: `${receipt.series.code} ${receipt.series.number}`,
 			date: dateOf(receipt.issuedAt, locale)
 		},
+		copy: copyOf(copyAt, locale),
 		issuer,
 		customer,
 		note,
@@ -306,6 +330,8 @@ export function tillSaleReceiptSheet(
 			label: m.payments_sale_pay_method_title({}, options),
 			value: method ? `${method} · ${paid}` : paid
 		},
-		signing
+		signing,
+		logo: receipt.branding.logo,
+		message: receipt.branding.message
 	};
 }

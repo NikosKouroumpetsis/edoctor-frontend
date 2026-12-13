@@ -1,3 +1,14 @@
-export { ensureTillBrowserStation, readTillBrowserStation } from './browser';
-export { createTillBrowserStation, TILL_STATIONS_PATH } from './endpoints';
-export { mapTillStationId, tillBrowserStationName, toTillBrowserStationBody } from './map';
+export {
+	ensureTillBrowserStation,
+	forgetTillBrowserStation,
+	moveTillBrowserStation,
+	readTillBrowserKey,
+	readTillBrowserStation
+} from './browser';
+export { createTillBrowserStation, findTillStationOfKey, TILL_STATIONS_PATH } from './endpoints';
+export {
+	mapTillStationId,
+	mapTillStationOfKey,
+	tillBrowserStationName,
+	toTillBrowserStationBody
+} from './map';

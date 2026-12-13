@@ -100,7 +100,8 @@ const cart = (
 		smsSource: null,
 		emailMasked: null,
 		emailSource: null,
-		sms: { available: true, refusal: null, unitsLeft: null }
+		sms: { available: true, refusal: null, unitsLeft: null },
+		enabled: { sms: true, email: true }
 	}
 });
 

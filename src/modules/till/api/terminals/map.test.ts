@@ -442,3 +442,33 @@ describe('🔴 D-W62-27 / 28 · the writes of «Τερματικά καρτών�
 		});
 	});
 });
+
+describe('🔴 D-W63-09 · the stations that hide a WebECR terminal (wave 6.3, card w63-w2, screens 125 / 112)', () => {
+	const STATION = '0199a0d0-0000-7000-8000-0000000000a5';
+	const ROW = {
+		id: '0199a0d0-0000-7000-8000-0000000000e6',
+		acquirerType: 'worldline',
+		bankTerminalId: '87654321',
+		label: 'Ρεσεψιόν',
+		provisionedAt: '2026-11-01T09:00:00.000Z',
+		isEnabled: true
+	};
+
+	it('D-W63-09: its `hiddenStationIds` as server ids, each once; none hidden — no field at all (6.2’s shape)', () => {
+		const [hidden] = mapTillWebEcrTerminals([
+			{ ...ROW, hiddenStationIds: [STATION, STATION] }
+		] as never);
+		expect(hidden.hiddenStations).toEqual([STATION]);
+		const [shown] = mapTillWebEcrTerminals([{ ...ROW, hiddenStationIds: [] }] as never);
+		expect(shown).not.toHaveProperty('hiddenStations');
+	});
+
+	it('U-65.6 (negative): a word, markup, a number or a list that is none — none of it kept', () => {
+		const [terminal] = mapTillWebEcrTerminals([
+			{ ...ROW, hiddenStationIds: ['x', '<img src=x>', 7, null, STATION] }
+		] as never);
+		expect(terminal.hiddenStations).toEqual([STATION]);
+		const [none] = mapTillWebEcrTerminals([{ ...ROW, hiddenStationIds: STATION }] as never);
+		expect(none).not.toHaveProperty('hiddenStations');
+	});
+});

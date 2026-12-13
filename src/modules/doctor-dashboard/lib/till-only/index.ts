@@ -20,6 +20,7 @@ import {
 	doctorTillSetupPath,
 	doctorTodayPath,
 	isDoctorPatientsBusinessesPage,
+	isDoctorTillDevicePage,
 	isDoctorTillItemPage,
 	isDoctorTillOfficePage,
 	isDoctorTillSalePage,
@@ -50,7 +51,10 @@ export const doctorTillOnlyHomePath = doctorTillPath;
  * its office in the search); 🔴 D-W62-2D (screen 121) «Τερματικά καρτών» (a section, above; its office in the search); 🔴
  * D-W62-38 (screen 122) its «Νέο τερματικό WebECR» (the office in the search, too); 🔴 D-W62-45 (screen 118, U-287.1)
  * «Πελατολόγιο» at «Επιχειρήσεις» — ONLY that address: his «Πελατολόγιο» has no patients, nothing of `/doctor/patients`
- * else is his; 🔴 D-W62-58 (screen 119) and «Νέος πελάτης» under it (a business's card and its pages: below).
+ * else is his; 🔴 D-W62-58 (screen 119) and «Νέος πελάτης» under it (a business's card and its pages: below); 🔴 D-W63-11
+ * (wave 6.3, screen 124) «Συσκευές και εκτυπωτές» (a section, above; its office in the search); 🔴 D-W63-40 (screen
+ * 127) «Εμφάνιση απόδειξης» (a section, above; its office in the search); 🔴 D-W63-58 (screen 128) «Αποστολή με email
+ * και SMS» (a section, above) — its «Ειδοποιήσεις και SMS» (93) is NOT his (D-W63-57: the row without «›»).
  */
 export const DOCTOR_TILL_ONLY_PAGES: readonly string[] = [
 	doctorTillPath,
@@ -74,7 +78,8 @@ export const DOCTOR_TILL_ONLY_PAGES: readonly string[] = [
  * 🔴 D-W61-1A: a path of the site (before the language, no slash at its end) is a page of the till's licence alone — one
  * of the closed list, or 🔴 (D-W61-39 / 3E) one office of «Έδρα και ιατρεία» and the steps of its address, 🔴 (D-W61-69)
  * one series of «Σειρές παραστατικών» and its two taxes, 🔴 (D-W61-87) one item of «Είδη και τιμές», 🔴 (D-W62-38) one WebECR
- * terminal and its two steps (an id in the path: the closed list of `readDoctorTillSettingsAddress`, never a look-alike);
+ * terminal and its two steps, 🔴 (D-W63-25) one device of «Συσκευές και εκτυπωτές» (an id in the path: the closed list of
+ * `readDoctorTillSettingsAddress`, never a look-alike);
  * 🔴 (D-W62-58) one business's card and its two pages of change (the closed list of `readDoctorPatientsAddress`).
  * 🔴 D-W61-93: «Από τις υπηρεσίες μου» is NOT in his closed list (nothing of the profile is his); as a page under «Είδη και
  * τιμές» it passes the frame, and its screen sends him back to the section (screen 104), not to his home.
@@ -86,6 +91,7 @@ export function isDoctorTillOnlyPage(basePath: string): boolean {
 		isDoctorTillSeriesPage(basePath) ||
 		isDoctorTillItemPage(basePath) ||
 		isDoctorTillWebEcrPage(basePath) ||
+		isDoctorTillDevicePage(basePath) ||
 		isDoctorTillSalePage(basePath) ||
 		isDoctorPatientsBusinessesPage(basePath)
 	);

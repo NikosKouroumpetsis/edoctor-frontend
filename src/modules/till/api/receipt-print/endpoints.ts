@@ -20,8 +20,11 @@ export const TILL_PRINT_TEMPLATES_PATH = '/erp-print-station/templates';
 /**
  * 🔴 D-W62-E9: the doctor's colour template as the receipt's layout — the template of the doctor's preferences, by its id
  * (escaped); a template that is not read (any refusal, no answer, no id) is the default layout, never a failed print.
+ * 🔴 D-W63-41: the A4 preview of screen 127 draws in it too.
  */
-async function getTillSaleReceiptLayout(signal?: AbortSignal): Promise<TillSaleReceiptLayout> {
+export async function getTillSaleReceiptLayout(
+	signal?: AbortSignal
+): Promise<TillSaleReceiptLayout> {
 	try {
 		const preferences = await httpSessionGet<TillSaleReceiptPreferencesView>(
 			TILL_PRINT_PREFERENCES_PATH,

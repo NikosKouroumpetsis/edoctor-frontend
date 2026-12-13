@@ -630,9 +630,12 @@ words; the web's own idiom only where the platform needs it, e.g. an `aria-label
 - **A print of part of a page** (D-W62-E9, screen 115's «Εκτύπωση»): the part is drawn in a _print sheet_ — an element
   with `data-print-sheet`, `hidden print:block`, moved to the body (`use:portal`) only while it prints. `layout.css`
   (`@layer base`, `@media print`) gives the printer that sheet ALONE while it stands in the body (every other child of the
-  body `display: none !important`, the body white `media-scrim`) on its A4 page (`@page print-sheet`, margins
-  `section-lg`); without a sheet a print of the site is unchanged. Its colours are the document's own (`style:` from
-  checked `#rrggbb` values, never the theme's: the paper is white in both themes); no frame, no new window, no HTML.
+  body `display: none !important`, the body white `media-scrim`) on its A4 page (`@page print-sheet`); without a sheet a
+  print of the site is unchanged. Its colours are the document's own (`style:` from checked `#rrggbb` values, never the
+  theme's: the paper is white in both themes); no frame, no new window, no HTML. 🔴 D-W63-6A (screen 129): the page has
+  NO margin (`margin: 0`: no room for the browser's header / footer with the page's title and address) and the sheet keeps
+  the `section-lg` inside itself on every printed page (`padding`, `box-decoration-break: clone`); the sheet — never the
+  body — prints its colours as they are (`print-color-adjust: exact`, inherited by the paper).
 - `MediaBadge` `width="badge"` is a minimum (`min-w-badge-w`): it grows with its words to the photo less its insets
   (`besideAction`: a touch box short of the end), two lines, then «…»; its whole words are its `title` (U-06.3).
 - The vertical `Divider` has the same 16 on both sides of its line (`mx-4`, U-06.6).

@@ -3,6 +3,7 @@
 	import { tillSaleDoneAgain, tillSaleDonePage } from '$modules/till/lib/sale-done';
 	import {
 		DONE_AGAIN_SAMPLES,
+		DONE_BROWSER_STATION,
 		DONE_SAMPLES,
 		sampleIssued,
 		type DoneSample
@@ -12,11 +13,17 @@
 
 	const links = { till: '/doctor/till', cart: (cartId: string) => `/doctor/till-sale/${cartId}` };
 
-	/** One state of `q15` as the page draws it — the prototype's 15:08, MARK and a synthetic QR link (`example.test`). */
+	/**
+	 * One state of `q15` as the page draws it — the prototype's 15:08, MARK and a synthetic QR link (`example.test`); 🔴
+	 * D-W63-6S this browser's own station is the samples' `DONE_BROWSER_STATION`.
+	 */
 	const pageOf = (sample: DoneSample, locale: 'el' | 'en' = 'el') =>
 		tillSaleDonePage(
 			DONE_SAMPLES[sample].issued,
-			{ givenInCents: DONE_SAMPLES[sample].givenInCents },
+			{
+				givenInCents: DONE_SAMPLES[sample].givenInCents,
+				ownStationId: DONE_BROWSER_STATION
+			},
 			locale
 		);
 	/** «Στείλτε ξανά» open on a state of `q15` (`again`, `againnew`). */
@@ -35,7 +42,7 @@
 
 	// 🔴 D-W62-EB (card w62-w14): screen 115's page in every state of `q15`, for its live check beside the test server's issued
 	// receipts (read only): light and dark (`theme`), the eight widths (`viewport`). The receipt the browser prints has its own
-	// stories (`components/receipt.stories.svelte`, D-W62-E9).
+	// stories (`ui/receipt/page/receipt.stories.svelte`, D-W62-E9; its own slice since D-W63-41, 127's A4 preview too).
 	const { Story } = defineMeta({
 		title: 'Till/115 Receipt Issued',
 		component: View,
@@ -81,6 +88,24 @@
 </Story>
 
 <Story name="Sunmi" exportName="Sunmi" args={{ page: pageOf('sunmi') }} />
+
+<!-- 🔴 D-W63-6A (card w63-w6, screen 129, `sale.js:502-516`): a device's print as the web sees it, for its live check. -->
+<Story name="Wwait" exportName="Wwait" args={{ page: pageOf('wwait') }} />
+
+<Story name="Wfail" exportName="Wfail" args={{ page: pageOf('wfail') }} />
+
+<Story name="Woff" exportName="Woff" args={{ page: pageOf('woff') }} />
+
+<Story name="Wexpired" exportName="Wexpired" args={{ page: pageOf('wexpired') }} />
+
+<Story name="Wdone" exportName="Wdone" args={{ page: pageOf('wdone') }} />
+
+<!-- 🔴 D-W63-6S (card w63-w6c): a browser's print — this browser's own waiting and printed, another computer's waiting. -->
+<Story name="Bown" exportName="Bown" args={{ page: pageOf('bown') }} />
+
+<Story name="Bprinted" exportName="Bprinted" args={{ page: pageOf('bprinted') }} />
+
+<Story name="Belse" exportName="Belse" args={{ page: pageOf('belse') }} />
 
 <Story name="Invoice" exportName="Invoice" args={{ page: pageOf('invoice') }} />
 

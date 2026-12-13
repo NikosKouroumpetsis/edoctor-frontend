@@ -35,6 +35,10 @@
 		payOffice = null,
 		terminalsOffice = null,
 		terminalsPage = null,
+		devicesOffice = null,
+		deviceStation = null,
+		lookOffice = null,
+		notifications = '/doctor/practice-settings/notifications',
 		onWrite = () => {}
 	}: {
 		client: QueryClient;
@@ -63,6 +67,14 @@
 		terminalsOffice?: string | null;
 		/** Screen 122 (card w62-w3): the WebECR page under «Τερματικά καρτών» the address names. */
 		terminalsPage?: TillWebEcrPage | null;
+		/** Screen 124 (card w63-w1): the office the address names (`?office=`), with the same offices as screen 121's. */
+		devicesOffice?: string | null;
+		/** Screen 125 (card w63-w2): the device whose page the address names. */
+		deviceStation?: string | null;
+		/** Screen 127 (card w63-w4): the office the address names (`?office=`), with the same offices as screen 124's. */
+		lookOffice?: string | null;
+		/** Screen 128 (card w63-w5): «Ειδοποιήσεις και SMS» (93), `null` when it is not the doctor's (D-W63-57). */
+		notifications?: string | null;
 		onWrite?: () => void;
 	} = $props();
 
@@ -123,7 +135,14 @@
 			webEcrStep: (id, step, office) =>
 				`/doctor/till-settings/terminals/webecr/${id}/${step}` +
 				(office ? '?office=' + office : ''),
-			customers: '/doctor/patients/businesses'
+			customers: '/doctor/patients/businesses',
+			devicesOffice: (id) => '/doctor/till-settings/devices?office=' + id,
+			device: (id, office) =>
+				`/doctor/till-settings/devices/${id}` + (office ? '?office=' + office : ''),
+			saleRun: (cartId, attemptId) => `/doctor/till-sale/${cartId}/payments/${attemptId}`,
+			lookOffice: (id) => '/doctor/till-settings/look?office=' + id,
+			notifications,
+			accountEmail: '/doctor/practice-settings/account/email'
 		}}
 		{prefill}
 		{specialty}
@@ -147,6 +166,15 @@
 			placesFailed,
 			onRetryPlaces
 		}}
+		devices={{
+			officeId: devicesOffice,
+			stationId: deviceStation,
+			places,
+			placesFailed,
+			onRetryPlaces
+		}}
+		look={{ officeId: lookOffice, places, placesFailed, onRetryPlaces }}
+		delivery={{ places, placesFailed, onRetryPlaces }}
 		{onWrite}
 	/>
 </QueryClientProvider>

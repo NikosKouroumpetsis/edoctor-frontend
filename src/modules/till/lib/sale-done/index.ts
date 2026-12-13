@@ -2,8 +2,18 @@ import { m } from '$paraglide/messages.js';
 import { PLATFORM_TIME_ZONE } from '$shared/config/time-zone';
 import { zonedDay } from '$shared/lib/format';
 import { qrVersionFor } from '$shared/lib/qr';
-import type { TillSaleAgain, TillSaleFollowUp } from '$modules/till/api/delivery';
-import type { TillSaleIssued, TillSaleRejection } from '$modules/till/api/issued';
+import type {
+	TillSaleAgain,
+	TillSaleBrowserPrint,
+	TillSaleFollowUp
+} from '$modules/till/api/delivery';
+import type {
+	TillSaleIssued,
+	TillSaleIssuedDelivery,
+	TillSalePrintFailure,
+	TillSaleRejection
+} from '$modules/till/api/issued';
+import { TILL_SALE_PRINT_SILENT_MS } from '$modules/till/config';
 import { tillHomeClock, tillHomeWayLabel, tillHomeWhen } from '$modules/till/lib/home';
 import { tillAmountText } from '$modules/till/lib/items';
 import { tillPayMethodLabel, tillPaymentProviderName } from '$modules/till/lib/pay-methods';
@@ -22,16 +32,25 @@ import {
 
 type Locale = 'el' | 'en';
 
-/** What a row's button does: the browser's print (D-W62-E9) or «Ξανά» on a send that failed (D-W62-E7). */
-export type TillSaleDoneRowAction = 'print' | 'again';
+/**
+ * What a row's button does: the browser's print (D-W62-E9) or «Ξανά» on a send that failed (D-W62-E7); 🔴 D-W63-6A (screen
+ * 129) on a device's print that did not come out, «Ξανά στη {συσκευή}» (`device`) or «Εκτύπωση από τον browser» (`browser`).
+ */
+export type TillSaleDoneRowAction = 'print' | 'again' | 'device' | 'browser';
 
-/** One of the two rows (`sale.js` `.q-drows`): its key on the left, its title, a muted line, a button under them. */
+/**
+ * One of the two rows (`sale.js` `.q-drows`): its key on the left, its title, a muted line, a button under them — 🔴
+ * D-W63-6A: on a device's print the first one stands out and a second may follow (`alternative`), and the device's name
+ * is the one «Ξανά στη {συσκευή}» says (`device`).
+ */
 export type TillSaleDoneRow = {
 	id: 'aade' | 'patient';
 	label: string;
 	title: string;
 	line: string | null;
 	action: TillSaleDoneRowAction | null;
+	alternative: TillSaleDoneRowAction | null;
+	device: string | null;
 };
 
 /** The page in words (D-W62-E5), every word from the table; nothing of the answer beyond the receipt's facts. */
@@ -50,8 +69,16 @@ export type TillSaleDonePage = {
 	moving: boolean;
 };
 
-/** The page beside the receipt's facts: «Δόθηκαν» as 112 left it in the page's memory (D-W62-B9), else none. */
-export type TillSaleDoneContext = { givenInCents: number | null };
+/**
+ * The page beside the receipt's facts: «Δόθηκαν» as 112 left it in the page's memory (D-W62-B9), else none; 🔴 D-W63-6A the
+ * job of a device's print the doctor chose to print from the browser instead (the page's memory alone), else none; 🔴
+ * D-W63-6F this browser's own station in the receipt's office, where it knows one, else none.
+ */
+export type TillSaleDoneContext = {
+	givenInCents: number | null;
+	printedHereFor?: string | null;
+	ownStationId?: string | null;
+};
 
 const isoOf = (at: number) => new Date(at).toISOString();
 
@@ -139,7 +166,9 @@ function aadeRowOf(issued: TillSaleIssued, locale: Locale): TillSaleDoneRow | nu
 		label: m.payments_sale_done_aade_label({}, options),
 		title,
 		line,
-		action: null
+		action: null,
+		alternative: null,
+		device: null
 	});
 	const { state, mark, rejection } = issued.transmission;
 	switch (state) {
@@ -185,24 +214,176 @@ function sentOf(issued: TillSaleIssued, sms: boolean, locale: Locale): string | 
 		: m.payments_sale_done_patient_sent({ time }, options);
 }
 
-/**
- * 🔴 D-W62-E7 (`sale.js:486-492` `del`): the row «Στον ασθενή» from the latest send — printed on a printer or on a device of
- * the office by its name in «», «Τυπώνεται…» while it prints; on the web a print nobody named (or none, or one that failed)
- * is the browser's own: «Εκτύπωση από τον browser» with «Εκτύπωση». An SMS or email to the recipient the server masked: sent
- * (with the SMS left), waiting for the transmission, leaving shortly, retried by the server, or not sent with «Ξανά».
- */
-function patientRowOf(issued: TillSaleIssued, locale: Locale): TillSaleDoneRow {
+type PatientRow = (
+	title: string,
+	line: string | null,
+	action?: TillSaleDoneRowAction | null,
+	more?: { alternative?: TillSaleDoneRowAction; device?: string }
+) => TillSaleDoneRow;
+
+/** 🔴 D-W63-05 · D-W63-60 (`sale.js:502` `wfail`): why a device did not print, in our words — never the device's text. */
+function failedLineOf(failure: TillSalePrintFailure | null, locale: Locale): string {
 	const options = { locale };
-	const row = (
-		title: string,
-		line: string | null,
-		action: TillSaleDoneRowAction | null = null
-	): TillSaleDoneRow => ({
+	switch (failure) {
+		case 'paper-out':
+			return m.payments_sale_done_patient_device_failed_paper({}, options);
+		case 'bluetooth-off':
+		case 'no-permission':
+			return m.payments_sale_done_patient_device_failed_bluetooth({}, options);
+		default:
+			return m.payments_sale_done_patient_device_failed_no_response({}, options);
+	}
+}
+
+/**
+ * 🔴 D-W63-65 · D-W63-6F (screen 129): a device's print waiting that its device has not taken 20″ after its job was written
+ * (`createdAt`) — by the server's clock alone.
+ */
+function isSilent(issued: TillSaleIssued, delivery: TillSaleIssuedDelivery): boolean {
+	if (delivery.takenAt !== null || delivery.createdAt === null || issued.serverAt === null) {
+		return false;
+	}
+	return issued.serverAt - delivery.createdAt >= TILL_SALE_PRINT_SILENT_MS;
+}
+
+/** 🔴 D-W63-6F · D-W63-6S: a print on THIS browser's own station, by its id — only where the page knows one. */
+function isOwnStation(delivery: TillSaleIssuedDelivery, context: TillSaleDoneContext): boolean {
+	const own = context.ownStationId ?? null;
+	return own !== null && delivery.stationId === own;
+}
+
+/**
+ * 🔴 D-W62-E9 · D-W63-6F: a print that is the browser's to print — one on this browser's own station (by its id, where the
+ * page knows it), or one that names no printer (a browser's colour print: this one's, or another computer's of the office).
+ */
+function isBrowserPrint(delivery: TillSaleIssuedDelivery, context: TillSaleDoneContext): boolean {
+	return isOwnStation(delivery, context) || !delivery.printerName;
+}
+
+/**
+ * 🔴 D-W63-6S (R1 · R3, `w63-b6d`): a browser's print — made only when «Εκτύπωση» is pressed, never on offer: no «δεν απαντά»,
+ * no «τυπώνει μόνη της», no «Ξανά στη {συσκευή}».
+ * - This browser's own (its station, or one the server names no computer of): «Εκτύπωση από τον browser» with «Εκτύπωση»;
+ *   once recorded «Τυπώθηκε από τον browser» (the deferred note under it) with «Εκτύπωση» again — a copy.
+ * - Another computer's: «Εκτύπωση από τον browser στη {συσκευή}» with its line while it waits, «Τυπώθηκε από τον browser στη
+ *   {συσκευή}» once recorded — no button (it prints only there); one that did not come out is the browser's here.
+ */
+function browserRowOf(
+	issued: TillSaleIssued,
+	delivery: TillSaleIssuedDelivery,
+	context: TillSaleDoneContext,
+	row: PatientRow,
+	browserPrint: TillSaleDoneRow,
+	locale: Locale
+): TillSaleDoneRow {
+	const options = { locale };
+	const device = isOwnStation(delivery, context) ? null : delivery.stationName;
+	if (delivery.status === 'done') {
+		const note =
+			issued.transmission.state === 'deferred'
+				? m.payments_sale_done_patient_deferred_note({}, options)
+				: null;
+		return device
+			? row(m.payments_sale_done_patient_browser_done({ device }, options), note)
+			: row(m.payments_sale_done_patient_browser_printed({}, options), note, 'print');
+	}
+	const waiting = delivery.status === 'pending' || delivery.status === 'retrying';
+	if (!device || !waiting) return browserPrint;
+	return row(
+		m.payments_sale_done_patient_browser_printing({ device }, options),
+		m.payments_sale_done_patient_browser_printing_body({}, options)
+	);
+}
+
+/**
+ * 🔴 D-W62-E7 · D-W63-6A (`sale.js:486-516` `del`, `wwait` / `wfail` / `woff`): a print as the web sees it.
+ * - Done: «Τυπώθηκε στη {συσκευή}» (D-W62-00, the device that printed it), or on a printer by its name in «» when no device
+ *   is named; the deferred note under it.
+ * - Of a device (its job names a printer): «Τυπώνεται στη {συσκευή}…» while it waits; «Η {συσκευή} δεν απαντά» once it waits
+ *   20″ untaken, with «Εκτύπωση από τον browser»; «Η {συσκευή} δεν τύπωσε» with the reason, «Ξανά στη {συσκευή}» and
+ *   «Εκτύπωση από τον browser» once it failed or its ten minutes ran out — never silently the browser's any more.
+ * - The browser's own print (`isBrowserPrint`, D-W63-6F), one of a device the doctor printed here instead, or a print
+ *   nobody named: «Εκτύπωση από τον browser» with «Εκτύπωση».
+ * - 🔴 D-W63-6S: a print the server names a browser's is `browserRowOf`'s.
+ */
+function printRowOf(
+	issued: TillSaleIssued,
+	delivery: TillSaleIssuedDelivery,
+	context: TillSaleDoneContext,
+	row: PatientRow,
+	browserPrint: TillSaleDoneRow,
+	locale: Locale
+): TillSaleDoneRow {
+	if (delivery.printKind === 'browser') {
+		return browserRowOf(issued, delivery, context, row, browserPrint, locale);
+	}
+	const options = { locale };
+	const { status, printerName, stationName } = delivery;
+	if (status === 'done') {
+		if (!printerName && !stationName) return browserPrint;
+		const note =
+			issued.transmission.state === 'deferred'
+				? m.payments_sale_done_patient_deferred_note({}, options)
+				: null;
+		return row(
+			stationName
+				? m.payments_sale_done_patient_device({ device: stationName }, options)
+				: m.payments_sale_done_patient_printer({ name: printerName ?? '' }, options),
+			note
+		);
+	}
+	const printedHere = delivery.jobId !== null && context.printedHereFor === delivery.jobId;
+	const browserPrinting = isBrowserPrint(delivery, context);
+	const device = !browserPrinting && !printedHere ? stationName : null;
+	const waiting = status === 'pending' || status === 'retrying';
+	if (!device) {
+		return waiting && !browserPrinting && !printedHere
+			? row(m.payments_sale_done_patient_printing({}, options), null)
+			: browserPrint;
+	}
+	if (!waiting) {
+		return row(
+			m.payments_sale_done_patient_device_failed({ device }, options),
+			failedLineOf(delivery.failure, locale),
+			'device',
+			{ alternative: 'browser', device }
+		);
+	}
+	if (isSilent(issued, delivery)) {
+		return row(
+			m.payments_sale_done_patient_device_silent({ device }, options),
+			m.payments_sale_done_patient_device_silent_body({}, options),
+			'browser',
+			{ device }
+		);
+	}
+	return row(
+		m.payments_sale_done_patient_device_printing({ device }, options),
+		m.payments_sale_done_patient_device_printing_body({}, options),
+		null,
+		{ device }
+	);
+}
+
+/**
+ * 🔴 D-W62-E7 (`sale.js:486-492` `del`): the row «Στον ασθενή» from the latest send — a print as `printRowOf` draws it; with
+ * none, the browser's own: «Εκτύπωση από τον browser» with «Εκτύπωση». An SMS or email to the recipient the server masked:
+ * sent (with the SMS left), waiting for the transmission, leaving shortly, retried by the server, or not sent with «Ξανά».
+ */
+function patientRowOf(
+	issued: TillSaleIssued,
+	context: TillSaleDoneContext,
+	locale: Locale
+): TillSaleDoneRow {
+	const options = { locale };
+	const row: PatientRow = (title, line, action = null, more = {}) => ({
 		id: 'patient',
 		label: m.payments_sale_done_patient_label({}, options),
 		title,
 		line,
-		action
+		action,
+		alternative: more.alternative ?? null,
+		device: more.device ?? null
 	});
 	const browserPrint = row(
 		m.payments_sale_done_patient_browser({}, options),
@@ -212,21 +393,7 @@ function patientRowOf(issued: TillSaleIssued, locale: Locale): TillSaleDoneRow {
 	const delivery = issued.delivery;
 	if (!delivery) return browserPrint;
 	if (delivery.method === 'PRINT') {
-		if (delivery.status === 'pending' || delivery.status === 'retrying') {
-			return row(m.payments_sale_done_patient_printing({}, options), null);
-		}
-		const { printerName, stationName } = delivery;
-		if (delivery.status !== 'done' || (!printerName && !stationName)) return browserPrint;
-		const note =
-			issued.transmission.state === 'deferred'
-				? m.payments_sale_done_patient_deferred_note({}, options)
-				: null;
-		return row(
-			printerName
-				? m.payments_sale_done_patient_printer({ name: printerName }, options)
-				: m.payments_sale_done_patient_device({ device: stationName ?? '' }, options),
-			note
-		);
+		return printRowOf(issued, delivery, context, row, browserPrint, locale);
 	}
 	const sms = delivery.method === 'SMS';
 	const to = delivery.recipientMasked;
@@ -312,10 +479,28 @@ export function tillSaleDonePage(
 		}`,
 		change: changeOf(issued, context.givenInCents, locale),
 		qr: qr && qrVersionFor(qr) !== null ? qr : null,
-		rows: [...(aade ? [aade] : []), patientRowOf(issued, locale)],
+		rows: [...(aade ? [aade] : []), patientRowOf(issued, context, locale)],
 		sendAgain: !rejected,
 		moving: issued.pollMs !== null
 	};
+}
+
+/**
+ * 🔴 D-W63-6S (R1, `w63-b6d` Α-6S: never two originals): this browser's OWN print still waiting — the latest send is a
+ * browser's print on this browser's station (by its id) that the server has not been told printed. «Εκτύπωση» prints THAT
+ * job (a new one would be a second original: the receipt has no print date yet), «Αντίγραφο · {ώρα}» when it is a reprint;
+ * none otherwise (another computer's, a device's, done, or a reprint without its time): the press asks for a new job.
+ */
+export function tillSaleDoneWaitingPrint(
+	issued: TillSaleIssued,
+	ownStationId: string | null
+): TillSaleBrowserPrint | null {
+	const delivery = issued.delivery;
+	if (!delivery || delivery.method !== 'PRINT' || delivery.printKind !== 'browser') return null;
+	if (delivery.status !== 'pending' && delivery.status !== 'retrying') return null;
+	if (!delivery.jobId || ownStationId === null || delivery.stationId !== ownStationId) return null;
+	if (delivery.copy && delivery.createdAt === null) return null;
+	return { jobId: delivery.jobId, copyAt: delivery.copy ? delivery.createdAt : null };
 }
 
 /**

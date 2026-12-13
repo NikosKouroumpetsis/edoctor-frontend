@@ -94,7 +94,9 @@ export type TillWebEcrState = 'active' | 'waiting' | 'off';
 
 /**
  * 🔴 D-W62-2C (screen 121): one WebECR terminal of the office — its id, its name (`null` none: «Τερματικό {TID}»), its
- * bank, the bank's TID and its state. Nothing else is kept (U-169: no key's mask, no merchant, no internal id).
+ * bank, the bank's TID and its state; 🔴 D-W63-09 (screens 125, 112) the stations that do not show it in «Πληρωμή» (a
+ * station absent shows it; none given: every station). Nothing else is kept (U-169: no key's mask, no merchant, no
+ * internal id).
  */
 export type TillWebEcrTerminal = {
 	id: string;
@@ -102,6 +104,7 @@ export type TillWebEcrTerminal = {
 	acquirer: TillWebEcrAcquirer | null;
 	tid: string;
 	state: TillWebEcrState;
+	hiddenStations?: readonly string[];
 };
 
 /**

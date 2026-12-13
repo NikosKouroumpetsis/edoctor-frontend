@@ -576,3 +576,90 @@ export function readTillSaleHeld(error: unknown): TillSaleHeld | null {
 	if (typeof cartId !== 'string' || !isUuid(cartId)) return null;
 	return { attemptId, cartId };
 }
+
+/**
+ * 🔴 D-W63-0A · D-W63-20 (`w63-b2` §2 … §5, screens 112 / 125): why a write of a device (a station of the till) was refused,
+ * a closed list — another active device of the office has the name (`name-taken`, 409 `PRINT_STATION_NAME_TAKEN`; never
+ * the old sentence «stationName must be unique»), this device has a station in that office already (`device-in-office`,
+ * 409 `PRINT_STATION_DEVICE_IN_OFFICE`), a card payment on it waits for a decision (`awaits-payment`, 409
+ * `PRINT_STATION_AWAITS_PAYMENT`), it or the office is not there for the doctor (`gone`, 404), and the till's settings'
+ * own refusals. The CODE counts only as a whole word; the server's words are never shown.
+ */
+export type TillDeviceFailure =
+	| 'name-taken'
+	| 'device-in-office'
+	| 'awaits-payment'
+	| 'gone'
+	| TillWriteFailure;
+
+const DEVICE_CODES: [string, TillDeviceFailure][] = [
+	['PRINT_STATION_NAME_TAKEN', 'name-taken'],
+	['PRINT_STATION_DEVICE_IN_OFFICE', 'device-in-office'],
+	['PRINT_STATION_AWAITS_PAYMENT', 'awaits-payment']
+];
+
+/** 🔴 D-W63-20: a refused write of a device by the code the server writes in its 409, then by its status. */
+export function readTillDeviceFailure(error: unknown): TillDeviceFailure {
+	if (!(error instanceof ApiError)) return 'unknown';
+	if (error.status === 409) {
+		const coded = DEVICE_CODES.find(([code]) => names(error.message, code));
+		if (coded) return coded[1];
+	}
+	if (error.status === 404) return 'gone';
+	return readTillWriteFailure(error);
+}
+
+/**
+ * 🔴 D-W63-0A · D-W63-26 (`w63-b2` §5, 125's «Δεν αφαιρείται ακόμη» ⇒ «Η πληρωμή που περιμένει»): the card payment that holds
+ * a device, by its receipt's id and its own (`details { cartId, attemptId }` of a 409 `PRINT_STATION_AWAITS_PAYMENT`), each a
+ * server id; `null` for any other refusal and for one without both ids (the window says why, without the way to it).
+ */
+export function readTillDeviceHeld(error: unknown): TillSaleHeld | null {
+	if (readTillDeviceFailure(error) !== 'awaits-payment') return null;
+	const { attemptId, cartId } = (error as ApiError).details ?? {};
+	if (typeof attemptId !== 'string' || !isUuid(attemptId)) return null;
+	if (typeof cartId !== 'string' || !isUuid(cartId)) return null;
+	return { attemptId, cartId };
+}
+
+/**
+ * 🔴 D-W63-43 (`w63-b4` §6 «Σφάλματα λογοτύπου», screen 127): why a write of the receipt's look was refused, a closed list —
+ * the logo is narrower than the server takes (`small`, 422 `IMAGE_TOO_SMALL`), heavier (`size`, 422 «file size exceeds»)
+ * or no picture of the three types (`type`, 422 «mimeType» / «not supported» / «mismatch»), the office or the settings are
+ * not there for the doctor (`gone`, 404), and the till's settings' own refusals. The server's words are never shown.
+ */
+export type TillLookFailure = 'small' | 'size' | 'type' | 'gone' | TillWriteFailure;
+
+/** 🔴 D-W63-43: a refused write of the look, by the server's code and words of its 422, then by its status. */
+export function readTillLookFailure(error: unknown): TillLookFailure {
+	if (!(error instanceof ApiError)) return 'unknown';
+	if (error.status === 422) {
+		if (names(error.message, 'IMAGE_TOO_SMALL')) return 'small';
+		if (/\bfile size exceeds\b/u.test(error.message)) return 'size';
+		if (/\bmimeType\b|\bnot supported\b|\bmismatch\b/u.test(error.message)) return 'type';
+	}
+	if (error.status === 404) return 'gone';
+	return readTillWriteFailure(error);
+}
+
+/** 🔴 D-W63-43 («Αυτό έχει 120»): the width of a logo the server found too small (`details.width`), a whole number; else none. */
+export function readTillLookSmallWidth(error: unknown): number | null {
+	if (readTillLookFailure(error) !== 'small') return null;
+	const width = (error as ApiError).details?.width;
+	return typeof width === 'number' && Number.isSafeInteger(width) && width > 0 ? width : null;
+}
+
+/**
+ * 🔴 D-W63-55 (`w63-b5` «Διαδρομές», screen 128 «Δοκιμή στο email σας»): why a write of «Αποστολή με email και SMS» was
+ * refused, a closed list — the account has no email to send the test to (`no-email`, 422 `ACCOUNT_EMAIL_MISSING` as a whole
+ * word), and the till's settings' own refusals (too many: 429 `erp-receipt-test-email` / `erp-settings-write`; an ended
+ * licence or another's office: 403). The provider's refusal (502) and anything else is `unknown`; never the server's words.
+ */
+export type TillDeliveryFailure = 'no-email' | TillWriteFailure;
+
+/** 🔴 D-W63-55: a refused write of 128, by the server's code in its 422, then by its status. */
+export function readTillDeliveryFailure(error: unknown): TillDeliveryFailure {
+	if (!(error instanceof ApiError)) return 'unknown';
+	if (error.status === 422 && names(error.message, 'ACCOUNT_EMAIL_MISSING')) return 'no-email';
+	return readTillWriteFailure(error);
+}

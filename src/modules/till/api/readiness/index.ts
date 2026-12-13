@@ -74,13 +74,15 @@ export function tillReadinessQuery() {
  * 🔴 D-W61-B0 · D-W61-B7 (screen 96): what one office of the doctor holds of a till, as the readiness answers it — its id
  * (a server id), whether it has a till (a branch at AADE) and how many active series it has. 🔴 D-W62-18 (screen 120,
  * `w62-b1` γύρος 2): whether its menu of payment works (`workingPaymentMethodExists`; only the server's own `false` says
- * it does not — a missing fact is no dot).
+ * it does not — a missing fact is no dot). 🔴 D-W63-04 (screen 124, `w63-b1` §5): a device of the office has a printer
+ * whose last print failed (`printerAttention`, there only with the server's own `true` — never a blocker; absent, no dot).
  */
 export type TillReadinessOffice = {
 	officeId: string;
 	till: boolean;
 	series: number;
 	payWorks: boolean;
+	printerAttention?: true;
 };
 
 /** 🔴 D-W61-B0: the till's blockers (the one reader above) and each office's till, in the doctor's order of his offices. */
@@ -103,7 +105,8 @@ function mapOffices(value: unknown): TillReadinessOffice[] {
 			officeId,
 			till: office?.branchExists === true,
 			series: typeof series === 'number' && Number.isSafeInteger(series) && series > 0 ? series : 0,
-			payWorks: office?.workingPaymentMethodExists !== false
+			payWorks: office?.workingPaymentMethodExists !== false,
+			...(office?.printerAttention === true ? { printerAttention: true as const } : {})
 		});
 	}
 	return offices;
@@ -120,7 +123,8 @@ export function mapTillReadinessOffices(
 /**
  * 🔴 D-W61-B0 · D-W61-B7 (screen 96): the same read for the till's home, with each office's till — one request for the page,
  * under the readiness' root: what makes one old makes both. 🔴 D-W62-18 (screen 120): «Ρυθμίσεις ταμείου» (98) reads it too,
- * for the dot of «Τρόποι πληρωμής» (each office's menu). Personal, again when the page comes back to the front; a refusal
+ * for the dot of «Τρόποι πληρωμής» (each office's menu), 🔴 D-W63-04 (screen 124) and of «Συσκευές και εκτυπωτές» (each
+ * office's printers). Personal, again when the page comes back to the front; a refusal
  * is an answer.
  */
 export function tillReadinessOfficesQuery() {

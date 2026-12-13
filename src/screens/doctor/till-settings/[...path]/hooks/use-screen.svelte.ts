@@ -15,8 +15,13 @@ import { doctorDashboardQueryKeys } from '$modules/doctor-dashboard/api/keys';
 import { doctorOfficeCardsQuery, doctorOfficeQuery } from '$modules/doctor-dashboard/api/offices';
 import { buildDoctorOfficeCard, doctorOfficePlace } from '$modules/doctor-dashboard/lib/offices';
 import {
+	doctorAccountPagePath,
 	doctorAccountPath,
 	doctorMenuPath,
+	doctorNotificationSettingsPath,
+	doctorTillDevicePath,
+	doctorTillDevicesPath,
+	doctorTillLookPath,
 	doctorPatientsBusinessesPath,
 	doctorProfileServicesPath,
 	doctorTillFromServicesPath,
@@ -32,6 +37,7 @@ import {
 	doctorTillNewSeriesPath,
 	doctorTillNewWebEcrPath,
 	doctorTillProviderFormPath,
+	doctorTillSaleRunPath,
 	doctorTillSeriesOfficeSearch,
 	doctorTillSeriesPagePath,
 	doctorTillSeriesPath,
@@ -64,7 +70,10 @@ const ADDRESS_OF: Record<TillSettingsSectionId, DoctorTillSettingsSection> = {
 	series: 'series',
 	items: 'items',
 	pay: 'pay',
-	terminals: 'terminals'
+	terminals: 'terminals',
+	devices: 'devices',
+	look: 'look',
+	delivery: 'delivery'
 };
 const SECTION_OF: Record<DoctorTillSettingsSection, TillSettingsSectionId> = {
 	business: 'business',
@@ -73,7 +82,10 @@ const SECTION_OF: Record<DoctorTillSettingsSection, TillSettingsSectionId> = {
 	series: 'series',
 	items: 'items',
 	pay: 'pay',
-	terminals: 'terminals'
+	terminals: 'terminals',
+	devices: 'devices',
+	look: 'look',
+	delivery: 'delivery'
 };
 
 /** 🔴 D-W61-3E: the steps of an address the address names — of «Νέο ιατρείο», or of one office's «Αλλαγή διεύθυνσης». */
@@ -107,6 +119,14 @@ export type DoctorTillOfficeFlow =
  *   the same for «Τερματικά καρτών»; 🔴 D-W62-38 (screen 122) its WebECR page the address names — «Νέο τερματικό WebECR»,
  *   one terminal, its «Ενεργοποίηση» / «Διόρθωση στοιχείων» (never with an ended licence: back to 121 / the terminal) — and
  *   each one's address with 121's office in its search;
+ * - 🔴 D-W63-11 (screen 124): the office of «Συσκευές και εκτυπωτές» its search names (`?office=<id>`, 102's search) and
+ *   the doctor's offices (screen 86's read, as 121's), and the section's address with one office; 🔴 D-W63-25 (screen 125)
+ *   the device's page the address names, its address with 124's office in its search, and 114's address (D-W63-26);
+ * - 🔴 D-W63-40 (screen 127): the office of «Εμφάνιση απόδειξης» its search names (`?office=<id>`, 102's search) and the
+ *   doctor's offices (screen 86's read, as 124's), and the section's address with one office;
+ * - 🔴 D-W63-58 (screen 128): «Αποστολή με email και SMS» — the doctor's offices (screen 86's read, as 127's: the office of
+ *   its preview and its test), 🔴 D-W63-57 «Ειδοποιήσεις και SMS» (93) only when it is the doctor's (never for the till's
+ *   licence alone, D-W61-1A) and 🔴 D-W63-55 «Email επικοινωνίας» of the account;
  * - a write of the till makes the doctor's readiness old («Σήμερα», «Ρυθμίσεις κρατήσεων»); a written office its public
  *   page (the `doctor` module's root of reads, as in «Ρυθμίσεις ιατρείου»).
  */
@@ -137,6 +157,16 @@ export function useDoctorTillSettingsScreen(data: () => DoctorTillSettingsScreen
 	const terminalsOffice = $derived(
 		address.section === 'terminals' ? readDoctorTillSeriesOffice(page.url.searchParams) : null
 	);
+	// 🔴 D-W63-11: the office «Συσκευές και εκτυπωτές» shows, the same search.
+	const devicesOffice = $derived(
+		address.section === 'devices' ? readDoctorTillSeriesOffice(page.url.searchParams) : null
+	);
+	// 🔴 D-W63-40: the office «Εμφάνιση απόδειξης» shows, the same search.
+	const lookOffice = $derived(
+		address.section === 'look' ? readDoctorTillSeriesOffice(page.url.searchParams) : null
+	);
+	// 🔴 D-W63-25: the device's page under «Συσκευές και εκτυπωτές» the address names (`null` the section, 124).
+	const deviceStation = $derived(address.section === 'devices' ? address.stationId : null);
 	// 🔴 D-W62-38: the WebECR page under «Τερματικά καρτών» the address names (`null` the section, 121).
 	const terminalsPage = $derived.by((): TillWebEcrPage | null => {
 		if (address.section !== 'terminals' || address.page === null) return null;
@@ -187,7 +217,10 @@ export function useDoctorTillSettingsScreen(data: () => DoctorTillSettingsScreen
 				(onOffices && flow === null) ||
 				section === 'series' ||
 				section === 'pay' ||
-				section === 'terminals')
+				section === 'terminals' ||
+				section === 'devices' ||
+				section === 'look' ||
+				section === 'delivery')
 	}));
 	const mainOffice = $derived.by(() => {
 		const cards = offices.data ?? [];
@@ -248,7 +281,18 @@ export function useDoctorTillSettingsScreen(data: () => DoctorTillSettingsScreen
 		webEcr: (id, office) => withOffice(href(doctorTillWebEcrPath(id)), office),
 		webEcrStep: (id, step, office) => withOffice(href(doctorTillWebEcrStepPath(id, step)), office),
 		// 🔴 D-W62-46: the door of «Πελατολόγιο» — the doctor's page at its businesses (screen 118).
-		customers: href(doctorPatientsBusinessesPath)
+		customers: href(doctorPatientsBusinessesPath),
+		devicesOffice: (id) => `${href(doctorTillDevicesPath)}${doctorTillSeriesOfficeSearch(id)}`,
+		// 🔴 D-W63-25 (screen 125): one device's page with 124's office in its search; 🔴 D-W63-26 the payment that holds
+		// a device (114, «Η πληρωμή που περιμένει»).
+		device: (id, office) => withOffice(href(doctorTillDevicePath(id)), office),
+		saleRun: (cartId, attemptId) => href(doctorTillSaleRunPath(cartId, attemptId)),
+		// 🔴 D-W63-40 (screen 127): «Εμφάνιση απόδειξης» with one office in its search (102's).
+		lookOffice: (id) => `${href(doctorTillLookPath)}${doctorTillSeriesOfficeSearch(id)}`,
+		// 🔴 D-W63-57 (screen 128): «Ειδοποιήσεις και SMS» (93) — not a page of the till's licence alone (D-W61-1A).
+		notifications: tillOnly ? null : href(doctorNotificationSettingsPath),
+		// 🔴 D-W63-55: an account without an email — its page «Email επικοινωνίας» (94).
+		accountEmail: href(doctorAccountPagePath('email'))
 	});
 
 	// 🔴 D-W61-3E (U-248.3): the steps of an address are the till's licence alone's, and never with an ended licence (no
@@ -328,6 +372,18 @@ export function useDoctorTillSettingsScreen(data: () => DoctorTillSettingsScreen
 		/** 🔴 D-W62-2D: the office «Τερματικά καρτών»'s search names (`null` none). */
 		get terminalsOffice() {
 			return terminalsOffice;
+		},
+		/** 🔴 D-W63-11: the office «Συσκευές και εκτυπωτές»'s search names (`null` none). */
+		get devicesOffice() {
+			return devicesOffice;
+		},
+		/** 🔴 D-W63-40: the office «Εμφάνιση απόδειξης»'s search names (`null` none). */
+		get lookOffice() {
+			return lookOffice;
+		},
+		/** 🔴 D-W63-25: the device whose page the address names (`null` 124 itself). */
+		get deviceStation() {
+			return deviceStation;
 		},
 		/** 🔴 D-W62-38: the WebECR page under «Τερματικά καρτών» the address names (`null` 121 itself). */
 		get terminalsPage() {

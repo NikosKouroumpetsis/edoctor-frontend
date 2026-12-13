@@ -76,6 +76,26 @@ describe('the session’s requests (U-80.1 Ε6)', () => {
 		}
 	});
 
+	it('🔴 D-W63-41 (wave 6.3, screen 127): a file a query names — its words escaped in the address, an absent one left out; the bytes as a `Blob`', async () => {
+		const spy = stubFetch(new Response(new Uint8Array([137, 80, 78, 71]), { status: 200 }));
+		const file = await httpSessionFile('/erp/receipt-preview', undefined, {
+			officeId: 'o 1',
+			paper: '58',
+			message: 'α&b=c',
+			templateId: undefined
+		});
+		const [url, init] = spy.mock.calls[0] as unknown as [string, RequestInit];
+		expect(url).toMatch(/\/erp\/receipt-preview\?officeId=o\+1&paper=58&message=%CE%B1%26b%3Dc$/u);
+		expect(init).toMatchObject({ method: 'GET', credentials: 'include', cache: 'no-store' });
+		// The bytes as they came (a `Blob` of the fetch's own realm, not jsdom's).
+		expect(file.size).toBe(4);
+		expect(new Uint8Array(await file.arrayBuffer())).toEqual(new Uint8Array([137, 80, 78, 71]));
+		stubFetch(answer(429, { errorCode: 'EC429', errorMessage: 'Too many' }));
+		await expect(
+			httpSessionFile('/erp/receipt-preview', undefined, { officeId: 'o-1' })
+		).rejects.toMatchObject({ status: 429, errorCode: 'EC429' });
+	});
+
 	it('D-W4-60 (negative): a public, anonymous read keeps the browser’s own caching — `no-store` is the session’s alone', async () => {
 		const spy = stubFetch(answer(200, { status: 'ok', data: 1 }));
 		await httpGet('/doctor/public/doctors');
@@ -483,6 +503,28 @@ describe('🔴 D-W52-38: a session write that tells how much of it has been sent
 		expect(request().method).toBe('PATCH');
 		request().answer(204, '');
 		await expect(write).resolves.toBeUndefined();
+	});
+
+	it('🔴 D-W63-43 (wave 6.3, screen 127): a `PUT` goes the same way — the cookies, JSON, the fraction sent, the envelope’s `data`', async () => {
+		const { fetchSpy, request } = sending();
+		const seen: number[] = [];
+		const write = httpSessionUpload<{ id: string }>('PUT', '/erp/logo', {
+			body: { officeId: 'o-1', receiptLogo: { file: 'data:image/png;base64,AAAA' } },
+			onProgress: (fraction) => seen.push(fraction)
+		});
+		const sent = request();
+		expect(sent.method).toBe('PUT');
+		expect(sent.url).toMatch(/\/erp\/logo$/u);
+		expect(sent.withCredentials).toBe(true);
+		expect(JSON.parse(sent.sent ?? '')).toEqual({
+			officeId: 'o-1',
+			receiptLogo: { file: 'data:image/png;base64,AAAA' }
+		});
+		sent.progress(50, 100);
+		sent.answer(200, { status: 'success', data: { id: 's-1' } });
+		await expect(write).resolves.toEqual({ id: 's-1' });
+		expect(seen).toEqual([0.5]);
+		expect(fetchSpy).not.toHaveBeenCalled();
 	});
 
 	it('(negative) D-W52-38: a refusal keeps its status, the server’s code, its words and its plain `details` — a `401` and a `409` alike', async () => {

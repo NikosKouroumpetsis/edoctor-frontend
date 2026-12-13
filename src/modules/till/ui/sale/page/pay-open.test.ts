@@ -142,9 +142,15 @@ describe('🔴 D-W62-BD · EC · 112’s presses (card w62-w11, w62-w14b; stubbe
 		);
 	});
 
-	it('D-W62-BB: a name the office holds steps to «edoctor web (2)» (the server’s own sentence); nothing else is guessed', async () => {
+	// Rewrites «the server's own sentence» (D-W62-BB) by D-W63-20 (card w63-w2): the server's CODE, never its words.
+	it('D-W62-BB · D-W63-20: a name the office holds steps to «edoctor web (2)» (the server’s code `PRINT_STATION_NAME_TAKEN`); nothing else is guessed', async () => {
 		const { calls } = openPay({
-			station: [refused(422, 'Validation Error: stationName must be unique per office.')]
+			station: [
+				refused(
+					409,
+					'Already exist: PRINT_STATION_NAME_TAKEN: another active station of the doctor in this office already has this name.'
+				)
+			]
 		});
 		await ready();
 		await issue();
@@ -372,5 +378,47 @@ describe('🔴 D-W62-D1 · D4 · D9 · 112’s charge that did not reach its end
 		expect(second.headers.get('Idempotency-Key')).toBe(first.headers.get('Idempotency-Key'));
 		expect(second.body).toEqual(first.body);
 		expect(stations(calls)).toHaveLength(1);
+	});
+});
+
+describe('🔴 D-W62-BI · D-W63-23 · a station of this browser that is gone (wave 6.3, card w63-w2)', () => {
+	it('🔴 D-W63-23: the office’s fresh list no longer has the station it remembers (removed from another device) — the press makes it again, ONE new station, and the checkout prints there', async () => {
+		writeTillStation(SEAT, id(0xe7));
+		const { calls } = openPay({ devices: [] });
+		await ready();
+		await waitFor(() =>
+			expect(
+				calls.filter((call) => call.path === STATIONS_PATH && call.method === 'GET')
+			).toHaveLength(1)
+		);
+		await issue();
+		await waitFor(() => expect(checkouts(calls)).toHaveLength(1));
+		expect(stations(calls)).toHaveLength(1);
+		expect(readTillStation(SEAT)).toBe(STATION);
+		expect(checkouts(calls)[0].body).toEqual(
+			expect.objectContaining({ print: { stationId: STATION } })
+		);
+	});
+
+	it('🔴 D-W63-23 (negative): the list has it — no new station; the one it remembers', async () => {
+		writeTillStation(SEAT, id(0xe7));
+		const { calls } = openPay({
+			devices: [
+				{
+					id: id(0xe7),
+					stationName: 'edoctor web',
+					stationType: 'BROWSER_CLIENT',
+					platform: 'web',
+					browserColorPrintEnabled: true
+				}
+			]
+		});
+		await ready();
+		await issue();
+		await waitFor(() => expect(checkouts(calls)).toHaveLength(1));
+		expect(stations(calls)).toEqual([]);
+		expect(checkouts(calls)[0].body).toEqual(
+			expect.objectContaining({ print: { stationId: id(0xe7) } })
+		);
 	});
 });

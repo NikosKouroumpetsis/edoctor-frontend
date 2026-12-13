@@ -12,8 +12,14 @@ import {
 	type TillSaleCheckoutPlan
 } from '$modules/till/api/cart';
 import { readTillSaleFailure, readTillSaleHeld } from '$modules/till/api/failure';
+import { tillDevicesQuery } from '$modules/till/api/devices';
 import { tillQueryKeys } from '$modules/till/api/keys';
-import { ensureTillBrowserStation } from '$modules/till/api/stations';
+import {
+	ensureTillBrowserStation,
+	forgetTillBrowserStation,
+	readTillBrowserKey,
+	readTillBrowserStation
+} from '$modules/till/api/stations';
 import { tillCardTerminalsQuery, tillWebEcrTerminalsQuery } from '$modules/till/api/terminals';
 import {
 	TILL_SALE_PAY_EMAIL_MAX_LENGTH,
@@ -21,6 +27,7 @@ import {
 	TILL_SALE_PAY_REFERENCE_MAX_LENGTH
 } from '$modules/till/config';
 import { tillWriteFailureText } from '$modules/till/lib/business';
+import { tillBrowserDeviceOf } from '$modules/till/lib/device';
 import type { TillPayMethodKind } from '$modules/till/lib/pay-methods';
 import { tillSaleLostPage } from '$modules/till/lib/sale-fail';
 import {
@@ -51,8 +58,9 @@ function isLost(error: unknown): boolean {
 
 /**
  * Screen 112 «Πληρωμή» (D-W62-B8 … BD): the receipt's office's devices and WebECR terminals read on opening (nothing written;
- * D-W62-BJ: the SMS left come with the receipt), the doctor's choices in the page's memory alone, and 🔴 D-W62-BD · EC the
- * ONE checkout of a press, after this browser's station, with ONE key per payment ⇒ 113 (card / IRIS) or 115 (issued).
+ * D-W62-BJ: the SMS left come with the receipt), 🔴 D-W63-23 this browser's own station there (the terminals it hides, and
+ * whether it prints: D-W63-27), the doctor's choices in the page's memory alone, and 🔴 D-W62-BD · EC the ONE checkout of a
+ * press, after this browser's station, with ONE key per payment ⇒ 113 (card / IRIS) or 115 (issued).
  */
 export function useTillSalePay(options: {
 	sale: () => TillSale;
@@ -73,9 +81,28 @@ export function useTillSalePay(options: {
 		...tillWebEcrTerminalsQuery(officeId ?? ''),
 		enabled: browser && officeId !== null
 	}));
+	// 🔴 D-W63-23: this browser's own station in the office (its memory, else its device key) — read only when it may have
+	// one: what it hides (WebECR terminals) and whether it prints. A read without an answer hides nothing (6.2's 112).
+	const remembered = $derived(officeId ? readTillBrowserStation(officeId) : null);
+	const deviceKey = readTillBrowserKey();
+	const ownAsked = $derived(officeId !== null && (remembered !== null || deviceKey !== null));
+	const devicesRead = createQuery(() => ({
+		...tillDevicesQuery(officeId ?? ''),
+		enabled: browser && ownAsked
+	}));
 	const reads = $derived({
 		stations: { data: stationsRead.data, isError: stationsRead.isError },
-		terminals: { data: terminalsRead.data, isError: terminalsRead.isError }
+		terminals: { data: terminalsRead.data, isError: terminalsRead.isError },
+		devices: {
+			data: devicesRead.data,
+			isError: devicesRead.isError,
+			fresh: devicesRead.isFetchedAfterMount && !devicesRead.isFetching
+		}
+	});
+	const own = $derived.by(() => {
+		const list = reads.devices.data;
+		const device = list ? tillBrowserDeviceOf(list, remembered, deviceKey) : null;
+		return device ? { stationId: device.id, prints: device.printsReceipts } : null;
 	});
 
 	const draft = $state<TillSalePayDraft>({ ...TILL_SALE_PAY_EMPTY_DRAFT });
@@ -88,7 +115,8 @@ export function useTillSalePay(options: {
 
 	const office = $derived.by((): TillSalePayOffice | null => {
 		if (!reads.stations.data || !reads.terminals.data) return null;
-		return { stations: reads.stations.data.stations, terminals: reads.terminals.data };
+		if (ownAsked && reads.devices.data === undefined && !reads.devices.isError) return null;
+		return { stations: reads.stations.data.stations, terminals: reads.terminals.data, own };
 	});
 	const state = $derived.by((): TillSalePayState => {
 		const sale = options.sale();
@@ -209,7 +237,20 @@ export function useTillSalePay(options: {
 		if (!tillSalePayPlan(cart, office, draft, null, options.locale())) return 'skipped';
 		busy = true;
 		try {
+			// 🔴 D-W62-BI · D-W63-23: a station the office's fresh list no longer has (removed from another device) is
+			// forgotten — the press makes this browser's station again (its key finds one that is still there).
+			if (
+				remembered &&
+				reads.devices.fresh &&
+				reads.devices.data &&
+				own?.stationId !== remembered
+			) {
+				forgetTillBrowserStation(cart.officeId);
+			}
 			const station = await stationWriter.mutateAsync(cart.officeId);
+			if (station !== remembered) {
+				void client.invalidateQueries({ queryKey: tillQueryKeys.devicesOf(cart.officeId) });
+			}
 			const plan = tillSalePayPlan(cart, office, draft, station, options.locale());
 			if (!plan) return 'skipped';
 			key ??= tillSalePayKey(cart.id, newUuid());
@@ -273,6 +314,7 @@ export function useTillSalePay(options: {
 			options.sale().retry();
 			if (stationsRead.isError) void stationsRead.refetch();
 			if (terminalsRead.isError) void terminalsRead.refetch();
+			if (devicesRead.isError) void devicesRead.refetch();
 		},
 		/** 🔴 D-W62-B9 (`q-pm`): a way — its errors and its place start over. */
 		chooseMethod(method: string) {

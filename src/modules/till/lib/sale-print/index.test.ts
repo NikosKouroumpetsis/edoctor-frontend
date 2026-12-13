@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { TILL_SALE_RECEIPT_DEFAULT_LAYOUT } from '$modules/till/api/receipt-print';
-import { tillSaleReceiptSheet } from './index';
+import { tillReceiptTaxOfficeName, tillSaleReceiptSheet } from './index';
 import {
 	PRINT_CODE,
+	PRINT_LOGO,
 	PRINT_MARK,
+	PRINT_MESSAGE,
 	PRINT_PROVIDER_SIGNATURE,
 	PRINT_QR,
 	PRINT_SAMPLES,
@@ -181,5 +183,43 @@ describe('🔴 a card payment’s two lines in words (wave 6.2, card w62-w14q; D
 		expect(deferred.signing.deferred).not.toBeNull();
 		const unsigned = sampleReceipt({ signing: null, cardSigning: card });
 		expect(tillSaleReceiptSheet({ receipt: unsigned, layout }, 'el').signing.lines).toEqual([]);
+	});
+});
+
+describe('🔴 the office’s logo and message in words (wave 6.3, card w63-w4; D-W63-40 · D-W63-4A)', () => {
+	it('D-W63-40: the logo and the message of the model reach the sheet as they are; none without them', () => {
+		const sheet = sheetOf('branded');
+		expect(sheet.logo).toEqual(PRINT_LOGO);
+		expect(sheet.message).toBe(PRINT_MESSAGE);
+		expect(sheetOf('brandedModern').style).toBe('modern');
+		expect(sheetOf('retail').logo).toBeNull();
+		expect(sheetOf('retail').message).toBeNull();
+	});
+
+	it('🔴 D-W63-4A (the server’s `taxOfficeNameOf`): a tax office stored with its own «ΔΟΥ» / «Δ.Ο.Υ.» is said once; «ΔΟΥΚΑΣ» is a name', () => {
+		expect(tillReceiptTaxOfficeName('ΔΟΥ Α ΑΘΗΝΩΝ')).toBe('Α ΑΘΗΝΩΝ');
+		expect(tillReceiptTaxOfficeName('Δ.Ο.Υ. Κηφισιάς')).toBe('Κηφισιάς');
+		expect(tillReceiptTaxOfficeName('ΔΟΥΚΑΣ')).toBe('ΔΟΥΚΑΣ');
+		const issuer = { ...PRINT_SAMPLES.retail.receipt.issuer, taxOffice: 'ΔΟΥ Α ΑΘΗΝΩΝ' };
+		const receipt = sampleReceipt({ issuer });
+		const layout = TILL_SALE_RECEIPT_DEFAULT_LAYOUT;
+		expect(tillSaleReceiptSheet({ receipt, layout }, 'el').issuer.facts).toContainEqual({
+			label: 'ΔΟΥ',
+			value: 'Α ΑΘΗΝΩΝ'
+		});
+	});
+});
+
+describe('🔴 «Αντίγραφο» on the browser’s reprint (wave 6.3, card w63-w6c, screen 129; D-W63-64 · D-W63-6S)', () => {
+	it('🔴 D-W63-64 · D-W63-6S: a reprint (its job’s time) says «Αντίγραφο · {ώρα}» on the paper’s day and clock; a first print and 127’s preview say none', () => {
+		const reprintAt = Date.parse('2026-12-06T13:12:00.000Z');
+		expect(tillSaleReceiptSheet(PRINT_SAMPLES.retail, 'el', reprintAt).copy).toBe(
+			'Αντίγραφο · 6 Δεκ 2026 15:12'
+		);
+		expect(tillSaleReceiptSheet(PRINT_SAMPLES.retail, 'en', reprintAt).copy).toBe(
+			'Copy · Dec 6, 2026 15:12'
+		);
+		expect(sheetOf('retail').copy).toBeNull();
+		expect(tillSaleReceiptSheet(PRINT_SAMPLES.retail, 'el', null).copy).toBeNull();
 	});
 });

@@ -939,7 +939,9 @@ export const doctorTermsUpcomingSearch = '?edition=upcoming';
  * (D-W61-39) «Έδρα και ιατρεία» (`offices`); 🔴 since screen 101 (D-W61-4D) «Σύνδεση με τον πάροχο» (`provider`); 🔴 since
  * screen 102 (D-W61-59) «Σειρές παραστατικών» (`series`), 🔴 since screen 103 (D-W61-69) with the pages under it; 🔴 since
  * screen 104 (D-W61-78) «Είδη και τιμές» (`items`), 🔴 since screen 105 (D-W61-87) with the pages under it; 🔴 since screen
- * 120 (D-W62-14, wave 6.2) «Τρόποι πληρωμής» (`pay`); 🔴 since screen 121 (D-W62-2D) «Τερματικά καρτών» (`terminals`).
+ * 120 (D-W62-14, wave 6.2) «Τρόποι πληρωμής» (`pay`); 🔴 since screen 121 (D-W62-2D) «Τερματικά καρτών» (`terminals`); 🔴
+ * since screen 124 (D-W63-11, wave 6.3) «Συσκευές και εκτυπωτές» (`devices`); 🔴 since screen 127 (D-W63-40) «Εμφάνιση
+ * απόδειξης» (`look`); 🔴 since screen 128 (D-W63-58) «Αποστολή με email και SMS» (`delivery`).
  */
 export const doctorTillSettingsPath = '/doctor/till-settings';
 export const DOCTOR_TILL_SETTINGS_SECTIONS = [
@@ -949,7 +951,10 @@ export const DOCTOR_TILL_SETTINGS_SECTIONS = [
 	'series',
 	'items',
 	'pay',
-	'terminals'
+	'terminals',
+	'devices',
+	'look',
+	'delivery'
 ] as const;
 export type DoctorTillSettingsSection = (typeof DOCTOR_TILL_SETTINGS_SECTIONS)[number];
 
@@ -1003,7 +1008,9 @@ export function doctorTillProviderFormPath(form: DoctorTillProviderForm): string
  * search (`/doctor/till-settings/series?office=<id>`), so it stays through a reload and «πίσω». The office's server id only
  * (the `doctorTermsUpcomingSearch` way: a search built with the paths, never by a page). 🔴 D-W62-14 (screen 120): the same
  * search names the office of «Τρόποι πληρωμής» (`/doctor/till-settings/pay?office=<id>`), «όπως η 102»; 🔴 D-W62-2D (screen
- * 121) and of «Τερματικά καρτών» (`/doctor/till-settings/terminals?office=<id>`).
+ * 121) and of «Τερματικά καρτών» (`/doctor/till-settings/terminals?office=<id>`); 🔴 D-W63-11 (screen 124) and of «Συσκευές και
+ * εκτυπωτές» (`/doctor/till-settings/devices?office=<id>`); 🔴 D-W63-40 (screen 127) and of «Εμφάνιση απόδειξης»
+ * (`/doctor/till-settings/look?office=<id>`).
  */
 export const DOCTOR_TILL_SERIES_OFFICE_PARAM = 'office';
 
@@ -1076,6 +1083,30 @@ export function doctorTillWebEcrStepPath(terminalId: string, step: DoctorTillWeb
 	return `${doctorTillWebEcrPath(terminalId)}/${step}`;
 }
 
+/**
+ * 🔴 D-W63-11 (wave 6.3, screen 124): «Συσκευές και εκτυπωτές» — one page, its office in 102's search
+ * (`doctorTillSeriesOfficeSearch`); 🔴 D-W63-25 (screen 125) under it one device's page (`…/devices/<id>`, its station's
+ * server id), its office in the same search.
+ */
+export const doctorTillDevicesPath = doctorTillSettingsSectionPath('devices');
+
+/** 🔴 D-W63-25: `/doctor/till-settings/devices/<id>` — one device of «Συσκευές και εκτυπωτές» («Η συσκευή»). */
+export function doctorTillDevicePath(stationId: string): string {
+	return `${doctorTillDevicesPath}/${encodeURIComponent(stationId)}`;
+}
+
+/**
+ * 🔴 D-W63-40 (wave 6.3, screen 127): «Εμφάνιση απόδειξης» — one page, its office in 102's search
+ * (`doctorTillSeriesOfficeSearch`), nothing under it.
+ */
+export const doctorTillLookPath = doctorTillSettingsSectionPath('look');
+
+/**
+ * 🔴 D-W63-58 (wave 6.3, screen 128): «Αποστολή με email και SMS» — one page of the doctor's (for every office), nothing in
+ * its search, nothing under it; 112 leads to it from «Αυτή η συσκευή δεν τυπώνει…» (D-W63-52).
+ */
+export const doctorTillDeliveryPath = doctorTillSettingsSectionPath('delivery');
+
 /** 🔴 D-W62-38: a page under «Τερματικά καρτών» — a new WebECR terminal, or one terminal and (`step`) a step of it. */
 export type DoctorTillWebEcrPage =
 	| { kind: 'new' }
@@ -1120,12 +1151,17 @@ export type DoctorTillSeriesPage =
  * παραστατικών» (`page: null`; its office in the search, never in the path); 🔴 D-W61-69: a page under it. 🔴 D-W61-78:
  * «Είδη και τιμές» (`page: null`; the doctor's, not an office's: nothing in its search); 🔴 D-W61-87: a page under it. 🔴
  * D-W62-14: «Τρόποι πληρωμής» (its office in the search, never in the path). 🔴 D-W62-2D: «Τερματικά καρτών» (the same;
- * `page: null`); 🔴 D-W62-38: a WebECR page under it.
+ * `page: null`); 🔴 D-W62-38: a WebECR page under it. 🔴 D-W63-11: «Συσκευές και εκτυπωτές» (its office in the search;
+ * `stationId: null`); 🔴 D-W63-25: one device under it. 🔴 D-W63-40: «Εμφάνιση απόδειξης» (its office in the search). 🔴
+ * D-W63-58: «Αποστολή με email και SMS» (the doctor's, nothing in its search).
  */
 export type DoctorTillSettingsAddress =
 	| { section: null }
 	| { section: 'business' }
 	| { section: 'pay' }
+	| { section: 'look' }
+	| { section: 'delivery' }
+	| { section: 'devices'; stationId: string | null }
 	| { section: 'terminals'; page: DoctorTillWebEcrPage | null }
 	| { section: 'items'; page: DoctorTillItemPage | null }
 	| { section: 'offices'; officeId: string | null; step: DoctorNewOfficeStep | null }
@@ -1238,9 +1274,10 @@ function readTillOfficesWords(
  * `series/new`, `series/<id>` (a server id) and `series/<id>/taxes/withholding|fee`; 🔴 (screen 104, D-W61-78) `items`;
  * 🔴 (screen 105, D-W61-87) `items/new` and `items/<id>` (a server id); 🔴 (screen 106, D-W61-93) `items/from-services`;
  * 🔴 (screen 120, D-W62-14) `pay`, nothing under it; 🔴 (screen 121, D-W62-2D) `terminals`; 🔴 (screen 122, D-W62-38)
- * `terminals/webecr/new`, `terminals/webecr/<id>` (a server id) and `terminals/webecr/<id>/activate|correct`; anything else
- * (a section without its screen yet, a look-alike, another case, a word in an id's place, a slash more) is `undefined`, a
- * 404.
+ * `terminals/webecr/new`, `terminals/webecr/<id>` (a server id) and `terminals/webecr/<id>/activate|correct`; 🔴 (screen 124,
+ * D-W63-11) `devices`, 🔴 (screen 125, D-W63-25) `devices/<id>` (a server id), 🔴 (screen 127, D-W63-40) `look`, nothing
+ * under it; 🔴 (screen 128, D-W63-58) `delivery`, nothing under it; anything else (a section without its screen yet, a
+ * look-alike, another case, a word in an id's place, a slash more) is `undefined`, a 404.
  */
 export function readDoctorTillSettingsAddress(
 	rest: string | undefined
@@ -1248,7 +1285,16 @@ export function readDoctorTillSettingsAddress(
 	if (!rest) return { section: null };
 	if (rest === 'business') return { section: 'business' };
 	if (rest === 'pay') return { section: 'pay' };
+	if (rest === 'look') return { section: 'look' };
+	if (rest === 'delivery') return { section: 'delivery' };
+	if (rest === 'devices') return { section: 'devices', stationId: null };
 	const [section, ...words] = rest.split('/');
+	if (section === 'devices') {
+		const [stationId, ...deeper] = words;
+		return stationId && isUuid(stationId) && deeper.length === 0
+			? { section: 'devices', stationId }
+			: undefined;
+	}
 	if (section === 'terminals') return readTillTerminalsWords(words);
 	if (section === 'offices') return readTillOfficesWords(words);
 	if (section === 'series') return readTillSeriesWords(words);
@@ -1478,6 +1524,15 @@ export function isDoctorTillItemPage(basePath: string): boolean {
 export function isDoctorTillWebEcrPage(basePath: string): boolean {
 	const address = tillSettingsAddressOf(basePath);
 	return address?.section === 'terminals' && address.page !== null;
+}
+
+/**
+ * 🔴 D-W63-25: one device's page under «Συσκευές και εκτυπωτές» («Η συσκευή», screen 125) — the till's licence alone's too
+ * (`lib/till-only`). Never a look-alike.
+ */
+export function isDoctorTillDevicePage(basePath: string): boolean {
+	const address = tillSettingsAddressOf(basePath);
+	return address?.section === 'devices' && address.stationId !== null;
 }
 
 /**

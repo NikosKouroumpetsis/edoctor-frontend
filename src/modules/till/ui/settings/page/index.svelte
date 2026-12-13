@@ -11,6 +11,7 @@
 	import { tillReadinessOfficesQuery } from '$modules/till/api/readiness';
 	import { tillSeriesGapsQuery } from '$modules/till/api/series';
 	import {
+		tillDevicesAttention,
 		tillPayAttention,
 		tillSectionNeedsAttention,
 		tillSettingsGroups,
@@ -19,8 +20,12 @@
 		type TillSettingsSectionId
 	} from '$modules/till/lib/settings';
 	import TillBusiness from '$modules/till/ui/business';
+	import TillDevice from '$modules/till/ui/device';
+	import TillDelivery from '$modules/till/ui/delivery';
+	import TillDevices from '$modules/till/ui/devices';
 	import TillItems from '$modules/till/ui/items';
 	import TillLicenceNote from '$modules/till/ui/licence-note';
+	import TillLook from '$modules/till/ui/look';
 	import TillOffices from '$modules/till/ui/offices';
 	import TillPayMethods from '$modules/till/ui/pay-methods';
 	import TillProvider from '$modules/till/ui/provider';
@@ -43,6 +48,9 @@
 		itemsPage = null,
 		pay,
 		terminals,
+		devices,
+		look,
+		delivery,
 		onWrite
 	}: TillSettingsPageProps = $props();
 
@@ -66,6 +74,8 @@
 	const blockers = $derived(readiness.data?.blockers ?? []);
 	// 🔴 D-W62-18: an office of a till whose menu does not work (the readiness' fact of each office).
 	const payAttention = $derived(tillPayAttention(readiness.data?.offices ?? []));
+	// 🔴 D-W63-04: an office with a device whose printer failed its last print (the readiness' fact of each office).
+	const devicesAttention = $derived(tillDevicesAttention(readiness.data?.offices ?? []));
 	// 🔴 D-W61-4D: with an ended licence the dot of «Σύνδεση με τον πάροχο» is the provider's own read (none, or dropped).
 	const providerRead = createQuery(() => ({
 		...tillProviderQuery(),
@@ -90,6 +100,7 @@
 		if (id === 'provider' && readOnly) return providerAttention;
 		if (id === 'series') return seriesAttention;
 		if (id === 'pay') return payAttention;
+		if (id === 'devices') return devicesAttention;
 		return tillSectionNeedsAttention(id, blockers);
 	}
 	// 🔴 D-W62-38: the WebECR page under «Τερματικά καρτών» — with an ended licence never a step that writes (its screen
@@ -145,7 +156,10 @@
      «Είδη και τιμές» under it, 🔴 and since screen 105 (D-W61-87) the page of a new item or of one item under that, 🔴 since
      screen 106 (D-W61-93) «Από τις υπηρεσίες μου»; 🔴 since screen 120 (D-W62-14, wave 6.2) «Τρόποι πληρωμής», a third
      group, 🔴 and since screen 121 (D-W62-2D) «Τερματικά καρτών» under it, 🔴 since screen 122 (D-W62-38) with its WebECR
-     pages; 🔴 since screen 118 (D-W62-46) the door «Πελατολόγιο» after «Είδη και τιμές», which leads out of the page. 🔴 D-W61-2K: with an ended licence of the till the note «Η άδεια ταμείου έληξε στις …» on
+     pages; 🔴 since screen 118 (D-W62-46) the door «Πελατολόγιο» after «Είδη και τιμές», which leads out of the page; 🔴 since
+     screen 124 (D-W63-11, wave 6.3) a fourth group with «Συσκευές και εκτυπωτές», its dot a printer that failed its last
+     print (D-W63-04), 🔴 and since screen 127 (D-W63-40) «Εμφάνιση απόδειξης» under it, 🔴 since screen 128 (D-W63-58)
+     «Αποστολή με email και SMS» third. 🔴 D-W61-2K: with an ended licence of the till the note «Η άδεια ταμείου έληξε στις …» on
      top — under the lead of the list below 950, over the section from 950 (`till.js` `tsNote` in `.s-rcol`), under the
      section's lead on its own page below 950. -->
 <main
@@ -304,6 +318,68 @@
 				}}
 				note={sectionNote}
 				{onWrite}
+			/>
+		{:else if shown === 'devices' && devices?.stationId}
+			<TillDevice
+				{locale}
+				stationId={devices.stationId}
+				officeId={devices.officeId}
+				places={devices.places}
+				placesFailed={devices.placesFailed}
+				onRetryPlaces={devices.onRetryPlaces}
+				{readOnly}
+				links={{
+					office: links.devicesOffice,
+					device: links.device,
+					saleRun: links.saleRun
+				}}
+				note={sectionNote}
+				{onWrite}
+			/>
+		{:else if shown === 'devices' && devices}
+			<TillDevices
+				{locale}
+				officeId={devices.officeId}
+				places={devices.places}
+				placesFailed={devices.placesFailed}
+				onRetryPlaces={devices.onRetryPlaces}
+				{readOnly}
+				links={{
+					settings: links.settings,
+					office: links.devicesOffice,
+					offices: links.section('offices'),
+					device: links.device
+				}}
+				note={sectionNote}
+			/>
+		{:else if shown === 'look' && look}
+			<TillLook
+				{locale}
+				officeId={look.officeId}
+				places={look.places}
+				placesFailed={look.placesFailed}
+				onRetryPlaces={look.onRetryPlaces}
+				{readOnly}
+				links={{
+					settings: links.settings,
+					office: links.lookOffice,
+					offices: links.section('offices')
+				}}
+				note={sectionNote}
+			/>
+		{:else if shown === 'delivery' && delivery}
+			<TillDelivery
+				{locale}
+				places={delivery.places}
+				placesFailed={delivery.placesFailed}
+				onRetryPlaces={delivery.onRetryPlaces}
+				{readOnly}
+				links={{
+					settings: links.settings,
+					notifications: links.notifications,
+					accountEmail: links.accountEmail
+				}}
+				note={sectionNote}
 			/>
 		{/if}
 	</SplitView>

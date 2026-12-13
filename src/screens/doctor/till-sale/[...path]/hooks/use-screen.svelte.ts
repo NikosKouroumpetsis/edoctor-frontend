@@ -77,6 +77,8 @@ export function useDoctorTillSaleScreen(data: () => DoctorTillSaleScreenData) {
 			pay: href(doctorTillSalePayPath(cartId)),
 			till: href(doctorTillPath),
 			provider: href(doctorTillSettingsSectionPath('provider')),
+			// 🔴 D-W63-52: «Αποστολή με email και SMS» (128), from 112's «Αυτή η συσκευή δεν τυπώνει…».
+			delivery: href(doctorTillSettingsSectionPath('delivery')),
 			cart: href(doctorTillSaleCartPath(cartId)),
 			add,
 			amount: `${add}?tab=amount`,

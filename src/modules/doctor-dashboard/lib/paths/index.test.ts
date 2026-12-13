@@ -20,6 +20,10 @@ import {
 	doctorTillNewItemPath,
 	doctorTillNewSeriesPath,
 	doctorTillPayPath,
+	doctorTillDevicePath,
+	doctorTillDevicesPath,
+	doctorTillLookPath,
+	doctorTillDeliveryPath,
 	doctorTillSeriesOfficeSearch,
 	doctorTillSeriesPagePath,
 	doctorTillSeriesPath,
@@ -28,6 +32,7 @@ import {
 	doctorTillNewWebEcrPath,
 	doctorTillWebEcrPath,
 	doctorTillWebEcrStepPath,
+	isDoctorTillDevicePage,
 	isDoctorTillWebEcrPage,
 	isDoctorTillWebEcrStepPage,
 	isDoctorTillItemPage,
@@ -1816,6 +1821,9 @@ describe('🔴 wave 6.1 · screens 98 / 99 «Ρυθμίσεις ταμείου»
 	// Widened by D-W61-78 (card w61-w7, screen 104): «Είδη και τιμές» (`items`) joins it, fifth.
 	// Widened by D-W62-14 (card w62-w1, screen 120): «Τρόποι πληρωμής» (`pay`) joins it, sixth.
 	// Widened by D-W62-2D (card w62-w2, screen 121): «Τερματικά καρτών» (`terminals`) joins it, seventh.
+	// Widened by D-W63-11 (card w63-w1, screen 124): «Συσκευές και εκτυπωτές» (`devices`) joins it, eighth.
+	// Widened by D-W63-40 (card w63-w4, screen 127): «Εμφάνιση απόδειξης» (`look`) joins it, ninth.
+	// Widened by D-W63-58 (card w63-w5, screen 128): «Αποστολή με email και SMS» (`delivery`) joins it, tenth.
 	it('🔴 D-W61-2H · D-W61-39: `/doctor/till-settings` the list, `/doctor/till-settings/business` «Στοιχεία επιχείρησης», `/doctor/till-settings/offices` «Έδρα και ιατρεία» (D-W61-08)', () => {
 		expect(doctorTillSettingsPath).toBe('/doctor/till-settings');
 		expect(DOCTOR_TILL_SETTINGS_SECTIONS).toEqual([
@@ -1825,8 +1833,16 @@ describe('🔴 wave 6.1 · screens 98 / 99 «Ρυθμίσεις ταμείου»
 			'series',
 			'items',
 			'pay',
-			'terminals'
+			'terminals',
+			'devices',
+			'look',
+			'delivery'
 		]);
+		expect(doctorTillDeliveryPath).toBe('/doctor/till-settings/delivery');
+		expect(readDoctorTillSettingsAddress('delivery')).toEqual({ section: 'delivery' });
+		expect(doctorTillSettingsSectionPath('look')).toBe('/doctor/till-settings/look');
+		expect(doctorTillLookPath).toBe('/doctor/till-settings/look');
+		expect(readDoctorTillSettingsAddress('look')).toEqual({ section: 'look' });
 		expect(doctorTillSettingsSectionPath('offices')).toBe('/doctor/till-settings/offices');
 		expect(doctorTillSettingsSectionPath('business')).toBe('/doctor/till-settings/business');
 		expect(readDoctorTillSettingsAddress(undefined)).toEqual({ section: null });
@@ -1927,6 +1943,36 @@ describe('🔴 wave 6.1 · screens 98 / 99 «Ρυθμίσεις ταμείου»
 			'terminals/0199c000-0000-7000-8000-000000000101',
 			'terminals/0199c000-0000-7000-8000-000000000101/activate',
 			'terminals?office=x',
+			// Widened by D-W63-11 (card w63-w1): `devices` has its screen (124); its look-alikes, another case, a slash, a word
+			// under it stay. Rewrites «an id under it» by D-W63-25 (card w63-w2): `devices/<id>` left it (screen 125); a slash
+			// or a level more under the id, an id's look-alike join it.
+			'devicesx',
+			'Devices',
+			'device',
+			'devices/',
+			'devices/x',
+			'devices/0199c000-0000-7000-8000-00000000010',
+			'devices/0199c000-0000-7000-8000-000000000101/',
+			'devices/0199c000-0000-7000-8000-000000000101/printers',
+			'devices?office=x',
+			// Widened by D-W63-40 (card w63-w4): `look` has its screen (127), nothing under it; its look-alikes, another case,
+			// a slash, a word or an id under it join it.
+			'lookx',
+			'Look',
+			'looks',
+			'look/',
+			'look/x',
+			'look/0199c000-0000-7000-8000-000000000101',
+			'look?office=x',
+			// Widened by D-W63-58 (card w63-w5): `delivery` has its screen (128), nothing under it; its look-alikes, another
+			// case, a slash, a word or an id under it join it.
+			'deliveryx',
+			'Delivery',
+			'deliveries',
+			'delivery/',
+			'delivery/x',
+			'delivery/0199c000-0000-7000-8000-000000000101',
+			'delivery?office=x',
 			'businessx',
 			'Business',
 			'business/',
@@ -2702,5 +2748,73 @@ describe('🔴 wave 6.1 · screen 100 «Έδρα και ιατρεία» in the 
 		]) {
 			expect(isDoctorTillOfficePage(path), path).toBe(false);
 		}
+	});
+});
+
+describe('🔴 wave 6.3 · screen 124 «Συσκευές και εκτυπωτές» in the address (D-W63-11, card w63-w1)', () => {
+	it('🔴 D-W63-11: the section at `/doctor/till-settings/devices`, its office in 102’s search (`?office=<id>`) — «Μενού» the current tab; never pushed over the tabs (no bar: the page changes nothing), the till’s licence alone’s too', () => {
+		expect(doctorTillDevicesPath).toBe('/doctor/till-settings/devices');
+		expect(doctorTillSettingsSectionPath('devices')).toBe(doctorTillDevicesPath);
+		// Widened by D-W63-25 (card w63-w2): the section names no device (`stationId: null`).
+		expect(readDoctorTillSettingsAddress('devices')).toEqual({
+			section: 'devices',
+			stationId: null
+		});
+		const office = '0199c000-0000-7000-8000-000000000101';
+		expect(`${doctorTillDevicesPath}${doctorTillSeriesOfficeSearch(office)}`).toBe(
+			`/doctor/till-settings/devices?office=${office}`
+		);
+		expect(isDoctorMenuTab(doctorTillDevicesPath)).toBe(true);
+		expect(isDoctorTillSettingsPage(doctorTillDevicesPath)).toBe(true);
+		expect(isDoctorTillPayPage(doctorTillDevicesPath)).toBe(false);
+		expect(isDoctorTillBusinessPage(doctorTillDevicesPath)).toBe(false);
+		expect(isDoctorTillOfficePage(doctorTillDevicesPath)).toBe(false);
+		expect(isDoctorTillWebEcrPage(doctorTillDevicesPath)).toBe(false);
+	});
+
+	// Rewrites «… or an id under it» by D-W63-25 (card w63-w2): an id under it is one device's page (screen 125).
+	it('(negative) U-65.6: a look-alike, another case, a word under it — never «Συσκευές και εκτυπωτές»', () => {
+		for (const path of [
+			'/doctor/till-settings/devicesx',
+			'/doctor/till-settings/Devices',
+			'/doctor/till-settings/devices/x',
+			'/doctor/practice-settings/devices',
+			'/till-settings/devices'
+		]) {
+			expect(isDoctorTillSettingsPage(path), path).toBe(false);
+		}
+	});
+});
+
+describe('🔴 wave 6.3 · screen 125 «Η συσκευή» in the address (D-W63-25, card w63-w2)', () => {
+	const STATION = '0199c000-0000-7000-8000-0000000000a2';
+
+	it('🔴 D-W63-25: one device at `/doctor/till-settings/devices/<id>` (its station’s server id, escaped), 124’s office in its search; «Μενού» the current tab; the till’s licence alone’s too', () => {
+		expect(doctorTillDevicePath(STATION)).toBe(`/doctor/till-settings/devices/${STATION}`);
+		expect(readDoctorTillSettingsAddress(`devices/${STATION}`)).toEqual({
+			section: 'devices',
+			stationId: STATION
+		});
+		expect(isDoctorTillDevicePage(doctorTillDevicePath(STATION))).toBe(true);
+		expect(isDoctorTillDevicePage(doctorTillDevicesPath)).toBe(false);
+		expect(isDoctorTillSettingsPage(doctorTillDevicePath(STATION))).toBe(true);
+		expect(isDoctorMenuTab(doctorTillDevicePath(STATION))).toBe(true);
+		expect(isDoctorTillWebEcrPage(doctorTillDevicePath(STATION))).toBe(false);
+	});
+
+	it('(negative) U-65.6: a word in the id’s place, an id with more under it, another case, a path of something else — never a device', () => {
+		for (const rest of [
+			'devices/x',
+			'devices/new',
+			`devices/${STATION}/printers`,
+			`devices/${STATION}/`,
+			`devices/${STATION.toUpperCase()}x`,
+			`Devices/${STATION}`,
+			`devices//${STATION}`
+		]) {
+			expect(readDoctorTillSettingsAddress(rest), rest).toBeUndefined();
+		}
+		expect(isDoctorTillDevicePage(`/doctor/practice-settings/devices/${STATION}`)).toBe(false);
+		expect(isDoctorTillDevicePage(`/doctor/till-settings/terminals/webecr/${STATION}`)).toBe(false);
 	});
 });

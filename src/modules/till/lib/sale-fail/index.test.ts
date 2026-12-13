@@ -351,7 +351,8 @@ describe('🔴 D-W62-D6 · DE · «Δοκιμάστε ξανά»: the same way, 
 			smsSource: null,
 			emailMasked: null,
 			emailSource: null,
-			sms: { available: true, refusal: null, unitsLeft: null }
+			sms: { available: true, refusal: null, unitsLeft: null },
+			enabled: { sms: true, email: true }
 		},
 		...change
 	});

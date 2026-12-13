@@ -72,11 +72,23 @@ export type TillSaleReceiptTax = {
 export type TillSaleReceiptCardSigning = { providerSignature: string; transactionId: string };
 
 /**
+ * 🔴 D-W63-40 (wave 6.3, screen 127): the office's logo as the A4 paper draws it — the server's colour rendition as a
+ * `data:` image of PNG, JPEG or WebP (never a link to its storage) and its size in pixels (600 × 600 at most).
+ */
+export type TillReceiptLogo = { dataUri: string; width: number; height: number };
+
+/**
+ * 🔴 D-W63-40: the look of a receipt beside its document — the office's message at the end (`null` none) and its A4 logo
+ * (`null` none); part of the appearance, never of the document.
+ */
+export type TillReceiptBranding = { message: string | null; logo: TillReceiptLogo | null };
+
+/**
  * 🔴 D-W62-E2 · E9 · EJ · U-65.6 (FACTS of the browser's print): ONE issued receipt as the paper writes it, field by field
  * from the closed list — its kind (a myDATA code), series and number, when it was issued, the issuer (its branch), the
  * customer of an invoice, the lines, the VAT by rate, the taxes that go on, the totals, the way it was paid, the signature
  * (UID, MARK, the authentication code), a card's two lines, the QR link (`https:` only) and whether its transmission is
- * deferred; its note.
+ * deferred; its note. 🔴 D-W63-40: and its office's logo and message (`branding`).
  */
 export type TillSaleReceipt = {
 	kind: string | null;
@@ -94,6 +106,7 @@ export type TillSaleReceipt = {
 	qr: string | null;
 	deferred: boolean;
 	notes: string | null;
+	branding: TillReceiptBranding;
 };
 
 /** What ONE press of «Εκτύπωση» reads: the receipt and how its template lays it out. */

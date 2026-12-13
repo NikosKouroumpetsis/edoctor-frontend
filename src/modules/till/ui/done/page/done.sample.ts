@@ -16,11 +16,19 @@ export const DOCUMENT = id(0xdd);
 export const OFFICE = id(0xb1);
 export const JOB = id(0x0b);
 export const BROWSER = id(0xe9);
+// 🔴 D-W63-65 · D-W63-6F (cards w63-w6 / w6b, screen 129): the Sunmi's station, named by the receipt's read; its job's own
+// address, which the page never reads (no read before «Ξανά στη {συσκευή}»).
+export const SUNMI_STATION = id(0x51);
+export const JOB_PATH = `/erp-print-station/delivery/jobs/${JOB}`;
 export const NEW_CART = id(0xd9);
 export const DOCUMENT_PATH = `/erp-financial-document/documents/${DOCUMENT}`;
 export const FOLLOW_UP_PATH = `/erp-print-station/delivery/documents/${DOCUMENT}/follow-up`;
 export const JOBS_PATH = '/erp-print-station/delivery/jobs';
 export const ACTIONS_PATH = `${JOBS_PATH}/${JOB}/actions`;
+// 🔴 D-W63-6S (card w63-w6c): a new print of this browser (the server's job, its own id) and the ONE record of a print.
+export const PRINT_JOB = id(0x0c);
+export const ackPath = (jobId: string) => `${JOBS_PATH}/${jobId}/actions/ack`;
+export const OTHER_BROWSER = id(0xea);
 export const STATIONS_PATH = '/erp-print-station/office/stations';
 export const CARTS_PATH = '/erp-cart/carts';
 // D-W62-E9 (card w62-w14p): the browser's print — the print model, the doctor's preferences and their colour template.
@@ -50,6 +58,10 @@ export type DoneServer = {
 	prints?: (Record<string, unknown> | null | Reply)[];
 	preferences?: Reply;
 	template?: Reply;
+	/** 🔴 D-W63-6S: the records of a browser's print in turn (else a recorded job). */
+	acks?: Reply[];
+	/** 🔴 D-W63-6S: the receipt as the server answers it once a print was recorded (else the reads go on in turn). */
+	afterAck?: Record<string, unknown>;
 };
 
 export const ok = (data: unknown, status = 200): Reply => ({
@@ -103,6 +115,65 @@ export function issuedView(change: Record<string, unknown> = {}) {
 		signing: { qrUrlAADE: 'https://example.test/aade' },
 		...change
 	};
+}
+
+/**
+ * 🔴 D-W63-65 (card w63-w6, screen 129): a card the Sunmi took, its print on the Sunmi's built-in printer as the server answers
+ * it — its job written `ago` seconds before the server's 15:10 on the Sunmi's station (D-W63-6F), the rest as a state needs.
+ */
+export function devicePrint(ago: number, change: Record<string, unknown> = {}) {
+	const written = NOW - ago * 1000;
+	return issuedView({
+		paidWith: {
+			method: 'pos',
+			place: { kind: 'TARGET_DEVICE', name: 'Sunmi V3H ρεσεψιόν', provider: 'viva' }
+		},
+		delivery: {
+			method: 'PRINT',
+			status: 'PENDING',
+			doneAt: null,
+			recipientMasked: null,
+			printerName: 'Ενσωματωμένος εκτυπωτής',
+			stationName: 'Sunmi V3H ρεσεψιόν',
+			jobId: JOB,
+			failureReason: null,
+			isCopy: false,
+			takenAt: null,
+			offerExpiresAt: new Date(written + 600_000).toISOString(),
+			stationId: SUNMI_STATION,
+			createdAt: new Date(written).toISOString(),
+			...change
+		},
+		pollIntervalMs: change.status && change.status !== 'PENDING' ? null : 2_000
+	});
+}
+
+/**
+ * 🔴 D-W63-6S (card w63-w6c, `w63-b6d` R1 · R2): the issuance's colour print as the server answers it — a browser's print
+ * (`printKind` BROWSER) on THIS browser's station «edoctor web», no printer, never on offer (no `offerExpiresAt`, no
+ * `takenAt`), waiting until «Εκτύπωση» is pressed; the rest as a state needs.
+ */
+export function browserPrint(change: Record<string, unknown> = {}) {
+	return issuedView({
+		delivery: {
+			method: 'PRINT',
+			status: 'PENDING',
+			doneAt: null,
+			recipientMasked: null,
+			printerName: null,
+			stationName: 'edoctor web',
+			jobId: JOB,
+			failureReason: null,
+			isCopy: false,
+			takenAt: null,
+			offerExpiresAt: null,
+			stationId: BROWSER,
+			createdAt: at('15:08'),
+			printKind: 'BROWSER',
+			...change
+		},
+		pollIntervalMs: change.status && change.status !== 'PENDING' ? null : 2_000
+	});
 }
 
 /** A patient's receipt paid by card at the WebECR terminal, its SMS sent (`q15=card`). */
@@ -259,6 +330,7 @@ export function serveDone(server: DoneServer) {
 	const calls: DoneCall[] = [];
 	const reads = [...server.reads];
 	const prints = [...(server.prints ?? [printModelView()])];
+	let recorded = false;
 	vi.stubGlobal(
 		'fetch',
 		vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
@@ -269,7 +341,11 @@ export function serveDone(server: DoneServer) {
 			calls.push({ method, path, headers: new Headers(init?.headers), body });
 			let reply: Reply = refused(404, 'EC404');
 			if (path === DOCUMENT_PATH && method === 'GET') {
-				reply = nextOf(reads);
+				reply = recorded && server.afterAck ? ok(server.afterAck) : nextOf(reads);
+			} else if (/^\/erp-print-station\/delivery\/jobs\/[^/]+\/actions\/ack$/u.test(path)) {
+				reply =
+					server.acks?.shift() ?? ok({ job: { id: path.split('/')[4], status: 'COMPLETED' } });
+				recorded = recorded || reply.status < 300;
 			} else if (path === PRINT_MODEL_PATH && method === 'GET') {
 				reply = nextOf(prints);
 			} else if (path === PREFERENCES_PATH && method === 'GET') {
@@ -279,7 +355,10 @@ export function serveDone(server: DoneServer) {
 			} else if (path === FOLLOW_UP_PATH && method === 'GET') {
 				reply = ok(server.followUp ?? followUpView());
 			} else if (path === JOBS_PATH && method === 'POST') {
-				reply = server.sends?.shift() ?? ok({ job: { id: JOB } }, 201);
+				// Widened by D-W63-6S (card w63-w6c): the job as the server writes it — its id, «Αντίγραφο» and its time.
+				reply =
+					server.sends?.shift() ??
+					ok({ job: { id: PRINT_JOB, isCopy: false, createdAt: at('15:10') } }, 201);
 			} else if (path === ACTIONS_PATH && method === 'POST') {
 				reply = server.actions?.shift() ?? ok({ job: { id: JOB } });
 			} else if (path === STATIONS_PATH && method === 'POST') {

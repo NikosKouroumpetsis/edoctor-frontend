@@ -42,6 +42,17 @@
  * under the sale's root, beside its receipt.
  * 🔴 D-W62-E4 … E8 (screen 115 «Εκδόθηκε»): the issued receipt (`saleDone`, `GET …/documents/{id}`) with what may be sent
  * again under it (`saleDoneFollowUp`), and «Δόθηκαν» as 112 leaves it for 115 in the page's memory alone (`saleGiven`).
+ * 🔴 D-W63-11 (wave 6.3, screen 124 «Συσκευές και εκτυπωτές»): ONE office's devices with their printers summed up
+ * (`devicesOf`, `GET /erp-print-station/office/stations`) under `devices()`, so what changes a device (125, 126) makes every
+ * office's list old at once; 🔴 D-W63-26 (screen 125) ONE device's printers (`devicePrinters`, `GET …/{id}/printers`) under it
+ * too.
+ * 🔴 D-W63-43 … 46 (screen 127 «Εμφάνιση απόδειξης»): the offices' print settings (`lookOffices`, `GET …/print-settings`
+ * of each), the two A4 designs with the doctor's (`lookDesign`) and the previews of one office (`lookRoll`, `lookA4`, `GET
+ * …/receipt-preview`) — all under `look()`, so a write of the look (a logo, a message, a copy, the design) makes every
+ * one of them old at once.
+ * 🔴 D-W63-50 · D-W63-56 (screen 128 «Αποστολή με email και SMS»): the doctor's ways with who sends the SMS (`deliveryWays`,
+ * `GET …/delivery-preferences`) and what the patient gets from one office (`deliveryPreview`, `GET …/receipt-message-preview`)
+ * — under `delivery()`, so a switch makes both old at once.
  */
 export const tillQueryKeys = {
 	all: ['till'] as const,
@@ -87,6 +98,21 @@ export const tillQueryKeys = {
 	webEcrOne: (terminalId: string) =>
 		[...tillQueryKeys.terminals(), 'webecr-one', terminalId] as const,
 	webEcrRoutes: () => [...tillQueryKeys.all, 'webecr-routes'] as const,
+	devices: () => [...tillQueryKeys.all, 'devices'] as const,
+	devicesOf: (officeId: string) => [...tillQueryKeys.devices(), officeId] as const,
+	devicePrinters: (stationId: string, officeId: string) =>
+		[...tillQueryKeys.devices(), 'printers', stationId, officeId] as const,
+	look: () => [...tillQueryKeys.all, 'look'] as const,
+	lookOffices: (officeIds: readonly string[]) =>
+		[...tillQueryKeys.look(), 'offices', officeIds.join(',')] as const,
+	lookDesign: () => [...tillQueryKeys.look(), 'design'] as const,
+	lookRoll: (officeId: string, roll: string) =>
+		[...tillQueryKeys.look(), 'roll', officeId, roll] as const,
+	lookA4: (officeId: string) => [...tillQueryKeys.look(), 'a4', officeId] as const,
+	delivery: () => [...tillQueryKeys.all, 'delivery'] as const,
+	deliveryWays: () => [...tillQueryKeys.delivery(), 'ways'] as const,
+	deliveryPreview: (officeId: string) =>
+		[...tillQueryKeys.delivery(), 'preview', officeId] as const,
 	customers: () => [...tillQueryKeys.all, 'customers'] as const,
 	customersActive: (search: string) => [...tillQueryKeys.customers(), 'active', search] as const,
 	customersArchived: () => [...tillQueryKeys.customers(), 'archived'] as const,

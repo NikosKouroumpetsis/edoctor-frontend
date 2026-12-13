@@ -703,6 +703,43 @@ uses the sign-up's `templates/wizard-screen` (`WizardScreen`, its three stages, 
 `molecules/switch-card`, `molecules/notice-card`, `templates/choice-picker` `ChoiceDialog`, `primitives/text-button` and
 `primitives/button` as they are.
 
+Wave 6.3 · screen 124 «Συσκευές και εκτυπωτές» (card w63-w1; 🔴 D-W63-13, U-301.1):
+
+- `lib/user-agent` (`readUserAgent(userAgent, maxTouchPoints)`, `readThisUserAgent()`, `userAgentLabel(facts, locale)`):
+  which browser this is and on what, read against closed lists from the browser's own user agent (its first 512
+  characters) — `browser` (Chrome, Safari, Firefox, Edge, Opera, Samsung Internet), `system` (Mac, Windows, Linux,
+  ChromeOS, iPhone, iPad, Android; a «Macintosh» with a touch screen of more than one point is an iPad) and `handheld`
+  (iPhone, iPad, Android: «Αυτός ο browser» rather than «Αυτός ο υπολογιστής»). Said as «Chrome σε Mac» («Chrome on
+  Mac»), «Browser σε Mac», the browser alone or «Browser». Read and said in the browser alone: nothing of it is sent,
+  stored or logged (U-65.6); on the server there is no browser (all `null`).
+- `icons/ionicon`: `print-outline` (Ionicons, the prototype's printer of the row «Συσκευές και εκτυπωτές»), extracted from
+  the application's font the same way (`tooling/scripts/w61-w4-glyph-extract.py`, checked byte for byte on
+  `card-outline` first).
+
+Wave 6.3 · screen 127 «Εμφάνιση απόδειξης» (card w63-w4; 🔴 D-W63-41 · D-W63-43):
+
+- `molecules/file-drop` (`FileDrop`): a file of the device dropped on the zone or chosen through it — ONE button (an upload
+  glyph, the caller's line, the underlined way to the files) over a hidden chooser of the caller's types (`accept`), the
+  first file alone unless `multiple`; the border darkens while a file is held over it (`data-drag-over`, a state, never a
+  flash: U-100); nothing is read or sent by it. Story `Molecules/FileDrop`.
+- `lib/http`: `httpSessionUpload` takes a `PUT` too (a write that puts the one picture of its address in place, with its
+  progress); `httpSessionFile(path, signal, params)` asks a file its query names (escaped as every read's).
+- `icons/ionicon`: `receipt-outline` (Ionicons, the prototype's receipt of the row «Εμφάνιση απόδειξης»), extracted the
+  same way.
+- `design/tokens` (`platform.spacing`): the preview's column (`receipt-preview` 340, `receipt-preview-gap` 40,
+  `receipt-preview-top` 88), the roll as the page draws it (`receipt-roll` 220, `receipt-roll-lg` 300), the A4 sheet as it
+  prints (`receipt-a4` 792) and its miniature (`receipt-a4-preview` 288), the A4 paper's edge to its words on the screen
+  (`receipt-a4-edge` 72: the page margin 48 and the paper's 24, the room «Μοντέρνα»'s band runs over, D-W63-4D), the logo
+  on the A4 paper (`receipt-logo` 80).
+
+Wave 6.3 · screen 128 «Αποστολή με email και SMS» (card w63-w5; 🔴 D-W63-56 · D-W63-58):
+
+- `icons/ionicon`: `send-outline` (Ionicons, the prototype's paper plane of the row «Αποστολή με email και SMS»),
+  extracted the same way (the script reproduced `receipt-outline` byte for byte first).
+- `design/tokens` (`platform.spacing`): the receipt's email drawn at a mail's width (`receipt-mail` 384, its words on the
+  shared scale) and shown at the prototype's 300 (`receipt-mail-preview`, the zoom between them), the phone of its SMS
+  (`receipt-sms` 260).
+
 ## Provider access
 
 Provider internals stay private. Screens and modules consume provider state through exported hooks, context helpers, or explicit props.

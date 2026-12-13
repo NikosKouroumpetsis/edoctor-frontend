@@ -415,10 +415,11 @@ export type HttpSessionUploadOptions = {
  * cannot, so this one call goes through `XMLHttpRequest` — under the same rules as every session call (U-80.1 Ε6): the
  * API's cookies, the page's language, JSON in and out, the envelope's `data`, a refusal with its status, its code and
  * its `details` (a `401` reaches the caller as every other call's does), a lost or abandoned request as status `0`. A
- * write is never kept by the browser's HTTP cache, so D-W4-60 holds without a word of it.
+ * write is never kept by the browser's HTTP cache, so D-W4-60 holds without a word of it. 🔴 D-W63-43 (wave 6.3, screen
+ * 127): a `PUT` too — a write that puts the one picture of its address in place (the receipt's logo, an upsert).
  */
 export function httpSessionUpload<T>(
-	method: 'POST' | 'PATCH',
+	method: 'POST' | 'PUT' | 'PATCH',
 	path: string,
 	options: HttpSessionUploadOptions
 ): Promise<T> {
@@ -500,10 +501,15 @@ export function httpSessionUpload<T>(
 
 /**
  * A file the session may read (U-84.5, the copy of a conversation): what comes back is kept as a `Blob` for the caller to
- * hand over, never read as JSON. A refusal carries its status and its code, as every session call's does.
+ * hand over, never read as JSON. A refusal carries its status and its code, as every session call's does. 🔴 D-W63-41
+ * (wave 6.3, screen 127): a file a read's query names (`params`, escaped as every read's) — a preview of the paper.
  */
-export async function httpSessionFile(path: string, signal?: AbortSignal): Promise<Blob> {
-	const url = buildUrl(path);
+export async function httpSessionFile(
+	path: string,
+	signal?: AbortSignal,
+	params?: HttpQueryParams
+): Promise<Blob> {
+	const url = buildUrl(path, params);
 	let response: Response;
 
 	try {

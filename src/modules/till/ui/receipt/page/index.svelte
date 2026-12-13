@@ -3,13 +3,15 @@
 	import type {
 		TillSaleReceiptFact,
 		TillSaleReceiptPartyWords,
-		TillSaleReceiptSheet,
 		TillSaleReceiptTable
 	} from '$modules/till/lib/sale-print';
+	import type { TillReceiptProps } from '../types';
 
-	let { sheet }: { sheet: TillSaleReceiptSheet } = $props();
+	let { sheet }: TillReceiptProps = $props();
 
 	const modern = $derived(sheet.style === 'modern');
+	// 🔴 D-W63-4D: «Μοντέρνα»'s band runs over the paper's room to its edges — at the top when the title leads.
+	const topBand = $derived(modern && sheet.parts[0] === 'title');
 	const cell = 'border-b px-2 py-1.5 text-right align-top tabular-nums';
 </script>
 
@@ -25,6 +27,25 @@
 	{#each words.facts as entry (entry.label)}
 		{@render fact(entry)}
 	{/each}
+{/snippet}
+
+<!-- 🔴 D-W63-40: the office's logo — the paper's ONE picture, the `data:` image of its colour rendition, never a link; in
+     «Κλασική» at the top on the right (in the title's row), in «Μοντέρνα» under the band on the left (D-W63-4B). -->
+{#snippet logo()}
+	{#if sheet.logo}
+		<img
+			data-testid="till-sale-receipt-logo"
+			data-place={modern ? 'left' : 'right'}
+			src={sheet.logo.dataUri}
+			alt=""
+			width={sheet.logo.width}
+			height={sheet.logo.height}
+			class={[
+				'h-auto max-h-receipt-logo w-auto max-w-1/3 shrink-0 object-contain',
+				modern && 'self-start'
+			]}
+		/>
+	{/if}
 {/snippet}
 
 {#snippet table(words: TillSaleReceiptTable, testId: string)}
@@ -65,32 +86,70 @@
 
 <!-- 🔴 D-W62-E9 (screen 115, the browser's print): ONE receipt as the paper writes it — the template's parts in its order, its
      colours (each a `#rrggbb` the mapper let through, else the server's default), every word a text node (never HTML of the
-     server's, U-65.6); A4 wide with the page's margins (`layout.css` `@page`). Drawn for the printer alone by its page. -->
+     server's, U-65.6); A4 wide with the page's margins (`layout.css` `@page`). Drawn for the printer alone by its page. 🔴
+     D-W63-40 · D-W63-41 (wave 6.3, screen 127): the office's logo at the top on the right («Κλασική»; under the band on the
+     left in «Μοντέρνα», D-W63-4B) — its ONE picture, a `data:` image the mapper let through — and its message at the end (at the foot of 127's page, which fills the A4 sheet); the same
+     paper is 127's A4 preview. 🔴 D-W63-4D: on the screen the paper is the whole sheet (its edge to its words
+     `receipt-a4-edge`, the page margin and its own 24); the printer keeps the sheet's 48 (`[data-print-sheet]`, its page
+     without a margin, D-W63-6A) and the 24. -->
 <article
 	data-testid="till-sale-receipt"
 	data-style={sheet.style}
-	class="grid w-full gap-6 p-6 text-body-sm"
+	class="flex w-full flex-1 flex-col gap-6 p-receipt-a4-edge text-body-sm print:p-6"
 	style:color={sheet.palette.text}
 	style:background-color={sheet.palette.background}
 >
 	{#each sheet.parts as part (part)}
 		{#if part === 'title'}
+			<!-- 🔴 D-W63-4D (`127-look/shots/w-1440-modern.png`, the server's A4 `a4-modern-logo-message.png`): «Κλασική» the
+			     title in the template's colour over its line; «Μοντέρνα» a band in that colour across the paper, at its top,
+			     the title, the number and the date white on it — printed in its colour (`print-color-adjust: exact`). -->
 			<header
 				data-testid="till-sale-receipt-title"
-				class={modern ? 'border-b-4 pb-4' : 'border-b-2 pb-3'}
-				style:border-color={sheet.palette.accent}
+				class={[
+					'flex flex-row items-start justify-between gap-6',
+					modern
+						? [
+								'-mx-receipt-a4-edge px-receipt-a4-edge pb-6 text-media-scrim [-webkit-print-color-adjust:exact] [print-color-adjust:exact] print:-mx-6 print:px-6',
+								topBand ? '-mt-receipt-a4-edge pt-receipt-a4-edge print:-mt-6 print:pt-6' : 'pt-6'
+							]
+						: 'border-b-2 pb-3'
+				]}
+				data-band={modern ? '' : undefined}
+				style:border-color={modern ? undefined : sheet.palette.accent}
+				style:background-color={modern ? sheet.palette.accent : undefined}
 			>
-				<h2
-					class={modern ? 'text-heading-lg' : 'text-title-sm font-semibold'}
-					style:color={sheet.palette.accent}
-				>
-					{sheet.title.name}
-				</h2>
-				<p class="mt-1 text-body-lg"><b class="font-bold">{sheet.title.number}</b></p>
-				{#if sheet.title.date}
-					<p>{sheet.title.date}</p>
+				<div class="min-w-0">
+					<h2
+						class={modern ? 'text-heading-lg' : 'text-title-sm font-semibold'}
+						style:color={modern ? undefined : sheet.palette.accent}
+					>
+						{sheet.title.name}
+					</h2>
+					<p class="mt-1 text-body-lg"><b class="font-bold">{sheet.title.number}</b></p>
+					{#if sheet.title.date}
+						<p>{sheet.title.date}</p>
+					{/if}
+				</div>
+				{#if !modern}
+					{@render logo()}
 				{/if}
 			</header>
+			{#if modern}
+				<!-- 🔴 D-W63-4B: in «Μοντέρνα» under the band, on the LEFT, above the issuer (the server's PNG / PDF, 127's page). -->
+				{@render logo()}
+			{/if}
+			{#if sheet.copy}
+				<!-- 🔴 D-W63-64 · D-W63-6S: a reprint's «Αντίγραφο · {ώρα}» under the title, bold in the template's colour — where
+				     the server's A4 PDF writes it. -->
+				<p
+					data-testid="till-sale-receipt-copy"
+					class="text-body-lg font-bold"
+					style:color={sheet.palette.accent}
+				>
+					{sheet.copy}
+				</p>
+			{/if}
 		{:else if part === 'issuer'}
 			<section data-testid="till-sale-receipt-issuer">
 				{@render party(sheet.issuer)}
@@ -175,4 +234,14 @@
 			</section>
 		{/if}
 	{/each}
+	{#if sheet.message}
+		<!-- 🔴 D-W63-40: the office's message at the end, in the template's colour; its line breaks kept, a text node. -->
+		<p
+			data-testid="till-sale-receipt-message"
+			class="mt-auto text-center font-semibold wrap-anywhere whitespace-pre-line"
+			style:color={sheet.palette.accent}
+		>
+			{sheet.message}
+		</p>
+	{/if}
 </article>

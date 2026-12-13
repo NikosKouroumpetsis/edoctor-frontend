@@ -3269,6 +3269,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/erp-financial-settings/doctor/webecr-terminals/{terminalId}/stations/{stationId}/hidden": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Hide one WebECR terminal from the «Πληρωμή» of one device. */
+        put: operations["hideErpWebEcrTerminalFromStation"];
+        post?: never;
+        /** Show one WebECR terminal again in the «Πληρωμή» of one device. */
+        delete: operations["showErpWebEcrTerminalToStation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/erp-financial-document/payment-attempts/{attemptId}": {
         parameters: {
             query?: never;
@@ -3972,6 +3990,23 @@ export interface paths {
         patch: operations["updateErpPrintStation"];
         trace?: never;
     };
+    "/erp-print-station/office/stations/{stationId}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move a till to another office of the same doctor (requires a DOCTOR session). */
+        post: operations["moveErpPrintStation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/erp-print-station/office/stations/{stationId}/rotate-claim-code": {
         parameters: {
             query?: never;
@@ -4023,6 +4058,74 @@ export interface paths {
         head?: never;
         /** Change a printer of one till (requires a DOCTOR session). */
         patch: operations["updateErpPrintStationPrinter"];
+        trace?: never;
+    };
+    "/erp-print-station/office/stations/{stationId}/printers/{printerId}/test-receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Draw the test receipt of one printer of a till (requires a DOCTOR session). */
+        get: operations["renderErpPrintStationPrinterTestReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-print-station/office/stations/{stationId}/test-receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Draw the test receipt of a till for a printer it has not saved yet (requires a DOCTOR session). */
+        get: operations["renderErpPrintStationTestReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-print-station/office/receipt-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Draw the preview of an office's receipt with its logo and message (requires a DOCTOR or backoffice session). */
+        get: operations["renderErpReceiptPreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-print-station/office/stations/{stationId}/printers/{printerId}/test-result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record what the doctor answered after a test receipt (requires a DOCTOR session). */
+        post: operations["recordErpPrintStationPrinterTestResult"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/erp-print-station/templates": {
@@ -4079,6 +4182,40 @@ export interface paths {
         patch: operations["updateErpDoctorDeliveryPreferences"];
         trace?: never;
     };
+    "/erp-print-station/doctor/delivery-preferences/test-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the receipt email of a sample to the account's own email (requires a DOCTOR or backoffice session). */
+        post: operations["sendErpDoctorDeliveryPreferencesTestEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-print-station/office/receipt-message-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the receipt email and SMS a patient gets from an office (requires a DOCTOR or backoffice session). */
+        get: operations["getErpReceiptMessagePreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/erp-print-station/delivery/jobs": {
         parameters: {
             query?: never;
@@ -4091,6 +4228,23 @@ export interface paths {
         put?: never;
         /** Hand a document to a delivery channel (requires a DOCTOR session). */
         post: operations["createErpDeliveryJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-print-station/delivery/jobs/{jobId}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Draw the receipt of one print job on its printer's paper (requires a DOCTOR session). */
+        get: operations["renderErpDeliveryJobReceipt"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4210,7 +4364,45 @@ export interface paths {
         /** Read the receipt print settings of one office (requires a DOCTOR or backoffice session). */
         get: operations["getErpPrintSettings"];
         put?: never;
+        /** Create the receipt print settings of one office (requires a DOCTOR or backoffice session). */
+        post: operations["createErpPrintSettings"];
+        /** Remove the receipt print settings of one office with its logo (requires a DOCTOR or backoffice session). */
+        delete: operations["deleteErpPrintSettings"];
+        options?: never;
+        head?: never;
+        /** Write the message at the end of the receipts of one office (requires a DOCTOR or backoffice session). */
+        patch: operations["updateErpPrintSettings"];
+        trace?: never;
+    };
+    "/erp-financial-settings/office/print-settings/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set or replace the receipt logo of one office (requires a DOCTOR or backoffice session). */
+        put: operations["upsertErpPrintSettingsLogo"];
         post?: never;
+        /** Remove the receipt logo of one office (requires a DOCTOR or backoffice session). */
+        delete: operations["deleteErpPrintSettingsLogo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erp-financial-settings/office/print-settings/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy the receipt logo or message of one office to another office of the doctor (requires a DOCTOR or backoffice session). */
+        post: operations["copyErpPrintSettings"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7422,12 +7614,13 @@ export interface components {
         };
         /** @enum {string} */
         DoctorOnboardingStage: "START" | "BASIC_INFO" | "PROFESSIONAL" | "SERVICE_PRICING" | "LICENSE" | "CALENDAR" | "OFFICE" | "LIABILITY" | "PAYMENTS_INTEREST" | "COMPLETE";
-        /** @description D-W61-B0 (screen 96): what one office of the doctor holds of a till — its branch, and its active series. D-W62-10 (screen 98, U-290): `workingPaymentMethodExists`, whether its menu has a method that works (on, visible, set up). */
+        /** @description D-W61-B0 (screen 96): what one office of the doctor holds of a till — its branch, and its active series. D-W62-10 (screen 98, U-290): `workingPaymentMethodExists`, whether its menu has a method that works (on, visible, set up). D-W63-04 (screen 98): `printerAttention`, an active device of the office whose printer failed its last print — never a blocker. */
         DoctorActivationPaymentsOfficeFacts: {
             officeId: string;
             branchExists: boolean;
             activeSeriesCount: number;
             workingPaymentMethodExists: boolean;
+            printerAttention: boolean;
         };
         DoctorActivationBlocker: {
             code: components["schemas"]["DoctorActivationBlockerCode"];
@@ -8263,6 +8456,7 @@ export interface components {
             canCheckout: boolean;
             checkoutBlockers: components["schemas"]["ErpCartCheckoutBlocker"][];
             receiptSms: components["schemas"]["ErpCartReceiptSmsView"];
+            receiptDelivery: components["schemas"]["ErpCartReceiptDeliveryView"];
             notices: components["schemas"]["ErpCartReadinessNotice"][];
         };
         /**
@@ -8281,6 +8475,15 @@ export interface components {
          * @enum {string}
          */
         ErpReceiptDeliveryRefusal: "DELIVERY_METHOD_NOT_ENABLED" | "DELIVERY_METHOD_UNAVAILABLE" | "DELIVERY_RECIPIENT_MISSING" | "NO_SMS_UNITS" | "RECEIPT_NOT_TRANSMITTED" | "RECEIPT_NOT_DELIVERABLE";
+        /** @description D-W63-52 (screen 128): the receipt methods the doctor keeps open — the one read the checkout decides on, PRINT always in it — so the «Πληρωμή» hides a closed one; whether a device prints is its station's own (D-W62-B1). */
+        ErpCartReceiptDeliveryView: {
+            enabledMethods: components["schemas"]["ErpReceiptDeliveryMethod"][];
+        };
+        /**
+         * @description Q3 (D-120): the ONE way a receipt reaches the customer, picked per issuance among the doctor's enabled methods.
+         * @enum {string}
+         */
+        ErpReceiptDeliveryMethod: "PRINT" | "SMS" | "EMAIL";
         /** @enum {string} */
         ErpCartReadinessNotice: "AADE_DELAYED_TRANSMISSION" | "PROVIDER_DOWN" | "ACCOUNT_BLOCKED" | "SERIES_BUSY";
         ErpCartCheckoutView: {
@@ -8423,10 +8626,11 @@ export interface components {
         };
         /** @enum {string} */
         PaymentResultSchemaHint: "viva-callback-uri" | "epay-result-json" | "edps-result-json" | "nexi-result-extras" | "tapxphone-result-extras" | "webecr-server-poll" | "mock";
-        /** @description D-W62-34 / D-W62-35 (screen 122): the terminal as its own page reads it — whether a payment on it waits for the doctor's declaration (then it is not removed), and the offices whose IRIS goes through WebECR and stops if it is removed. */
+        /** @description D-W62-34 / D-W62-35 (screen 122): the terminal as its own page reads it — whether a payment on it waits for the doctor's declaration (then it is not removed), and the offices whose IRIS goes through WebECR and stops if it is removed. D-W63-09 (screen 125): `hiddenStationIds`, the stations that do not show it in «Πληρωμή» (empty: every station of its offices). */
         ErpWebEcrTerminalDetailView: {
             hasUndecidedPayment: boolean;
             stopsIrisOfficeIds: string[];
+            hiddenStationIds: string[];
             id: string;
             doctorId: string;
             nspType: components["schemas"]["WebEcrNspType"];
@@ -8479,6 +8683,7 @@ export interface components {
             irisStoppedOfficeIds: string[];
             hasUndecidedPayment: boolean;
             stopsIrisOfficeIds: string[];
+            hiddenStationIds: string[];
             id: string;
             doctorId: string;
             nspType: components["schemas"]["WebEcrNspType"];
@@ -8609,11 +8814,6 @@ export interface components {
         ErpFinancialDocumentPaymentProvider: "worldline" | "viva" | "nbg" | "epay" | "iris" | "nexi" | "webecr";
         /** @enum {string} */
         ErpFinancialDocumentPaymentMethod: "deposit" | "cash" | "credit" | "pos" | "web-banking" | "check" | "free" | "iris" | "iris-remote";
-        /**
-         * @description Q3 (D-120): the ONE way a receipt reaches the customer, picked per issuance among the doctor's enabled methods.
-         * @enum {string}
-         */
-        ErpReceiptDeliveryMethod: "PRINT" | "SMS" | "EMAIL";
         /**
          * @description D-W62-D0: how a payment that did not end in «Πληρώθηκε» stands, for its page (114); `null` while it runs or once paid. The three cancels name where «Άκυρο» was pressed; the doctor's own cancel before anything opened is its own word.
          * @enum {string}
@@ -8783,6 +8983,7 @@ export interface components {
             completedAt: string | null;
             canceledAt: string | null;
             stationId: string | null;
+            printerId?: string | null;
             sourceCartId: string | null;
             patientId: string | null;
             appointmentId: string | null;
@@ -9248,6 +9449,13 @@ export interface components {
                 printerName: string | null;
                 stationName: string | null;
                 jobId: string | null;
+                stationId: string | null;
+                createdAt: string | null;
+                printKind: components["schemas"]["PrintJobKind"] | null;
+                failureReason: components["schemas"]["PrintFailureReason"] | null;
+                isCopy: boolean;
+                takenAt: string | null;
+                offerExpiresAt: string | null;
             } | null;
             smsUnits: number;
             /** Format: date-time */
@@ -9282,6 +9490,7 @@ export interface components {
             completedAt: string | null;
             canceledAt: string | null;
             stationId: string | null;
+            printerId?: string | null;
             sourceCartId: string | null;
             patientId: string | null;
             appointmentId: string | null;
@@ -9329,8 +9538,19 @@ export interface components {
          * @enum {string}
          */
         ErpFinancialDocumentIssuedDeliveryStatus: "PENDING" | "DONE" | "AWAITING_TRANSMISSION" | "RETRYING" | "FAILED";
-        /** @description D-W62-E2 (U-169): exactly what the receipt itself prints — the signature block without links or stamps, the QR as its own value, no recipient of a send and no internal id; the browser draws it, the server never sends HTML. */
+        /**
+         * @description D-W63-6S: who carries out a print job — a `DEVICE` prints by itself (roll or A4 of the app), a `BROWSER` only when the doctor presses «Εκτύπωση» on that web station; never on offer, never expired. The page of 115 reads it too.
+         * @enum {string}
+         */
+        PrintJobKind: "DEVICE" | "BROWSER";
+        /**
+         * @description D-W63-05: the closed list of why a print failed — a station reports the first four, `EXPIRED` only the server (129). Shared since D-W63-65: the page of 115 (`erp-financial-document`) reads it too. No text of the device is ever stored or shown.
+         * @enum {string}
+         */
+        PrintFailureReason: "NO_RESPONSE" | "PAPER_OUT" | "BLUETOOTH_OFF" | "NO_PERMISSION" | "EXPIRED";
+        /** @description D-W63-40 (screen 127): the print model of the web — the document as its receipt prints it and, beside it, the `branding` of its office (the message at the end and the colour logo as a `data:` image): the look of the receipt, not the document. */
         ErpFinancialDocumentPrintModelView: {
+            branding: components["schemas"]["ErpReceiptBrandingView"];
             documentId: string;
             version: number;
             kind: string | null;
@@ -9364,6 +9584,17 @@ export interface components {
             transmissionNotice: string | null;
             notes: string | null;
             printedAt: string | null;
+        };
+        /** @description D-W63-40: the office's message and A4 logo beside a print model — the look of the receipt, not part of the document. */
+        ErpReceiptBrandingView: {
+            message: string | null;
+            logo: components["schemas"]["ErpReceiptLogoView"] | null;
+        };
+        /** @description D-W63-40: the colour logo of an A4 receipt as a client draws it — a `data:` image, never a link to the storage. */
+        ErpReceiptLogoView: {
+            dataUri: string;
+            width: number;
+            height: number;
         };
         /** @description D-W62-E2: the issuer as a receipt prints it — no internal id of the issuer or of its branch. */
         ErpFinancialDocumentPrintModelIssuerView: {
@@ -9513,6 +9744,7 @@ export interface components {
             completedAt: string | null;
             canceledAt: string | null;
             stationId: string | null;
+            printerId?: string | null;
             sourceCartId: string | null;
             patientId: string | null;
             appointmentId: string | null;
@@ -9633,7 +9865,7 @@ export interface components {
             totalAmountInCents: number;
         };
         PrintStationBootstrapView: {
-            station: components["schemas"]["PrintStationView"];
+            station: components["schemas"]["PrintStationBootstrapStationView"];
             printers: components["schemas"]["PrintStationPrinterView"][];
             doctorDeliveryPreferences: components["schemas"]["DoctorDeliveryPreferencesView"];
             selectedTemplates: {
@@ -9655,7 +9887,8 @@ export interface components {
             /** Format: date-time */
             generatedAt: string;
         };
-        PrintStationView: {
+        /** @description D-W63-0A: the station in the bundle of its own device, which knows its key already: the view without `deviceKey`. */
+        PrintStationBootstrapStationView: {
             id: string;
             doctorId: string;
             officeId: string;
@@ -9678,6 +9911,7 @@ export interface components {
         PrintStationType: "DEVICE_APP" | "BROWSER_CLIENT";
         /** @enum {string} */
         PrintStationPlatform: "android" | "ios" | "macos" | "windows" | "linux" | "web";
+        /** @description D-W63-06: `lastPrint*` is the last print this printer answered (`null` before its first), the reason only when it failed. D-W63-0B: the address of its kind — `macAddress`, `bluetoothDeviceId` (an iPhone's id of a LE printer), `ipAddress`, or `systemPrinterUrl` (the AirPrint printer of an iPhone) — the others `null`. */
         PrintStationPrinterView: {
             id: string;
             stationId: string;
@@ -9685,19 +9919,32 @@ export interface components {
             connectionType: components["schemas"]["PrintStationPrinterConnectionType"];
             macAddress: string | null;
             ipAddress: string | null;
-            paperWidth: components["schemas"]["PrintStationPaperWidth"];
+            bluetoothDeviceId: string | null;
+            systemPrinterUrl: string | null;
+            paperWidth: components["schemas"]["PrintStationPrinterPaper"];
             enabled: boolean;
             isDefault: boolean;
+            lastPrintAt: string | null;
+            lastPrintOutcome: components["schemas"]["DeliveryJobAckOutcome"] | null;
+            lastPrintFailureReason: components["schemas"]["PrintFailureReason"] | null;
             archivedAt: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
         };
+        /**
+         * @description D-W63-0B (U-298): how a device reaches its printer — classic Bluetooth by MAC (the built-in printer of a till too), Bluetooth LE (an Android by MAC, an iPhone by its own id of the printer), a thermal printer of the network (TCP 9100), or the A4 of the system print window. No kind names a brand.
+         * @enum {string}
+         */
+        PrintStationPrinterConnectionType: "BLUETOOTH" | "NETWORK" | "BLUETOOTH_LE" | "SYSTEM";
         /** @enum {string} */
-        PrintStationPrinterConnectionType: "BLUETOOTH" | "NETWORK";
-        /** @enum {string} */
-        PrintStationPaperWidth: "58" | "80";
+        PrintStationPrinterPaper: "58" | "80" | "A4";
+        /**
+         * @description Ζ-15: the two ways a handed-over job ends. They are outcomes of a print, not actions the station may be asked to run, so they deliberately live outside `PrintPrimaryAction`.
+         * @enum {string}
+         */
+        DeliveryJobAckOutcome: "PRINTED" | "FAILED";
         /** @description Q3: the receipt methods the doctor offers at the till (at least one) and the colour print style. */
         DoctorDeliveryPreferencesView: {
             id: string | null;
@@ -9826,8 +10073,71 @@ export interface components {
             cardPaymentsAvailable: boolean;
             canCheckout: boolean;
         };
+        PrintStationView: {
+            id: string;
+            doctorId: string;
+            officeId: string;
+            stationName: string;
+            stationType: components["schemas"]["PrintStationType"];
+            platform: components["schemas"]["PrintStationPlatform"];
+            thermalPrintEnabled: boolean;
+            browserColorPrintEnabled: boolean;
+            hasActiveDefaultThermalPrinter: boolean;
+            printCapable: boolean;
+            pushDeviceId: string | null;
+            deviceKey: string | null;
+            lastSeenAt: string | null;
+            archivedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description The OpenAPI name of the test receipt: the file itself (PNG, ESC/POS bytes or PDF), never the JSON envelope. */
+        PrintStationTestReceiptFile: string;
+        /** @description D-W63-41: the OpenAPI name of the preview as JSON — the web's print model with the office's branding (D-W63-40). */
+        PrintStationReceiptPreviewModelView: components["schemas"]["ErpFinancialDocumentPrintModelView"];
         /** @description Named response aliases for the OpenAPI registry: `data` is always ONE `$ref` (`buildOpenApiDocument`), so a list or a nullable read needs a name of its own. Same technique as `ErpWebEcrTerminalListView`. */
-        PrintStationListView: components["schemas"]["PrintStationView"][];
+        PrintStationListView: components["schemas"]["PrintStationListItemView"][];
+        /** @description D-W63-07 (screen 124): a station of the list with its printers summarised — the main printer (`null` for none), how many active printers it has, the last print of the main one, and whether any active printer's last print failed. D-W63-30 (screen 126): `attentionAt`, the latest failed last print of an active printer, `null` without attention. */
+        PrintStationListItemView: {
+            defaultPrinter: components["schemas"]["PrintStationDefaultPrinterSummary"] | null;
+            printerCount: number;
+            lastPrint: components["schemas"]["PrintStationLastPrintView"] | null;
+            printerAttention: boolean;
+            attentionAt: string | null;
+            id: string;
+            doctorId: string;
+            officeId: string;
+            stationName: string;
+            stationType: components["schemas"]["PrintStationType"];
+            platform: components["schemas"]["PrintStationPlatform"];
+            thermalPrintEnabled: boolean;
+            browserColorPrintEnabled: boolean;
+            hasActiveDefaultThermalPrinter: boolean;
+            printCapable: boolean;
+            pushDeviceId: string | null;
+            deviceKey: string | null;
+            lastSeenAt: string | null;
+            archivedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description D-W63-07 / D-W63-08: the main printer of a station as the list of screen 124 shows it — never its MAC or IP. */
+        PrintStationDefaultPrinterSummary: {
+            label: string;
+            connectionType: components["schemas"]["PrintStationPrinterConnectionType"];
+            paperWidth: components["schemas"]["PrintStationPrinterPaper"];
+        };
+        /** @description D-W63-06: the last print of the main printer of a station; `reason` only for a failed one. */
+        PrintStationLastPrintView: {
+            /** Format: date-time */
+            at: string;
+            outcome: components["schemas"]["DeliveryJobAckOutcome"];
+            reason: components["schemas"]["PrintFailureReason"] | null;
+        };
         PrintStationPrinterListView: components["schemas"]["PrintStationPrinterView"][];
         PrintTemplateListView: components["schemas"]["PrintTemplateView"][];
         PrintTemplateView: {
@@ -9849,6 +10159,58 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        /** @description D-W63-50 / D-W63-51 (screen 128): the page's one read — the methods (PRINT always in them), the colour design and who sends the receipt SMS, with the units the platform spends from (`null` when the provider sends it). The writes answer the plain view. */
+        DoctorDeliveryPreferencesPageView: {
+            receiptSms: components["schemas"]["DoctorReceiptSmsView"];
+            id: string | null;
+            enabledDeliveryMethods: components["schemas"]["ErpReceiptDeliveryMethod"][];
+            defaultColorPrintTemplateId: string;
+            createdAt: string | null;
+            updatedAt: string | null;
+        };
+        /** @description D-W63-50: who sends the receipt SMS — the provider inside the transmission, or the platform from the doctor's units. */
+        DoctorReceiptSmsView: {
+            sender: components["schemas"]["ErpReceiptSmsSender"];
+            unitsLeft: number | null;
+        };
+        /**
+         * @description Q3: who sends the SMS of a receipt — the e-invoicing provider inside the transmission, or the platform queue.
+         * @enum {string}
+         */
+        ErpReceiptSmsSender: "PROVIDER" | "PLATFORM";
+        /** @description D-W63-55 (U-169): where the test went — the login email of the account, masked, and nothing else. */
+        DoctorDeliveryPreferencesTestEmailView: {
+            sentTo: string;
+        };
+        /** @description D-W63-56 (screen 128 «Τι παίρνει ο ασθενής»): the email and the SMS of the office's latest receipt, or of the sample. */
+        PrintStationReceiptMessagePreviewView: {
+            email: components["schemas"]["PrintStationReceiptEmailPreviewView"];
+            sms: components["schemas"]["PrintStationReceiptSmsPreviewView"];
+        };
+        /** @description D-W63-56: the receipt email «Τι παίρνει ο ασθενής» as data, each value as the email prints it — the logo as a `data:` image, `documentUrl` only with a provider link; `documentNumber` and `issuerLine` are the head of the email and its first row. */
+        PrintStationReceiptEmailPreviewView: {
+            subject: string;
+            fromName: string;
+            logo: components["schemas"]["ErpReceiptLogoView"] | null;
+            documentNumber: string;
+            issuerLine: string;
+            amount: string;
+            paymentMethod: string;
+            documentUrl: string | null;
+            mark: string | null;
+            uid: string | null;
+            authenticationCode: string | null;
+            message: string | null;
+            address: string | null;
+            phone: string | null;
+            attachmentName: string;
+        };
+        /** @description D-W63-56: the receipt SMS of the platform as it leaves and the units it costs; from the provider both are `null`. */
+        PrintStationReceiptSmsPreviewView: {
+            sender: components["schemas"]["ErpReceiptSmsSender"];
+            text: string | null;
+            units: number | null;
         };
         DeliveryJobRunResponse: {
             job: components["schemas"]["DeliveryJobView"];
@@ -9873,6 +10235,13 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             completedAt: string | null;
+            printerId: string | null;
+            failureReason: components["schemas"]["PrintFailureReason"] | null;
+            isCopy: boolean;
+            takenAt: string | null;
+            offerExpiresAt: string | null;
+            /** Format: date-time */
+            serverNow: string;
             attempts: components["schemas"]["DeliveryAttemptView"][];
         };
         /** @description The snapshot a job prints from. Its schema accepts additional properties on purpose: the issuing side sends everything a receipt shows (signing block, QR, delayed-transmission notice) without the print station having to know each field. */
@@ -9986,6 +10355,8 @@ export interface components {
          */
         ErpReceiptFollowUpMethod: "SMS" | "EMAIL";
         DeliveryJobListView: components["schemas"]["DeliveryJobView"][];
+        /** @description The OpenAPI name of a print job's receipt: the file itself (PNG, ESC/POS bytes or PDF), never the JSON envelope. */
+        DeliveryJobReceiptFile: string;
         /** @description What the till may do for one issued document after the patient left, and to whom it last went. D-W62-E1 / D-W62-EF (U-169): the kept recipient only masked — «στείλε στον αποθηκευμένο» sends to it without the client ever holding it. */
         DeliveryDocumentFollowUpView: {
             documentId: string;
@@ -10053,15 +10424,14 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        /** @description D-W63-43 (U-169): the print settings a client reads — the message, whether a logo is set and its colour rendition as a `data:` image for the page's tile; never a storage key, a link or a hash of the stored files. `width` is no longer read. */
         ErpPrintSettingsView: {
             id: string;
             officeId: string;
             receiptFooter: string | null;
             width: components["schemas"]["ErpPrintSettingsWidth"];
             hasReceiptLogo: boolean;
-            receiptLogo: components["schemas"]["StoredFileView"] | null;
-            hasReceiptLogoThermal: boolean;
-            receiptLogoThermal: components["schemas"]["StoredFileView"] | null;
+            logo: components["schemas"]["ErpReceiptLogoView"] | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -10160,11 +10530,12 @@ export interface components {
             iris: components["schemas"]["ErpCardTerminalsIrisView"];
             worldline: components["schemas"]["ErpCardTerminalsWorldlineView"];
         };
-        /** @description D-W62-28: one active device station of the office on screen 121. `providers` are the ones its platform runs (Android the five, iOS Viva, D-W62-22); `cardWorks` is false for a card the platform does not run or a Worldline card without the doctor's Worldline account; `stopsIris` is true when removing or changing the card stops the IRIS of the office. */
+        /** @description D-W62-28: one active device station of the office on screen 121. `providers` are the ones its platform runs (Android the five, iOS Viva, D-W62-22); `cardWorks` is false for a card the platform does not run or a Worldline card without the doctor's Worldline account; `stopsIris` is true when removing or changing the card stops the IRIS of the office. D-W63-30: `deviceKey`, how a device finds its own station here (`null` for one registered without a key). */
         ErpCardTerminalStationView: {
             id: string;
             name: string;
             platform: string;
+            deviceKey: string | null;
             prints: boolean;
             providers: components["schemas"]["ErpStationCardProvider"][];
             card: components["schemas"]["ErpStationCardView"] | null;
@@ -16376,7 +16747,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The collected activation facts, the capability flags derived from them, the blocking reasons per capability and the non-blocking suggestions. D-W61-B0 (screen 96): `facts.payments.offices` lists every office of the doctor, in the order they were added, with `branchExists` (the office has a till: a branch of the doctor's issuer) and `activeSeriesCount` (its active document series); it is reported only and never read by `paymentsReady` or the payments blockers, which stay one answer for the whole doctor. It is read whatever the PAYMENTS licence, an expired one included (200). */
+            /** @description The collected activation facts, the capability flags derived from them, the blocking reasons per capability and the non-blocking suggestions. D-W61-B0 (screen 96): `facts.payments.offices` lists every office of the doctor, in the order they were added, with `branchExists` (the office has a till: a branch of the doctor's issuer) and `activeSeriesCount` (its active document series); D-W63-04 (the dot of screen 98): `printerAttention`, an active device of the office holds an active printer whose last print failed. They are reported only and never read by `paymentsReady` or the payments blockers, which stay one answer for the whole doctor. It is read whatever the PAYMENTS licence, an expired one included (200). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18765,6 +19136,8 @@ export interface operations {
                     print?: {
                         /** Format: uuid */
                         stationId: string;
+                        /** Format: uuid */
+                        printerId?: string;
                     };
                     device?: {
                         appId?: string;
@@ -18811,7 +19184,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The terminals whose links match the office and station of the query. Each answers `hasUndecidedPayment` (an UNCERTAIN payment of its device waits for the doctor's declaration, D-130: it is not removed until then) and `stopsIrisOfficeIds` (the offices whose IRIS goes through WebECR and would stop with its removal, D-W62-35). */
+            /** @description The terminals whose links match the office and station of the query; with `stationId`, not the ones that station hides (D-W63-09). Each answers `hasUndecidedPayment` (an UNCERTAIN payment of its device waits for the doctor's declaration, D-130: it is not removed until then), `stopsIrisOfficeIds` (the offices whose IRIS goes through WebECR and would stop with its removal, D-W62-35) and `hiddenStationIds` (D-W63-09, U-292.1: the stations that do not show it in «Πληρωμή»; a station of the office absent from it shows it, so a new terminal is seen everywhere and a new device sees every terminal). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -19102,6 +19475,80 @@ export interface operations {
                         status: "success" | "error";
                         message: string;
                         data: components["schemas"]["ErpWebEcrTerminalRemovalView"];
+                    };
+                };
+            };
+        };
+    };
+    hideErpWebEcrTerminalFromStation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                terminalId: string;
+                stationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    officeId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description D-W63-09 (U-292.1, screen 125): the box of the terminal unticked on the page of a device. The terminal must be an active one of the doctor linked to `officeId`, and the station an active one (device or browser) of the doctor in that office; anything else answers 404. Idempotent: hiding it again changes nothing. The terminal answers with its `hiddenStationIds`. An expired PAYMENTS licence answers 403. Rate limited per account under `erp-settings-write` (429). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpWebEcrTerminalDetailView"];
+                    };
+                };
+            };
+        };
+    };
+    showErpWebEcrTerminalToStation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                terminalId: string;
+                stationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    officeId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description D-W63-09: the box ticked again; the same 404 rules as hiding it. Idempotent: a terminal the station never hid stays as it is. An expired PAYMENTS licence answers 403. Rate limited per account under `erp-settings-write` (429). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpWebEcrTerminalDetailView"];
                     };
                 };
             };
@@ -19623,7 +20070,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The cart with its lines, totals and tax answers. `readiness.checkoutBlockers` names, one code per reason, what stops a checkout right now (blocked account, busy or missing series, empty cart, missing counterpart, unanswered tax, other cart rules) and `canCheckout` is exactly their absence; `readiness.receiptSms` tells whether a receipt SMS can be sent (`NO_SMS_UNITS` when not) and, in `unitsLeft`, the doctor's SMS units when the platform sends it (`null` when the receipt provider does and no unit is spent). The till shows them; the gate stays the server's. Each line carries `itemGrossUnitAmountInCents`, the price its item (or the doctor's service) had when the line was added, VAT included — `null` on a line added before it was kept — and `ownPrice`, «τιμή αυτής της απόδειξης»: the line is priced otherwise now, by its unit price or by the total typed for it, and a line of an item without a price (0) always is; a change of the line never moves the kept price (D-W62-71). Each line of an ACTIVE cart carries `maxSellingPriceInCents` (the ceiling of its total) and `maxSellingQuantity` that hold NOW: those of its item as the item is now, when it is an active item of the same doctor — a limit the item dropped is `null` — and otherwise the copy the line took when it was added (an archived or missing item); a line of a service of the doctor is the line of its item and holds the limits of that item (D-W62-G2). `warnings` names each one the line passes (`exceedsMaxSellingPrice`, `exceedsMaxSellingQuantity`) and `readiness.checkoutBlockers` then holds `CART_RULES`; `validate` answers `itm0025` (`ITEM_TOTAL_OVER_MAX`) / `itm0018` (`ITEM_QUANTITY_OVER_MAX`) and `checkout` refuses with them, 422 `VALIDATION_ERROR` (EC422). Writing a line past a limit is never refused (D-W62-80). A cart that is no longer active keeps the limits its lines were last held to. The series carries `serviceOnly` (2.1, 11.2, 2.2, 2.3 take services only; a good on them is refused at `validate` and `checkout` with `ITEM_TYPE_NOT_ALLOWED_FOR_SERIES`, never when it is added) and, for an ACTIVE cart on such a series, `goodsSeries`: the default active series of the same office of the matching goods type (11.2 ⇒ 11.1, 2.1 ⇒ 1.1, 2.2 ⇒ 1.2, 2.3 ⇒ 1.3) with its `nextNumberPeek`, else `null` (D-W62-72). For an ACTIVE cart it also carries the targets of «Πελάτης» (D-W62-A2): `businessSeries` — when the cart is no invoice, the default active series of the office of a service invoice (2.1), else of a sales invoice (1.1); only 1.1 once the cart holds a good — and `privateSeries` — when the cart is an invoice, the start series of the office if it is a retail receipt that fits, else the default 11.2, else 11.1; only 11.1 once the cart holds a good — each with its `nextNumberPeek`, else `null`. `patient` is the linked patient as it is when the cart is read, through the appointment module (no personal column on the cart): `key` (the key of «Οι ασθενείς μου», `GET /appointment/doctor/patients`), `displayName`, `kind` (`ACCOUNT` — an eDoctor account or one of its relatives — or `RECORD`, a patient without an account) and `appointmentToday` (`startTime` of the appointment with the doctor today: the open one, else a completed visit; a cart with an `appointment` of today, in the platform zone, names that one, D-W62-GE), else `null`; a person no longer read (anonymised, another doctor's) is `null` too. Nothing else personal travels. `appointment` is the appointment of `appointmentId`, read through the appointment module when the cart is read (`null` without one, or once it is no longer the doctor's): `id`, `startTime`, `status` and `services` — each active service with `doctorServiceId`, `title`, `quantity`, `amountInCents` (its share of the final price of the appointment: a changed price split by the services' shares, in whole cents that add up to it), `itemId` (the active item tied to the service now, else `null`) and `missingItem`: no item tied and no line of the cart for the service («Η «{υπηρεσία}» δεν έχει είδος»). While one service is missing an item, an ACTIVE cart lists `APPOINTMENT_ITEM_MISSING` in `readiness.checkoutBlockers` and `checkout` refuses with 422 `ERP_CART_APPOINTMENT_ITEM_MISSING` (+ `details.doctorServiceId`) before any number (D-W62-G5). Each tax carries `amountIfGrantedInCents`, what it withholds (a fee: adds) once it applies — the same computation as `taxAmountInCents` / `feeAmountInCents`, so «Ναι · −{amount}» of a tax that asks and the amount of an automatic one under its threshold come from the server; for a tax that applies it is the amount it holds (D-W62-91). A tax that asks (`NOT_ASKED_YET`, `GRANTED_AT_ASKED`, `NOT_GRANTED_AT_ASKED`) takes either answer, again, while the cart is open (D-W62-90). The ids of the taxes are those of the latest view: every write of the cart gives its taxes new ids. The counterpart carries its tax number only masked, `counterpart.snapshot.taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-63); the whole number stays on the server and only the issued document prints it. The receipt recipient is answered only masked too, `smsRecipientMasked` / `emailMasked` beside `smsRecipientSource` / `emailSource` (D-W62-EF): the whole mobile and email stay on the server. */
+            /** @description The cart with its lines, totals and tax answers. `readiness.checkoutBlockers` names, one code per reason, what stops a checkout right now (blocked account, busy or missing series, empty cart, missing counterpart, unanswered tax, other cart rules) and `canCheckout` is exactly their absence; `readiness.receiptSms` tells whether a receipt SMS can be sent (`NO_SMS_UNITS` when not) and, in `unitsLeft`, the doctor's SMS units when the platform sends it (`null` when the receipt provider does and no unit is spent); `readiness.receiptDelivery.enabledMethods` are the doctor's open receipt methods, the same read the checkout decides on (D-W63-52, PRINT always among them), so the «Πληρωμή» hides a closed one. The till shows them; the gate stays the server's. Each line carries `itemGrossUnitAmountInCents`, the price its item (or the doctor's service) had when the line was added, VAT included — `null` on a line added before it was kept — and `ownPrice`, «τιμή αυτής της απόδειξης»: the line is priced otherwise now, by its unit price or by the total typed for it, and a line of an item without a price (0) always is; a change of the line never moves the kept price (D-W62-71). Each line of an ACTIVE cart carries `maxSellingPriceInCents` (the ceiling of its total) and `maxSellingQuantity` that hold NOW: those of its item as the item is now, when it is an active item of the same doctor — a limit the item dropped is `null` — and otherwise the copy the line took when it was added (an archived or missing item); a line of a service of the doctor is the line of its item and holds the limits of that item (D-W62-G2). `warnings` names each one the line passes (`exceedsMaxSellingPrice`, `exceedsMaxSellingQuantity`) and `readiness.checkoutBlockers` then holds `CART_RULES`; `validate` answers `itm0025` (`ITEM_TOTAL_OVER_MAX`) / `itm0018` (`ITEM_QUANTITY_OVER_MAX`) and `checkout` refuses with them, 422 `VALIDATION_ERROR` (EC422). Writing a line past a limit is never refused (D-W62-80). A cart that is no longer active keeps the limits its lines were last held to. The series carries `serviceOnly` (2.1, 11.2, 2.2, 2.3 take services only; a good on them is refused at `validate` and `checkout` with `ITEM_TYPE_NOT_ALLOWED_FOR_SERIES`, never when it is added) and, for an ACTIVE cart on such a series, `goodsSeries`: the default active series of the same office of the matching goods type (11.2 ⇒ 11.1, 2.1 ⇒ 1.1, 2.2 ⇒ 1.2, 2.3 ⇒ 1.3) with its `nextNumberPeek`, else `null` (D-W62-72). For an ACTIVE cart it also carries the targets of «Πελάτης» (D-W62-A2): `businessSeries` — when the cart is no invoice, the default active series of the office of a service invoice (2.1), else of a sales invoice (1.1); only 1.1 once the cart holds a good — and `privateSeries` — when the cart is an invoice, the start series of the office if it is a retail receipt that fits, else the default 11.2, else 11.1; only 11.1 once the cart holds a good — each with its `nextNumberPeek`, else `null`. `patient` is the linked patient as it is when the cart is read, through the appointment module (no personal column on the cart): `key` (the key of «Οι ασθενείς μου», `GET /appointment/doctor/patients`), `displayName`, `kind` (`ACCOUNT` — an eDoctor account or one of its relatives — or `RECORD`, a patient without an account) and `appointmentToday` (`startTime` of the appointment with the doctor today: the open one, else a completed visit; a cart with an `appointment` of today, in the platform zone, names that one, D-W62-GE), else `null`; a person no longer read (anonymised, another doctor's) is `null` too. Nothing else personal travels. `appointment` is the appointment of `appointmentId`, read through the appointment module when the cart is read (`null` without one, or once it is no longer the doctor's): `id`, `startTime`, `status` and `services` — each active service with `doctorServiceId`, `title`, `quantity`, `amountInCents` (its share of the final price of the appointment: a changed price split by the services' shares, in whole cents that add up to it), `itemId` (the active item tied to the service now, else `null`) and `missingItem`: no item tied and no line of the cart for the service («Η «{υπηρεσία}» δεν έχει είδος»). While one service is missing an item, an ACTIVE cart lists `APPOINTMENT_ITEM_MISSING` in `readiness.checkoutBlockers` and `checkout` refuses with 422 `ERP_CART_APPOINTMENT_ITEM_MISSING` (+ `details.doctorServiceId`) before any number (D-W62-G5). Each tax carries `amountIfGrantedInCents`, what it withholds (a fee: adds) once it applies — the same computation as `taxAmountInCents` / `feeAmountInCents`, so «Ναι · −{amount}» of a tax that asks and the amount of an automatic one under its threshold come from the server; for a tax that applies it is the amount it holds (D-W62-91). A tax that asks (`NOT_ASKED_YET`, `GRANTED_AT_ASKED`, `NOT_GRANTED_AT_ASKED`) takes either answer, again, while the cart is open (D-W62-90). The ids of the taxes are those of the latest view: every write of the cart gives its taxes new ids. The counterpart carries its tax number only masked, `counterpart.snapshot.taxNumberMasked` (five dots and its last four letters or digits, `•••••0152`, D-W62-63); the whole number stays on the server and only the issued document prints it. The receipt recipient is answered only masked too, `smsRecipientMasked` / `emailMasked` beside `smsRecipientSource` / `emailSource` (D-W62-EF): the whole mobile and email stay on the server. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20088,7 +20535,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description D-W62-E0 (screen 115 «Εκδόθηκε»): besides the document every reader had, the closed fields of its page — `amountInCents`, `series` `{ name, abbreviation, number }`, `itemCount`, `customerName` (the business of the receipt, else its patient, never a tax number), `issuedAt`, `paidWith` `{ method, place }` (`place` as the page of the payment names it, with its `id` (D-W62-DE), `null` for cash), `transmission` `{ state, mark, qrUrl, rejectionReason }` (`state` one of TRANSMITTED, TRANSMITTING, DEFERRED, AWAITING_CARD_CONFIRMATION, REJECTED, NOT_TRANSMITTED, NOT_ISSUED; `mark` and `qrUrl` only once TRANSMITTED; D-W62-EH: `qrUrl` is the QR the receipt prints — the provider's link of the signature, the `qr` of the print model, never the AADE link — and only as an https link with no credentials of at most 1000 characters, else `null`; `rejectionReason` our own word for a closed list of the provider's codes — INVALID_DATA, TOTALS_MISMATCH, CARD_PAYMENT_MISSING, CARD_AMOUNT_MISMATCH, CARD_PAYMENT_UNEXPECTED, CARD_PAYMENT_INVALID, AADE_REFUSED — or `null`, never its text), `delivery` (the latest send: `method`, `status` PENDING / DONE / AWAITING_TRANSMISSION / RETRYING / FAILED, `doneAt`, `recipientMasked`, `printerName`, `stationName`, `jobId`, or `null`), `smsUnits`, `serverNow` and `pollIntervalMs` (how often the page reads again while the transmission or a send still moves, `null` once both settled). The reads of a sale share the per-account budget `erp-payment-read` (429). D-W62-EF (U-169, U-65.6): the rest of the answer is the document with its series, issuer, counterpart, lines, taxes and payments, never with its whole `smsRecipient` / `email` (the page reads `delivery.recipientMasked`); to a DOCTOR `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage`, `providerRequestJson` and `providerResponseJson`, and (D-W62-EK) each `payments[]` `details` and `token.lastCancelError` are `null`, while support reads them as before. Every other answer that carries the document reads it by this same rule (D-W62-EK). A document the provider rejected for good is `FAILED_TERMINAL`, carries `needsAttention` with `TRANSMISSION_REJECTED` and the reason in `lastTransmissionErrorCode` (the provider's code, or `SERIES_NUMBER_TAKEN` when its number is held by another document); its text in `lastTransmissionErrorMessage` reaches support only (D-W62-EF). `correctionActions` lists the manual actions the server accepts on the document NOW (D-118 rule 1), in the order to offer them: all five on a rejected document; only `RESTORE_TRANSMISSION` and `CANCEL` while the provider may still hold a submission of it (the status check that follows the restore settles that first); only `CANCEL` on a rejected document with a MARK and on a payment still pending or uncertain; none otherwise. A client offers exactly these and never infers them from `status` or from an error text; a listed action refused with 409/422 means the document moved meanwhile, so it is read again. */
+            /** @description D-W62-E0 (screen 115 «Εκδόθηκε»): besides the document every reader had, the closed fields of its page — `amountInCents`, `series` `{ name, abbreviation, number }`, `itemCount`, `customerName` (the business of the receipt, else its patient, never a tax number), `issuedAt`, `paidWith` `{ method, place }` (`place` as the page of the payment names it, with its `id` (D-W62-DE), `null` for cash), `transmission` `{ state, mark, qrUrl, rejectionReason }` (`state` one of TRANSMITTED, TRANSMITTING, DEFERRED, AWAITING_CARD_CONFIRMATION, REJECTED, NOT_TRANSMITTED, NOT_ISSUED; `mark` and `qrUrl` only once TRANSMITTED; D-W62-EH: `qrUrl` is the QR the receipt prints — the provider's link of the signature, the `qr` of the print model, never the AADE link — and only as an https link with no credentials of at most 1000 characters, else `null`; `rejectionReason` our own word for a closed list of the provider's codes — INVALID_DATA, TOTALS_MISMATCH, CARD_PAYMENT_MISSING, CARD_AMOUNT_MISMATCH, CARD_PAYMENT_UNEXPECTED, CARD_PAYMENT_INVALID, AADE_REFUSED — or `null`, never its text), `delivery` (the latest send: `method`, `status` PENDING / DONE / AWAITING_TRANSMISSION / RETRYING / FAILED, `doneAt`, `recipientMasked`, `printerName`, `stationName`, `jobId`, or `null`; D-W63-6S: `printKind` — who prints the latest print job, `DEVICE` (on its own) or `BROWSER` (the web station, only when pressed: never on offer, `offerExpiresAt` `null`), `null` without a print job), `smsUnits`, `serverNow` and `pollIntervalMs` (how often the page reads again while the transmission or a send still moves, `null` once both settled). The reads of a sale share the per-account budget `erp-payment-read` (429). D-W62-EF (U-169, U-65.6): the rest of the answer is the document with its series, issuer, counterpart, lines, taxes and payments, never with its whole `smsRecipient` / `email` (the page reads `delivery.recipientMasked`); to a DOCTOR `lastTransmissionErrorMessage`, `lastPaymentErrorMessage`, each `errors[]` `errorMessage`, `providerRequestJson` and `providerResponseJson`, and (D-W62-EK) each `payments[]` `details` and `token.lastCancelError` are `null`, while support reads them as before. Every other answer that carries the document reads it by this same rule (D-W62-EK). A document the provider rejected for good is `FAILED_TERMINAL`, carries `needsAttention` with `TRANSMISSION_REJECTED` and the reason in `lastTransmissionErrorCode` (the provider's code, or `SERIES_NUMBER_TAKEN` when its number is held by another document); its text in `lastTransmissionErrorMessage` reaches support only (D-W62-EF). `correctionActions` lists the manual actions the server accepts on the document NOW (D-118 rule 1), in the order to offer them: all five on a rejected document; only `RESTORE_TRANSMISSION` and `CANCEL` while the provider may still hold a submission of it (the status check that follows the restore settles that first); only `CANCEL` on a rejected document with a MARK and on a payment still pending or uncertain; none otherwise. A client offers exactly these and never infers them from `status` or from an error text; a listed action refused with 409/422 means the document moved meanwhile, so it is read again. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20117,7 +20564,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Everything a receipt needs, already resolved: the till renders it without a second read. D-W62-E2: exactly what the receipt itself prints — the signature block as `uid`, `mark`, `authenticationCode`, the QR as `qr.value` (the provider link), the issuer, counterpart, lines and taxes without any internal id, and no recipient of a send; never HTML. D-W62-EJ: `cardSigning` `{ providerSignature, transactionId }` holds the two lines a card receipt prints under its transmission, before the QR (ics-vcr `ReceiptCardSigningSection`) — the provider's signature of the payment token and the AADE transaction id of the payment — only for a card-like payment (`pos`, `iris` on a terminal) that carries both, else `null`; nothing else of the token. Another doctor's or an unknown document answers 404; the read shares the per-account budget `erp-payment-read` (429). The colours of the doctor's colour template come from `GET …/erp-print-station/templates/{templateId}`, each a `#rrggbb` or the default one. */
+            /** @description Everything a receipt needs, already resolved: the till renders it without a second read. D-W62-E2: exactly what the receipt itself prints — the signature block as `uid`, `mark`, `authenticationCode`, the QR as `qr.value` (the provider link), the issuer, counterpart, lines and taxes without any internal id, and no recipient of a send; never HTML. D-W62-EJ: `cardSigning` `{ providerSignature, transactionId }` holds the two lines a card receipt prints under its transmission, before the QR (ics-vcr `ReceiptCardSigningSection`) — the provider's signature of the payment token and the AADE transaction id of the payment — only for a card-like payment (`pos`, `iris` on a terminal) that carries both, else `null`; nothing else of the token. Another doctor's or an unknown document answers 404; the read shares the per-account budget `erp-payment-read` (429). The colours of the doctor's colour template come from `GET …/erp-print-station/templates/{templateId}`, each a `#rrggbb` or the default one. D-W63-40 (screen 127): beside the document, `branding` `{ message, logo }` of the document's office — the message at the end of its receipts (`null` for none) and the colour rendition of its logo as `{ dataUri, width, height }` (a `data:image/png` or `data:image/jpeg` URI, at most 600 × 600, under 200 KB; `null` without a logo): the look of the receipt, not the document; never a link to the storage. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20588,7 +21035,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Station, printers, templates, office branding, payment methods, series, health, account and payments readiness, and the receipt delivery methods the doctor enabled. The payment methods, features and office are the same for every station of the office; `card` is THIS station's card (`{ provider, tid }`, `null` for none, U-291 / D-W62-26). Carries an `ETag`; send it back as `If-None-Match` to get a 304. */
+            /** @description Station, printers, templates, office branding, payment methods, series, health, account and payments readiness, and the receipt delivery methods the doctor enabled. The payment methods, features and office are the same for every station of the office; `card` is THIS station's card (`{ provider, tid }`, `null` for none, U-291 / D-W62-26). D-W63-06: each printer with its last print (`lastPrintAt`, `lastPrintOutcome`, `lastPrintFailureReason`). D-W63-03: a read is a use of the device — `station.lastSeenAt` is written before the bundle is read, at most once in 5 minutes, so the tag holds in between. D-W63-0A: `station` carries no `deviceKey` — the device holds its own key. Carries an `ETag`; send it back as `If-None-Match` to get a 304. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20625,7 +21072,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The claimed station. */
+            /** @description The claimed station. Rate limited per account under `erp-station-claim` (30 an hour, 429, D-W63-0L): each claim verifies its code with argon2. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20653,7 +21100,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The active stations of the office. */
+            /** @description The active stations of the office, the most recently used first (`lastSeenAt` descending, the never used last, then the newest registered). D-W63-07 / D-W63-08 (screen 124): each with its printers summed up — `defaultPrinter` (`label`, `connectionType`, `paperWidth` of the main printer: active, switched on and default; `null` for none), `printerCount` (its active printers), `lastPrint` (`at`, `outcome`, `reason` of the main printer's last print; `null` before its first) and `printerAttention` (an active printer whose last print failed). Never a MAC or an IP address: those are read only through `GET …/printers` of the station and its own bundle. D-W63-0A: `deviceKey` is how a device finds its own station in the list (`null` for a station registered without one). D-W63-30 (screen 126): `attentionAt`, the latest failed last print of an active printer (a second printer's too), `null` without attention. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20693,11 +21140,12 @@ export interface operations {
                     claimCode: string;
                     /** Format: uuid */
                     pushDeviceId?: string | null;
+                    deviceKey?: string;
                 };
             };
         };
         responses: {
-            /** @description The created station. `stationName` is unique per office, so a repeated name is refused rather than silently attached to the existing till. D-W62-F1: `pushDeviceId` (optional, a `DEVICE_APP` station only) is the `id` `registerPushDevice` answered on this device, so a payment the web sends to this station wakes this device with the app closed; `null` or absent, no push. */
+            /** @description The created station. D-W63-20: `stationName` is 1–60 characters and unique among the active stations of the doctor in the office without regard to case, so a repeated name answers 409 `PRINT_STATION_NAME_TAKEN` (also for two registrations at once) rather than being attached to the existing till. D-W63-0A: `deviceKey` (optional, `^[a-z0-9-]{6,64}$`, the app's device tag or a random key of a browser; no credential) is how the device finds its own station in the office's list; a device that already has an active station in the office answers 409 `PRINT_STATION_DEVICE_IN_OFFICE`, and the client reads that station from the list by its key. D-W62-F1: `pushDeviceId` (optional, a `DEVICE_APP` station only) is the `id` `registerPushDevice` answered on this device, so a payment the web sends to this station wakes this device with the app closed; `null` or absent, no push. Rate limited per account under `erp-settings-write` (429, D-W63-0L). */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -20727,7 +21175,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The station, or 404 when it belongs to another office. */
+            /** @description The station with its `deviceKey` (D-W63-0A), or 404 when it belongs to another office. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20763,7 +21211,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The archived station. Archiving is how a device that was replaced stops competing for its old name. */
+            /** @description The archived station. Archiving is how a device that was replaced stops competing for its old name; its printers, its card and its WebECR choices go with it. U-255 / D-W63-0A: while a payment of the device waits for a decision — a receipt rung up on it in a PAYMENT_* state, or a payment sent to it whose attempt is not over — it answers 409 `PRINT_STATION_AWAITS_PAYMENT` with `details` `{ cartId, attemptId }` (either may be `null`) and nothing changes. Rate limited per account under `erp-settings-write` (429, D-W63-0L). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20808,7 +21256,45 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The updated station. D-W62-F1: `pushDeviceId` declares the push device of the app on this `DEVICE_APP` station (the `id` of `registerPushDevice`), `null` forgets it; a push about a payment sent here reaches only that device, and only while it is a device of the signed-in account. */
+            /** @description The updated station. D-W63-20: a new `stationName` is 1–60 characters and unique among the active stations of the doctor in the office without regard to case (409 `PRINT_STATION_NAME_TAKEN`); a name sent again as it is stored is no change, so an older longer name does not stop the rest. D-W62-F1: `pushDeviceId` declares the push device of the app on this `DEVICE_APP` station (the `id` of `registerPushDevice`), `null` forgets it; a push about a payment sent here reaches only that device, and only while it is a device of the signed-in account. Rate limited per account under `erp-settings-write` (429, D-W63-0L). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["PrintStationView"];
+                    };
+                };
+            };
+        };
+    };
+    moveErpPrintStation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    officeId: string;
+                    /** Format: uuid */
+                    toOfficeId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description D-W63-0A (screen 125): the station of `officeId` now cuts receipts in `toOfficeId`, an office of the same doctor with a till (another doctor's office, one without a till or an unknown one answers 404; the same office 422). Refused with 409 and nothing changed: `PRINT_STATION_DEVICE_IN_OFFICE` (the device already has an active station there, by its `deviceKey`), `PRINT_STATION_NAME_TAKEN` (the name is taken there; a name longer than 60 characters must be shortened first, 422), `PRINT_STATION_AWAITS_PAYMENT` with `details` `{ cartId, attemptId }`. In one transaction the station and its printers move, its card follows the device to the new office (the IRIS of the old office stops if it was its last card of that provider, as on a removal) and its WebECR links and hidden terminals of the old office go; receipts already issued and pending print jobs of the old office stay where they are. An expired PAYMENTS licence answers 403. Rate limited per account under `erp-settings-write` (429, D-W63-0L). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20845,7 +21331,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The station. The code is stored hashed and never returned, so rotating is the only way to obtain a usable one. */
+            /** @description The station. The code is stored hashed and never returned, so rotating is the only way to obtain a usable one. Rate limited per account under `erp-station-claim` (30 an hour, 429, D-W63-0L). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20875,7 +21361,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The active printers of the station. */
+            /** @description The active printers of the station, each with its last print (`lastPrintAt`, `lastPrintOutcome`, `lastPrintFailureReason`, D-W63-06; `null` before its first). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20909,18 +21395,21 @@ export interface operations {
                     officeId: string;
                     label: string;
                     /** @enum {string} */
-                    connectionType: "BLUETOOTH" | "NETWORK";
+                    connectionType: "BLUETOOTH" | "NETWORK" | "BLUETOOTH_LE" | "SYSTEM";
                     macAddress?: string | null;
                     ipAddress?: string | null;
+                    /** Format: uuid */
+                    bluetoothDeviceId?: string | null;
+                    systemPrinterUrl?: string | null;
                     /** @enum {string} */
-                    paperWidth?: "58" | "80";
+                    paperWidth?: "58" | "80" | "A4";
                     enabled?: boolean;
                     isDefault?: boolean;
                 };
             };
         };
         responses: {
-            /** @description The created printer. */
+            /** @description The created printer. D-W63-0B / D-W63-0M / D-W63-30 (screen 126): `connectionType` BLUETOOTH (classic, `macAddress`), BLUETOOTH_LE (`macAddress` on Android or `bluetoothDeviceId`, the UUID an iPhone gives it — one of the two), NETWORK (`ipAddress`, an IPv4 only) or SYSTEM (the A4 of the system print window, `systemPrinterUrl` = the AirPrint `ipp(s)://` address an iPhone picked, optional); any other address answers 422. `paperWidth` `58` / `80` for a thermal kind (default `58`), `A4` for SYSTEM (its default). `label` 1–40 characters, unique among the active printers of the device without regard to case (409 `PRINT_STATION_PRINTER_NAME_TAKEN`). The first printer of a device becomes its main printer and turns `thermalPrintEnabled` («Τυπώνει αποδείξεις») on, in one transaction under the lock of the station. Rate limited per account under `erp-settings-write` (429). */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -20957,7 +21446,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The detached printer. */
+            /** @description The detached printer; when it was the main one, the next switched-on printer of the device becomes main in the same transaction (D-W63-30). Rate limited per account under `erp-settings-write` (429). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -20992,18 +21481,154 @@ export interface operations {
                     officeId: string;
                     label?: string;
                     /** @enum {string} */
-                    connectionType?: "BLUETOOTH" | "NETWORK";
+                    connectionType?: "BLUETOOTH" | "NETWORK" | "BLUETOOTH_LE" | "SYSTEM";
                     macAddress?: string | null;
                     ipAddress?: string | null;
+                    /** Format: uuid */
+                    bluetoothDeviceId?: string | null;
+                    systemPrinterUrl?: string | null;
                     /** @enum {string} */
-                    paperWidth?: "58" | "80";
+                    paperWidth?: "58" | "80" | "A4";
                     enabled?: boolean;
                     isDefault?: boolean;
                 };
             };
         };
         responses: {
-            /** @description The updated printer. */
+            /** @description The updated printer, under the same rules as its creation (a name sent unchanged keeps an older one longer than 40). `isDefault: true` makes it the main printer of the device and the previous main one stops being it, in one transaction (D-W63-30). Rate limited per account under `erp-settings-write` (429). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["PrintStationPrinterView"];
+                    };
+                };
+            };
+        };
+    };
+    renderErpPrintStationPrinterTestReceipt: {
+        parameters: {
+            query: {
+                tenantUserId?: string;
+                officeId: string;
+                format: "png" | "escpos" | "pdf";
+            };
+            header?: never;
+            path: {
+                stationId: string;
+                printerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W63-0C / D-W63-0D / D-W63-31 (screen 126): the test receipt itself, not the JSON envelope — not a document, nothing goes to myDATA, nothing is written. A thermal printer (BLUETOOTH, BLUETOOTH_LE, NETWORK): `format=png` a 1-bit PNG exactly 384 (58 mm) or 576 (80 mm) dots wide, `format=escpos` the ESC/POS bytes of the same image (`ESC @`, `GS v 0` in bands of at most 255 rows, `ESC d 4`, `GS V 66 0`) that the device sends as they came (`application/octet-stream`). A SYSTEM printer: `format=pdf`, an A4 PDF. Another format for the kind answers 422. `Content-Disposition: attachment; filename="test-receipt.<png|bin|pdf>"`, `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `Content-Length`. A printer or station of another doctor or office answers 404; an expired PAYMENTS licence 403. Rate limited per account under `erp-receipt-render` (600 an hour, 429). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "application/octet-stream": string;
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    renderErpPrintStationTestReceipt: {
+        parameters: {
+            query: {
+                tenantUserId?: string;
+                officeId: string;
+                paper: "58" | "80" | "A4";
+                format: "png" | "escpos" | "pdf";
+            };
+            header?: never;
+            path: {
+                stationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description w63-b3b (screen 126): the same test receipt as `…/printers/{printerId}/test-receipt`, before the printer is saved — the paper is named in `paper`, the station gains no printer and nothing is written. `paper=58` / `80`: `format=png` a 1-bit PNG exactly 384 / 576 dots wide or `format=escpos` the ESC/POS bytes of the same image (`application/octet-stream`); `paper=A4`: `format=pdf`, an A4 PDF. Another format for the paper, or no `paper`, answers 422. `Content-Disposition: attachment; filename="test-receipt.<png|bin|pdf>"`, `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `Content-Length`. A station of another doctor or office, or archived, answers 404; an `officeId` not of the doctor 403; an expired PAYMENTS licence 403. Rate limited per account under `erp-receipt-render` (600 an hour, shared with the printer's test receipt, 429). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "application/octet-stream": string;
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    renderErpReceiptPreview: {
+        parameters: {
+            query: {
+                tenantUserId?: string;
+                officeId: string;
+                paper: "58" | "80" | "A4";
+                format: "png" | "pdf" | "json";
+                message?: string;
+                templateId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W63-41 (screen 127 «Προεπισκόπηση»): the office's latest receipt (a document of it in a receipt status, the newest) — or, before its first one, a sample with the office's own heading over fixed invented lines, UID, MARK and a QR that leads nowhere — drawn by the server's one receipt layout with the office's logo and message. `paper=58` / `80` with `format=png`: the 1-bit PNG of the roll (384 / 576 dots), the logo in the centre at the top, at most 2 cm, the message under the QR. `paper=A4`: `format=png` the colour page for the app (2 pixels a point, an A4 page or longer), `format=pdf` the A4 PDF, `format=json` the print model of the web with its `branding` `{ message, logo { dataUri, width, height } | null }` in the envelope — the A4 logo on the right of the head, the message at the foot of the page, in the doctor's design. Drafts the page shows before it saves them (D-W63-0J): `message` replaces the stored message (empty is none; the stored message's rule — 255 characters, no control character — else 422) and `templateId` the doctor's A4 design (one of the two colour templates, else 422). Another format for the paper answers 422. Nothing is written. Files: `Content-Disposition: attachment; filename="receipt-preview.<png|pdf>"`; every answer `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`. An office of another doctor answers 403; an expired PAYMENTS licence still previews (D-W61-11). Rate limited per account under `erp-receipt-render` (600 an hour, shared with the test receipts, 429). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "application/pdf": string;
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["PrintStationReceiptPreviewModelView"];
+                    };
+                };
+            };
+        };
+    };
+    recordErpPrintStationPrinterTestResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stationId: string;
+                printerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    officeId: string;
+                    /** @enum {string} */
+                    outcome: "PRINTED" | "FAILED";
+                    /** @enum {string} */
+                    reason?: "NO_RESPONSE" | "PAPER_OUT" | "BLUETOOTH_OFF" | "NO_PERMISSION";
+                } & (unknown & unknown);
+            };
+        };
+        responses: {
+            /** @description D-W63-0C (screen 126): the printer with its new last print — `PRINTED` (no `reason`) clears «θέλει προσοχή», `FAILED` with a `reason` of the device (`NO_RESPONSE`, `PAPER_OUT`, `BLUETOOTH_OFF`, `NO_PERMISSION`; never `EXPIRED`) lights it (`lastPrintAt` is the server's clock). A missing or extra `reason` answers 422; a printer or station of another doctor or office 404. Rate limited per account under `erp-print-ack` (429). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -21087,7 +21712,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The enabled receipt delivery methods and the default colour-print template; the receipt email has one template. */
+            /** @description D-W63-50 (screen 128 «Αποστολή με email και SMS»): the enabled receipt delivery methods (PRINT always among them, D-W63-51), the default colour-print template, and `receiptSms { sender, unitsLeft }` — who sends the receipt SMS (`PROVIDER` inside the transmission, `PLATFORM` from the doctor's SMS units) and, when the platform does, the units left (`null` from the provider); the same source as the cart's `readiness.receiptSms`. An expired PAYMENTS licence still reads (D-W61-11). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -21097,7 +21722,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "success" | "error";
                         message: string;
-                        data: components["schemas"]["DoctorDeliveryPreferencesView"];
+                        data: components["schemas"]["DoctorDeliveryPreferencesPageView"];
                     };
                 };
             };
@@ -21122,7 +21747,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The stored preferences. They are per DOCTOR, not per station, so every device of the doctor reads the same answer. `enabledDeliveryMethods` lists the ways a receipt may reach a patient (PRINT, SMS, EMAIL; at least one, all three by default); the checkout offers only those. */
+            /** @description The stored preferences. They are per DOCTOR, not per station, so every device of the doctor reads the same answer. `enabledDeliveryMethods` lists the ways a receipt may reach a patient (PRINT, SMS, EMAIL; all three by default); D-W63-51: PRINT is always one of them — printing opens and closes per device (`thermalPrintEnabled` / `browserColorPrintEnabled` of each station) — so a list without SMS and EMAIL, even an empty one, is «Μόνο τυπωμένη» and a list an old client sends without PRINT closes nothing; a method twice or an unknown one answers 422. The checkout offers only those. Rate limited per account under `erp-settings-write` (429). */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -21154,7 +21779,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The preferences as they stand after the reset. */
+            /** @description The preferences as they stand after the reset. Rate limited per account under `erp-settings-write` (429). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -21189,7 +21814,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The updated preferences. */
+            /** @description The updated preferences, PRINT always among the methods (D-W63-51: `enabledDeliveryMethods` without SMS and EMAIL, even `[]`, is «Μόνο τυπωμένη»; a method twice or an unknown one answers 422). Rate limited per account under `erp-settings-write` (429). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -21200,6 +21825,68 @@ export interface operations {
                         status: "success" | "error";
                         message: string;
                         data: components["schemas"]["DoctorDeliveryPreferencesView"];
+                    };
+                };
+            };
+        };
+    };
+    sendErpDoctorDeliveryPreferencesTestEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    officeId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description D-W63-55 (screen 128 «Δοκιμή στο email σας»): the receipt email of 127's sample (the office's own heading, invented lines, UID and MARK, no document link) with the office's logo and message, its PDF attached, from «{επωνυμία} μέσω eDoctor» — sent to the LOGIN email of the doctor's account, else (D-W63-5B) the doctor's contact email of «Λογαριασμός» (screen 94), never another address; a backoffice account naming `tenantUserId` sends by the same rule to that doctor. `sentTo` is that address masked (`e***i@example.gr`, U-169) and nothing else. Nothing is written to a document, a delivery job or the notification queue. Neither a login nor a contact email answers 422 `ACCOUNT_EMAIL_MISSING`; an office not of the doctor 403; an expired PAYMENTS licence 403; a refused send 502. Rate limited per account under `erp-receipt-test-email` (5 an hour, 429). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorDeliveryPreferencesTestEmailView"];
+                    };
+                };
+            };
+        };
+    };
+    getErpReceiptMessagePreview: {
+        parameters: {
+            query: {
+                tenantUserId?: string;
+                officeId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W63-56 (screen 128 «Τι παίρνει ο ασθενής»): the receipt email and SMS of the office's latest receipt — or, before its first one, of 127's sample — as DATA the clients draw themselves, never HTML (D-W62-E9). `email`: `subject`, `fromName` and every value as the email prints it (`documentNumber`, `issuerLine`, `amount`, `paymentMethod`, `mark`, `uid`, `authenticationCode`, `message`, `address`, `phone`), the office's A4 logo as a `data:` image (`null` without one), `documentUrl` only with a provider link (else `null`, no button), `attachmentName` the PDF «{σειρά} {αριθμός}.pdf», `phone` as a Greek reader reads it («210 692 4410», a foreign one `+…`). `sms`: `sender` and, from the platform, the `text` the queue sends (a receipt without a link yet shows an example link) and its `units` by the GSM-7 / UCS-2 rule (Greek: 70 characters one unit, 67 each of more); from the provider `text` and `units` are `null`. `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`. Nothing is written. An office of another doctor answers 403; an expired PAYMENTS licence still reads (D-W61-11). Rate limited per account under `erp-receipt-render` (429). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["PrintStationReceiptMessagePreviewView"];
                     };
                 };
             };
@@ -21220,7 +21907,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The jobs of the filter, with their attempts. A print waiting for the station (a STATION job in PENDING) carries the document as it stands now — the MARK, QR and link the provider returned after the job was written — while its stored snapshot is never rewritten; one whose document no longer gets a receipt (rejected, cancelled), or cannot be read, is not listed. D-W62-EF (U-169, U-65.6): `recipientSnapshot` is `{ patientName, phoneMasked, emailMasked }`, never the whole mobile or email, and an attempt carries its way and outcome but neither its target nor a failure text. */
+            /** @description The jobs of the filter, with their attempts. A print waiting for the station (a STATION job in PENDING) carries the document as it stands now — the MARK, QR and link the provider returned after the job was written — while its stored snapshot is never rewritten; one whose document no longer gets a receipt (rejected, cancelled), or cannot be read, is not listed. D-W62-EF (U-169, U-65.6): `recipientSnapshot` is `{ patientName, phoneMasked, emailMasked }`, never the whole mobile or email, and an attempt carries its way and outcome but neither its target nor a failure text. D-W63-03: with `stationId`, the read is a use of that device of the doctor in this office — its `lastSeenAt` is written, at most once in 5 minutes. D-W63-61 / D-W63-65: a print on offer past its ten minutes (`offerExpiresAt`) is never listed, even before the worker closes it as `FAILED_FINAL` + `EXPIRED`; with `stationId`, the prints on offer the list hands out get `takenAt` the first time (one conditional write). Every job carries `printerId` (the printer of the job), `failureReason`, `isCopy`, `takenAt`, `offerExpiresAt` (`createdAt` + 10′ for a station print, else null) and `serverNow`. D-W63-6S: a browser print (`COLOR_BROWSER_PRINT`) is no offer — `offerExpiresAt` `null`, never expired, never taken — and is listed while it waits for its press. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -21253,6 +21940,8 @@ export interface operations {
                     /** Format: uuid */
                     stationId: string;
                     /** Format: uuid */
+                    printerId?: string;
+                    /** Format: uuid */
                     documentId: string;
                     /** @enum {string} */
                     method: "PRINT" | "SMS" | "EMAIL";
@@ -21262,7 +21951,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The job and the result of its first run (201). A refused channel is reported on the job, not as an HTTP error. The body names the document (`documentId`, one of this doctor in this office), the station, the `method` (PRINT reprints on this station; SMS and EMAIL send the receipt again, optionally to a new `phone`/`email`) and nothing else (D-118). An SMS sent again is charged and an email leaves the platform, so both must carry the `Idempotency-Key` header (422 `IDEMPOTENCY_KEY_REQUIRED` without one, D-W62-E1); a PRINT needs none. D-W62-E1: at most `erp-receipt-send` sends an hour per account (429 with `Retry-After`) and `erp-receipt-send-document` delivery jobs an hour per document, its issuance included (429 before anything is written). Without `phone` / `email` the receipt goes to the recipient it kept, which the client never holds whole. Either is answered only when the server allows it now (`GET …/delivery/documents/{documentId}/follow-up`): not before the provider accepted the document (422 `RECEIPT_NOT_TRANSMITTED`), never for a cancelled or rejected one (422 `RECEIPT_NOT_DELIVERABLE`), an SMS only while the doctor has SMS units (409 `NO_SMS_UNITS`), and only to a recipient named now or kept from the issuance (422 `DELIVERY_RECIPIENT_MISSING`); a replay with the same key returns the first answer and sends nothing, except after a 409 `NO_SMS_UNITS`, which keeps no key: once the doctor has units the same key sends. A phone is one mobile, `69XXXXXXXX` or E.164 (422 `doc0037` otherwise). The rest of the receipt: the issue time, number, totals, link and recipient are built by the server from the document itself, the same way an issuance hands its receipt over, and a body carrying a snapshot, an issue time, a text or a link is refused (422). `documentSnapshot.receiptLink` is the provider link of the document (`signing.qrCode`, the URL its QR prints) or null while there is none; an SMS or email sent now or later carries the link the document has at that moment (worded as in the source system: issuer, series-number and «Περισσότερα:» in the SMS; its whole email — issuer, branch, counterparty, document, totals, payment, notes, transmission details and «Δείτε το παραστατικό εδώ:» — in the email), and without one it carries no link part at all. An unknown document or one of another doctor or office answers 404; a document that is not issued (cancelled, card payment still open, rejected by the provider) answers 422, exactly as the issuance hands it no receipt. */
+            /** @description The job and the result of its first run (201). A refused channel is reported on the job, not as an HTTP error. The body names the document (`documentId`, one of this doctor in this office), the station, the `method` (PRINT reprints on this station; SMS and EMAIL send the receipt again, optionally to a new `phone`/`email`) and nothing else (D-118). D-W63-62 / D-W63-64 / D-W63-65 (screen 129): PRINT goes to the named station of this office that prints («Ξανά στη …»), on `printerId` when given — an enabled printer of that very station, else 422 `PRINT_JOB_PRINTER_UNAVAILABLE` — else its main printer; a document that has already printed is reprinted with `isCopy` («Αντίγραφο»), never as a new document; a print «Ξανά» after a failure is not a copy. D-W63-6S: on a web station PRINT writes a browser print (`COLOR_BROWSER_PRINT`, `printerId` and `offerExpiresAt` `null`); the web draws «Αντίγραφο · {`createdAt`}» from `job.isCopy` before it prints and records the print with one ack. D-W63-6T: one print waits per document — a new print (here or at the issuance) closes, in the same transaction, the older prints of the document still waiting that no device has taken (`FAILED_FINAL` with no `failureReason`; no printer, document or alert touched; their ack is 409 `PRINT_JOB_NOT_PENDING`); a print a device took (`takenAt`) stays and its ack stands. An SMS sent again is charged and an email leaves the platform, so both must carry the `Idempotency-Key` header (422 `IDEMPOTENCY_KEY_REQUIRED` without one, D-W62-E1); a PRINT needs none. D-W62-E1: at most `erp-receipt-send` sends an hour per account (429 with `Retry-After`) and `erp-receipt-send-document` delivery jobs an hour per document, its issuance included (429 before anything is written). Without `phone` / `email` the receipt goes to the recipient it kept, which the client never holds whole. Either is answered only when the server allows it now (`GET …/delivery/documents/{documentId}/follow-up`): not before the provider accepted the document (422 `RECEIPT_NOT_TRANSMITTED`), never for a cancelled or rejected one (422 `RECEIPT_NOT_DELIVERABLE`), an SMS only while the doctor has SMS units (409 `NO_SMS_UNITS`), and only to a recipient named now or kept from the issuance (422 `DELIVERY_RECIPIENT_MISSING`); a replay with the same key returns the first answer and sends nothing, except after a 409 `NO_SMS_UNITS`, which keeps no key: once the doctor has units the same key sends. A phone is one mobile, `69XXXXXXXX` or E.164 (422 `doc0037` otherwise). The rest of the receipt: the issue time, number, totals, link and recipient are built by the server from the document itself, the same way an issuance hands its receipt over, and a body carrying a snapshot, an issue time, a text or a link is refused (422). `documentSnapshot.receiptLink` is the provider link of the document (`signing.qrCode`, the URL its QR prints) or null while there is none; an SMS or email sent now or later carries the link the document has at that moment (worded as in the source system in the SMS: issuer, series-number and «Περισσότερα:»; D-W63-53 in the email: «Η απόδειξή σας {series} {number} · {issuer}» from «{issuer} μέσω eDoctor», the amount, the payment method, a «Δείτε το παραστατικό» button, MARK / UID / authentication code, the office's message, address and phone, its logo inline and the PDF «{series} {number}.pdf»), and without one it carries no link part at all. An unknown document or one of another doctor or office answers 404; a document that is not issued (cancelled, card payment still open, rejected by the provider) answers 422, exactly as the issuance hands it no receipt. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -21274,6 +21963,34 @@ export interface operations {
                         message: string;
                         data: components["schemas"]["DeliveryJobRunResponse"];
                     };
+                };
+            };
+        };
+    };
+    renderErpDeliveryJobReceipt: {
+        parameters: {
+            query: {
+                tenantUserId?: string;
+                officeId: string;
+                format: "png" | "escpos" | "pdf";
+            };
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description D-W63-63 / D-W63-64 (screen 129): the receipt the device prints for this job, not the JSON envelope — the document as it stands now, drawn by the one receipt layout of 127 with the office's logo and message and the doctor's A4 design; never a new document, nothing is written. The paper is the job's printer's: a thermal printer (58 / 80 mm) `format=png` a 1-bit PNG 384 / 576 dots wide or `format=escpos` the ESC/POS bytes of the same image; a SYSTEM printer, or a colour print without a printer, A4 as `format=pdf` or the app's colour `format=png`. Another format for the paper answers 422. A job with `isCopy` (a reprint of a receipt that had printed) carries «Αντίγραφο · {its time}». `Content-Disposition: attachment; filename="receipt.<png|bin|pdf>"`, `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `Content-Length`. A job of another doctor or office, or an SMS / email job, answers 404; an expired licence still draws (D-W61-11, a read). Rate limited per account under `erp-receipt-render` (429). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "application/octet-stream": string;
+                    "application/pdf": string;
                 };
             };
         };
@@ -21398,12 +22115,18 @@ export interface operations {
                     outcome: "PRINTED" | "FAILED";
                     /** Format: uuid */
                     printerId?: string;
+                    /** @enum {string} */
+                    reason?: "NO_RESPONSE" | "PAPER_OUT" | "BLUETOOTH_OFF" | "NO_PERMISSION";
+                    /**
+                     * @deprecated
+                     * @description Deprecated (D-W63-05): accepted and ignored; nothing of it is stored or answered. Send `reason`.
+                     */
                     error?: string;
-                };
+                } & unknown;
             };
         };
         responses: {
-            /** @description The acknowledged job state. */
+            /** @description The acknowledged job state. D-W63-60 (screen 129): only a print still on offer — another state answers 409 `PRINT_JOB_NOT_PENDING`, a print past its ten minutes 409 `PRINT_JOB_EXPIRED`, a `printerId` other than the job's own 409 `PRINT_JOB_PRINTER_MISMATCH` (the code leads `errorMessage`); a `FAILED` is final for this job (`FAILED_FINAL`, never offered again: «Ξανά» is a new job). D-W63-6S: a browser print (`COLOR_BROWSER_PRINT`, no printer) is recorded once by its web station after its press, at any time while it waits (never 409 `PRINT_JOB_EXPIRED`) — `PRINTED` makes it `COMPLETED` and gives the document its print date, so the next print is «Αντίγραφο»; a second ack is 409 `PRINT_JOB_NOT_PENDING`, one that names a `printerId` 404. D-W63-05 / D-W63-06 (screen 124): `printerId` names the printer that printed or failed — for a job written before 6.3, an active printer of the job's own station, else 404 like any foreign resource; without it, the job's printer or the station's main printer — and `reason` why a print failed, from the closed list `NO_RESPONSE`, `PAPER_OUT`, `BLUETOOTH_OFF`, `NO_PERMISSION` (`EXPIRED` is the server's own); a `PRINTED` with a reason answers 422. The job keeps the printer and the reason, the printer its last print, in one transaction. A `FAILED` without a reason (a client before 6.3) stands as `NO_RESPONSE`; the deprecated `error` text is accepted and neither stored nor answered. Rate limited per account under the `erp-print-ack` class (600 an hour, 429 past it, D-W63-0L). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -21529,7 +22252,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The paper size, footer and logos, or `null` when the office has not configured printing yet. */
+            /** @description D-W63-43 (U-169): the settings carry `hasReceiptLogo` and `logo` `{ dataUri, width, height }` — the colour rendition of the logo (PNG or JPEG, at most 600 × 600, under 200 KB) as a `data:` image, `null` without a logo — and never a storage key, a link or a hash of the stored files; `width` is no longer read (the paper is the printer's). `null` when the office has not configured printing yet. Readable with an expired PAYMENTS licence (D-W61-11). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -21540,6 +22263,224 @@ export interface operations {
                         status: "success" | "error";
                         message: string;
                         data: components["schemas"]["ErpPrintSettingsReadView"];
+                    };
+                };
+            };
+        };
+    };
+    createErpPrintSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    officeId: string;
+                    receiptFooter?: string | null;
+                    /** @enum {string} */
+                    width?: "58" | "80";
+                };
+            };
+        };
+        responses: {
+            /** @description D-W63-43 (U-169): the settings carry `hasReceiptLogo` and `logo` `{ dataUri, width, height }` — the colour rendition of the logo (PNG or JPEG, at most 600 × 600, under 200 KB) as a `data:` image, `null` without a logo — and never a storage key, a link or a hash of the stored files; `width` is no longer read (the paper is the printer's). `receiptFooter` is the message at the end of every receipt of the office: plain text of at most 255 characters with its line breaks, an empty string or `null` for none; a control character answers 422 (U-65.6). An office that has them already answers 409 `ALREADY_EXIST`; the PATCH below writes them whether they exist or not. An office of another doctor answers 403. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpPrintSettingsView"];
+                    };
+                };
+            };
+        };
+    };
+    deleteErpPrintSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    officeId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The settings as they were, `logo` `null`: the stored logo and all its renditions are removed. An office without settings answers 404, of another doctor 403. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpPrintSettingsView"];
+                    };
+                };
+            };
+        };
+    };
+    updateErpPrintSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    officeId: string;
+                    receiptFooter?: string | null;
+                    /** @enum {string} */
+                    width?: "58" | "80";
+                };
+            };
+        };
+        responses: {
+            /** @description D-W63-45 (screen 127): the settings are created when the office has none yet (upsert). `receiptFooter` is the message at the end of every receipt of the office: plain text of at most 255 characters with its line breaks, an empty string or `null` for none; a control character answers 422 (U-65.6). At least one of `receiptFooter`, `width` (no longer read: the paper is the printer's, 126). D-W63-43 (U-169): the settings carry `hasReceiptLogo` and `logo` `{ dataUri, width, height }` — the colour rendition of the logo (PNG or JPEG, at most 600 × 600, under 200 KB) as a `data:` image, `null` without a logo — and never a storage key, a link or a hash of the stored files; `width` is no longer read (the paper is the printer's). An office of another doctor answers 403. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpPrintSettingsView"];
+                    };
+                };
+            };
+        };
+    };
+    upsertErpPrintSettingsLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    officeId: string;
+                    receiptLogo: {
+                        file: string;
+                        fileName?: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description D-W63-43 (screen 127): `receiptLogo.file` is a base64 `data:` URI of a PNG, JPEG or WebP image, at most 2 MB and at least 200 pixels wide. A type that is not one of the three (by its bytes too) answers 422 «is not allowed» / «not supported» / «mismatch»; over 2 MB 422 «file size exceeds 2097152 bytes»; narrower 422 `IMAGE_TOO_SMALL` with `details` `{ minWidth: 200, minHeight: 1, width, height }` — in every refusal nothing is stored. The settings are created when the office has none yet. The white or see-through margins are trimmed and the renditions drawn once: a 1-bit PNG at most 2 cm (160 dots) tall for each roll, never enlarged, and the colour logo of A4 within 600 × 600 under 200 KB. D-W63-43 (U-169): the settings carry `hasReceiptLogo` and `logo` `{ dataUri, width, height }` — the colour rendition of the logo (PNG or JPEG, at most 600 × 600, under 200 KB) as a `data:` image, `null` without a logo — and never a storage key, a link or a hash of the stored files; `width` is no longer read (the paper is the printer's). An office of another doctor answers 403. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under `erp-settings-write` like every settings write and, besides it, under the stricter `erp-print-logo-write` class (30 an hour): each one draws an image of up to 40 MP (D-W63-45), 429 past either. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpPrintSettingsView"];
+                    };
+                };
+            };
+        };
+    };
+    deleteErpPrintSettingsLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    officeId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description «Αφαίρεση λογοτύπου»: the next receipts of the office print without a logo; those issued stay as they are. The stored logo and its renditions are removed. D-W63-43 (U-169): the settings carry `hasReceiptLogo` and `logo` `{ dataUri, width, height }` — the colour rendition of the logo (PNG or JPEG, at most 600 × 600, under 200 KB) as a `data:` image, `null` without a logo — and never a storage key, a link or a hash of the stored files; `width` is no longer read (the paper is the printer's). An office without settings answers 404, of another doctor 403. A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under the `erp-settings-write` class, one budget for the writes of the till settings, 429 past it (D-W61-26). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpPrintSettingsView"];
+                    };
+                };
+            };
+        };
+    };
+    copyErpPrintSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantUserId?: string;
+                    /** Format: uuid */
+                    fromOfficeId: string;
+                    /** Format: uuid */
+                    toOfficeId: string;
+                    /** @enum {string} */
+                    what: "logo" | "message";
+                };
+            };
+        };
+        responses: {
+            /** @description D-W63-44 (screen 127, «Ίδιο λογότυπο / Ίδιο μήνυμα και στο ιατρείο …»): `what` `logo` writes the logo of `fromOfficeId` to `toOfficeId` — stored again under the new office with all its renditions, its previous logo removed — and `message` its message. Answers the settings of `toOfficeId`, created when it had none. Both offices must be the doctor's (403 otherwise); the same office twice answers 422; nothing to copy (no settings, no logo, no message) 404. D-W63-43 (U-169): the settings carry `hasReceiptLogo` and `logo` `{ dataUri, width, height }` — the colour rendition of the logo (PNG or JPEG, at most 600 × 600, under 200 KB) as a `data:` image, `null` without a logo — and never a storage key, a link or a hash of the stored files; `width` is no longer read (the paper is the printer's). A backoffice account may target a doctor of its tenant with `tenantUserId`; a doctor of another tenant answers 403 or 404 as for every ERP setting. A PAYMENTS licence that is not active — expired, revoked or none — answers 403 «Doctor PAYMENTS license must be active before ERP module access.» and nothing changes. Rate limited per account under `erp-settings-write` like every settings write and, besides it, under the stricter `erp-print-logo-write` class (30 an hour): each one draws an image of up to 40 MP (D-W63-45), 429 past either. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["ErpPrintSettingsView"];
                     };
                 };
             };
@@ -21849,7 +22790,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Screen 121 (U-291, D-W62-28). `stations` are the active device stations (DEVICE_APP) of the doctor in the office, in the order the stations list, each with its `card` (`{ provider, tid }` or `null`), `providers` (the ones its platform runs: Android `viva`, `worldline`, `nexi`, `nbg`, `epay`; iOS `viva`; any other none), `cardWorks` (`false` for a card its platform does not run or a Worldline card without the doctor's Worldline account) and `stopsIris` (`true` when it is the last station of the IRIS provider, so removing or changing its card stops the IRIS). `iris.provider` is the stored provider, `iris.options` the ones the office has (a card provider a station holds, `webecr` with a usable terminal), `iris.configured` whether the stored one is among them. `worldline.account` is the doctor's one Worldline account for all offices with its user name masked (U-169), `null` without one; `required` once a station holds a Worldline card, `missing` when required and absent. The WebECR terminals come from `GET /doctor/webecr-terminals`. An office of another doctor answers 403. Readable with an expired PAYMENTS licence (D-W61-11). */
+            /** @description Screen 121 (U-291, D-W62-28). `stations` are the active device stations (DEVICE_APP) of the doctor in the office, in the order the stations list, each with its `card` (`{ provider, tid }` or `null`), `providers` (the ones its platform runs: Android `viva`, `worldline`, `nexi`, `nbg`, `epay`; iOS `viva`; any other none), `cardWorks` (`false` for a card its platform does not run or a Worldline card without the doctor's Worldline account) and `stopsIris` (`true` when it is the last station of the IRIS provider, so removing or changing its card stops the IRIS); D-W63-30: `deviceKey`, how a device finds its own station here (`null` for one registered without a key). `iris.provider` is the stored provider, `iris.options` the ones the office has (a card provider a station holds, `webecr` with a usable terminal), `iris.configured` whether the stored one is among them. `worldline.account` is the doctor's one Worldline account for all offices with its user name masked (U-169), `null` without one; `required` once a station holds a Worldline card, `missing` when required and absent. The WebECR terminals come from `GET /doctor/webecr-terminals`. An office of another doctor answers 403. Readable with an expired PAYMENTS licence (D-W61-11). */
             200: {
                 headers: {
                     [name: string]: unknown;

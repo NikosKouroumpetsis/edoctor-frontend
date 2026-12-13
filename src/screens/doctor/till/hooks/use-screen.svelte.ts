@@ -32,7 +32,10 @@ const ADDRESS_OF: Record<TillSettingsSectionId, DoctorTillSettingsSection> = {
 	series: 'series',
 	items: 'items',
 	pay: 'pay',
-	terminals: 'terminals'
+	terminals: 'terminals',
+	devices: 'devices',
+	look: 'look',
+	delivery: 'delivery'
 };
 
 /**

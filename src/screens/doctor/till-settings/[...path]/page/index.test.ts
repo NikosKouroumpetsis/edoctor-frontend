@@ -185,6 +185,30 @@ beforeEach(() => {
 				});
 			}
 			if (path === '/erp-financial-settings/doctor/webecr-terminals') return ok([]);
+			// Screen 124 (card w63-w1): an office's devices — none yet.
+			if (path === '/erp-print-station/office/stations' && method === 'GET') return ok([]);
+			// Screen 127 (card w63-w4): no print settings yet, no colour template, the roll's picture.
+			if (path === '/erp-financial-settings/office/print-settings' && method === 'GET') {
+				return ok(null);
+			}
+			if (path === '/erp-print-station/templates') return ok([]);
+			// Widened by D-W63-50 (card w63-w5, screen 128): the page's one read says who sends the SMS and the units left.
+			if (path === '/erp-print-station/doctor/delivery-preferences' && method === 'GET') {
+				return ok({
+					id: null,
+					enabledDeliveryMethods: ['PRINT', 'SMS'],
+					defaultColorPrintTemplateId: '55555555-5555-4555-8555-555555555555',
+					createdAt: null,
+					updatedAt: null,
+					receiptSms: { sender: 'PLATFORM', unitsLeft: 240 }
+				});
+			}
+			if (path === '/erp-print-station/office/receipt-preview') {
+				return new Response(new Uint8Array([137, 80, 78, 71]), {
+					status: 200,
+					headers: { 'Content-Type': 'image/png' }
+				});
+			}
 			// Screen 120 (card w62-w1): an office's menu with `configured`, from its bundle — cash alone.
 			if (path === '/erp-financial-settings/bundle') {
 				return ok({
@@ -999,6 +1023,132 @@ describe('the screen of «Τερματικό WebECR» (wave 6.2 · screen 122, D
 			expect(screen.queryByTestId('till-webecr-details')).toBeNull();
 			cleanup();
 			vi.mocked(goto).mockClear();
+		}
+	});
+});
+
+describe('the screen of «Συσκευές και εκτυπωτές» (wave 6.3 · screen 124, D-W63-11, card w63-w1)', () => {
+	const deviceReads = () =>
+		calls.filter((call) => call.path === '/erp-print-station/office/stations');
+
+	beforeEach(() => {
+		// Not the first time: «Στοιχεία επιχείρησης» are there, so nothing of the profile is read for them.
+		issuer = {
+			id: '0199c000-0000-7000-8000-000000000099',
+			businessName: 'Ελένη Παππά',
+			taxNumber: '800000026',
+			jobTitle: 'Καρδιολόγος',
+			vatCategory: 'standard',
+			telephoneNumber: null,
+			others: null,
+			registryTaxOffice: null,
+			createdAt: '2026-11-27T18:00:00.000Z',
+			updatedAt: '2026-11-27T18:00:00.000Z'
+		};
+		branches = [branchRow(SAMPLE_OFFICE_A, 0), branchRow(SAMPLE_OFFICE_B, 1)];
+	});
+
+	it('🔴 D-W63-11: the office its search names is the one shown — the doctor’s offices (screen 86’s read, once) in the box, its devices from one read; another is the section’s address with it; «‹» to the list; nothing written on opening (D-W63-10)', async () => {
+		(page as { url: URL }).url = new URL(
+			`http://localhost/doctor/till-settings/devices?office=${SAMPLE_OFFICE_B}`
+		);
+		drawAt({ section: 'devices', stationId: null });
+		const body = await screen.findByTestId('till-devices-body', {}, { timeout: 2000 });
+		await waitFor(() => expect(body).toHaveAttribute('data-office', SAMPLE_OFFICE_B));
+		expect(screen.getByTestId('till-devices-office')).toHaveTextContent('Πατησίων 45');
+		expect(screen.getByTestId('till-devices-back')).toHaveAttribute(
+			'href',
+			'/doctor/till-settings'
+		);
+		expect(officeReads().map((call) => call.path)).toEqual(['/doctor/profile/offices']);
+		expect(deviceReads()).toHaveLength(1);
+		expect(calls.filter((call) => call.method !== 'GET')).toEqual([]);
+		await userEvent.setup({ delay: null }).click(screen.getByTestId('till-devices-office'));
+		const dialog = await screen.findByTestId('till-devices-offices');
+		await userEvent.setup({ delay: null }).click(within(dialog).getAllByRole('radio')[0]);
+		expect(vi.mocked(goto)).toHaveBeenCalledWith(
+			`/doctor/till-settings/devices?office=${SAMPLE_OFFICE_A}`,
+			{ replaceState: true, keepFocus: true }
+		);
+	});
+
+	it('🔴 D-W63-40 (card w63-w4, screen 127): «Εμφάνιση απόδειξης» — the office its search names is the one shown, the doctor’s offices (screen 86’s read, once) in the box; another is the section’s address with it; «‹» to the list; nothing written on opening', async () => {
+		(page as { url: URL }).url = new URL(
+			`http://localhost/doctor/till-settings/look?office=${SAMPLE_OFFICE_B}`
+		);
+		drawAt({ section: 'look' });
+		const body = await screen.findByTestId('till-look-body', {}, { timeout: 2000 });
+		await waitFor(() => expect(body).toHaveAttribute('data-office', SAMPLE_OFFICE_B));
+		expect(screen.getByTestId('till-look-office')).toHaveTextContent('Πατησίων 45');
+		expect(screen.getByTestId('till-look-back')).toHaveAttribute('href', '/doctor/till-settings');
+		expect(officeReads().map((call) => call.path)).toEqual(['/doctor/profile/offices']);
+		expect(calls.filter((call) => call.method !== 'GET')).toEqual([]);
+		await userEvent.setup({ delay: null }).click(screen.getByTestId('till-look-office'));
+		const dialog = await screen.findByTestId('till-look-offices');
+		await userEvent.setup({ delay: null }).click(within(dialog).getAllByRole('radio')[0]);
+		expect(vi.mocked(goto)).toHaveBeenCalledWith(
+			`/doctor/till-settings/look?office=${SAMPLE_OFFICE_A}`,
+			{ replaceState: true, keepFocus: true }
+		);
+	});
+
+	it('🔴 D-W63-58 · D-W63-57 (card w63-w5, screen 128): «Αποστολή με email και SMS» — the doctor’s offices read once (the office of its preview), «‹» to the list, «Ειδοποιήσεις και SMS» a link to 93; for the till’s licence alone the same row without one; nothing written on opening', async () => {
+		(page as { url: URL }).url = new URL('http://localhost/doctor/till-settings/delivery');
+		drawAt({ section: 'delivery' });
+		const body = await screen.findByTestId('till-delivery-body', {}, { timeout: 2000 });
+		await waitFor(() => expect(body).toHaveAttribute('data-office', SAMPLE_OFFICE_A));
+		expect(screen.getByTestId('till-delivery-back')).toHaveAttribute(
+			'href',
+			'/doctor/till-settings'
+		);
+		expect(screen.getByTestId('till-delivery-notifications')).toHaveAttribute(
+			'href',
+			'/doctor/practice-settings/notifications'
+		);
+		expect(officeReads().map((call) => call.path)).toEqual(['/doctor/profile/offices']);
+		expect(calls.filter((call) => call.method !== 'GET')).toEqual([]);
+		cleanup();
+		drawAt({ section: 'delivery' }, 'payments');
+		await screen.findByTestId('till-delivery-body', {}, { timeout: 2000 });
+		expect(screen.queryByTestId('till-delivery-notifications')).toBeNull();
+		expect(screen.getByTestId('till-delivery-units')).toHaveTextContent(
+			'Υπόλοιπο: 240 SMS · κάθε απόδειξη με SMS χρησιμοποιεί μονάδες'
+		);
+	});
+
+	it('🔴 D-W63-25 (card w63-w2): a device’s address (`devices/<id>`) draws its page (125) with the office of its search; a device the office does not have ⇒ 124 of that office, in its place', async () => {
+		const STATION = '0199c000-0000-7000-8000-0000000000a2';
+		(page as { url: URL }).url = new URL(
+			`http://localhost/doctor/till-settings/devices/${STATION}?office=${SAMPLE_OFFICE_B}`
+		);
+		drawAt({ section: 'devices', stationId: STATION });
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith(
+				`/doctor/till-settings/devices?office=${SAMPLE_OFFICE_B}`,
+				{ replaceState: true }
+			)
+		);
+		expect(deviceReads()).toHaveLength(1);
+		expect(screen.queryByTestId('till-devices-body')).toBeNull();
+		expect(calls.filter((call) => call.method !== 'GET')).toEqual([]);
+	});
+
+	it('(negative) U-65.6 · D-W63-11: a search that names no office of the doctor’s — none, another’s, markup, two — the seat', async () => {
+		for (const search of [
+			'',
+			'?office=0199c000-0000-7000-8000-000000000999',
+			'?office=%3Cscript%3E',
+			`?office=${SAMPLE_OFFICE_B}&office=${SAMPLE_OFFICE_B}`
+		]) {
+			(page as { url: URL }).url = new URL(
+				`http://localhost/doctor/till-settings/devices${search}`
+			);
+			drawAt({ section: 'devices', stationId: null });
+			const body = await screen.findByTestId('till-devices-body', {}, { timeout: 2000 });
+			await waitFor(() => expect(body).toHaveAttribute('data-office', SAMPLE_OFFICE_A), {
+				timeout: 2000
+			});
+			cleanup();
 		}
 	});
 });

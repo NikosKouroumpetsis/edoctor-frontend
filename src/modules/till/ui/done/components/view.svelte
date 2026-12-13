@@ -5,7 +5,11 @@
 	import { Button } from '$shared/ui/primitives/button';
 	import { QrCode } from '$shared/ui/primitives/qr-code';
 	import { Skeleton } from '$shared/ui/primitives/skeleton';
-	import type { TillSaleDonePage, TillSaleDoneRow } from '$modules/till/lib/sale-done';
+	import type {
+		TillSaleDonePage,
+		TillSaleDoneRow,
+		TillSaleDoneRowAction
+	} from '$modules/till/lib/sale-done';
 	import type { TillSaleDoneLinks, TillSaleDoneView } from '../types';
 
 	let {
@@ -18,6 +22,8 @@
 		creating = false,
 		onPrint,
 		onRetryDelivery,
+		onReprint,
+		onPrintHere,
 		onSendAgain,
 		onNewReceipt,
 		onRetry
@@ -34,6 +40,10 @@
 		creating?: boolean;
 		onPrint?: () => void;
 		onRetryDelivery?: () => void;
+		/** 🔴 D-W63-65: «Ξανά στη {συσκευή}» — a new print on the device whose print failed. */
+		onReprint?: () => void;
+		/** 🔴 D-W63-6A: «Εκτύπωση από τον browser» on a device's print that did not come out. */
+		onPrintHere?: () => void;
 		onSendAgain?: () => void;
 		onNewReceipt?: () => void;
 		onRetry?: () => void;
@@ -44,8 +54,8 @@
 	const announced = $derived(page ? page.rows.map((row) => row.title).join(' · ') : '');
 </script>
 
-{#snippet rowButton(row: TillSaleDoneRow)}
-	{#if row.action === 'print'}
+{#snippet rowButton(row: TillSaleDoneRow, action: TillSaleDoneRowAction, first: boolean)}
+	{#if action === 'print'}
 		<Button
 			label={m.payments_sale_pay_delivery_print({}, options)}
 			tone="outline"
@@ -54,9 +64,8 @@
 			loading={printing}
 			onclick={() => onPrint?.()}
 			data-testid="till-sale-done-print"
-			class="mt-2.5"
 		/>
-	{:else if row.action === 'again'}
+	{:else if action === 'again'}
 		<Button
 			label={m.payments_sale_done_patient_again({}, options)}
 			tone="outline"
@@ -65,8 +74,43 @@
 			loading={busy}
 			onclick={() => onRetryDelivery?.()}
 			data-testid="till-sale-done-retry"
-			class="mt-2.5"
 		/>
+	{:else if action === 'device'}
+		<Button
+			label={m.payments_sale_done_patient_device_again({ device: row.device ?? '' }, options)}
+			tone={first ? 'contrast' : 'outline'}
+			hover={false}
+			radius="lg"
+			loading={busy}
+			onclick={() => onReprint?.()}
+			data-testid="till-sale-done-print-device"
+		/>
+	{:else if action === 'browser'}
+		<Button
+			label={m.payments_sale_done_patient_browser({}, options)}
+			tone={first ? 'contrast' : 'outline'}
+			hover={false}
+			radius="lg"
+			loading={printing}
+			onclick={() => onPrintHere?.()}
+			data-testid="till-sale-done-print-browser"
+		/>
+	{/if}
+{/snippet}
+
+<!-- The row's buttons under its words (`sale.js` `.q-dbtns`), one under the other: a device's first one stands out
+     (D-W63-6A), the others as the 6.2's «Εκτύπωση» / «Ξανά». -->
+{#snippet rowButtons(row: TillSaleDoneRow)}
+	{#if row.action}
+		<div
+			data-testid="till-sale-done-row-{row.id}-buttons"
+			class="mt-2.5 flex flex-col items-start gap-2"
+		>
+			{@render rowButton(row, row.action, true)}
+			{#if row.alternative}
+				{@render rowButton(row, row.alternative, false)}
+			{/if}
+		</div>
 	{/if}
 {/snippet}
 
@@ -189,13 +233,23 @@
 									class="mt-0.5 block text-body-sm text-muted-foreground">{row.line}</small
 								>
 							{/if}
-							{@render rowButton(row)}
+							{@render rowButtons(row)}
 						</div>
 					</li>
 				{/each}
 			</ul>
 
 			<div data-testid="till-sale-done-actions" class="mt-6 grid grid-cols-1 gap-3">
+				<Button
+					label={m.payments_sale_run_back_to_till({}, options)}
+					tone="outline"
+					radius="full"
+					hover={false}
+					textClass="text-body-lg"
+					href={links.till}
+					data-testid="till-sale-done-to-till"
+					class="w-full"
+				/>
 				<Button
 					label={m.till_setup_new_receipt({}, options)}
 					tone="contrast"
@@ -219,16 +273,6 @@
 						class="w-full"
 					/>
 				{/if}
-				<Button
-					label={m.payments_sale_run_back_to_till({}, options)}
-					tone="outline"
-					radius="full"
-					hover={false}
-					textClass="text-body-lg"
-					href={links.till}
-					data-testid="till-sale-done-to-till"
-					class="w-full"
-				/>
 			</div>
 		{/if}
 	</div>

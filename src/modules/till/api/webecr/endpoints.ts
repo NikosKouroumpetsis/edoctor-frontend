@@ -2,7 +2,8 @@ import {
 	httpSessionDelete,
 	httpSessionGet,
 	httpSessionPatch,
-	httpSessionPost
+	httpSessionPost,
+	httpSessionPut
 } from '$shared/lib/http';
 import {
 	mapTillWebEcrRoutes,
@@ -15,6 +16,7 @@ import type {
 	TillWebEcrChange,
 	TillWebEcrCreatedView,
 	TillWebEcrDetailView,
+	TillWebEcrHiddenBody,
 	TillWebEcrLinkBody,
 	TillWebEcrListView,
 	TillWebEcrProvisionBody,
@@ -119,4 +121,20 @@ export async function unlinkTillWebEcrOffice(terminalId: string, officeId: strin
  */
 export async function removeTillWebEcrTerminal(terminalId: string): Promise<void> {
 	await httpSessionDelete<TillWebEcrRemovalView>(terminalPath(terminalId), { body: {} });
+}
+
+/**
+ * 🔴 D-W63-09 · U-292.1 (screen 125 «Τερματικά WebECR»): one box of a device — the terminal hidden from its «Πληρωμή»
+ * (`PUT …/stations/<id>/hidden`) or shown again (`DELETE`); one write a press, the office in the body (idempotent).
+ */
+export async function setTillWebEcrShownOnDevice(
+	terminalId: string,
+	stationId: string,
+	officeId: string,
+	shown: boolean
+): Promise<void> {
+	const body: TillWebEcrHiddenBody = { officeId };
+	const path = `${terminalPath(terminalId)}/stations/${encodeURIComponent(stationId)}/hidden`;
+	if (shown) await httpSessionDelete<TillWebEcrDetailView>(path, { body });
+	else await httpSessionPut<TillWebEcrDetailView>(path, { body });
 }

@@ -2,8 +2,8 @@
 	import { m } from '$paraglide/messages.js';
 	import { portal } from '$shared/lib/headless';
 	import TillNewReceiptAsk, { useTillNewReceipt } from '$modules/till/ui/new-receipt';
+	import Receipt from '$modules/till/ui/receipt';
 	import Again from '../components/again.svelte';
-	import Receipt from '../components/receipt.svelte';
 	import View from '../components/view.svelte';
 	import { useTillSaleDone } from '../hooks';
 	import type { TillSaleDoneProps } from '../types';
@@ -17,6 +17,13 @@
 		links: () => links
 	});
 	const title = $derived(done.page?.title ?? m.payments_sale_done_title({}, options));
+	// 🔴 D-W63-6A (`study/w63-print-web.md` §4): while it prints, the page's title is the receipt's — «Απόδειξη {σειρά}
+	// {αριθμός}», the name «Αποθήκευση ως PDF» gives the file — derived from the sheet being printed, never written by hand.
+	const heading = $derived(
+		done.sheet
+			? m.payments_sale_done_print_title({ number: done.sheet.title.number }, options)
+			: `${title} | ${m.brand_name({}, options)}`
+	);
 	// 🔴 D-W62-EA · ED · EI: «Νέα απόδειξη» = 96's ONE action (and its question «Υπάρχει ανοιχτή απόδειξη»), in this office.
 	const fresh = useTillNewReceipt({
 		locale: () => locale,
@@ -29,7 +36,7 @@
 </script>
 
 <svelte:head>
-	<title>{title} | {m.brand_name({}, options)}</title>
+	<title>{heading}</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
@@ -44,6 +51,8 @@
 	creating={fresh.busy}
 	onPrint={() => done.print()}
 	onRetryDelivery={() => void done.retryDelivery()}
+	onReprint={() => void done.reprint()}
+	onPrintHere={() => done.printHere()}
 	onSendAgain={() => done.openAgain()}
 	onNewReceipt={startNew}
 	onRetry={() => done.retry()}

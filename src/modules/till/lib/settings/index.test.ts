@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	isTillSettingsLink,
+	tillDevicesAttention,
 	tillPayAttention,
 	tillSectionNeedsAttention,
 	tillSettingsGroups,
@@ -19,6 +20,11 @@ describe('the register of «Ρυθμίσεις ταμείου» (wave 6.1, scree
 	// Widened by D-W62-2D (card w62-w2, screen 121): «Τερματικά καρτών» under it in the third group (the terminal).
 	// Widened by D-W62-46 (card w62-w4, screen 118): the door «Πελατολόγιο» after «Είδη και τιμές» (the people) — a link out,
 	// never a section (the sections stay seven).
+	// Widened by D-W63-11 (card w63-w1, screen 124): a FOURTH group, «Συσκευές και εκτυπωτές» alone in it (the printer);
+	// «Εμφάνιση απόδειξης» and «Αποστολή με email και SMS» join it with their screens (127, 128; D-W63-0P).
+	// Widened by D-W63-40 (card w63-w4, screen 127): «Εμφάνιση απόδειξης» under it in the fourth group (the receipt).
+	// Widened by D-W63-58 (card w63-w5, screen 128): «Αποστολή με email και SMS» third in the fourth group (the paper plane);
+	// the prototype's ten rows are all here.
 	it('🔴 D-W61-08 · D-W61-2I · D-W61-39 · D-W61-4D · D-W61-59 · D-W61-77: in groups — «Στοιχεία επιχείρησης» (the building), «Έδρα και ιατρεία» (the pin) and «Σύνδεση με τον πάροχο» (the plug); since screen 102 a second group with «Σειρές παραστατικών» (the list), since screen 104 «Είδη και τιμές» under it (the price tag); every other row joins with its screen', () => {
 		expect(tillSettingsGroups).toEqual([
 			[
@@ -34,6 +40,11 @@ describe('the register of «Ρυθμίσεις ταμείου» (wave 6.1, scree
 			[
 				{ id: 'pay', icon: 'wallet-outline' },
 				{ id: 'terminals', icon: 'calculator-outline' }
+			],
+			[
+				{ id: 'devices', icon: 'print-outline' },
+				{ id: 'look', icon: 'receipt-outline' },
+				{ id: 'delivery', icon: 'send-outline' }
 			]
 		]);
 		expect(tillSettingsSections.map((section) => section.id)).toEqual([
@@ -43,8 +54,17 @@ describe('the register of «Ρυθμίσεις ταμείου» (wave 6.1, scree
 			'series',
 			'items',
 			'pay',
-			'terminals'
+			'terminals',
+			'devices',
+			'look',
+			'delivery'
 		]);
+		expect(tillSettingsSectionLabel('delivery', 'el')).toBe('Αποστολή με email και SMS');
+		expect(tillSettingsSectionLabel('delivery', 'en')).toBe('Sending by email and SMS');
+		expect(tillSettingsSectionLabel('look', 'el')).toBe('Εμφάνιση απόδειξης');
+		expect(tillSettingsSectionLabel('look', 'en')).toBe('Receipt appearance');
+		expect(tillSettingsSectionLabel('devices', 'el')).toBe('Συσκευές και εκτυπωτές');
+		expect(tillSettingsSectionLabel('devices', 'en')).toBe('Devices and printers');
 		expect(tillSettingsSectionLabel('pay', 'el')).toBe('Τρόποι πληρωμής');
 		expect(tillSettingsSectionLabel('terminals', 'el')).toBe('Τερματικά καρτών');
 		expect(tillSettingsSectionLabel('terminals', 'en')).toBe('Card terminals');
@@ -128,6 +148,9 @@ describe('the register of «Ρυθμίσεις ταμείου» (wave 6.1, scree
 });
 
 describe('🔴 D-W62-46 · the door «Πελατολόγιο» of «Ρυθμίσεις ταμείου» (wave 6.2, screen 118, U-287.1)', () => {
+	// Widened by D-W63-11 (card w63-w1, screen 124): «Συσκευές και εκτυπωτές» after «Τερματικά καρτών», a section.
+	// Widened by D-W63-40 (card w63-w4, screen 127): «Εμφάνιση απόδειξης» after it, a section.
+	// Widened by D-W63-58 (card w63-w5, screen 128): «Αποστολή με email και SMS» after it, a section.
 	it('🔴 D-W62-46 · D-W62-44: one row leads out — «Πελατολόγιο» (the menu’s word, U-173), after «Είδη και τιμές»; a link is never a section', () => {
 		const rows = tillSettingsGroups.flat();
 		expect(rows.filter(isTillSettingsLink)).toEqual([
@@ -141,12 +164,66 @@ describe('🔴 D-W62-46 · the door «Πελατολόγιο» of «Ρυθμίσ
 			'items',
 			'customers',
 			'pay',
-			'terminals'
+			'terminals',
+			'devices',
+			'look',
+			'delivery'
 		]);
 		expect(tillSettingsSections.some((section) => (section.id as string) === 'customers')).toBe(
 			false
 		);
 		expect(tillSettingsLinkLabel('customers', 'el')).toBe('Πελατολόγιο');
 		expect(tillSettingsLinkLabel('customers', 'en')).toBe('Customers');
+	});
+});
+
+describe('🔴 D-W63-04 · the dot of «Συσκευές και εκτυπωτές» (wave 6.3, screen 124, card w63-w1)', () => {
+	it('🔴 D-W63-04: an office with a device whose printer failed its last print (the readiness’ `printerAttention`) — never a blocker of the readiness', () => {
+		expect(tillDevicesAttention([{}, { printerAttention: true }])).toBe(true);
+		expect(tillDevicesAttention([{}, { printerAttention: false }])).toBe(false);
+		expect(tillDevicesAttention([])).toBe(false);
+		expect(
+			tillSectionNeedsAttention('devices', [
+				'ERP_SERIES_MISSING',
+				'ERP_ISSUER_MISSING',
+				'ERP_ISSUER_HQ_MISSING',
+				'ESP_MISSING',
+				'ESP_UNVERIFIED',
+				'PAYMENTS_SETUP_MISSING',
+				'ERP_PAYMENT_METHOD_MISSING'
+			])
+		).toBe(false);
+	});
+});
+
+describe('🔴 D-W63-40 · «Εμφάνιση απόδειξης» of «Ρυθμίσεις ταμείου» (wave 6.3, screen 127, card w63-w4)', () => {
+	it('D-W63-40: no dot of its own — no blocker of the readiness is its own (a logo or a message is never owed)', () => {
+		expect(
+			tillSectionNeedsAttention('look', [
+				'ERP_SERIES_MISSING',
+				'ERP_ISSUER_MISSING',
+				'ERP_ISSUER_HQ_MISSING',
+				'ESP_MISSING',
+				'ESP_UNVERIFIED',
+				'PAYMENTS_SETUP_MISSING',
+				'ERP_PAYMENT_METHOD_MISSING'
+			])
+		).toBe(false);
+	});
+});
+
+describe('🔴 D-W63-58 · «Αποστολή με email και SMS» of «Ρυθμίσεις ταμείου» (wave 6.3, screen 128, card w63-w5)', () => {
+	it('D-W63-58: no dot of its own — no blocker of the readiness is its own («Μόνο τυπωμένη» and «Τελείωσαν τα SMS» are told on its page)', () => {
+		expect(
+			tillSectionNeedsAttention('delivery', [
+				'ERP_SERIES_MISSING',
+				'ERP_ISSUER_MISSING',
+				'ERP_ISSUER_HQ_MISSING',
+				'ESP_MISSING',
+				'ESP_UNVERIFIED',
+				'PAYMENTS_SETUP_MISSING',
+				'ERP_PAYMENT_METHOD_MISSING'
+			])
+		).toBe(false);
 	});
 });

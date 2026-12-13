@@ -26,6 +26,11 @@ import {
 	TILL_ITEM_QUANTITY_MAX,
 	TILL_ITEMS_PAGE_ROWS,
 	TILL_ITEMS_SEARCH_MAX_LENGTH,
+	TILL_LOOK_LOGO_LEAST_ACROSS,
+	TILL_LOOK_LOGO_MAX_BYTES,
+	TILL_LOOK_LOGO_RENDITION_MOST,
+	TILL_LOOK_LOGO_TYPES,
+	TILL_LOOK_MESSAGE_MAX_LENGTH,
 	TILL_PAYMENT_METHODS_MAX_ROWS,
 	TILL_PHONE_MAX_LENGTH,
 	TILL_SALE_AMOUNT_DECIMALS,
@@ -641,6 +646,8 @@ function terminalsDrift(
 					name: 'X',
 					platform: 'android',
 					// The contract (regenerated with card w62-w9) names 112's `prints` of a station; 121 does not read it.
+					// Nor its device key (`deviceKey`, in the contract regenerated with card w63-w4: the server of 126).
+					deviceKey: null,
 					prints: false,
 					providers: [],
 					card: { provider: provider as never, tid: 'AB12' },
@@ -1807,6 +1814,95 @@ describe('🔴 D-W62-E0 · E1 · EH · «Εκδόθηκε» reads and sends what
 	});
 });
 
+// 🔴 D-W63-6S (card w63-w6c, screen 129, `w63-b6d`): what the browser's print reads and writes, as the contract names it.
+const ACK_PATH = '/erp-print-station/delivery/jobs/{jobId}/actions/ack';
+type BrowserPrintSchema = {
+	properties?: Record<string, BrowserPrintSchema>;
+	anyOf?: BrowserPrintSchema[];
+	enum?: string[];
+	required?: string[];
+};
+type BrowserPrintContract = {
+	components?: { schemas?: Record<string, BrowserPrintSchema> };
+	paths?: Record<
+		string,
+		Record<string, { requestBody?: { content?: Record<string, { schema?: BrowserPrintSchema }> } }>
+	>;
+};
+
+/**
+ * 🔴 D-W63-6S: the receipt's `delivery.printKind` (DEVICE / BROWSER), the job's `id` / `isCopy` / `createdAt` that «Αντίγραφο ·
+ * {ώρα}» draws, and the ack's body — its office and `outcome` PRINTED, required — each missing one on its own line.
+ */
+function browserPrintDrift(api: BrowserPrintContract): string[] {
+	const found: string[] = [];
+	const schemas = api.components?.schemas ?? {};
+	const delivery = schemas.ErpFinancialDocumentPageView?.properties?.delivery;
+	const fields = { ...delivery?.properties, ...delivery?.anyOf?.[0]?.properties };
+	if (!('printKind' in fields)) found.push('delivery.printKind: not in the view');
+	const kinds = schemas.PrintJobKind?.enum ?? [];
+	if (JSON.stringify(kinds) !== JSON.stringify(['DEVICE', 'BROWSER'])) {
+		found.push(`PrintJobKind ${JSON.stringify(kinds)}`);
+	}
+	const job = schemas.DeliveryJobView?.properties ?? {};
+	for (const field of ['id', 'isCopy', 'createdAt']) {
+		if (!(field in job)) found.push(`job ${field}: not in the view`);
+	}
+	const ack = api.paths?.[ACK_PATH]?.post?.requestBody?.content?.['application/json']?.schema;
+	if (!ack) return [...found, `POST ${ACK_PATH}: not in the contract`];
+	for (const field of ['officeId', 'outcome']) {
+		if (!ack.required?.includes(field)) found.push(`ack ${field}: not required`);
+	}
+	if (!ack.properties?.outcome?.enum?.includes('PRINTED')) found.push('ack outcome: no PRINTED');
+	return found;
+}
+
+describe('🔴 D-W63-6S · the browser’s print is recorded as the contract names it (wave 6.3, card w63-w6c)', () => {
+	it('D-W63-6S: `delivery.printKind` DEVICE / BROWSER, the job’s `isCopy` and `createdAt`, the ack with its office and PRINTED', () => {
+		expect(browserPrintDrift(contract() as unknown as BrowserPrintContract)).toEqual([]);
+	});
+
+	it('D-W63-6S (negative, planted): a contract without them is named, each on its own line', () => {
+		expect(
+			browserPrintDrift({
+				components: {
+					schemas: {
+						ErpFinancialDocumentPageView: {
+							properties: { delivery: { anyOf: [{ properties: { jobId: {} } }] } }
+						},
+						PrintJobKind: { enum: ['DEVICE'] },
+						DeliveryJobView: { properties: { id: {} } }
+					}
+				},
+				paths: {}
+			})
+		).toEqual([
+			'delivery.printKind: not in the view',
+			'PrintJobKind ["DEVICE"]',
+			'job isCopy: not in the view',
+			'job createdAt: not in the view',
+			`POST ${ACK_PATH}: not in the contract`
+		]);
+		expect(
+			browserPrintDrift({
+				paths: {
+					[ACK_PATH]: {
+						post: {
+							requestBody: {
+								content: {
+									'application/json': {
+										schema: { required: ['outcome'], properties: { outcome: { enum: ['FAILED'] } } }
+									}
+								}
+							}
+						}
+					}
+				}
+			}).slice(-2)
+		).toEqual(['ack officeId: not required', 'ack outcome: no PRINTED']);
+	});
+});
+
 /**
  * 🔴 D-W62-09 · E4 · EC: the files that write 115's address — a call of its path or the address written whole (the doctor's
  * paths, which own it, and the tests' harnesses and stories aside).
@@ -1906,7 +2002,9 @@ const PRINT_FIELDS = [
 	'cardSigning',
 	'qr',
 	'transmissionState',
-	'notes'
+	'notes',
+	// Widened by D-W63-40 (card w63-w4, screen 127): the office's logo and message beside the model.
+	'branding'
 ];
 type PrintContract = {
 	components?: { schemas?: Record<string, DoneSchema> };
@@ -1940,9 +2038,19 @@ function printDrift(api: PrintContract): string[] {
 }
 
 const PRINT_DONE_HOOK = 'src/modules/till/ui/done/hooks/use-done.svelte.ts';
+// Widened by D-W63-40 / D-W63-41 (card w63-w4, screen 127): the paper moved to its own slice (`ui/receipt`, 115's print and
+// 127's A4 preview); the files of the print are the same.
 const PRINT_FILES =
-	/^src\/modules\/till\/(?:api\/receipt-print|lib\/sale-print|ui\/done\/components\/receipt|ui\/done\/page\/index)/u;
-const PRINT_WAYS_OUT = /\{@html\b|\binnerHTML\b|<iframe\b|\bsrcdoc\b|\bwindow\.open\s*\(|<img\b/u;
+	/^src\/modules\/till\/(?:api\/receipt-print|lib\/sale-print|ui\/receipt\/|ui\/done\/page\/index)/u;
+// Rewritten by D-W63-40 (card w63-w4): a picture is no longer a way out of its own — ONE is the paper's (below).
+const PRINT_WAYS_OUT = /\{@html\b|\binnerHTML\b|<iframe\b|\bsrcdoc\b|\bwindow\.open\s*\(/u;
+/**
+ * 🔴 D-W63-40 (card w63-w4, screen 127): the paper's ONE picture — the office's logo, in the receipt alone, its `src` the
+ * `data:` image of PNG / JPEG / WebP the mapper let through; any other picture of the print is named.
+ */
+const PRINT_RECEIPT = 'src/modules/till/ui/receipt/page/index.svelte';
+const PRINT_LOGO = /<img\b[^>]*\bsrc=\{sheet\.logo\.dataUri\}/u;
+const PRINT_LOGO_DATA = 'data:image\\/(?:png|jpeg|webp);base64,';
 
 /** 🔴 D-W62-E9: where the browser's print would break its rules — a gate left as a notion, a print elsewhere, raw HTML. */
 function printFindings(files: { path: string; text: string }[]): string[] {
@@ -1955,8 +2063,11 @@ function printFindings(files: { path: string; text: string }[]): string[] {
 			found.push(`${file.path}: window.print()`);
 		}
 		if (PRINT_FILES.test(file.path) && PRINT_WAYS_OUT.test(file.text)) {
-			found.push(`${file.path}: raw HTML, a frame, a window or a picture`);
+			found.push(`${file.path}: raw HTML, a frame or a window`);
 		}
+		const pictures = PRINT_FILES.test(file.path) ? (file.text.match(/<img\b/gu)?.length ?? 0) : 0;
+		const logo = file.path === PRINT_RECEIPT && pictures === 1 && PRINT_LOGO.test(file.text);
+		if (pictures > 0 && !logo) found.push(`${file.path}: a picture other than the logo`);
 	}
 	return found;
 }
@@ -2011,6 +2122,41 @@ describe('🔴 D-W62-E9 · the browser’s print of «Εκτύπωση» (wave 6
 		);
 	});
 
+	/**
+	 * 🔴 D-W63-6A (wave 6.3, card w63-w6, screen 129, `study/w63-print-web.md` §4): the browser's print keeps its four fixes —
+	 * the template's colours on the SHEET (never on the `body`), a page without a margin (no header / footer of the browser
+	 * with the document's address) and the 48 inside the sheet on every page, the page's title derived from the sheet being
+	 * printed, and on an iPhone / iPad no `afterprint` ending (it comes early).
+	 */
+	it('🔴 D-W63-6A: the four fixes of the browser’s print', () => {
+		const css = readFileSync(join(projectRoot, 'src/routes/layout.css'), 'utf8');
+		const sheetRule = css.match(/body > \[data-print-sheet\] \{([^}]*)\}/u)?.[1] ?? '';
+		expect(sheetRule).toMatch(/\bpage: print-sheet;/u);
+		expect(sheetRule).toMatch(/(?<!-)print-color-adjust: exact;/u);
+		expect(sheetRule).toMatch(/-webkit-print-color-adjust: exact;/u);
+		expect(sheetRule).toMatch(/padding: --theme\(--spacing-section-lg inline\);/u);
+		expect(sheetRule).toMatch(/(?<!-)box-decoration-break: clone;/u);
+		expect(css).not.toMatch(/body(?::has\([^)]*\))? \{[^}]*print-color-adjust/u);
+		const page = css.match(/@page print-sheet \{([^}]*)\}/u)?.[1] ?? '';
+		expect(page).toMatch(/size: A4;/u);
+		expect(page).toMatch(/margin: 0;/u);
+		const files = readSourceFiles();
+		const done = files.find((file) => file.path === 'src/modules/till/ui/done/page/index.svelte');
+		expect(done?.text).toMatch(/<title>\{heading\}<\/title>/u);
+		expect(done?.text).toMatch(
+			/done\.sheet\s*\?\s*m\.payments_sale_done_print_title\(\{ number: done\.sheet\.title\.number \}/u
+		);
+		expect(done?.text).not.toMatch(/document\.title\s*=/u);
+		const hook = files.find((file) => file.path === PRINT_DONE_HOOK)?.text ?? '';
+		expect(hook).toMatch(/system === 'iPhone' \|\| system === 'iPad'/u);
+		expect(hook).toMatch(/if \(early\) \{\s*stopListening = listenForReturn\(done\);/u);
+		for (const event of ['pointerdown', 'pagehide', 'blur', 'focus']) {
+			expect(hook).toContain(`window.addEventListener('${event}'`);
+		}
+	});
+
+	// Rewritten by D-W63-40 (card w63-w4): the receipt's path (`ui/receipt`) and the words of a way out without the picture,
+	// which has its own guard below.
 	it('D-W62-E9 (negative, planted): a gate left, a print elsewhere, HTML or a frame in the print are each named', () => {
 		expect(
 			printFindings([
@@ -2019,15 +2165,15 @@ describe('🔴 D-W62-E9 · the browser’s print of «Εκτύπωση» (wave 6
 					text: 'export const TILL_SALE_BROWSER_PRINT_OPEN = true;'
 				},
 				{ path: 'src/modules/till/ui/run/hooks/use-run.svelte.ts', text: 'window.print();' },
-				{ path: 'src/modules/till/ui/done/components/receipt.svelte', text: '{@html sheet.notes}' },
+				{ path: PRINT_RECEIPT, text: '{@html sheet.notes}' },
 				{ path: 'src/modules/till/lib/sale-print/index.ts', text: '\'<iframe srcdoc="x">\'' },
 				{ path: PRINT_DONE_HOOK, text: 'window.print();' }
 			])
 		).toEqual([
 			"src/modules/till/config/index.ts: the print's gate",
 			'src/modules/till/ui/run/hooks/use-run.svelte.ts: window.print()',
-			'src/modules/till/ui/done/components/receipt.svelte: raw HTML, a frame, a window or a picture',
-			'src/modules/till/lib/sale-print/index.ts: raw HTML, a frame, a window or a picture'
+			`${PRINT_RECEIPT}: raw HTML, a frame or a window`,
+			'src/modules/till/lib/sale-print/index.ts: raw HTML, a frame or a window'
 		]);
 	});
 });
@@ -2116,5 +2262,377 @@ describe('🔴 D-W62-G7 … GB · «Απόδειξη από ραντεβού» r
 		expect(create).not.toMatch(/patientId/u);
 		expect(service).toMatch(/sourceDoctorServiceId: line\.serviceId/u);
 		expect(service).not.toMatch(/quantity|grossUnitPriceInCents/u);
+	});
+});
+
+/**
+ * 🔴 D-W63-40 … 46 (wave 6.3, screen 127 «Εμφάνιση απόδειξης», card w63-w4): what the page reads and sends is the contract's
+ * own, and its bounds the server's, read where they live — the backend's `erp-payments/print` config (the message 255, the
+ * logo 2 MB, 200 pixels across, its A4 rendition 600) and its image types (`files.ts`), the two colour designs of the seeded
+ * templates (`layout: 'classic' | 'modern'`). A server that says it otherwise fails here (S-22: ask), never the page.
+ */
+const LOOK_SETTINGS = '/erp-financial-settings/office/print-settings';
+const LOOK_PREVIEW = '/erp-print-station/office/receipt-preview';
+type LookContract = {
+	components?: { schemas?: Record<string, { properties?: Record<string, unknown> }> };
+	paths?: Record<
+		string,
+		Record<string, { parameters?: { name: string; schema?: { enum?: string[] } }[] } | undefined>
+	>;
+};
+
+/** Every difference between the contract / the backend and the page's reading of them, one line each. */
+function lookDrift(api: LookContract, config: string, files: string, templates: string): string[] {
+	const found: string[] = [];
+	const ops: [string, string][] = [
+		[LOOK_SETTINGS, 'get'],
+		[LOOK_SETTINGS, 'patch'],
+		[`${LOOK_SETTINGS}/logo`, 'put'],
+		[`${LOOK_SETTINGS}/logo`, 'delete'],
+		[`${LOOK_SETTINGS}/copy`, 'post'],
+		[LOOK_PREVIEW, 'get'],
+		['/erp-print-station/templates', 'get'],
+		['/erp-print-station/doctor/delivery-preferences', 'patch']
+	];
+	for (const [path, method] of ops) {
+		if (!api.paths?.[path]?.[method])
+			found.push(`${method.toUpperCase()} ${path}: not in the contract`);
+	}
+	const parameter = (name: string) =>
+		api.paths?.[LOOK_PREVIEW]?.get?.parameters?.find((entry) => entry.name === name)?.schema;
+	if (JSON.stringify(parameter('paper')?.enum) !== JSON.stringify(['58', '80', 'A4'])) {
+		found.push(`preview paper ${JSON.stringify(parameter('paper')?.enum)}`);
+	}
+	if (JSON.stringify(parameter('format')?.enum) !== JSON.stringify(['png', 'pdf', 'json'])) {
+		found.push(`preview format ${JSON.stringify(parameter('format')?.enum)}`);
+	}
+	const schemas = api.components?.schemas ?? {};
+	for (const field of ['receiptFooter', 'logo']) {
+		if (!(field in (schemas.ErpPrintSettingsView?.properties ?? {}))) {
+			found.push(`settings ${field}: not in the view`);
+		}
+	}
+	for (const field of ['dataUri', 'width', 'height']) {
+		if (!(field in (schemas.ErpReceiptLogoView?.properties ?? {}))) {
+			found.push(`logo ${field}: not in the view`);
+		}
+	}
+	for (const field of ['message', 'logo']) {
+		if (!(field in (schemas.ErpReceiptBrandingView?.properties ?? {}))) {
+			found.push(`branding ${field}: not in the view`);
+		}
+	}
+	const number = (name: string) =>
+		new RegExp(`export const ${name} = ([\\d_ *]+);`, 'u').exec(config)?.[1];
+	// A number as the config writes it: its digits, `_` between them, or a product (`2 * 1024 * 1024`).
+	const value = (name: string) => {
+		const read = number(name);
+		if (read === undefined) return null;
+		return read
+			.split('*')
+			.map((factor) => Number(factor.replace(/_/gu, '').trim()))
+			.reduce((product, factor) => product * factor, 1);
+	};
+	if (value('ERP_RECEIPT_FOOTER_MAX_LENGTH') !== TILL_LOOK_MESSAGE_MAX_LENGTH) {
+		found.push(
+			`message max ${value('ERP_RECEIPT_FOOTER_MAX_LENGTH')} ≠ ${TILL_LOOK_MESSAGE_MAX_LENGTH}`
+		);
+	}
+	if (value('ERP_PRINT_LOGO_MAX_BYTES') !== TILL_LOOK_LOGO_MAX_BYTES) {
+		found.push(`logo bytes ${value('ERP_PRINT_LOGO_MAX_BYTES')} ≠ ${TILL_LOOK_LOGO_MAX_BYTES}`);
+	}
+	if (value('ERP_PRINT_LOGO_MIN_WIDTH_PX') !== TILL_LOOK_LOGO_LEAST_ACROSS) {
+		found.push(
+			`logo width ${value('ERP_PRINT_LOGO_MIN_WIDTH_PX')} ≠ ${TILL_LOOK_LOGO_LEAST_ACROSS}`
+		);
+	}
+	if (value('ERP_PRINT_A4_LOGO_MAX_PX') !== TILL_LOOK_LOGO_RENDITION_MOST) {
+		found.push(`A4 logo ${value('ERP_PRINT_A4_LOGO_MAX_PX')} ≠ ${TILL_LOOK_LOGO_RENDITION_MOST}`);
+	}
+	const types = /DEFAULT_SECURE_IMAGE_MIME_TYPES[^=]*=\s*\[([^\]]*)\]/u.exec(files)?.[1] ?? '';
+	const listed = [...types.matchAll(/'([^']+)'/gu)].map((match) => match[1]);
+	if (JSON.stringify(listed) !== JSON.stringify([...TILL_LOOK_LOGO_TYPES])) {
+		found.push(`logo types ${JSON.stringify(listed)}`);
+	}
+	for (const style of ['classic', 'modern']) {
+		if (!new RegExp(`layout: '${style}'`, 'u').test(templates))
+			found.push(`design ${style}: not seeded`);
+	}
+	return found;
+}
+
+describe('🔴 D-W63-40 … 46 · «Εμφάνιση απόδειξης» reads and sends what the contract names (wave 6.3, card w63-w4)', () => {
+	const config = () => readBackend('src/shared/config/erp-payments/print/index.ts');
+	const files = () => readBackend('src/shared/config/files.ts');
+	const templates = () =>
+		readBackend('src/modules/erp-print-station/domain/helpers/seeded-templates.ts');
+
+	it('D-W63-40 … 46: the five writes, the preview, the designs and the branding are in the contract; the bounds are the server’s', () => {
+		expect(
+			lookDrift(contract() as unknown as LookContract, config(), files(), templates())
+		).toEqual([]);
+	});
+
+	it('D-W63-43 (negative, planted): a contract without them, other bounds or one design less are named, each on its own line', () => {
+		expect(
+			lookDrift(
+				{ components: { schemas: {} }, paths: { [LOOK_SETTINGS]: { get: {} } } },
+				'export const ERP_RECEIPT_FOOTER_MAX_LENGTH = 500;\nexport const ERP_PRINT_LOGO_MAX_BYTES = 4 * 1024 * 1024;',
+				"export const DEFAULT_SECURE_IMAGE_MIME_TYPES: readonly SecureFileMimeType[] = [\n  'image/png',\n];",
+				"layout: 'classic',"
+			)
+		).toEqual([
+			`PATCH ${LOOK_SETTINGS}: not in the contract`,
+			`PUT ${LOOK_SETTINGS}/logo: not in the contract`,
+			`DELETE ${LOOK_SETTINGS}/logo: not in the contract`,
+			`POST ${LOOK_SETTINGS}/copy: not in the contract`,
+			`GET ${LOOK_PREVIEW}: not in the contract`,
+			'GET /erp-print-station/templates: not in the contract',
+			'PATCH /erp-print-station/doctor/delivery-preferences: not in the contract',
+			'preview paper undefined',
+			'preview format undefined',
+			'settings receiptFooter: not in the view',
+			'settings logo: not in the view',
+			'logo dataUri: not in the view',
+			'logo width: not in the view',
+			'logo height: not in the view',
+			'branding message: not in the view',
+			'branding logo: not in the view',
+			`message max 500 ≠ ${TILL_LOOK_MESSAGE_MAX_LENGTH}`,
+			`logo bytes 4194304 ≠ ${TILL_LOOK_LOGO_MAX_BYTES}`,
+			`logo width null ≠ ${TILL_LOOK_LOGO_LEAST_ACROSS}`,
+			`A4 logo null ≠ ${TILL_LOOK_LOGO_RENDITION_MOST}`,
+			'logo types ["image/png"]',
+			'design modern: not seeded'
+		]);
+	});
+
+	it('🔴 D-W63-40: the paper’s ONE picture is the logo — in the receipt alone, its `src` the `data:` image the mapper checks; the print waits for it', () => {
+		const sources = readSourceFiles();
+		const receipt = sources.find((file) => file.path === PRINT_RECEIPT)?.text ?? '';
+		expect(receipt.match(/<img\b/gu)).toHaveLength(1);
+		expect(receipt).toMatch(PRINT_LOGO);
+		const map = sources.find(
+			(file) => file.path === 'src/modules/till/api/receipt-print/map.ts'
+		)?.text;
+		expect(map).toContain(PRINT_LOGO_DATA);
+		const hook = sources.find((file) => file.path === PRINT_DONE_HOOK)?.text ?? '';
+		expect(hook.indexOf('await picturesDrawn();')).toBeGreaterThan(-1);
+		expect(hook.indexOf('await picturesDrawn();')).toBeLessThan(hook.indexOf('window.print()'));
+	});
+
+	it('D-W63-40 (negative, planted): a second picture, a picture of another `src` or a picture elsewhere in the print is named; the logo alone is not', () => {
+		const logo = '<img src={sheet.logo.dataUri} alt="" />';
+		expect(
+			printFindings([
+				{ path: PRINT_RECEIPT, text: logo },
+				{ path: 'src/modules/till/ui/receipt/page/other.svelte', text: logo },
+				{ path: PRINT_RECEIPT.replace('index', 'index2'), text: '<img src={x} />' },
+				{ path: 'src/modules/till/lib/sale-print/index.ts', text: '`<img src="${url}">`' }
+			])
+		).toEqual([
+			'src/modules/till/ui/receipt/page/other.svelte: a picture other than the logo',
+			'src/modules/till/ui/receipt/page/index2.svelte: a picture other than the logo',
+			'src/modules/till/lib/sale-print/index.ts: a picture other than the logo'
+		]);
+		expect(printFindings([{ path: PRINT_RECEIPT, text: `${logo}${logo}` }])).toEqual([
+			`${PRINT_RECEIPT}: a picture other than the logo`
+		]);
+		expect(printFindings([{ path: PRINT_RECEIPT, text: '<img src={sheet.qr} />' }])).toEqual([
+			`${PRINT_RECEIPT}: a picture other than the logo`
+		]);
+	});
+});
+
+/**
+ * 🔴 D-W63-50 … 56 · D-W63-59 (wave 6.3, screen 128 «Αποστολή με email και SMS», card w63-w5): what the page and «Πληρωμή»
+ * read and send is the contract's own — the doctor's ways with who sends the SMS and its units, the test with the office
+ * alone answered masked, the patient's email and SMS as data (the code `authenticationCode`, never `authCode`: that word is
+ * the WebECR secret's, the server's `erp-secret-exposure`), the cart's open ways. A contract that says it otherwise fails here
+ * (S-22: ask), never the page.
+ */
+const DELIVERY_PREFERENCES = '/erp-print-station/doctor/delivery-preferences';
+const DELIVERY_PREVIEW = '/erp-print-station/office/receipt-message-preview';
+const DELIVERY_MAIL_FIELDS = [
+	'subject',
+	'fromName',
+	'logo',
+	'documentNumber',
+	'issuerLine',
+	'amount',
+	'paymentMethod',
+	'documentUrl',
+	'mark',
+	'uid',
+	'authenticationCode',
+	'message',
+	'address',
+	'phone',
+	'attachmentName'
+];
+type DeliverySchema = {
+	properties?: Record<string, { format?: string } | undefined>;
+	required?: string[];
+	enum?: string[];
+};
+type DeliveryContract = {
+	components?: { schemas?: Record<string, DeliverySchema | undefined> };
+	paths?: Record<
+		string,
+		| Record<
+				string,
+				{ requestBody?: { content?: Record<string, { schema?: DeliverySchema }> } } | undefined
+		  >
+		| undefined
+	>;
+};
+
+/** Every difference between the contract and what 128 / 112 read and send, one line each. */
+function deliveryDrift(api: DeliveryContract): string[] {
+	const found: string[] = [];
+	const ops: [string, string][] = [
+		[DELIVERY_PREFERENCES, 'get'],
+		[DELIVERY_PREFERENCES, 'patch'],
+		[`${DELIVERY_PREFERENCES}/test-email`, 'post'],
+		[DELIVERY_PREVIEW, 'get'],
+		['/erp-cart/carts/{cartId}', 'get']
+	];
+	for (const [path, method] of ops) {
+		if (!api.paths?.[path]?.[method])
+			found.push(`${method.toUpperCase()} ${path}: not in the contract`);
+	}
+	const schemas = api.components?.schemas ?? {};
+	const has = (schema: string, field: string) => field in (schemas[schema]?.properties ?? {});
+	if (!has('DoctorDeliveryPreferencesPageView', 'receiptSms')) {
+		found.push('preferences receiptSms: not in the view');
+	}
+	for (const field of ['sender', 'unitsLeft']) {
+		if (!has('DoctorReceiptSmsView', field)) found.push(`receiptSms ${field}: not in the view`);
+	}
+	if (JSON.stringify(schemas.ErpReceiptSmsSender?.enum) !== '["PROVIDER","PLATFORM"]') {
+		found.push(`sms sender ${JSON.stringify(schemas.ErpReceiptSmsSender?.enum)}`);
+	}
+	for (const field of DELIVERY_MAIL_FIELDS) {
+		if (!has('PrintStationReceiptEmailPreviewView', field)) {
+			found.push(`email ${field}: not in the view`);
+		}
+	}
+	if (has('PrintStationReceiptEmailPreviewView', 'authCode'))
+		found.push('email authCode: a secret’s word');
+	for (const field of ['text', 'units']) {
+		if (!has('PrintStationReceiptSmsPreviewView', field))
+			found.push(`sms ${field}: not in the view`);
+	}
+	if (!has('DoctorDeliveryPreferencesTestEmailView', 'sentTo'))
+		found.push('test sentTo: not in the view');
+	const test =
+		api.paths?.[`${DELIVERY_PREFERENCES}/test-email`]?.post?.requestBody?.content?.[
+			'application/json'
+		]?.schema;
+	if (test?.properties?.officeId?.format !== 'uuid' || !test.required?.includes('officeId')) {
+		found.push('test officeId: not a required uuid of the body');
+	}
+	if (!has('ErpCartReceiptDeliveryView', 'enabledMethods')) {
+		found.push('cart receiptDelivery enabledMethods: not in the view');
+	}
+	if (JSON.stringify(schemas.ErpReceiptDeliveryMethod?.enum) !== '["PRINT","SMS","EMAIL"]') {
+		found.push(`ways ${JSON.stringify(schemas.ErpReceiptDeliveryMethod?.enum)}`);
+	}
+	return found;
+}
+
+const DELIVERY_UI = /^src\/modules\/till\/ui\/delivery\//u;
+const DELIVERY_MAIL = 'src/modules/till/ui/delivery/components/mail.svelte';
+const DELIVERY_LOGO = /<img\b[^>]*\bsrc=\{mail\.logo\.dataUri\}/u;
+
+/**
+ * 🔴 D-W63-56 · D-W62-E9: where «Τι παίρνει ο ασθενής» would break its rules — raw HTML, a frame or a window anywhere in its
+ * slice, a picture other than the email's ONE logo (its `data:` image, in the email alone).
+ */
+function deliveryFindings(files: { path: string; text: string }[]): string[] {
+	const found: string[] = [];
+	for (const file of files) {
+		if (!DELIVERY_UI.test(file.path)) continue;
+		if (PRINT_WAYS_OUT.test(file.text)) found.push(`${file.path}: raw HTML, a frame or a window`);
+		const pictures = file.text.match(/<img\b/gu)?.length ?? 0;
+		const logo = file.path === DELIVERY_MAIL && pictures === 1 && DELIVERY_LOGO.test(file.text);
+		if (pictures > 0 && !logo) found.push(`${file.path}: a picture other than the logo`);
+	}
+	return found;
+}
+
+describe('🔴 D-W63-50 … 56 · «Αποστολή με email και SMS» and «Πληρωμή» read and send what the contract names (wave 6.3, card w63-w5)', () => {
+	it('D-W63-50 … 56 · D-W63-59: the ways with who sends the SMS, the test, the email and the SMS as data, the cart’s open ways are in the contract', () => {
+		expect(deliveryDrift(contract() as unknown as DeliveryContract)).toEqual([]);
+	});
+
+	it('D-W63-56 (negative, planted): a contract without them, or with the secret’s word, is named — each on its own line', () => {
+		expect(
+			deliveryDrift({
+				components: {
+					schemas: {
+						PrintStationReceiptEmailPreviewView: { properties: { subject: {}, authCode: {} } },
+						ErpReceiptSmsSender: { enum: ['PROVIDER'] }
+					}
+				},
+				paths: { [DELIVERY_PREFERENCES]: { get: {} } }
+			})
+		).toEqual([
+			`PATCH ${DELIVERY_PREFERENCES}: not in the contract`,
+			`POST ${DELIVERY_PREFERENCES}/test-email: not in the contract`,
+			`GET ${DELIVERY_PREVIEW}: not in the contract`,
+			'GET /erp-cart/carts/{cartId}: not in the contract',
+			'preferences receiptSms: not in the view',
+			'receiptSms sender: not in the view',
+			'receiptSms unitsLeft: not in the view',
+			'sms sender ["PROVIDER"]',
+			...DELIVERY_MAIL_FIELDS.filter((field) => field !== 'subject').map(
+				(field) => `email ${field}: not in the view`
+			),
+			'email authCode: a secret’s word',
+			'sms text: not in the view',
+			'sms units: not in the view',
+			'test sentTo: not in the view',
+			'test officeId: not a required uuid of the body',
+			'cart receiptDelivery enabledMethods: not in the view',
+			'ways undefined'
+		]);
+	});
+
+	it('🔴 D-W63-56 · D-W62-E9: the page draws the patient’s email from data — no raw HTML, no frame; its ONE picture the logo’s `data:` image, checked in the mapper', () => {
+		const sources = readSourceFiles();
+		expect(deliveryFindings(sources)).toEqual([]);
+		const mail = sources.find((file) => file.path === DELIVERY_MAIL)?.text ?? '';
+		expect(mail.match(/<img\b/gu)).toHaveLength(1);
+		const map =
+			sources.find((file) => file.path === 'src/modules/till/api/delivery-settings/map.ts')?.text ??
+			'';
+		expect(map).toMatch(/logo: tillReceiptLogoOf\(email\.logo\)/u);
+	});
+
+	it('D-W63-56 (negative, planted): raw HTML, a frame, a second picture or one of another `src` are named', () => {
+		const logo = '<img src={mail.logo.dataUri} alt="" />';
+		expect(
+			deliveryFindings([
+				{ path: DELIVERY_MAIL, text: logo },
+				{ path: DELIVERY_MAIL.replace('mail', 'sms'), text: logo },
+				{ path: 'src/modules/till/ui/delivery/page/index.svelte', text: '{@html mail.html}' },
+				{
+					path: 'src/modules/till/ui/delivery/components/preview.svelte',
+					text: '<iframe srcdoc={x} />'
+				},
+				{ path: 'src/modules/till/ui/look/page/index.svelte', text: '<img src={x} />' }
+			])
+		).toEqual([
+			'src/modules/till/ui/delivery/components/sms.svelte: a picture other than the logo',
+			'src/modules/till/ui/delivery/page/index.svelte: raw HTML, a frame or a window',
+			'src/modules/till/ui/delivery/components/preview.svelte: raw HTML, a frame or a window'
+		]);
+		expect(deliveryFindings([{ path: DELIVERY_MAIL, text: `${logo}${logo}` }])).toEqual([
+			`${DELIVERY_MAIL}: a picture other than the logo`
+		]);
+		expect(deliveryFindings([{ path: DELIVERY_MAIL, text: '<img src={mail.url} />' }])).toEqual([
+			`${DELIVERY_MAIL}: a picture other than the logo`
+		]);
 	});
 });

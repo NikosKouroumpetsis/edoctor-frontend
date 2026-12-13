@@ -62,9 +62,20 @@ export const TILL_SALE_PAY_EMPTY_DRAFT: TillSalePayDraft = {
 	tried: false
 };
 
+/**
+ * 🔴 D-W63-23 · D-W63-27 (screen 125 ⇒ 112): this browser's own station in the receipt's office — its id (the WebECR terminals
+ * it hides) and whether it prints («Τυπώνει αποδείξεις», `browserColorPrintEnabled`).
+ */
+export type TillSalePayOwn = { stationId: string; prints: boolean };
+
+/**
+ * The office of the receipt as 112 reads it: its devices with their cards (121's read), its WebECR terminals, and 🔴 D-W63-23
+ * this browser's own station there (`null`/absent: none yet — the one made with the first payment prints and hides nothing).
+ */
 export type TillSalePayOffice = {
 	stations: readonly TillCardStation[];
 	terminals: readonly TillWebEcrTerminal[];
+	own?: TillSalePayOwn | null;
 };
 
 export type TillSalePayRowView = {
@@ -90,6 +101,11 @@ export type TillSalePayView = {
 	reference: boolean;
 	where: { title: string; rows: TillSalePayRowView[] } | null;
 	deliveries: TillSalePayRowView[];
+	/**
+	 * 🔴 D-W63-52: this device does not print and the doctor keeps Email and SMS off — «Εκτύπωση» unavailable, the note with
+	 * its way to 128, «Πληρωμή» locked.
+	 */
+	deliveryClosed: boolean;
 	field: { kind: 'sms' | 'email'; error: string | null } | null;
 	foot: string | null;
 	action: { label: string; short: string; disabled: boolean };
@@ -109,7 +125,8 @@ type Choice = {
 	methods: Method[];
 	method: Method | null;
 	place: Place | null;
-	delivery: TillSaleDelivery;
+	delivery: TillSaleDelivery | null;
+	printable: boolean;
 	stored: { sms: boolean; email: boolean };
 };
 
@@ -231,8 +248,9 @@ function works(row: TillSalePayRow): boolean {
 }
 
 /**
- * 🔴 D-W62-BA (web, U-246.3): where a card / an IRIS is paid — each active WebECR terminal of a WebECR pair, then each
- * device of the office whose card is a working pair's, by its name and provider (never «Στο κινητό μου»).
+ * 🔴 D-W62-BA (web, U-246.3): where a card / an IRIS is paid — each active WebECR terminal of a WebECR pair (🔴 D-W63-23:
+ * never one this browser's station hides, U-292.1), then each device of the office whose card is a working pair's, by its
+ * name and provider (never «Στο κινητό μου»).
  */
 function placesOf(
 	pairs: readonly TillSalePayRow[],
@@ -243,8 +261,10 @@ function placesOf(
 	const places: Place[] = [];
 	const webEcr = pairs.find((pair) => pair.provider === 'webecr');
 	if (webEcr) {
+		const own = office.own?.stationId ?? null;
 		for (const terminal of office.terminals) {
 			if (terminal.state !== 'active') continue;
+			if (own && (terminal.hiddenStations ?? []).includes(own)) continue;
 			const name = terminal.name ?? m.till_terminals_webecr_unnamed({ tid: terminal.tid }, options);
 			places.push({
 				id: tillSalePayPlaceId('terminal', terminal.id),
@@ -312,12 +332,34 @@ function storedOf(cart: TillSaleCart): Choice['stored'] {
 
 /**
  * 🔴 D-W62-BB: how the receipt goes by default — a patient with a mobile ⇒ SMS (while an SMS goes), a business with an email
- * ⇒ Email, else «Εκτύπωση» (the browser always prints).
+ * ⇒ Email, else «Εκτύπωση»; 🔴 D-W63-27 (D-W62-BI's «SMS που δεν φεύγει ⇒ Εκτύπωση» only while something prints): with no
+ * «Εκτύπωση» the SMS while one goes, else the Email. 🔴 D-W63-52: only among the doctor's open ways — none left is none
+ * («Πληρωμή» locked).
  */
-function defaultDelivery(cart: TillSaleCart): TillSaleDelivery {
+function defaultDelivery(cart: TillSaleCart, printable: boolean): TillSaleDelivery | null {
 	const stored = storedOf(cart);
-	if (stored.sms && cart.payment.sms.available) return 'SMS';
-	return stored.email ? 'EMAIL' : 'PRINT';
+	const open = cart.payment.enabled;
+	const smsGoes = open.sms && cart.payment.sms.available;
+	if (stored.sms && smsGoes) return 'SMS';
+	if (stored.email && open.email) return 'EMAIL';
+	if (printable) return 'PRINT';
+	if (smsGoes) return 'SMS';
+	return open.email ? 'EMAIL' : null;
+}
+
+/**
+ * 🔴 D-W63-27 · D-W63-26: whether «Εκτύπωση» is offered — this browser prints (its «Τυπώνει αποδείξεις», or no station yet:
+ * the first one prints), or the card is paid on a device of the office that prints (its «Τυπώνει αποδείξεις»: «… και όταν ο
+ * υπολογιστής στέλνει την πληρωμή σε αυτή τη συσκευή»).
+ */
+function printableOf(
+	office: TillSalePayOffice,
+	method: Method | null,
+	place: Place | null
+): boolean {
+	const browserPrints = !office.own || office.own.prints;
+	const onDevice = method !== null && TERMINAL_WAYS.includes(method.key) && place?.prints === true;
+	return browserPrints || onDevice;
 }
 
 /** 112 as the doctor left it: the way (else the first that takes a payment now), where, and how the receipt goes. */
@@ -338,12 +380,15 @@ function choiceOf(
 		method?.places.find((each) => !each.off) ??
 		method?.places[0] ??
 		null;
-	const smsOff = !cart.payment.sms.available;
-	const delivery =
-		draft.delivery && !(draft.delivery === 'SMS' && smsOff)
-			? draft.delivery
-			: defaultDelivery(cart);
-	return { methods, method, place, delivery, stored: storedOf(cart) };
+	const open = cart.payment.enabled;
+	const smsOff = !cart.payment.sms.available || !open.sms;
+	const printable = printableOf(office, method, place);
+	const refused =
+		(draft.delivery === 'SMS' && smsOff) ||
+		(draft.delivery === 'EMAIL' && !open.email) ||
+		(draft.delivery === 'PRINT' && !printable);
+	const delivery = draft.delivery && !refused ? draft.delivery : defaultDelivery(cart, printable);
+	return { methods, method, place, delivery, printable, stored: storedOf(cart) };
 }
 
 /** 🔴 D-W62-BB (the server's `PhonePolicy`): a Greek mobile typed for the SMS as the server takes it, else `null`. */
@@ -466,7 +511,9 @@ function smsLineOf(cart: TillSaleCart, choice: Choice, locale: Locale): string |
 
 /**
  * 🔴 D-W62-BB (`sale.js` `payBody`): the three ways the receipt reaches the patient — «Εκτύπωση» from the browser or on the
- * device paying that prints (D-W62-BJ: by its name in «»), SMS (`smsLineOf`), Email (the business's masked).
+ * device paying that prints (D-W62-BJ: by its name in «»), SMS (`smsLineOf`), Email (the business's masked). 🔴 D-W63-27:
+ * «Εκτύπωση» only while something prints (`printableOf`). 🔴 D-W63-52 (screen 128): SMS and Email only while the doctor
+ * keeps them open; nothing prints and both are off — «Εκτύπωση» stays, unavailable (`isTillSalePayDeliveryClosed`).
  */
 function deliveriesOf(cart: TillSaleCart, choice: Choice, locale: Locale): TillSalePayRowView[] {
 	const options = { locale };
@@ -475,7 +522,7 @@ function deliveriesOf(cart: TillSaleCart, choice: Choice, locale: Locale): TillS
 			? choice.place.device
 			: null;
 	const sms = cart.payment.sms;
-	return [
+	const rows: TillSalePayRowView[] = [
 		{
 			id: 'PRINT',
 			name: m.payments_sale_pay_delivery_print({}, options),
@@ -502,6 +549,24 @@ function deliveriesOf(cart: TillSaleCart, choice: Choice, locale: Locale): TillS
 			off: false
 		}
 	];
+	if (isTillSalePayDeliveryClosed(cart, choice)) {
+		return [{ ...rows[0], line: null, chosen: false, off: true }];
+	}
+	const open = cart.payment.enabled;
+	return rows.filter(
+		(row) =>
+			(row.id === 'PRINT' && choice.printable) ||
+			(row.id === 'SMS' && open.sms) ||
+			(row.id === 'EMAIL' && open.email)
+	);
+}
+
+/**
+ * 🔴 D-W63-52 (screen 128 ⇒ 112): nothing prints for this payment and the doctor keeps Email and SMS off — «Αυτή η συσκευή
+ * δεν τυπώνει, και η αποστολή με email και SMS είναι κλειστή.» (the server refuses such a payment anyway).
+ */
+function isTillSalePayDeliveryClosed(cart: TillSaleCart, choice: Choice): boolean {
+	return !choice.printable && !cart.payment.enabled.sms && !cart.payment.enabled.email;
 }
 
 /** 🔴 D-W62-BB · BC: the field's error once the issue was tried — a mobile that is no Greek one, an email that is none. */
@@ -555,7 +620,8 @@ export function tillSalePayView(
 		reason !== null ||
 		method === null ||
 		!method.available ||
-		(terminal && (place === null || place.off));
+		(terminal && (place === null || place.off)) ||
+		choice.delivery === null;
 	return {
 		eyebrow: tillSaleSeriesLine(series, locale),
 		number: series?.nextNumber ? String(series.nextNumber) : null,
@@ -592,6 +658,7 @@ export function tillSalePayView(
 					}
 				: null,
 		deliveries: deliveriesOf(cart, choice, locale),
+		deliveryClosed: isTillSalePayDeliveryClosed(cart, choice),
 		field: fieldOf(choice, draft, locale),
 		foot:
 			series && series.nextNumber
@@ -624,7 +691,7 @@ export function tillSalePayPlan(
 	locale: Locale
 ): TillSaleCheckoutPlan | null {
 	const { method, place, delivery, stored } = choiceOf(cart, office, draft, locale);
-	if (!method || !method.available) return null;
+	if (!method || !method.available || !delivery) return null;
 	const sms = delivery === 'SMS' && !stored.sms ? tillSalePayMobile(draft.sms) : null;
 	const email = delivery === 'EMAIL' && !stored.email ? tillSalePayEmail(draft.email) : null;
 	if (delivery === 'SMS' && !stored.sms && sms === null) return null;

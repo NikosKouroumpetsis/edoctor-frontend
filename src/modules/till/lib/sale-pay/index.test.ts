@@ -94,7 +94,8 @@ const cart = (extra: Partial<TillSaleCart> = {}): TillSaleCart => ({
 		smsSource: null,
 		emailMasked: null,
 		emailSource: null,
-		sms: { available: true, refusal: null, unitsLeft: 240 }
+		sms: { available: true, refusal: null, unitsLeft: 240 },
+		enabled: { sms: true, email: true }
 	},
 	...extra
 });
@@ -578,5 +579,202 @@ describe('🔴 screen 112 «Πληρωμή» · the page’s rules (wave 6.2, ca
 		expect(tillSalePayGivenCents(plan, draft({ given: '' }))).toBeNull();
 		expect(tillSalePayGivenCents(plan, draft({ given: '0' }))).toBeNull();
 		expect(tillSalePayGivenCents({ ...plan, method: 'pos' }, draft({ given: '100' }))).toBeNull();
+	});
+});
+
+describe('🔴 D-W63-23 · D-W63-27 · 112 and this browser’s own station (wave 6.3, card w63-w2, screen 125 ⇒ 112)', () => {
+	const OWN = id(0xe9);
+	const hidden: TillSalePayOffice = {
+		...OFFICE,
+		terminals: [terminal(0xf1, { hiddenStations: [OWN] }), terminal(0xf3, { name: 'Γραφείο' })],
+		own: { stationId: OWN, prints: true }
+	};
+	const silent: TillSalePayOffice = { ...OFFICE, own: { stationId: OWN, prints: false } };
+
+	it('🔴 D-W63-23 · U-292.1: «Πού πληρώνει η κάρτα» leaves out the WebECR terminals this browser’s station hides; another station’s hiding changes nothing here', () => {
+		const view = tillSalePayView(cart(), hidden, draft({ method: 'pos' }), false, 'el');
+		expect(view.where?.rows.map((row) => row.name)).toEqual([
+			'Γραφείο · WebECR',
+			'Sunmi V3H ρεσεψιόν · Viva',
+			'iPhone 15 · Viva'
+		]);
+		const others = tillSalePayView(
+			cart(),
+			{ ...hidden, own: { stationId: id(0xea), prints: true } },
+			draft({ method: 'pos' }),
+			false,
+			'el'
+		);
+		expect(others.where?.rows.map((row) => row.name)[0]).toBe('Τερματικό ρεσεψιόν · WebECR');
+		// No station yet (the first one is made with the payment): every terminal.
+		const none = tillSalePayView(
+			cart(),
+			{ ...hidden, own: null },
+			draft({ method: 'pos' }),
+			false,
+			'el'
+		);
+		expect(none.where?.rows).toHaveLength(4);
+	});
+
+	it('🔴 D-W63-23 (negative): every terminal hidden — the WebECR place is gone; with no device either, no «Κάρτα» at all', () => {
+		const view = tillSalePayView(
+			cart(),
+			{
+				...OFFICE,
+				stations: [],
+				terminals: [terminal(0xf1, { hiddenStations: [OWN] })],
+				own: { stationId: OWN, prints: true }
+			},
+			draft(),
+			false,
+			'el'
+		);
+		expect(view.methods.map((row) => row.id)).toEqual(['cash', 'deposit', 'iris-remote']);
+	});
+
+	it('🔴 D-W63-27: «Τυπώνει αποδείξεις» off in this browser — no «Εκτύπωση»; the default falls to the SMS while one goes, else the Email; a stored «Εκτύπωση» choice is none', () => {
+		const view = tillSalePayView(cart(), silent, draft(), false, 'el');
+		expect(shown(view.deliveries)).toEqual(['● SMS | Μένουν 240 SMS', '○ Email']);
+		expect(view.field).toEqual({ kind: 'sms', error: null });
+		const noSms = cart({
+			payment: {
+				...cart().payment,
+				sms: { available: false, refusal: 'NO_SMS_UNITS', unitsLeft: 0 }
+			}
+		});
+		expect(shown(tillSalePayView(noSms, silent, draft(), false, 'el').deliveries)[1]).toBe(
+			'● Email'
+		);
+		expect(
+			shown(tillSalePayView(cart(), silent, draft({ delivery: 'PRINT' }), false, 'el').deliveries)
+		).toEqual(['● SMS | Μένουν 240 SMS', '○ Email']);
+		expect(
+			tillSalePayPlan(cart(), silent, draft({ delivery: 'PRINT', sms: '6900000001' }), OWN, 'el')
+				?.delivery
+		).toBe('SMS');
+	});
+
+	it('🔴 D-W63-27 · D-W63-26: paid on a device that prints, «Εκτύπωση» stays (its own «Τυπώνει» promises the computer’s payments); one that does not, none', () => {
+		const sunmi = tillSalePayView(
+			cart(),
+			silent,
+			draft({ method: 'pos', place: `device:${id(0xe1)}` }),
+			false,
+			'el'
+		);
+		expect(shown(sunmi.deliveries)[0]).toBe(
+			'● Εκτύπωση | Στη συσκευή «Sunmi V3H ρεσεψιόν», μόλις πληρωθεί.'
+		);
+		const iphone = tillSalePayView(
+			cart(),
+			silent,
+			draft({ method: 'pos', place: `device:${id(0xe2)}` }),
+			false,
+			'el'
+		);
+		expect(iphone.deliveries.map((row) => row.id)).toEqual(['SMS', 'EMAIL']);
+	});
+
+	it('D-W62-BB (unchanged): this browser prints, or has no station yet — «Εκτύπωση» first, as in 6.2', () => {
+		for (const office of [OFFICE, { ...OFFICE, own: { stationId: OWN, prints: true } }]) {
+			expect(
+				tillSalePayView(cart(), office, draft(), false, 'el').deliveries.map((row) => row.id)
+			).toEqual(['PRINT', 'SMS', 'EMAIL']);
+		}
+	});
+});
+
+describe('🔴 D-W63-52 · 112 follows the doctor’s ways of «Αποστολή με email και SMS» (wave 6.3, card w63-w5, screen 128 ⇒ 112)', () => {
+	const OWN = id(0xe9);
+	const silent: TillSalePayOffice = { ...OFFICE, own: { stationId: OWN, prints: false } };
+	const ways = (sms: boolean, email: boolean, extra: Partial<TillSaleCart> = {}) =>
+		cart({ ...extra, payment: { ...cart().payment, ...extra.payment, enabled: { sms, email } } });
+	const patient = {
+		key: { kind: 'account' as const, id: id(0x501) },
+		name: 'Σοφία Ρήγα',
+		record: false,
+		todayAt: null
+	};
+
+	it('🔴 D-W63-52: a way the doctor keeps off is not shown at all; «Εκτύπωση» as before (D-W63-27)', () => {
+		expect(
+			shown(tillSalePayView(ways(true, false), OFFICE, draft(), false, 'el').deliveries)
+		).toEqual([
+			'● Εκτύπωση | Από τον browser, στον εκτυπωτή του υπολογιστή.',
+			'○ SMS | Μένουν 240 SMS'
+		]);
+		expect(
+			shown(tillSalePayView(ways(false, true), OFFICE, draft(), false, 'el').deliveries)
+		).toEqual(['● Εκτύπωση | Από τον browser, στον εκτυπωτή του υπολογιστή.', '○ Email']);
+		expect(
+			tillSalePayView(ways(false, false), OFFICE, draft(), false, 'el').deliveries.map(
+				(row) => row.id
+			)
+		).toEqual(['PRINT']);
+		expect(tillSalePayView(ways(false, false), OFFICE, draft(), false, 'el').deliveryClosed).toBe(
+			false
+		);
+	});
+
+	it('🔴 D-W62-BB · D-W63-52: the default picks among the open ways alone — a patient’s mobile with the SMS off goes to the Email, else «Εκτύπωση»; a chosen way that is off is none', () => {
+		const withMobile = {
+			patient,
+			payment: { ...cart().payment, smsMasked: '+30 69•• ••• 001', smsSource: 'PATIENT' as const }
+		};
+		const smsOff = ways(false, true, withMobile);
+		expect(shown(tillSalePayView(smsOff, OFFICE, draft(), false, 'el').deliveries)).toEqual([
+			'● Εκτύπωση | Από τον browser, στον εκτυπωτή του υπολογιστή.',
+			'○ Email'
+		]);
+		expect(shown(tillSalePayView(smsOff, silent, draft(), false, 'el').deliveries)).toEqual([
+			'● Email'
+		]);
+		expect(
+			shown(
+				tillSalePayView(ways(true, false), OFFICE, draft({ delivery: 'EMAIL' }), false, 'el')
+					.deliveries
+			)
+		).toEqual([
+			'● Εκτύπωση | Από τον browser, στον εκτυπωτή του υπολογιστή.',
+			'○ SMS | Μένουν 240 SMS'
+		]);
+		expect(
+			tillSalePayPlan(ways(true, false), OFFICE, draft({ delivery: 'EMAIL' }), OWN, 'el')?.delivery
+		).toBe('PRINT');
+	});
+
+	it('🔴 D-W63-52: this device does not print and Email and SMS are off — «Εκτύπωση» unavailable, the note, «Πληρωμή» locked, no checkout', () => {
+		const view = tillSalePayView(ways(false, false), silent, draft(), false, 'el');
+		expect(shown(view.deliveries)).toEqual(['○✕ Εκτύπωση']);
+		expect(view.deliveryClosed).toBe(true);
+		expect(view.action.disabled).toBe(true);
+		expect(tillSalePayPlan(ways(false, false), silent, draft(), OWN, 'el')).toBeNull();
+		expect(
+			tillSalePayPlan(ways(false, false), silent, draft({ delivery: 'PRINT' }), OWN, 'el')
+		).toBeNull();
+	});
+
+	it('D-W63-52 (negative): the SMS open but out of units, the Email off, nothing prints — the SMS shown unavailable, no way to choose, «Πληρωμή» locked; the note is the closed ways’ alone', () => {
+		const spent = ways(true, false, {
+			payment: {
+				...cart().payment,
+				sms: { available: false, refusal: 'NO_SMS_UNITS', unitsLeft: 0 }
+			}
+		});
+		const view = tillSalePayView(spent, silent, draft(), false, 'el');
+		expect(view.deliveries.map((row) => [row.id, row.off, row.chosen])).toEqual([
+			['SMS', true, false]
+		]);
+		expect(view.deliveryClosed).toBe(false);
+		expect(view.action.disabled).toBe(true);
+		expect(tillSalePayPlan(spent, silent, draft(), OWN, 'el')).toBeNull();
+	});
+
+	it('D-W63-52 (unchanged): every way open — the three rows of 6.2, «Πληρωμή» as before', () => {
+		const view = tillSalePayView(ways(true, true), OFFICE, draft(), false, 'el');
+		expect(view.deliveries.map((row) => row.id)).toEqual(['PRINT', 'SMS', 'EMAIL']);
+		expect(view.deliveryClosed).toBe(false);
+		expect(view.action.disabled).toBe(false);
 	});
 });

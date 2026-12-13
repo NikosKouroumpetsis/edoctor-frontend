@@ -2,7 +2,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { goto } from '$app/navigation';
 import { tillStationStorageKey } from '$shared/config/env';
-import { CART, CART_PATH, ECR, IPHONE, MENU, SUNMI, openPay, words } from './pay.sample';
+import { writeTillStation } from '$shared/storage/till-station-storage';
+import {
+	CART,
+	CART_PATH,
+	ECR,
+	IPHONE,
+	MENU,
+	SEAT,
+	STATION,
+	STATIONS_PATH,
+	SUNMI,
+	TERMINALS,
+	openPay,
+	words
+} from './pay.sample';
 
 const NOW = new Date('2026-11-14T10:00:00.000Z');
 const ready = () => screen.findByTestId('till-sale-pay-methods');
@@ -405,5 +419,130 @@ describe('🔴 D-W62-B7 · D-W62-BG · EC · 107’s «Πληρωμή» (card w6
 			)
 		);
 		expect(screen.getByTestId('till-sale-bar-count')).toHaveTextContent('Χωρίς σύνδεση');
+	});
+});
+
+describe('🔴 D-W63-23 · D-W63-27 · 112 and this browser’s own station (wave 6.3, card w63-w2, screen 125 ⇒ 112)', () => {
+	/** This browser's station in the office as the list writes it — «Τυπώνει αποδείξεις» on or off. */
+	const own = (prints: boolean) => ({
+		id: STATION,
+		stationName: 'Υπολογιστής ρεσεψιόν',
+		stationType: 'BROWSER_CLIENT',
+		platform: 'web',
+		browserColorPrintEnabled: prints,
+		thermalPrintEnabled: false,
+		deviceKey: null,
+		printerAttention: false
+	});
+
+	it('🔴 D-W63-27: «Τυπώνει αποδείξεις» off in this browser — no «Εκτύπωση»; SMS first; the office’s list read once, nothing written', async () => {
+		writeTillStation(SEAT, STATION);
+		const { calls, writes } = openPay({ devices: [own(false)] });
+		await ready();
+		expect(
+			within(screen.getByTestId('till-sale-pay-deliveries'))
+				.getAllByRole('radio')
+				.map((row) => row.dataset.testid)
+		).toEqual(['till-sale-pay-delivery-SMS', 'till-sale-pay-delivery-EMAIL']);
+		expect(screen.getByTestId('till-sale-pay-delivery-SMS')).toHaveAttribute(
+			'aria-checked',
+			'true'
+		);
+		expect(screen.queryByTestId('till-sale-pay-delivery-PRINT')).toBeNull();
+		expect(calls.filter((call) => call.path === STATIONS_PATH)).toHaveLength(1);
+		expect(writes()).toEqual([]);
+	});
+
+	it('🔴 D-W63-27 · D-W63-26: paid on a device that prints, «Εκτύπωση» comes back for that device alone', async () => {
+		writeTillStation(SEAT, STATION);
+		openPay({ devices: [own(false)] });
+		await ready();
+		await fireEvent.click(screen.getByTestId('till-sale-pay-method-pos'));
+		await fireEvent.click(screen.getByTestId(`till-sale-pay-where-device:${SUNMI}`));
+		expect(screen.getByTestId('till-sale-pay-delivery-PRINT')).toHaveTextContent(
+			'Στη συσκευή «Ταμείο ιατρείου», μόλις πληρωθεί.'
+		);
+		await fireEvent.click(screen.getByTestId(`till-sale-pay-where-device:${IPHONE}`));
+		expect(screen.queryByTestId('till-sale-pay-delivery-PRINT')).toBeNull();
+	});
+
+	it('🔴 D-W63-23 · U-292.1: a WebECR terminal this browser’s station hides is not in «Πού πληρώνει η κάρτα»', async () => {
+		writeTillStation(SEAT, STATION);
+		openPay({
+			devices: [own(true)],
+			terminals: [{ ...TERMINALS[0], hiddenStationIds: [STATION] }]
+		});
+		await ready();
+		await fireEvent.click(screen.getByTestId('till-sale-pay-method-pos'));
+		expect(
+			within(screen.getByTestId('till-sale-pay-where'))
+				.getAllByRole('radio')
+				.map((row) => row.dataset.testid)
+		).toEqual([`till-sale-pay-where-device:${SUNMI}`, `till-sale-pay-where-device:${IPHONE}`]);
+		expect(screen.getByTestId('till-sale-pay-delivery-PRINT')).toBeInTheDocument();
+	});
+
+	it('D-W62-BB (negative, unchanged): a browser that never paid here reads no list — «Εκτύπωση» from the browser, every terminal', async () => {
+		const { calls } = openPay({ terminals: [{ ...TERMINALS[0], hiddenStationIds: [STATION] }] });
+		await ready();
+		expect(calls.some((call) => call.path === STATIONS_PATH)).toBe(false);
+		expect(screen.getByTestId('till-sale-pay-delivery-PRINT')).toHaveAttribute(
+			'aria-checked',
+			'true'
+		);
+		await fireEvent.click(screen.getByTestId('till-sale-pay-method-pos'));
+		expect(screen.getByTestId(`till-sale-pay-where-terminal:${ECR}`)).toBeInTheDocument();
+	});
+});
+
+describe('🔴 D-W63-52 · 112 follows «Αποστολή με email και SMS» (wave 6.3, card w63-w5, screen 128 ⇒ 112)', () => {
+	const own = (prints: boolean) => ({
+		id: STATION,
+		stationName: 'Υπολογιστής ρεσεψιόν',
+		stationType: 'BROWSER_CLIENT',
+		platform: 'web',
+		browserColorPrintEnabled: prints,
+		thermalPrintEnabled: false,
+		deviceKey: null,
+		printerAttention: false
+	});
+	const rows = () =>
+		within(screen.getByTestId('till-sale-pay-deliveries'))
+			.getAllByRole('radio')
+			.map((row) => row.dataset.testid);
+
+	it('🔴 D-W63-52: a way the doctor keeps off is not shown (the cart’s `readiness.receiptDelivery`); every way open is the three of 6.2', async () => {
+		openPay({ methods: ['PRINT', 'SMS'] });
+		await ready();
+		expect(rows()).toEqual(['till-sale-pay-delivery-PRINT', 'till-sale-pay-delivery-SMS']);
+		expect(screen.queryByTestId('till-sale-pay-delivery-closed')).toBeNull();
+		cleanup();
+		openPay();
+		await ready();
+		expect(rows()).toEqual([
+			'till-sale-pay-delivery-PRINT',
+			'till-sale-pay-delivery-SMS',
+			'till-sale-pay-delivery-EMAIL'
+		]);
+	});
+
+	it('🔴 D-W63-52: this browser does not print and Email and SMS are off — «Εκτύπωση» unavailable, «Αυτή η συσκευή δεν τυπώνει…» with «Αποστολή με email και SMS», «Πληρωμή» locked; nothing written', async () => {
+		writeTillStation(SEAT, STATION);
+		const { writes } = openPay({ devices: [own(false)], methods: ['PRINT'] });
+		await ready();
+		expect(rows()).toEqual(['till-sale-pay-delivery-PRINT']);
+		const print = screen.getByTestId('till-sale-pay-delivery-PRINT');
+		expect(print).toBeDisabled();
+		expect(print).toHaveAttribute('aria-checked', 'false');
+		expect(words(screen.getByTestId('till-sale-pay-delivery-closed'))).toBe(
+			'Αυτή η συσκευή δεν τυπώνει, και η αποστολή με email και SMS είναι κλειστή. Αποστολή με email και SMS'
+		);
+		expect(screen.getByTestId('till-sale-pay-delivery-closed-action')).toHaveAttribute(
+			'href',
+			'/doctor/till-settings/delivery'
+		);
+		expect(screen.getByTestId('till-sale-pay-action')).toBeDisabled();
+		await fireEvent.click(screen.getByTestId('till-sale-pay-action'));
+		expect(writes()).toEqual([]);
 	});
 });

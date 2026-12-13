@@ -289,6 +289,25 @@ describe('the frame’s rules per page', () => {
 			'/doctor/till-settings/terminals/webecr/0193d000-0000-7000-8000-000000000100/x',
 			'/doctor/till-settings/terminals/webecr/0193d000-0000-7000-8000-000000000100/activate/x',
 			'/doctor/till-settings/terminals/0193d000-0000-7000-8000-000000000100',
+			// Widened by D-W63-11 (wave 6.3, card w63-w1): «Συσκευές και εκτυπωτές» is the doctor's frame now (below); a
+			// look-alike, another case, a word under it keep the site's. Rewrites «an id under it» by D-W63-25 (card w63-w2):
+			// one device's page is the doctor's frame (below); a level more under it keeps the site's.
+			'/doctor/till-settings/devicesx',
+			'/doctor/till-settings/Devices',
+			'/doctor/till-settings/devices/x',
+			'/doctor/till-settings/devices/0193d000-0000-7000-8000-000000000100/printers',
+			// Widened by D-W63-40 (wave 6.3, card w63-w4): «Εμφάνιση απόδειξης» is the doctor's frame now (below); a look-alike,
+			// another case, a word or an id under it keep the site's.
+			'/doctor/till-settings/lookx',
+			'/doctor/till-settings/Look',
+			'/doctor/till-settings/look/x',
+			'/doctor/till-settings/look/0193d000-0000-7000-8000-000000000100',
+			// Widened by D-W63-58 (wave 6.3, card w63-w5): «Αποστολή με email και SMS» is the doctor's frame now (below); a
+			// look-alike, another case, a word or an id under it keep the site's.
+			'/doctor/till-settings/deliveryx',
+			'/doctor/till-settings/Delivery',
+			'/doctor/till-settings/delivery/x',
+			'/doctor/till-settings/delivery/0193d000-0000-7000-8000-000000000100',
 			// Widened by D-W61-A6 (wave 6.1, card w61-w10): «Οδηγός πρώτης ρύθμισης» is the doctor's frame now (below); a
 			// look-alike, another case and a word under it keep the site's.
 			'/doctor/till-setupx',
@@ -1057,6 +1076,18 @@ describe('the frame’s rules per page', () => {
 				'/doctor/till-settings/terminals/webecr/0193d000-0000-7000-8000-000000000100',
 				'/doctor/till-settings/terminals/webecr/0193d000-0000-7000-8000-000000000100/activate',
 				'/doctor/till-settings/terminals/webecr/0193d000-0000-7000-8000-000000000100/correct/',
+				// Widened by D-W63-11 (wave 6.3, card w63-w1): «Συσκευές και εκτυπωτές».
+				'/doctor/till-settings/devices',
+				'/doctor/till-settings/devices/',
+				// Widened by D-W63-25 (wave 6.3, card w63-w2): one device's page (screen 125).
+				'/doctor/till-settings/devices/0193d000-0000-7000-8000-000000000100',
+				'/doctor/till-settings/devices/0193d000-0000-7000-8000-000000000100/',
+				// Widened by D-W63-40 (wave 6.3, card w63-w4): «Εμφάνιση απόδειξης» (screen 127).
+				'/doctor/till-settings/look',
+				'/doctor/till-settings/look/',
+				// Widened by D-W63-58 (wave 6.3, card w63-w5): «Αποστολή με email και SMS» (screen 128).
+				'/doctor/till-settings/delivery',
+				'/doctor/till-settings/delivery/',
 				// Widened by D-W61-A6 (wave 6.1, card w61-w10): «Οδηγός πρώτης ρύθμισης» (its own steps' frame).
 				'/doctor/till-setup',
 				'/doctor/till-setup/',

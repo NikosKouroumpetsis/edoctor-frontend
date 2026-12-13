@@ -276,6 +276,18 @@
 	--spacing-calendar-hour-lg: 84px;
 	--spacing-provider-tile: 44px;
 	--spacing-qr-code: 112px;
+	--spacing-receipt-preview: 340px;
+	--spacing-receipt-preview-gap: 40px;
+	--spacing-receipt-preview-top: 88px;
+	--spacing-receipt-roll: 220px;
+	--spacing-receipt-roll-lg: 300px;
+	--spacing-receipt-a4-preview: 288px;
+	--spacing-receipt-a4: 792px;
+	--spacing-receipt-a4-edge: 72px;
+	--spacing-receipt-logo: 80px;
+	--spacing-receipt-mail: 384px;
+	--spacing-receipt-mail-preview: 300px;
+	--spacing-receipt-sms: 260px;
 	--spacing-sheet-sm: 60dvh;
 	--spacing-sheet-md: 70dvh;
 	--spacing-sheet-lg: 85dvh;

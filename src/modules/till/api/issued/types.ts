@@ -38,8 +38,29 @@ export type TillSaleIssuedDeliveryStatus =
 	| 'failed';
 
 /**
+ * 🔴 D-W63-05 · D-W63-60 (U-169): why a print did not come out, a closed list — the device's printer did not answer, its paper
+ * is out (a cover left open too), its Bluetooth is off, it has no permission for Bluetooth; the offer's ten minutes ran out
+ * (the server's own). Never the device's text.
+ */
+export type TillSalePrintFailure =
+	| 'no-response'
+	| 'paper-out'
+	| 'bluetooth-off'
+	| 'no-permission'
+	| 'expired';
+
+/**
+ * 🔴 D-W63-6S (`w63-b6d` R3): who prints a print job, a closed list — a device on its own (`device`), or a browser only when
+ * «Εκτύπωση» is pressed there (`browser`: never on offer, never «δεν απαντά»).
+ */
+export type TillSalePrintKind = 'device' | 'browser';
+
+/**
  * 🔴 D-W62-E0 · E7 (U-169): the latest send of the receipt — its way and how it stands, when it was done (ms of the server),
  * the recipient ONLY as the server masked it, the printer's and the station's names of a print, the job an «Ξανά» acts on.
+ * 🔴 D-W63-65 (screen 129): of a print, also why it failed, whether it is a reprint («Αντίγραφο») and when its device first
+ * took it; 🔴 D-W63-6F its job's station (the device «Ξανά στη …» prints on, or this browser's own) and when it was written
+ * (ms of the server; `null` none); 🔴 D-W63-6S who prints it (`null` none).
  */
 export type TillSaleIssuedDelivery = {
 	method: 'PRINT' | 'SMS' | 'EMAIL';
@@ -49,6 +70,12 @@ export type TillSaleIssuedDelivery = {
 	printerName: string | null;
 	stationName: string | null;
 	jobId: string | null;
+	failure: TillSalePrintFailure | null;
+	copy: boolean;
+	takenAt: number | null;
+	stationId: string | null;
+	createdAt: number | null;
+	printKind: TillSalePrintKind | null;
 };
 
 /**

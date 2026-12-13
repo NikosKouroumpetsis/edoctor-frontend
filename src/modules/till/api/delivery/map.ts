@@ -1,7 +1,11 @@
+import { isUuid } from '$shared/lib/ids';
 import type { TillSaleDeliveryRefusal } from '$modules/till/api/cart';
 import type {
+	TillSaleAckBody,
 	TillSaleActionBody,
 	TillSaleAgain,
+	TillSaleBrowserPrint,
+	TillSaleDeliveryRunView,
 	TillSaleFollowUp,
 	TillSaleFollowUpView,
 	TillSaleFollowUpWay,
@@ -81,6 +85,41 @@ export function toTillSaleSendBody(
 		...(again.phone ? { phone: again.phone } : {}),
 		...(again.email ? { email: again.email } : {})
 	};
+}
+
+/**
+ * 🔴 D-W63-65 (screen 129 «Ξανά στη {συσκευή}»): the body of ONE new print of the receipt on that device's station — the
+ * document, its office, the station and PRINT, nothing else (the server prints on the station's main printer).
+ */
+export function toTillSaleReprintBody(
+	documentId: string,
+	officeId: string,
+	stationId: string
+): TillSaleSendBody {
+	return { officeId, stationId, documentId, method: 'PRINT' };
+}
+
+/**
+ * 🔴 D-W63-6S · D-W63-64 (screen 115, the browser's print): the job the server wrote for ONE print of this browser — its id
+ * (a server id) and, only when the server says `isCopy` `true`, its time as «Αντίγραφο · {ώρα}» writes it; `null` for an
+ * answer that is none (no job, no id, no time of its own).
+ */
+export function mapTillSaleBrowserPrint(
+	view: TillSaleDeliveryRunView | null | undefined
+): TillSaleBrowserPrint | null {
+	const job = record(record(view)?.job);
+	const jobId = typeof job?.id === 'string' && isUuid(job.id) ? job.id : null;
+	const createdAt = typeof job?.createdAt === 'string' ? Date.parse(job.createdAt) : Number.NaN;
+	if (!job || !jobId || !Number.isFinite(createdAt)) return null;
+	return { jobId, copyAt: job.isCopy === true ? createdAt : null };
+}
+
+/**
+ * 🔴 D-W63-6S (R1): the body of the ONE record of a browser's print — its office and «printed», nothing else (no printer: a
+ * browser's print has none; the browser cannot tell a print from a closed window, so it is never two originals).
+ */
+export function toTillSaleAckBody(officeId: string): TillSaleAckBody {
+	return { officeId, outcome: 'PRINTED' };
 }
 
 /** 🔴 D-W62-E7: the body of «Ξανά» on the job of a send that failed — its office and the same way, to the same recipient. */

@@ -546,6 +546,28 @@ lastMethod }` for «Καλωσορίσατε και πάλι»; the tab keeps on
   stays in the field (D-129 Α5), and the page that leaves takes it with it. Step 1's bank, TID and name and the name's
   window are the page's runes too; which terminal Step 1 just made («Βήμα 2 από 2») is the slice's memory only (a reload
   forgets it). 121's office rides in the search of every WebECR page.
+  🔴 D-W63-10 · D-W63-13 (screen 124): «Συσκευές και εκτυπωτές» keeps NO state of its own — its office rides in 102's
+  search, its devices are the query's (`tillQueryKeys.devicesOf`), and this browser is READ from what is already kept:
+  its station in the office (`till-station-storage`, through `readTillBrowserStation`), the office of 96
+  (`till-office-storage`) and its user agent (`$shared/lib/user-agent`). Opening the page writes nothing — no station, no
+  memory; the browser joins with its first payment as before (D-W62-BB).
+  🔴 D-W63-0A · D-W63-23 (screen 125): «Η συσκευή» keeps only its windows in runes (which one is open, the name typed, a
+  refusal's words, what a press asked while its write is on its way); the device, its printers, the cards and the WebECR
+  terminals are the queries' (`tillQueryKeys.devices()`, `terminals()`), read again after each write. The browser's memory
+  gains its DEVICE KEY (`till-station-storage`, the same versioned value as its stations: `{ v, stations, key }`, a random
+  v4 made with its first station, never on opening; gone at a sign-out with the stations): «Αυτός ο υπολογιστής» is the
+  station its memory names in the office, else the browser's station with its key. A move of its own station moves the
+  memory (the old office forgotten, the new one remembered) and the till's office of 96; one office alone can be forgotten
+  (a station removed from another device, D-W62-BI). Still read and written in ONE place, `api/stations/browser`.
+  🔴 D-W63-40 … 46 (screen 127): «Εμφάνιση απόδειξης» keeps only its windows and its picks in runes (the window open, the
+  message typed, the paper of the preview, why the last logo was not put in place, the upload's fraction); the offices'
+  settings, the designs and the preview are the query cache's (`tillQueryKeys.look()`; the preview with `gcTime: 0`, the
+  office's latest receipt is personal), the roll's picture a `blob:` address of the page given back at each change and
+  on leaving. Nothing goes to a storage or an address beyond 102's `?office=`.
+  🔴 D-W63-50 … 58 (screen 128): «Αποστολή με email και SMS» keeps only what was asked of a switch while its write is on
+  its way, the preview's tab and the last test (its masked address and the device's time of it, never stored) in runes;
+  the doctor's ways and units and the preview are the query cache's (`tillQueryKeys.delivery()`; the preview with
+  `gcTime: 0`). A switch makes the receipts of 112 old too (`tillQueryKeys.sale()`: their open ways).
 - **`nameLocked`** (D-W52-47 / D-W52-50, U-207.1): the same read says whether the doctor's first licence locked the
   account's name — the server's own `true`, whatever the kind (a revoked licence is `pending` and its name stays
   locked). `DoctorStanding.nameLocked` is `false` before the answer and for a guest: the server refuses such a write by
@@ -877,6 +899,9 @@ record`, `id` a uuid) and a record's `/edit` («Στοιχεία ασθενή»)
   (`edoctor.<appEnv>.till-station.v1`, `SH/storage/till-station-storage`), forgotten at a sign-out with the till's office.
   Never written on opening of 96 or 112. 🔴 D-W62-EI: read and written in ONE place, `api/stations/browser`
   (`ensureTillBrowserStation` for 112's payment and 115's sends, `readTillBrowserStation` for 114's «Δοκιμάστε ξανά»).
+  🔴 D-W63-0A · D-W63-20: a new station carries the browser's device key; a name taken is the server's code
+  `PRINT_STATION_NAME_TAKEN` (never its words); `PRINT_STATION_DEVICE_IN_OFFICE` ⇒ the station the key holds there, read
+  from the office's list.
 
 ## «Κάρτα σε εξέλιξη» (wave 6.2, screen 113)
 
@@ -971,8 +996,33 @@ limit=1`, then its page for the receipt — both on the press alone, nothing wri
   focus or a timer, personal) — a NEW read of the print model and the doctor's template, never kept. The receipt in words
   is `$derived` from that query (never copied into a rune) and drawn in a print sheet; once it is in the page, ONE
   `window.print()`; `afterprint` (printed or cancelled) ends the press — the sheet leaves the page and the press's query is
-  removed from the cache. A second press while one runs is none. A read that fails (or answers no receipt): the page's
+  removed from the cache. 🔴 D-W63-6A: on an iPhone / iPad (`readThisUserAgent`, an iPad is a Mac with touch) `afterprint`
+  comes before its print window closes, so there the press ends at the next press anywhere (`pointerdown`, capture), the
+  page left (`pagehide`) or the focus coming back after a `blur`; while it prints the page's `<title>` is «Απόδειξη
+  {σειρά} {αριθμός}» (`$derived` from the sheet — the PDF's name). A second press while one runs is none. A read that fails (or answers no receipt): the page's
   common error as a toast and NO print (401: the session's end). Nothing of it in a storage, an address or a log.
+  🔴 D-W63-6S (card w63-w6c, `w63-b6d`): every print of the web is a job of this browser's station, recorded ONCE. Beside
+  its read the press claims its job (`claim`, after the last record on its way): this browser's own browser print still
+  waiting (`lib/sale-done` `tillSaleDoneWaitingPrint`: `printKind` BROWSER, `stationId` = `readTillBrowserStation`) — never
+  a new one, it would be a second original — else ONE new `POST …/delivery/jobs` (PRINT, this browser's station from
+  `ensureTillBrowserStation`, an `Idempotency-Key` kept only while its answer is lost); the server's `isCopy` puts
+  «Αντίγραφο · {ώρα του createdAt}» on the sheet before `window.print()`. A refused or unanswered job ends the press with
+  the till's words and NO print. The print's end (`afterprint`, or the iPhone / iPad rule above) sends ONE
+  `POST …/delivery/jobs/{jobId}/actions/ack` `{ officeId, outcome: 'PRINTED' }` (the browser cannot tell a print from a
+  closed window: printed); its answer, whatever it is, says nothing and is never sent again (`retry: false`), and the
+  receipt is read again. The page keeps the recorded jobs' ids in a `SvelteSet` (its memory alone): a recorded job is never
+  printed or recorded again here, so the next press asks the server for a new one. A browser that cannot print records
+  nothing.
+- **A device's print on the web's 115** (D-W63-65 · D-W63-6A · D-W63-6F, cards w63-w6 / w6b, screen 129): the receipt's
+  read (`api/issued`) carries the latest print's reason (closed list), «Αντίγραφο», its device's first take, its job's
+  station and when the job was written; the page's rules (`lib/sale-done` `printRowOf`) tell «Τυπώνεται στη …» / «δεν
+  απαντά» (20″ untaken since `createdAt`, by the server's clock) / «δεν τύπωσε» / «Τυπώθηκε στη …» — a print on this
+  browser's own station (`readTillBrowserStation`, by its id) or one without a printer stays the browser's. «Ξανά στη
+  {συσκευή}» posts ONE new print on the job's `stationId` with the press's key (no read before it); «Εκτύπωση από τον browser» on such a row prints here and keeps the job's id in a rune
+  (`printedHereFor`, the page's memory) so the row is the browser's for that job. 🔴 D-W63-6S: a print the server names a
+  browser's (`delivery.printKind` BROWSER) is never on offer — `browserRowOf`: this browser's own «Εκτύπωση από τον
+  browser» ⇒ «Τυπώθηκε από τον browser» (with «Εκτύπωση» again, a copy); another computer's «Εκτύπωση από τον browser στη
+  {συσκευή}» ⇒ «Τυπώθηκε από τον browser στη {συσκευή}», no button — never «δεν απαντά» or «Ξανά στη …».
 
 ## «Απόδειξη από ραντεβού» (wave 6.2, screen 117)
 

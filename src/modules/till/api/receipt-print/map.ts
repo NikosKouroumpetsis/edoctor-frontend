@@ -1,8 +1,15 @@
 import { isUuid } from '$shared/lib/ids';
 import { tillSaleQrLinkOf } from '$modules/till/api/issued';
 import type { TillPaymentMethod } from '$modules/till/api/payment-methods';
-import { TILL_SALE_PRINT_PALETTE } from '$modules/till/config';
+import {
+	TILL_LOOK_LOGO_DATA_MAX_LENGTH,
+	TILL_LOOK_LOGO_RENDITION_MOST,
+	TILL_LOOK_MESSAGE_MAX_LENGTH,
+	TILL_SALE_PRINT_PALETTE
+} from '$modules/till/config';
 import type {
+	TillReceiptBranding,
+	TillReceiptLogo,
 	TillSaleReceipt,
 	TillSaleReceiptCardSigning,
 	TillSaleReceiptLayout,
@@ -64,6 +71,9 @@ const METHODS: Record<string, TillPaymentMethod> = {
 // The myDATA tax type of the series' rule (`erp-tax-options`): 1 withholding, 4 the digital transaction fee.
 const TAXES: Record<string, TillSaleReceiptTax['kind']> = { '1': 'withholding', '4': 'fee' };
 const COLOUR = /^#[0-9a-fA-F]{6}$/u;
+// 🔴 D-W63-40: the ONE picture a paper of the web draws — a `data:` image of the three types, base64 alone (never a link,
+// never SVG or another type that could carry a script).
+const LOGO_DATA = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/u;
 
 /** 🔴 D-W62-E9: the layout of a template that is not read (or is no colour layout) — the parts in order, the server's colours. */
 export const TILL_SALE_RECEIPT_DEFAULT_LAYOUT: TillSaleReceiptLayout = {
@@ -181,11 +191,47 @@ function cardSigningOf(value: unknown): TillSaleReceiptCardSigning | null {
 }
 
 /**
+ * 🔴 D-W63-40 · U-65.6: the office's A4 logo as the paper may draw it — a `data:` image of PNG, JPEG or WebP in base64
+ * (its text within the rendition's bound) with whole sizes of 1 … 600; anything else (a link, SVG, a broken or huge
+ * text, a size of nothing) is no logo.
+ */
+export function tillReceiptLogoOf(value: unknown): TillReceiptLogo | null {
+	const logo = record(value);
+	const dataUri = logo?.dataUri;
+	const width = whole(logo?.width, 1);
+	const height = whole(logo?.height, 1);
+	if (typeof dataUri !== 'string' || dataUri.length > TILL_LOOK_LOGO_DATA_MAX_LENGTH) return null;
+	if (!LOGO_DATA.test(dataUri) || width === null || height === null) return null;
+	if (width > TILL_LOOK_LOGO_RENDITION_MOST || height > TILL_LOOK_LOGO_RENDITION_MOST) return null;
+	return { dataUri, width, height };
+}
+
+/**
+ * 🔴 D-W63-40 · D-W63-45: the office's message at the end of a receipt — trimmed, its line breaks kept, 255 characters at
+ * most (as the server counts them, by code point); none, empty or longer is no message.
+ */
+export function tillReceiptMessageOf(value: unknown): string | null {
+	if (typeof value !== 'string') return null;
+	const read = value.trim();
+	return read && [...read].length <= TILL_LOOK_MESSAGE_MAX_LENGTH ? read : null;
+}
+
+/** 🔴 D-W63-40: the look of the receipt beside its model (`branding`), each half on its own; none is neither. */
+export function tillReceiptBrandingOf(value: unknown): TillReceiptBranding {
+	const branding = record(value);
+	return {
+		message: tillReceiptMessageOf(branding?.message),
+		logo: tillReceiptLogoOf(branding?.logo)
+	};
+}
+
+/**
  * 🔴 D-W62-E2 · E9 · EJ · U-65.6 (the browser's print): ONE receipt's print model as FACTS, field by field from the closed
  * list — the kind, series and number, the issue's time, the issuer (its branch), the customer of an invoice (its tax number
  * as the invoice prints it), the lines, the VAT by rate, the taxes that go on, the totals, the way it was paid, the
  * signature, a card's two lines, the QR link (`https:`, no credentials, 1 000 at most) and a deferred transmission.
  * Everything else of the answer is dropped; an answer without a series, a number, an issuer or the totals is no receipt.
+ * 🔴 D-W63-40: and the office's logo and message beside it (`branding`, each checked on its own).
  */
 export function mapTillSaleReceipt(
 	view: TillSaleReceiptModelView | null | undefined
@@ -231,7 +277,8 @@ export function mapTillSaleReceipt(
 		cardSigning: cardSigningOf(model.cardSigning),
 		qr: tillSaleQrLinkOf(record(model.qr)?.value),
 		deferred: model.transmissionState === 'deferred',
-		notes: text(model.notes, MAX_TEXT)
+		notes: text(model.notes, MAX_TEXT),
+		branding: tillReceiptBrandingOf(model.branding)
 	};
 }
 

@@ -5,6 +5,8 @@ import type { TillSaleCustomerTab, TillSalePatientChoice } from '$modules/till/l
 export type TillSaleLinks = {
 	till: string;
 	provider: string;
+	/** 🔴 D-W63-52: «Αποστολή με email και SMS» (128) — the way on when nothing prints and Email and SMS are off. */
+	delivery: string;
 	cart: string;
 	add: string;
 	amount: string;

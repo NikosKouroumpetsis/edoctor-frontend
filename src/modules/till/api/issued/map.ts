@@ -13,6 +13,8 @@ import type {
 	TillSaleIssuedDeliveryStatus,
 	TillSaleIssuedTransmission,
 	TillSaleIssuedView,
+	TillSalePrintFailure,
+	TillSalePrintKind,
 	TillSaleRejection
 } from './types';
 
@@ -47,6 +49,17 @@ const STATUSES: Record<string, TillSaleIssuedDeliveryStatus> = {
 	AWAITING_TRANSMISSION: 'awaiting-transmission',
 	RETRYING: 'retrying',
 	FAILED: 'failed'
+};
+const FAILURES: Record<string, TillSalePrintFailure> = {
+	NO_RESPONSE: 'no-response',
+	PAPER_OUT: 'paper-out',
+	BLUETOOTH_OFF: 'bluetooth-off',
+	NO_PERMISSION: 'no-permission',
+	EXPIRED: 'expired'
+};
+const PRINT_KINDS: Record<string, TillSalePrintKind> = {
+	DEVICE: 'device',
+	BROWSER: 'browser'
 };
 const DELIVERIES: Record<string, TillSaleIssuedDelivery['method']> = {
 	PRINT: 'PRINT',
@@ -162,20 +175,32 @@ function paidWithOf(value: unknown): TillSaleIssued['paidWith'] {
 	};
 }
 
-/** The latest send, its way and its state each from their closed list (anything else: none drawn). */
+/**
+ * The latest send, its way and its state each from their closed list (anything else: none drawn). 🔴 D-W63-65 · D-W63-05
+ * (U-169): a print's reason from its closed list alone (any other word, the device's text, is none), «Αντίγραφο» only when
+ * the server says `true`, its device's first take and (🔴 D-W63-6F) its job's writing only as instants of the server's, its
+ * job's station only as a server id; 🔴 D-W63-6S who prints it from its closed list alone.
+ */
 function deliveryOf(value: unknown): TillSaleIssuedDelivery | null {
 	const delivery = record(value);
 	const method = own(DELIVERIES, delivery?.method);
 	const status = own(STATUSES, delivery?.status);
 	if (!delivery || !method || !status) return null;
+	const print = method === 'PRINT';
 	return {
 		method,
 		status,
 		doneAt: instant(delivery.doneAt),
-		recipientMasked: method === 'PRINT' ? null : maskedOf(delivery.recipientMasked),
-		printerName: method === 'PRINT' ? text(delivery.printerName, MAX_NAME) : null,
-		stationName: method === 'PRINT' ? text(delivery.stationName, MAX_NAME) : null,
-		jobId: serverId(delivery.jobId)
+		recipientMasked: print ? null : maskedOf(delivery.recipientMasked),
+		printerName: print ? text(delivery.printerName, MAX_NAME) : null,
+		stationName: print ? text(delivery.stationName, MAX_NAME) : null,
+		jobId: serverId(delivery.jobId),
+		failure: print ? own(FAILURES, delivery.failureReason) : null,
+		copy: print && delivery.isCopy === true,
+		takenAt: print ? instant(delivery.takenAt) : null,
+		stationId: print ? serverId(delivery.stationId) : null,
+		createdAt: print ? instant(delivery.createdAt) : null,
+		printKind: print ? own(PRINT_KINDS, delivery.printKind) : null
 	};
 }
 

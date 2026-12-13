@@ -242,7 +242,30 @@ export const platform = {
 		// provider's mark on its card.
 		'provider-tile': 44,
 		// Wave 6.2 · screen 115 «Εκδόθηκε» (D-W62-E6; `sale.css:279-280` `.q-dqr`, `.q-qr`): the receipt's QR, 112 square.
-		'qr-code': 112
+		'qr-code': 112,
+		// Wave 6.3 · screen 127 «Εμφάνιση απόδειξης» (D-W63-41; `review/wave6/print.css:46-68` `.y-lkcols`, `.y-rc`, `.y-rc80`,
+		// `.y-ap`): the preview's column beside the settings (340, 40 from them), held under the bar while they scroll (the
+		// bar 64 + 24);
+		// the roll as the page draws it, 57 mm 220 and 80 mm 300; the A4 page's miniature (the prototype's 290 on the 4 grid,
+		// 288) — the A4 receipt as it prints (210 mm, 794 at 96 an inch: 792 on the grid) drawn at that width.
+		'receipt-preview': 340,
+		'receipt-preview-gap': 40,
+		'receipt-preview-top': 88,
+		'receipt-roll': 220,
+		'receipt-roll-lg': 300,
+		'receipt-a4-preview': 288,
+		'receipt-a4': 792,
+		// … the A4 paper's edge to its words on the screen: the print sheet's 48 (`section-lg`, `layout.css`
+		// `[data-print-sheet]`, D-W63-6A) and the paper's own 24 — the room «Μοντέρνα»'s band runs over to the edge (D-W63-4D) …
+		'receipt-a4-edge': 72,
+		// … and the logo on the A4 paper, at the top on the right (D-W63-40), at most 80 high.
+		'receipt-logo': 80,
+		// Wave 6.3 · screen 128 «Τι παίρνει ο ασθενής» (D-W63-56; `review/wave6/print.css:93-111` `.y-mail`, `.y-phone`): the
+		// receipt's email drawn at a mail's width (384, its words on the shared scale) and shown in the preview at the
+		// prototype's 300; the phone the SMS lands on, 260.
+		'receipt-mail': 384,
+		'receipt-mail-preview': 300,
+		'receipt-sms': 260
 	},
 	// 🔴 D-W4-65 (the approved prototype's `.a-tabs.web button`, `54-rating/appt.css:66`): the ONE text role the web has
 	// outside the shared scale — the capsule's words when FIVE tabs share a capsule narrower than its 384, 11/600. The shared

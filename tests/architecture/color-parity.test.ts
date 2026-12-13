@@ -170,3 +170,17 @@ describe('colour parity with the application', () => {
 		).toEqual([]);
 	});
 });
+
+describe('D-W63-6M: the light blue is gone', () => {
+	it('🔴 D-W63-6M (owner 12/12): #93c5fd is nowhere in the web palette, and the focus ring is the ink of each theme', () => {
+		const css = readFileSync(WEB_CSS, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+		const light = blockOf(css, ':root');
+		const dark = blockOf(css, '.dark');
+
+		expect(css.toLowerCase()).not.toContain('93c5fd');
+		expect(light['ring']).toBe(light['foreground']);
+		expect(dark['ring']).toBe(dark['foreground']);
+		expect(light['sidebar-ring']).toBe(light['foreground']);
+		expect(dark['sidebar-ring']).toBe(dark['foreground']);
+	});
+});

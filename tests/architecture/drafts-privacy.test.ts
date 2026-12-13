@@ -408,7 +408,8 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 			'src/modules/till/api/receipt-print/map.ts',
 			'src/modules/till/api/receipt-print/queries.ts',
 			'src/modules/till/lib/sale-print/index.ts',
-			'src/modules/till/ui/done/components/receipt.svelte',
+			// Widened by D-W63-41 (card w63-w4): the paper in its own slice, 115's print and 127's A4 preview.
+			'src/modules/till/ui/receipt/page/index.svelte',
 			// 🔴 D-W62-ED (card w62-w14b, round B of 115): «Νέα απόδειξη» of 96 and 115 and its question, the open receipt read
 			// in the query cache alone; 96's way to a payment's 113 / 114, read on the press alone.
 			'src/modules/till/ui/new-receipt/hooks/use-new-receipt.svelte.ts',
@@ -425,7 +426,28 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 			'src/modules/till/ui/appointment-receipt/page/index.svelte',
 			'src/modules/till/ui/sale/hooks/use-appointment-item.svelte.ts',
 			'src/modules/till/ui/sale/components/missing.svelte',
-			'src/modules/till/ui/sale/components/item-dialog.svelte'
+			'src/modules/till/ui/sale/components/item-dialog.svelte',
+			// 🔴 D-W63-40 … 46 (card w63-w4, screen 127): «Εμφάνιση απόδειξης» — the logo read on the device and sent once, the
+			// message in the page's memory until «Αποθήκευση», the preview's paper in the query cache alone, its picture a
+			// `blob:` address given back at each change and on leaving.
+			'src/modules/till/api/look/endpoints.ts',
+			'src/modules/till/api/look/map.ts',
+			'src/modules/till/api/look/queries.ts',
+			'src/modules/till/lib/look/index.ts',
+			'src/modules/till/ui/look/hooks/use-look.svelte.ts',
+			'src/modules/till/ui/look/page/index.svelte',
+			// 🔴 D-W63-50 … 58 (card w63-w5, screen 128): «Αποστολή με email και SMS» — the doctor's ways and units, the test's
+			// address ONLY masked and in the page's memory alone, the patient's email and SMS in the query cache alone while
+			// shown, drawn from data (no HTML, no frame), the logo a `data:` image of the mapper's.
+			'src/modules/till/api/delivery-settings/endpoints.ts',
+			'src/modules/till/api/delivery-settings/map.ts',
+			'src/modules/till/api/delivery-settings/queries.ts',
+			'src/modules/till/lib/delivery/index.ts',
+			'src/modules/till/ui/delivery/hooks/use-delivery.svelte.ts',
+			'src/modules/till/ui/delivery/page/index.svelte',
+			'src/modules/till/ui/delivery/components/mail.svelte',
+			'src/modules/till/ui/delivery/components/sms.svelte',
+			'src/modules/till/ui/delivery/components/preview.svelte'
 		])
 			expect(paths, path).toContain(path);
 		expect(paths.every((path) => SCOPE.test(path))).toBe(true);
@@ -451,12 +473,14 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 			"src/modules/till/api/stations/browser.ts: from '$shared/storage/till-station-storage'"
 		]);
 		const station = pay.find((file) => file.path.endsWith('api/stations/browser.ts'))?.text ?? '';
+		// Widened by D-W63-23 (card w63-w2, screen 125): «ξέχνα ένα ιατρείο» — still the ONE place, still by the office's id.
 		expect(
 			[...station.matchAll(/(?:read|write|forget)TillStation\w*\(([^)]*)\)/gu)].map((m) => m[0])
 		).toEqual([
 			'readTillStation(officeId)',
 			'readTillStation(officeId)',
-			'writeTillStation(officeId, station)'
+			'writeTillStation(officeId, station)',
+			'forgetTillStation(officeId)'
 		]);
 		const hook = pay.find((file) => file.path.endsWith('use-pay.svelte.ts'))?.text ?? '';
 		expect(hook).toMatch(/ensureTillBrowserStation\(officeId\)/u);
@@ -533,9 +557,10 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 		expect(done.filter((file) => ADDRESS_WRITE.test(file.text))).toEqual([]);
 	});
 
+	// Widened by D-W63-41 (card w63-w4): the paper's path (`ui/receipt`), its own slice since 127.
 	it('🔴 D-W62-E9 (card w62-w14p, screen 115): nothing of the printed receipt is kept by the browser — its files touch no storage, write no cache by hand and no address; its read lives in the query cache alone, removed after its print', () => {
 		const print = scoped().filter((file) =>
-			/till\/(?:api\/receipt-print|lib\/sale-print)\/|till\/ui\/done\/components\/receipt\.svelte$/u.test(
+			/till\/(?:api\/receipt-print|lib\/sale-print)\/|till\/ui\/receipt\/page\/index\.svelte$/u.test(
 				file.path
 			)
 		);

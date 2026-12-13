@@ -1,4 +1,5 @@
 import type {
+	TillReceiptLogo,
 	TillSaleReceipt,
 	TillSaleReceiptLayout,
 	TillSaleReceiptPrint
@@ -19,6 +20,17 @@ export const PRINT_PROVIDER_SIGNATURE = 'A1B2C3D4'.repeat(11);
 export const PRINT_TRANSACTION_ID = '0f3c9a2e-5b7d-4e1f-8a6c-2d9b0e4f7a13';
 // 15:08 in Athens (EET, +2), the same every time.
 export const PRINT_ISSUED_AT = Date.parse('2026-12-06T13:08:00.000Z');
+// 🔴 D-W63-40 (screen 127): an office's A4 logo — a synthetic PNG of shapes alone (a red ring and two bars), drawn here,
+// 120 × 40 pixels — and its message at the end, the first of 127's suggestions.
+const LOGO_ACROSS = 120;
+const LOGO_DOWN = 40;
+export const PRINT_LOGO: TillReceiptLogo = {
+	dataUri:
+		'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAAoCAYAAAA16j4lAAAA0klEQVR42u3bMQ6DMAwFUI7Rvfffer9UPQBSAZsY5w1/ZfADZDnONsbYpG8UAbAAFsDSBPjzfg2FbQL8w/w3iv0g4COwoB8EfAUWdHHgSFzIxYCvIkEuDBwJk/WSyH4dTxU2uvMGPAk465d65rkAbwCOHogAngic3RAdfT7AZOCMDg8wYMCApQWwBA467po4mWxNnGT5ggEDBgwY8IJddElgk6xmwGbRCwI7TWoG7Dx4UWAbHY2A7WTZqrRVaS8arpsN4m6SuF0o7gcDFsACWErkC/L0+NmQDQRIAAAAAElFTkSuQmCC',
+	width: LOGO_ACROSS,
+	height: LOGO_DOWN
+};
+export const PRINT_MESSAGE = 'Ευχαριστούμε για την προτίμηση!';
 
 /** The seeded `modern` template's layout (`seeded-templates.ts`): its sections in its order, its three colours. */
 export const PRINT_MODERN_LAYOUT: TillSaleReceiptLayout = {
@@ -71,16 +83,17 @@ export function sampleReceipt(change: Partial<TillSaleReceipt> = {}): TillSaleRe
 		qr: PRINT_QR,
 		deferred: false,
 		notes: null,
+		branding: { message: null, logo: null },
 		...change
 	};
 }
 
-export type PrintSample = 'retail' | 'vat' | 'invoice' | 'deferred';
+export type PrintSample = 'retail' | 'vat' | 'invoice' | 'deferred' | 'branded' | 'brandedModern';
 
 /**
  * The four receipts of the card's stories: a retail receipt (services without VAT, cash), one with VAT at two rates (card,
  * with its two lines, D-W62-EJ), an invoice to a business with a withholding (its customer, «Ανάλυση ΦΠΑ», the note), and a
- * deferred transmission.
+ * deferred transmission; 🔴 D-W63-40 (screen 127) and the retail one with the office's logo and message in both designs.
  */
 export const PRINT_SAMPLES: Record<PrintSample, TillSaleReceiptPrint> = {
 	retail: { receipt: sampleReceipt(), layout: TILL_SALE_RECEIPT_DEFAULT_LAYOUT },
@@ -158,5 +171,14 @@ export const PRINT_SAMPLES: Record<PrintSample, TillSaleReceiptPrint> = {
 			deferred: true
 		}),
 		layout: TILL_SALE_RECEIPT_DEFAULT_LAYOUT
+	},
+	// 🔴 D-W63-40 (screen 127): the retail receipt with the office's logo and message, «Κλασική» and «Μοντέρνα».
+	branded: {
+		receipt: sampleReceipt({ branding: { message: PRINT_MESSAGE, logo: PRINT_LOGO } }),
+		layout: TILL_SALE_RECEIPT_DEFAULT_LAYOUT
+	},
+	brandedModern: {
+		receipt: sampleReceipt({ branding: { message: PRINT_MESSAGE, logo: PRINT_LOGO } }),
+		layout: PRINT_MODERN_LAYOUT
 	}
 };

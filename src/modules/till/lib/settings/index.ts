@@ -12,14 +12,19 @@ export type TillSettingsSectionId =
 	| 'series'
 	| 'items'
 	| 'pay'
-	| 'terminals';
+	| 'terminals'
+	| 'devices'
+	| 'look'
+	| 'delivery';
 
 export type TillSettingsSection = {
 	id: TillSettingsSectionId;
 	/**
 	 * The row's 24 glyph (`till.js` `TI`): «Στοιχεία επιχείρησης» the building, «Έδρα και ιατρεία» the pin, «Σύνδεση με τον
 	 * πάροχο» the plug, «Σειρές παραστατικών» the list, «Είδη και τιμές» the price tag, «Τρόποι πληρωμής» the wallet, «Τερματικά
-	 * καρτών» the terminal (`till.js` `pos`: Ionicons' `calculator-outline`, its screen and keys).
+	 * καρτών» the terminal (`till.js` `pos`: Ionicons' `calculator-outline`, its screen and keys), «Συσκευές και εκτυπωτές» the
+	 * printer (`till.js` `printer`: Ionicons' `print-outline`), «Εμφάνιση απόδειξης» the receipt (`till.js` `receipt`:
+	 * Ionicons' `receipt-outline`), «Αποστολή με email και SMS» the paper plane (`till.js` `send`: Ionicons' `send-outline`).
 	 */
 	icon: IoniconName;
 };
@@ -54,7 +59,10 @@ export function tillSettingsRowKey(row: TillSettingsRow): string {
  * screen 101 (D-W61-4D) «Σύνδεση με τον πάροχο» third; 🔴 since screen 102 (D-W61-59) a SECOND group, «Σειρές
  * παραστατικών» in it, 🔴 and since screen 104 (D-W61-77) «Είδη και τιμές» under it, no dot of its own; 🔴 since screen 120
  * (D-W62-14, wave 6.2) a THIRD group with «Τρόποι πληρωμής» alone in it; 🔴 since screen 121 (D-W62-2D) «Τερματικά
- * καρτών» under it; 🔴 since screen 118 (D-W62-46) the door «Πελατολόγιο» after «Είδη και τιμές» (a link out, the people).
+ * καρτών» under it; 🔴 since screen 118 (D-W62-46) the door «Πελατολόγιο» after «Είδη και τιμές» (a link out, the people);
+ * 🔴 since screen 124 (D-W63-11, wave 6.3) a FOURTH group with «Συσκευές και εκτυπωτές» alone in it (the printer) — 🔴 since
+ * screen 127 (D-W63-40) «Εμφάνιση απόδειξης» under it (the receipt); 🔴 since screen 128 (D-W63-58) «Αποστολή με email και
+ * SMS» third in it (the paper plane).
  */
 export const tillSettingsGroups: readonly (readonly TillSettingsRow[])[] = [
 	[
@@ -70,6 +78,11 @@ export const tillSettingsGroups: readonly (readonly TillSettingsRow[])[] = [
 	[
 		{ id: 'pay', icon: 'wallet-outline' },
 		{ id: 'terminals', icon: 'calculator-outline' }
+	],
+	[
+		{ id: 'devices', icon: 'print-outline' },
+		{ id: 'look', icon: 'receipt-outline' },
+		{ id: 'delivery', icon: 'send-outline' }
 	]
 ];
 
@@ -106,6 +119,12 @@ export function tillSettingsSectionLabel(id: TillSettingsSectionId, locale: Loca
 			return m.till_settings_pay({}, { locale });
 		case 'terminals':
 			return m.till_settings_terminals({}, { locale });
+		case 'devices':
+			return m.till_settings_devices({}, { locale });
+		case 'look':
+			return m.till_settings_look({}, { locale });
+		case 'delivery':
+			return m.till_settings_delivery({}, { locale });
 	}
 }
 
@@ -115,7 +134,10 @@ export function tillSettingsSectionLabel(id: TillSettingsSectionId, locale: Loca
  * (`tillSeriesGapsQuery`, the page's own read). 🔴 D-W61-77: «Είδη και τιμές» none, and no dot of its own either. 🔴
  * D-W62-18: «Τρόποι πληρωμής» none — `ERP_PAYMENT_METHOD_MISSING` is every office at once; its dot is an office of a till
  * whose menu does not work (`tillPayAttention`, the readiness' own fact of each office). 🔴 D-W62-2D: «Τερματικά
- * καρτών» none, and no dot of its own (`till.js` `tsWarn`).
+ * καρτών» none, and no dot of its own (`till.js` `tsWarn`). 🔴 D-W63-04: «Συσκευές και εκτυπωτές» none — a printer that
+ * needs a look is never a blocker; its dot is an office's printer (`tillDevicesAttention`, the readiness' own fact). 🔴
+ * D-W63-40: «Εμφάνιση απόδειξης» none, and no dot of its own (a logo or a message is never owed). 🔴 D-W63-58: «Αποστολή
+ * με email και SMS» none, and no dot of its own («Μόνο τυπωμένη» and «Τελείωσαν τα SMS» are told on its page).
  */
 const SECTION_BLOCKERS: Record<TillSettingsSectionId, readonly TillReadinessBlocker[]> = {
 	business: ['ERP_ISSUER_MISSING'],
@@ -124,7 +146,10 @@ const SECTION_BLOCKERS: Record<TillSettingsSectionId, readonly TillReadinessBloc
 	series: [],
 	items: [],
 	pay: [],
-	terminals: []
+	terminals: [],
+	devices: [],
+	look: [],
+	delivery: []
 };
 
 /**
@@ -148,4 +173,13 @@ export function tillPayAttention(
 	offices: readonly { till: boolean; payWorks: boolean }[]
 ): boolean {
 	return offices.some((office) => office.till && !office.payWorks);
+}
+
+/**
+ * 🔴 D-W63-04 · D-W63-11 (`till.js` `tsWarn` «id === 'devices'», `124-devices.html` «Πρόβλημα»): the dot of «Συσκευές και
+ * εκτυπωτές» — an office with a device whose printer failed its last print (the readiness' `printerAttention` of each
+ * office; never a blocker of the till).
+ */
+export function tillDevicesAttention(offices: readonly { printerAttention?: boolean }[]): boolean {
+	return offices.some((office) => office.printerAttention === true);
 }

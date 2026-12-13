@@ -10,6 +10,18 @@ export type TillSaleSendBody = ApiRequestBody<'createErpDeliveryJob'>;
 /** `POST …/delivery/jobs/{jobId}/actions` (D-W62-E1 · E7): «Ξανά» of a send that failed, on its job. */
 export type TillSaleActionBody = ApiRequestBody<'actOnErpDeliveryJob'>;
 
+/** `POST /erp-print-station/delivery/jobs` 201 as the contract writes it (D-W63-6S: the job, `isCopy`, `createdAt`). */
+export type TillSaleDeliveryRunView = ApiResponseData<'createErpDeliveryJob', 201>;
+
+/** `POST …/delivery/jobs/{jobId}/actions/ack` (D-W63-6S): the browser's print recorded, ONE time. */
+export type TillSaleAckBody = ApiRequestBody<'ackErpDeliveryJob'>;
+
+/**
+ * 🔴 D-W63-6S (screen 115): ONE print of this browser as the server holds it — its job (the ONE the print records) and, for a
+ * reprint («Αντίγραφο»), the job's time (ms of the server); `null` for a first print.
+ */
+export type TillSaleBrowserPrint = { jobId: string; copyAt: number | null };
+
 /** Whether a way may send the receipt again now, and the server's reason when not (its closed list). */
 export type TillSaleFollowUpWay = { allowed: boolean; refusal: TillSaleDeliveryRefusal | null };
 

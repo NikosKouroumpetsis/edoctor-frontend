@@ -91,7 +91,8 @@
 	--line: #e6ebf1;
 	--line-2: #d7e0ea;
 	--input: #c7d2e0;
-	--ring: #93c5fd;
+	/* D-W63-6M (owner 12/12): focus is the ink of the theme, never the light blue #93c5fd. */
+	--ring: #1e293b;
 	/* White scrim under controls that sit on a photo, the same in both themes; used with an alpha. */
 	--media-scrim: #ffffff;
 	/* Dialog/sheet backdrop, 50% black and the same in both themes (S-26.6). */
@@ -121,7 +122,7 @@
 	--sidebar-accent: #f3ede7;
 	--sidebar-accent-foreground: #1e293b;
 	--sidebar-border: #d7e0ea;
-	--sidebar-ring: #93c5fd;
+	--sidebar-ring: #1e293b;
 }
 
 .dark {
@@ -146,7 +147,7 @@
 	--line: #24324b;
 	--line-2: #30405b;
 	--input: #30405b;
-	--ring: #93c5fd;
+	--ring: #e8eef7;
 	--media-scrim: #ffffff;
 	--overlay: #00000080;
 	--success: #34d399;
@@ -172,7 +173,7 @@
 	--sidebar-accent: #1a2639;
 	--sidebar-accent-foreground: #e8eef7;
 	--sidebar-border: #24324b;
-	--sidebar-ring: #93c5fd;
+	--sidebar-ring: #e8eef7;
 }
 
 @theme inline {
@@ -847,17 +848,27 @@
 		body:has(> [data-print-sheet]) > :not([data-print-sheet]) {
 			display: none !important;
 		}
+		/*
+		 * 🔴 D-W63-6A (wave 6.3, screen 129, `study/w63-print-web.md` §4): the sheet prints its template's colours as they
+		 * are (`print-color-adjust`, inherited by the paper — never on the `body`), and keeps the page's 48 inside itself, on
+		 * every printed page (`box-decoration-break`), since its page has no margin of its own (below).
+		 */
 		body > [data-print-sheet] {
 			page: print-sheet;
+			padding: --theme(--spacing-section-lg inline);
+			-webkit-box-decoration-break: clone;
+			box-decoration-break: clone;
+			-webkit-print-color-adjust: exact;
+			print-color-adjust: exact;
 		}
 	}
 }
 
 /*
- * 🔴 D-W62-E9: the print sheet's page — A4, its margins a size of the scale, written as its value (`inline`): the page box
- * reads no custom property of the document.
+ * 🔴 D-W62-E9: the print sheet's page — A4. 🔴 D-W63-6A: without a margin — the browser has no room for its own header and
+ * footer (the page's title, its address with the document's id) on the patient's paper; the sheet keeps the 48 itself.
  */
 @page print-sheet {
 	size: A4;
-	margin: --theme(--spacing-section-lg inline);
+	margin: 0;
 }

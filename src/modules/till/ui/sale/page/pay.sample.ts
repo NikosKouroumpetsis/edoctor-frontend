@@ -50,6 +50,10 @@ export type PayServer = {
 	checkout?: { status: number; body: unknown }[];
 	station?: { status: number; body: unknown }[];
 	failTerminals?: boolean;
+	/** 🔴 D-W63-23 (card w63-w2): the office's station list (124's), where this browser finds its own station. */
+	devices?: unknown[];
+	/** 🔴 D-W63-52 (card w63-w5): the doctor's open ways of the receipt (`readiness.receiptDelivery`, PRINT always in it). */
+	methods?: string[];
 };
 
 export type PayCall = { method: string; path: string; headers: Headers; body: unknown };
@@ -178,7 +182,8 @@ export function payView(server: PayServer) {
 		readiness: {
 			account: { blocked: (server.blockers ?? []).includes('ACCOUNT_BLOCKED') },
 			checkoutBlockers: server.blockers ?? [],
-			receiptSms: server.sms ?? { available: true, reason: null, unitsLeft: 240 }
+			receiptSms: server.sms ?? { available: true, reason: null, unitsLeft: 240 },
+			receiptDelivery: { enabledMethods: server.methods ?? ['PRINT', 'SMS', 'EMAIL'] }
 		}
 	};
 }
@@ -215,6 +220,8 @@ export function servePay(server: PayServer = {}) {
 				reply = server.failTerminals ? refused(500, 'EC500') : ok(server.terminals ?? TERMINALS);
 			} else if (path === `${CART_PATH}/checkout`) {
 				reply = server.checkout?.shift() ?? ok({ cartId: CART, document: { id: id(0xdd) } });
+			} else if (path === STATIONS_PATH && method === 'GET' && server.devices) {
+				reply = ok(server.devices);
 			} else if (path === STATIONS_PATH && method === 'POST') {
 				reply = server.station?.shift() ?? ok({ id: STATION, stationName: body.stationName }, 201);
 			}

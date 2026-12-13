@@ -16,6 +16,9 @@ export type TillWebEcrUpdateBody = ApiRequestBody<'updateErpWebEcrTerminal'>;
 export type TillWebEcrProvisionBody = ApiRequestBody<'provisionErpWebEcrTerminal'>;
 export type TillWebEcrLinkBody = ApiRequestBody<'linkErpWebEcrTerminal'>;
 
+/** 🔴 D-W63-09 (screen 125): the body of a terminal hidden from / shown again to one device — the office alone. */
+export type TillWebEcrHiddenBody = ApiRequestBody<'hideErpWebEcrTerminalFromStation'>;
+
 /** The answers of the writes (`DetailView`; the removal and the unlink with `irisStoppedOfficeIds`). */
 export type TillWebEcrCreatedView = ApiResponseData<'createErpWebEcrTerminal', 201>;
 export type TillWebEcrRemovalView = ApiResponseData<'archiveErpWebEcrTerminal', 200>;
