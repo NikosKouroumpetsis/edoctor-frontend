@@ -6,7 +6,7 @@ import {
 	TILL_SALE_PAY_EMPTY_DRAFT,
 	tillSalePayBarReason,
 	tillSalePayEntry,
-	tillSalePayGivenCents,
+	tillSalePayCashGiven,
 	tillSalePayKey,
 	tillSalePayMobile,
 	tillSalePayPlan,
@@ -339,8 +339,10 @@ describe('🔴 screen 112 «Πληρωμή» · the page’s rules (wave 6.2, ca
 			'Απαντήστε για την παρακράτηση φόρου.',
 			'Λείπει απάντηση για φόρο'
 		]);
+		// Rewritten by w64-w6c (D-W64-6H): a blocked account's long reason is «Ο πάροχος δεν δέχεται αποδείξεις» (before:
+		// «Η σύνδεση με τον πάροχο θέλει έλεγχο»); the bar's short words stay.
 		expect(words(['ACCOUNT_BLOCKED'])).toEqual([
-			'Η σύνδεση με τον πάροχο θέλει έλεγχο',
+			'Ο πάροχος δεν δέχεται αποδείξεις',
 			'Ο πάροχος θέλει έλεγχο'
 		]);
 		// Rewrites «SERIES_BUSY keeps its long words in the bar» by D-W62-BJ.2 (card w62-w11b): every lock has short ones.
@@ -391,8 +393,9 @@ describe('🔴 screen 112 «Πληρωμή» · the page’s rules (wave 6.2, ca
 		expect(words(['COUNTERPART_REQUIRED', 'APPOINTMENT_ITEM_MISSING'])[0]).toBe(
 			'Διαλέξτε είδος για την «Υπέρηχος καρδιάς».'
 		);
+		// Rewritten by w64-w6c (D-W64-6H): the till's lock first, in its words «Ο πάροχος δεν δέχεται αποδείξεις».
 		expect(words(['ACCOUNT_BLOCKED', 'CART_EMPTY', 'APPOINTMENT_ITEM_MISSING'])).toEqual([
-			'Η σύνδεση με τον πάροχο θέλει έλεγχο',
+			'Ο πάροχος δεν δέχεται αποδείξεις',
 			'Ο πάροχος θέλει έλεγχο'
 		]);
 		expect(
@@ -503,7 +506,9 @@ describe('🔴 screen 112 «Πληρωμή» · the page’s rules (wave 6.2, ca
 		expect(tillSalePayView(down, OFFICE, draft(), false, 'el').method).toBe('cash');
 	});
 
-	it('🔴 D-W62-BD · B0 · B2 · B3: the body of each way — WebECR with its terminal, a device as the target, IRIS on a device, «IRIS από απόσταση» with its clean reference, the station; «Δόθηκαν» never', () => {
+	// Rewritten by D-W64-2C · D-W64-2J (U-318 over D-W62-B9, card w64-w2): «Δόθηκαν never» ⇒ «Δόθηκαν» rides with cash alone
+	// (`cashGivenInCents`), never with another way.
+	it('🔴 D-W62-BD · B0 · B2 · B3 · D-W64-2C: the body of each way — WebECR with its terminal, a device as the target, IRIS on a device, «IRIS από απόσταση» with its clean reference, the station; «Δόθηκαν» with cash alone', () => {
 		const station = id(0xe9);
 		const plan = (extra: Partial<TillSalePayDraft>, receipt = cart()) =>
 			tillSalePayPlan(receipt, OFFICE, draft(extra), station, 'el');
@@ -511,7 +516,8 @@ describe('🔴 screen 112 «Πληρωμή» · the page’s rules (wave 6.2, ca
 			expectedVersion: 4,
 			method: 'cash',
 			delivery: 'PRINT',
-			printStationId: station
+			printStationId: station,
+			cashGivenInCents: 10_000
 		});
 		expect(plan({ method: 'pos' })).toEqual({
 			expectedVersion: 4,
@@ -537,8 +543,11 @@ describe('🔴 screen 112 «Πληρωμή» · the page’s rules (wave 6.2, ca
 		expect(plan({ delivery: 'EMAIL', email: ' a@example.test ' })).toEqual(
 			expect.objectContaining({ delivery: 'EMAIL', email: 'a@example.test' })
 		);
-		for (const each of [plan({ given: '100' }), plan({ method: 'pos' })]) {
-			expect(JSON.stringify(each)).not.toMatch(/given|100/u);
+		for (const each of [
+			plan({ method: 'pos', given: '100' }),
+			plan({ method: 'iris', given: '100' })
+		]) {
+			expect(JSON.stringify(each)).not.toMatch(/given|10000/u);
 		}
 	});
 
@@ -570,15 +579,22 @@ describe('🔴 screen 112 «Πληρωμή» · the page’s rules (wave 6.2, ca
 		expect(tillSalePayKey(id(0xd1), id(0xaa))).toMatch(/^[A-Za-z0-9:._-]{8,128}$/u);
 	});
 
-	it('🔴 D-W62-B9 · EC: «Δόθηκαν» in cents for 115’s memory — a cash plan alone, something typed above 0', () => {
-		const plan = tillSalePayPlan(cart(), OFFICE, draft(), null, 'el');
-		expect(plan?.method).toBe('cash');
-		if (!plan) return;
-		expect(tillSalePayGivenCents(plan, draft({ given: '100' }))).toBe(10_000);
-		expect(tillSalePayGivenCents(plan, draft({ given: '95,50' }))).toBe(9_550);
-		expect(tillSalePayGivenCents(plan, draft({ given: '' }))).toBeNull();
-		expect(tillSalePayGivenCents(plan, draft({ given: '0' }))).toBeNull();
-		expect(tillSalePayGivenCents({ ...plan, method: 'pos' }, draft({ given: '100' }))).toBeNull();
+	// Rewritten by D-W64-2C · D-W64-2J (U-318 over D-W62-B9 / E5, card w64-w2): «Δόθηκαν» is no longer 115's memory —
+	// the checkout sends it with a payment in cash, from the payable up to the server's 1 000 000 (else the server's 422).
+	it('🔴 D-W62-B9 · EC · D-W64-2C: «Δόθηκαν» in cents rides with a cash plan alone — from the payable (90,00 €) to 1 000 000, never less, never another way', () => {
+		const planOf = (given: string, method?: 'pos') =>
+			tillSalePayPlan(cart(), OFFICE, draft({ given, ...(method ? { method } : {}) }), null, 'el');
+		expect(planOf('100')).toMatchObject({ method: 'cash', cashGivenInCents: 10_000 });
+		expect(planOf('95,50')?.cashGivenInCents).toBe(9_550);
+		expect(planOf('90')?.cashGivenInCents).toBe(9_000);
+		expect(tillSalePayCashGiven(9_000, draft({ given: '10000' }))).toBe(1_000_000);
+		for (const given of ['', '0', '89,99']) {
+			const plan = planOf(given);
+			expect(plan?.method, given).toBe('cash');
+			expect(plan && 'cashGivenInCents' in plan, given).toBe(false);
+		}
+		expect(tillSalePayCashGiven(9_000, draft({ given: '10000,01' }))).toBeNull();
+		expect(planOf('100', 'pos')?.cashGivenInCents).toBeUndefined();
 	});
 });
 

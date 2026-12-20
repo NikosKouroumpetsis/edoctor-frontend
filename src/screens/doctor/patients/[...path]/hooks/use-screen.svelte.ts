@@ -32,6 +32,7 @@ import {
 	doctorPatientsNewBusinessPath,
 	doctorPatientsPath,
 	doctorPatientStepPath,
+	doctorTillPersonPath,
 	type DoctorPatientAddressKey
 } from '$modules/doctor-dashboard/lib/paths';
 import type { DoctorMergeLinks } from '$modules/doctor-dashboard/ui/merge';
@@ -39,6 +40,7 @@ import type { DoctorPatientLinks } from '$modules/doctor-dashboard/ui/patient';
 import type { DoctorPatientsLinks } from '$modules/doctor-dashboard/ui/patients';
 import type { DoctorRecordLinks } from '$modules/doctor-dashboard/ui/record';
 import { tillCustomerCardQuery } from '$modules/till/api/traders';
+import { tillPersonReceiptsShown } from '$modules/till/lib/person';
 import {
 	TillCustomerMemory,
 	type TillCustomerLinkedPatient,
@@ -48,6 +50,7 @@ import {
 	type TillCustomerPatients
 } from '$modules/till/ui/customer';
 import type { TillCustomersLinks, TillCustomersView } from '$modules/till/ui/customers';
+import type { TillPersonLinks } from '$modules/till/ui/person';
 import {
 	doctorConversationPath,
 	doctorNewConversationPath,
@@ -113,8 +116,28 @@ export function useDoctorPatientsScreen(data: () => DoctorPatientsScreenData) {
 		list: href(doctorPatientsBusinessesPath),
 		card: (traderId) => href(doctorPatientsBusinessPath(traderId)),
 		step: (traderId, step) => href(doctorPatientsBusinessStepPath(traderId, step)),
-		patient: (patientId) => card({ kind: 'account', id: patientId })
+		patient: (patientId) => card({ kind: 'account', id: patientId }),
+		// 🔴 D-W64-A7 · D-W64-A8 (screen 139): «Όλα τα τιμολόγια» and each invoice — the business's list for one, in the till.
+		documents: (traderId) => href(doctorTillPersonPath({ kind: 'business', id: traderId })),
+		document: (traderId, documentId) =>
+			href(doctorTillPersonPath({ kind: 'business', id: traderId }, documentId))
 	});
+	// 🔴 D-W64-A6 · D-W64-A9 (screen 139): 73's «Αποδείξεις» only with both licences — the patient of the card by its key, and
+	// the list for one / a receipt in the till (ids and a kind alone in the address, never the name).
+	const receipts = $derived.by(
+		(): { key: DoctorPatientAddressKey; links: TillPersonLinks } | null => {
+			if (!openKey || !tillPersonReceiptsShown({ kind: standing?.kind ?? 'none', hasTill }))
+				return null;
+			const key = openKey;
+			return {
+				key,
+				links: {
+					list: href(doctorTillPersonPath(key)),
+					document: (documentId) => href(doctorTillPersonPath(key, documentId))
+				}
+			};
+		}
+	);
 	const customerPage = $derived.by((): TillCustomerPage => {
 		if (address.view === 'new-business') return { kind: 'new' };
 		if (address.view !== 'business') return { kind: 'choose' };
@@ -240,6 +263,10 @@ export function useDoctorPatientsScreen(data: () => DoctorPatientsScreenData) {
 		},
 		get linked() {
 			return linked;
+		},
+		/** 🔴 D-W64-A6 (screen 139): 73's «Αποδείξεις» — the patient's key and where it leads; `null` without both licences. */
+		get receipts() {
+			return receipts;
 		},
 		/** 🔴 D-W62-5F: 73's card shows the business the patient is — only with a licence of the till, an account only. */
 		get businessOfPatient() {

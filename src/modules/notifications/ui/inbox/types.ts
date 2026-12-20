@@ -27,8 +27,10 @@ export type NotificationInboxLinks = {
 	/**
 	 * How a line opens its screen: `null`, the link's own way; else a plain press is taken over by it (screen 75: the 68 one
 	 * step on in the history, so its «‹» comes back to the list, `sw.js:989` `ap-back`). A new tab keeps the link's way.
+	 * 🔴 D-W64-74 (screen 136): with what the line is about, so a line of the till opens its own page's way back (134 / 135)
+	 * or reads the payment first (114 / 133).
 	 */
-	open: ((href: string) => void) | null;
+	open: ((href: string, target: NotificationTarget) => void) | null;
 };
 
 /**

@@ -1,5 +1,6 @@
 export {
 	createTillProvider,
+	getTillAccountBlock,
 	getTillAccountBlocked,
 	getTillProvider,
 	removeTillProvider,
@@ -8,10 +9,11 @@ export {
 	verifyTillProvider
 } from './endpoints';
 export {
+	mapTillAccountBlock,
 	mapTillAccountBlocked,
 	mapTillProvider,
 	toTillProviderCreateBody,
 	toTillProviderUpdateBody
 } from './map';
-export { tillAccountBlockedQuery, tillProviderQuery } from './queries';
+export { tillAccountBlockQuery, tillAccountBlockedQuery, tillProviderQuery } from './queries';
 export type { TillProviderChange, TillProviderFacts, TillProviderInput } from './types';

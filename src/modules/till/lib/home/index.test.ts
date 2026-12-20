@@ -15,6 +15,7 @@ import {
 	tillHomeOpenFacts,
 	tillHomePayOffice,
 	tillHomeProviderNeedsCheck,
+	tillHomeProviderNotice,
 	tillHomeReceiptLine,
 	tillHomeReceiptsText,
 	tillHomeMenuWays,
@@ -338,7 +339,14 @@ describe('🔴 D-W61-B6 · D-W61-0A · the words of the day (wave 6.1, screen 96
 		expect(
 			words(
 				tillHomeAttentionLine(
-					{ id: A, kind: 'card', number: null, totalInCents: 4000, at: '2026-11-14T10:31:00.000Z' },
+					{
+						id: A,
+						kind: 'card',
+						number: null,
+						totalInCents: 4000,
+						at: '2026-11-14T10:31:00.000Z',
+						correct: false
+					},
 					DAY,
 					'el'
 				)
@@ -379,13 +387,13 @@ describe('🔴 D-W61-B6 · D-W61-0A · the words of the day (wave 6.1, screen 96
 	it('🔴 D-W61-B6: the titles of «Θέλουν προσοχή», the receipt’s line, the customer or «Ιδιώτης», the open receipt’s lines', () => {
 		expect(
 			tillHomeAttentionTitle(
-				{ id: A, kind: 'rejected', number: 'ΑΠΥ-Α 125', totalInCents: 1, at: null },
+				{ id: A, kind: 'rejected', number: 'ΑΠΥ-Α 125', totalInCents: 1, at: null, correct: true },
 				'el'
 			)
 		).toBe('Η απόδειξη ΑΠΥ-Α 125 δεν διαβιβάστηκε');
 		expect(
 			tillHomeAttentionTitle(
-				{ id: A, kind: 'card', number: 'ΑΠΥ-Α 1', totalInCents: 1, at: null },
+				{ id: A, kind: 'card', number: 'ΑΠΥ-Α 1', totalInCents: 1, at: null, correct: false },
 				'en'
 			)
 		).toBe('Card payment in progress');
@@ -449,5 +457,22 @@ describe('🔴 D-W61-B6 · D-W61-0A · the words of the day (wave 6.1, screen 96
 		expect(tillHomeOpenFacts({ ...cart, customer: null }, 'en').replace(/\u00a0/gu, ' ')).toBe(
 			'Private individual · Επίσκεψη, Ηλεκτροκαρδιογράφημα · 2 items · €90.00'
 		);
+	});
+});
+
+describe('🔴 w64-w6b · D-W64-6G · ONE message of a blocked provider on 96 (wave 6.4, screen 135)', () => {
+	it('🔴 w64-w6b · D-W64-6G: the notice of state 5 only for `ESP_UNVERIFIED` while nothing blocks the account — a block (alone or with it) is the card’s of «Θέλουν προσοχή»; «Νέα απόδειξη» off in every case of a check', () => {
+		expect(tillHomeProviderNotice(['ESP_UNVERIFIED'], false)).toBe(true);
+		expect(tillHomeProviderNotice([], true)).toBe(false);
+		expect(tillHomeProviderNotice(['ESP_UNVERIFIED'], true)).toBe(false);
+		expect(tillHomeProviderNotice(['ESP_MISSING'], false)).toBe(false);
+		expect(tillHomeProviderNotice([], false)).toBe(false);
+		for (const [blockers, blocked] of [
+			[['ESP_UNVERIFIED'], false],
+			[[], true],
+			[['ESP_UNVERIFIED'], true]
+		] as const) {
+			expect(tillHomeProviderNeedsCheck(blockers, blocked)).toBe(true);
+		}
 	});
 });

@@ -59,7 +59,8 @@
 	const wide = new MediaQuery(`(min-width: ${breakpoints.split}px)`, false);
 
 	// 🔴 D-W51-90 (88 §75): the doctor's list with nothing in it says what will come there — the appointments' news;
-	// D-W61-4Y: a till-only doctor has none, so the till's and the account's.
+	// D-W61-4Y: a till-only doctor has none, so the till's — rewritten by D-W64-77 (screen 136, `sw.js:2298`): what needs
+	// action in the till, the prototype's words.
 	const noneBody = $derived(
 		side !== 'doctor'
 			? m.notifications_inbox_empty_all_body({}, options)
@@ -234,13 +235,14 @@
 					{/if}
 					<ul aria-label={current?.title ?? title} data-testid="notifications-list" class="mt-2">
 						{#each inbox.rows as row (row.id)}
-							{@const href = row.target ? links.target(row.target) : null}
+							{@const target = row.target}
+							{@const href = target ? links.target(target) : null}
 							<Row
 								{row}
 								{href}
 								newLabel={m.notifications_inbox_row_new({}, options)}
 								onPress={() => void inbox.read(row.id)}
-								onOpen={href && links.open ? () => links.open?.(href) : null}
+								onOpen={href && target && links.open ? () => links.open?.(href, target) : null}
 							/>
 						{/each}
 					</ul>

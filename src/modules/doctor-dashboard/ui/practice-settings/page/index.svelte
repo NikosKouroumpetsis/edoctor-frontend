@@ -148,6 +148,14 @@
 	// (the frame sends every other one to his «Μενού»), its «‹» below 950 back to that «Μενού».
 	const standing = getDoctorStandingOptional();
 	const accountAlone = $derived((standing?.tillOnly ?? false) && address.section === 'account');
+	// 🔴 D-W64-77 (screen 136, `docs.js` `ntcHook`, `136-notify/shots/k2-settings.png`, `k2-w-settings.png`): the gear of his
+	// 75 opens 93's address alone too — «Ειδοποιήσεις», his own rows (the till's and the account's), no SMS to patients;
+	// its «‹» back to the list at every width (the prototype's, `dsc-back` with the gear).
+	const notificationsAlone = $derived(
+		(standing?.tillOnly ?? false) &&
+			address.section === 'notifications' &&
+			notificationsPage === null
+	);
 	// 🔴 D-W53-100.3 (U-65.6): the return from the provider — its message kept by the page once read, and its words out of
 	// the address at once (the hub's own address in place of this entry, `replaceState: true`: the drafts' rule, U-112.2,
 	// no shallow entry of ours); the message goes when the hub does.
@@ -204,6 +212,7 @@
 				: m.doctor_calendar_sync_write({}, options);
 		}
 		if (notificationsPage === 'history') return m.doctor_sms_history_title({}, options);
+		if (notificationsAlone) return m.notifications_inbox_title({}, options);
 		if (accountPage === 'licences') return m.doctor_account_licences({}, options);
 		if (accountPage === 'email') return m.doctor_application_row_email({}, options);
 		if (accountPage === 'insurance') return m.doctor_account_insurance({}, options);
@@ -327,6 +336,26 @@
 	{/key}
 {/snippet}
 
+{#snippet ownNotifications(settings: string, tillOnly: boolean)}
+	<!-- 🔴 D-W53-104 (screen 93): the page and «Ιστορικό SMS», each its own memory; «Οι ειδοποιήσεις σας» are the doctor's
+	     own rows of the centre, composed by the screen from the notifications module (`notifications`). 🔴 D-W64-77: the
+	     till's licence alone, his rows alone. -->
+	{#key notificationsPage ?? ''}
+		<DoctorNotifications
+			{locale}
+			page={notificationsPage}
+			{tillOnly}
+			links={{
+				settings,
+				hub: href(doctorNotificationSettingsPath),
+				history: href(doctorSmsHistoryPath),
+				help: `${href(doctorFramePaths.help)}${doctorHelpContactHash}`
+			}}
+			yours={notifications}
+		/>
+	{/key}
+{/snippet}
+
 {#snippet menu()}
 	<Menu
 		{locale}
@@ -346,15 +375,23 @@
      connection; since screen 93 «Ειδοποιήσεις και SMS» and its «Ιστορικό SMS»; since screen 94 «Λογαριασμός γιατρού» and
      its three pages. 🔴 D-W61-1B (screen 95): the till's licence alone, «Λογαριασμός γιατρού» alone — no list, no
      `SplitView`: below 950 the page of its own, from 950 in the MIDDLE of the page's frame at the right column's width
-     (U-215.3, U-167; no «‹» there, U-217). -->
-{#if accountAlone}
-	<main data-testid="doctor-practice-settings" data-section="account" data-alone="true">
+     (U-215.3, U-167; no «‹» there, U-217). 🔴 D-W64-77 (screen 136): his «Ειδοποιήσεις» the same way, its «‹» to his list. -->
+{#if accountAlone || notificationsAlone}
+	<main
+		data-testid="doctor-practice-settings"
+		data-section={accountAlone ? 'account' : 'notifications'}
+		data-alone="true"
+	>
 		<div
 			data-testid="doctor-practice-settings-alone"
 			class="split:mx-auto split:w-full split:max-w-wide split:px-pane-inset split:pt-section split:pb-pane-inset-lg laptop:pt-reading-gap"
 		>
 			<div class="split:mx-auto split:w-full split:max-w-split-solo">
-				{@render account(href(doctorMenuPath))}
+				{#if accountAlone}
+					{@render account(href(doctorMenuPath))}
+				{:else}
+					{@render ownNotifications(href(doctorFramePaths.notifications), true)}
+				{/if}
 			</div>
 		</div>
 	</main>
@@ -520,21 +557,7 @@
 					/>
 				{/key}
 			{:else if shown === 'notifications'}
-				<!-- 🔴 D-W53-104 (screen 93): the page and «Ιστορικό SMS», each its own memory; «Οι ειδοποιήσεις σας» are the doctor's
-			     own rows of the centre, composed by the screen from the notifications module (`notifications`). -->
-				{#key notificationsPage ?? ''}
-					<DoctorNotifications
-						{locale}
-						page={notificationsPage}
-						links={{
-							settings: href(doctorPracticeSettingsPath),
-							hub: href(doctorNotificationSettingsPath),
-							history: href(doctorSmsHistoryPath),
-							help: `${href(doctorFramePaths.help)}${doctorHelpContactHash}`
-						}}
-						yours={notifications}
-					/>
-				{/key}
+				{@render ownNotifications(href(doctorPracticeSettingsPath), false)}
 			{:else if shown === 'account'}
 				{@render account(href(doctorPracticeSettingsPath))}
 			{:else if shown === 'insurers'}

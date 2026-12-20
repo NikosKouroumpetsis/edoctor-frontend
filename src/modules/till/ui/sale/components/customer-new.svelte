@@ -21,7 +21,9 @@
 		list: back,
 		card: () => back,
 		step: () => back,
-		patient: () => back
+		patient: () => back,
+		documents: () => back,
+		document: () => back
 	});
 
 	/** 🔴 D-W62-A4: the details typed by hand, trimmed, for this receipt only (the optional ones `null` when empty). */

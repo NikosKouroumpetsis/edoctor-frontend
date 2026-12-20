@@ -26,6 +26,12 @@ export type TillCustomerLinks = {
 	card: (traderId: string) => string;
 	step: (traderId: string, step: TillCustomerStep) => string;
 	patient: (patientId: string) => string;
+	/**
+	 * 🔴 D-W64-A7 · D-W64-A8 (screen 139): the business's list for one («Όλα τα τιμολόγια») and one of its documents there
+	 * (131; from 1128 beside that list).
+	 */
+	documents: (traderId: string) => string;
+	document: (traderId: string, documentId: string) => string;
 };
 
 /** 🔴 D-W62-5D: one patient of «Σύνδεση με ασθενή» (screen 73's search, composed by the screen): its id, name, line. */
@@ -73,6 +79,12 @@ export type TillNewCustomerOutcome =
 export type TillNewCustomerByHand = TillCustomerManualValues & { taxNumber: string };
 
 export type TillNewCustomerEnd = {
+	/**
+	 * 🔴 D-W64-5A (screen 134 «Άλλος πελάτης»): the business is always kept among the doctor's — the end gets its id
+	 * (`held`, «saved»), never a registry's receipt or details typed for one document (a correction takes a stored customer
+	 * alone, D-W64-52); no «keep» row is drawn.
+	 */
+	keeps?: boolean;
 	eyebrow: string | null;
 	backHref: string;
 	found: (receiptId: string, keep: boolean) => Promise<TillNewCustomerOutcome>;

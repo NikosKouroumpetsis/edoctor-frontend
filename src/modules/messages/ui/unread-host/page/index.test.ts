@@ -4,6 +4,7 @@ import type { Component } from 'svelte';
 import { flushSync } from 'svelte';
 import { page } from '$app/state';
 import QueryHarness from '$shared/query/query.harness.svelte';
+import type { DoctorStandingKind } from '$shared/state/doctor-standing';
 import type { Session, SessionStatus } from '$shared/state/session';
 import Harness from './unread-host.harness.svelte';
 
@@ -35,13 +36,18 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-function draw(start: SessionStatus, onRetry?: () => void) {
+function draw(
+	start: SessionStatus,
+	onRetry?: () => void,
+	kind: DoctorStandingKind | 'unknown' = 'doctor'
+) {
 	let setStatus: (next: SessionStatus) => void = () => undefined;
 	render(QueryHarness, {
 		props: {
 			component: Harness as unknown as Component<never>,
 			props: {
 				start,
+				kind,
 				onRetry,
 				onReady: (found: typeof setStatus) => (setStatus = found)
 			}
@@ -177,5 +183,42 @@ describe('the unread badge (U-84 Π5, U-84.7)', () => {
 		failWith = null;
 		await vi.advanceTimersByTimeAsync(61_000);
 		expect(calls.length).toBeGreaterThan(seen);
+	});
+});
+
+describe('🔴 D-W64-K1 · U-324: the doctor’s side of the badge only with the marketplace (the three kinds of doctor)', () => {
+	// The kind the server answered (`standingKindOf`): Α, Γ, Ε, ΣΤ, Ζ hold the marketplace (active or ended) ⇒ `doctor`; Β,
+	// Δ and a revoked marketplace beside a till ⇒ `payments`; Η ⇒ `pending`. Since D-W64-K1 the server answers `side=doctor`
+	// with 403 for every one but `doctor`, so nobody else asks it.
+	const KINDS: { case: string; kind: DoctorStandingKind | 'unknown'; asks: boolean }[] = [
+		{ case: 'Α · Γ · Ε · ΣΤ · Ζ (the marketplace)', kind: 'doctor', asks: true },
+		{ case: 'Β · Δ (the till’s licence alone)', kind: 'payments', asks: false },
+		{ case: 'Η (a registration with no licence)', kind: 'pending', asks: false },
+		{ case: 'no doctor', kind: 'none', asks: false },
+		{ case: 'the server has not answered yet', kind: 'unknown', asks: false }
+	];
+
+	it.each(KINDS)(
+		'$case: on the doctor’s pages `side=doctor` is asked — $asks',
+		async ({ kind, asks }) => {
+			page.url = new URL('https://edoctor.test/doctor/till') as typeof page.url;
+			draw('member', undefined, kind);
+			await vi.advanceTimersByTimeAsync(2 * MINUTE);
+			if (asks) {
+				expect(calls.length).toBeGreaterThan(0);
+				for (const url of calls) expect(url).toContain('/messaging/unread-count?side=doctor');
+				expect(screen.getByTestId('badge')).toHaveTextContent('2:2');
+			} else {
+				expect(calls).toEqual([]);
+				expect(screen.getByTestId('badge')).toHaveTextContent('0:0');
+			}
+		}
+	);
+
+	it('Β · Δ: the patient’s pages count `side=patient` as before', async () => {
+		draw('member', undefined, 'payments');
+		await waitFor(() => expect(screen.getByTestId('badge')).toHaveTextContent('2:2'));
+		expect(calls).toHaveLength(1);
+		expect(calls[0]).toContain('/messaging/unread-count?side=patient');
 	});
 });

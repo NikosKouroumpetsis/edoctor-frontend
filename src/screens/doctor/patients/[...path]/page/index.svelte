@@ -10,6 +10,7 @@
 	import DoctorRecord from '$modules/doctor-dashboard/ui/record';
 	import TillCustomer, { TillPatientBusiness } from '$modules/till/ui/customer';
 	import TillCustomers from '$modules/till/ui/customers';
+	import { TillPersonReceipts } from '$modules/till/ui/person';
 	import { useDoctorPatientsScreen } from '../hooks';
 	import type { DoctorPatientsScreenProps } from '../types';
 
@@ -76,6 +77,7 @@
 						patientKey={screen.address.key}
 						links={screen.cardLinks}
 						business={screen.businessOfPatient ? patientBusiness : undefined}
+						receipts={screen.receipts ? patientReceipts : undefined}
 					/>
 				{/if}
 			{/key}
@@ -91,6 +93,17 @@
 		/>
 	{/snippet}
 </DoctorPatients>
+
+<!-- 🔴 D-W64-A6 (screen 139): the patient's «Αποδείξεις» after «Προηγούμενα ραντεβού» — the till's, both licences alone. -->
+{#snippet patientReceipts()}
+	{#if screen.receipts}
+		<TillPersonReceipts
+			locale={screen.locale}
+			person={screen.receipts.key}
+			links={screen.receipts.links}
+		/>
+	{/if}
+{/snippet}
 
 {#snippet patientBusiness()}
 	{#if screen.businessOfPatient}

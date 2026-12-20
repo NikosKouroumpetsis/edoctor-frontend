@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TillSaleRun } from '$modules/till/api/attempts';
-import { RUN_SAMPLES, sampleRun, type RunSample } from './run.sample';
+import { RUN_SAMPLES, runId, sampleRun, type RunSample } from './run.sample';
 import {
 	tillSaleRunClock,
 	tillSaleRunLeft,
@@ -308,5 +308,40 @@ describe('🔴 screen 113 «Κάρτα σε εξέλιξη» in words (wave 6.2,
 		expect(pageOf('ask', {}, 'en').steps[1].aside).toBe('asking…');
 		expect(pageOf('answer', {}, 'en').lead).toBe('Issuing receipt ΑΠΥ-Α 129…');
 		expect(pageOf('send', {}, 'en').summary).toBe('2 items · Private individual');
+	});
+});
+
+/**
+ * 🔴 w64-w4d D-W64-4H (`97` §4.4, `w64-b4c`): the server names the station of the application's own device
+ * (`place.id` / `place.name` with `THIS_DEVICE`) — the web writes it as a device of the office («{συσκευή} · {πάροχος}»,
+ * D-W64-2Q), «Στην εφαρμογή» only without a name; the title and the sentence stay the page's.
+ */
+describe('🔴 w64-w4d D-W64-4H · the application’s own device by its name (card w64-w4d)', () => {
+	it('🔴 w64-w4d D-W64-4H: «Ταμείο ιατρείου · Viva» (« · IRIS» for the QR) for a payment the application runs on a named station; the title, the sentence and no button as before', () => {
+		const run = sampleRun({
+			phase: 'started',
+			place: { kind: 'this-device', id: runId(0xe9), name: 'Ταμείο ιατρείου', provider: 'viva' },
+			cancellable: true,
+			leftMs: 240_000
+		});
+		const page = tillSaleRunPage(run, at(run), 'el');
+		expect(page.where).toBe('Ταμείο ιατρείου · Viva');
+		expect(tillSaleRunPage({ ...run, method: 'iris' }, at(run), 'el').where).toBe(
+			'Ταμείο ιατρείου · Viva · IRIS'
+		);
+		expect([page.state, page.title, page.lead, page.actions]).toEqual([
+			'away',
+			'Η πληρωμή περιμένει στη Viva',
+			'Η πληρωμή τρέχει στην εφαρμογή eDoctor. Το αποτέλεσμα έρχεται εδώ μόλις τελειώσει.',
+			[]
+		]);
+		expect(page.where).not.toMatch(/Στην εφαρμογή/u);
+		// Negative: no name ⇒ «Στην εφαρμογή · Viva»; a target device without a name ⇒ its provider alone.
+		const nameless = { ...run, place: { ...run.place, name: null } };
+		expect(tillSaleRunPage(nameless, at(run), 'el').where).toBe('Στην εφαρμογή · Viva');
+		const target = sampleRun({
+			place: { kind: 'target-device', id: runId(0xe1), name: null, provider: 'viva' }
+		});
+		expect(tillSaleRunPage(target, at(target), 'el').where).toBe('Viva');
 	});
 });

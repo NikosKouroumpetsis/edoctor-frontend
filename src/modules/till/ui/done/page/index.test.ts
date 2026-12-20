@@ -7,7 +7,6 @@ import { tillStationStorageKey } from '$shared/config/env';
 import { writeTillStation } from '$shared/storage/till-station-storage';
 import { tillQueryKeys } from '$modules/till/api/keys';
 import { tillWriteFailureText } from '$modules/till/lib/business';
-import { rememberTillSaleGiven } from '../hooks';
 import {
 	ACTIONS_PATH,
 	BROWSER,
@@ -122,16 +121,20 @@ describe('🔴 screen 115 «Εκδόθηκε» (wave 6.2, card w62-w14; D-W62-E4
 		expect(screen.getByTestId('till-sale-done-again').className).not.toContain('bg-secondary');
 	});
 
-	it('🔴 D-W62-B9 · E5 (`q15=cashgiven`): «Δόθηκαν · Ρέστα» ONLY from the page’s memory of 112 — gone without it (a refresh)', async () => {
-		const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
-		rememberTillSaleGiven(client, DOCUMENT, 10000);
-		openDone({ reads: [issuedView()] }, { client });
+	// Rewritten by D-W64-2J (U-318 over D-W62-B9 / E5, card w64-w2): «ONLY from the page’s memory of 112 — gone without it (a
+	// refresh)» ⇒ from the payment the server keeps (`payments[].cashGivenInCents`): there after a refresh too; none without it.
+	it('🔴 D-W62-B9 · E5 · D-W64-2J (`q15=cashgiven`): «Δόθηκαν · Ρέστα» from the cash payment the server keeps — after a refresh too; none without it, none stored', async () => {
+		const cash = (cashGivenInCents: number | null) =>
+			issuedView({
+				payments: [{ paymentMethod: 'cash', amountInCents: 9000, cashGivenInCents }]
+			});
+		openDone({ reads: [cash(10_000)] });
 		await page();
 		expect(text('till-sale-done-change')).toBe('Δόθηκαν 100,00 € · Ρέστα 10,00 €');
 		expect(screen.getByTestId('till-sale-done-change-amount').tagName).toBe('B');
 		expect(window.localStorage.length).toBe(0);
 		cleanup();
-		openDone({ reads: [issuedView()] });
+		openDone({ reads: [cash(null)] });
 		await page();
 		expect(screen.queryByTestId('till-sale-done-change')).toBeNull();
 	});
@@ -165,7 +168,9 @@ describe('🔴 screen 115 «Εκδόθηκε» (wave 6.2, card w62-w14; D-W62-E4
 		expect(reads().length).toBe(read);
 	});
 
-	it('🔴 D-W62-E5 (`q15=rejected`): «Η απόδειξη θέλει διόρθωση», our reason, NO «Στείλτε ξανά», NO «Διόρθωση»', async () => {
+	// Rewritten by w64-w5b (D-W64-5A, the end of D-W61-08 for 115): «Διόρθωση» comes with 134 — only with the server’s CORRECT
+	// (none here; before: never).
+	it('🔴 D-W62-E5 · D-W64-5A (`q15=rejected`): «Η απόδειξη θέλει διόρθωση», our reason, NO «Στείλτε ξανά»; NO «Διόρθωση» without the server’s CORRECT', async () => {
 		openDone({
 			reads: [
 				issuedView({
@@ -194,6 +199,63 @@ describe('🔴 screen 115 «Εκδόθηκε» (wave 6.2, card w62-w14; D-W62-E4
 		expect(screen.queryByTestId('till-sale-done-again')).toBeNull();
 		expect(screen.queryByText('Διόρθωση')).toBeNull();
 		expect(document.body.textContent).not.toContain('094014201');
+	});
+
+	it('🔴 w64-w5d · D-W64-5D: refused at issue WITH a MARK — «Η ΑΠΥ-Α 129 κόπηκε, …» then «Η απόδειξη έχει ήδη MARK, …» (never «διορθώνεται χωρίς νέα πληρωμή»); no «Διόρθωση», no «Στείλτε ξανά»', async () => {
+		openDone({
+			reads: [
+				issuedView({
+					pageActions: [],
+					transmission: {
+						state: 'REJECTED',
+						mark: null,
+						qrUrl: null,
+						rejectionReason: 'CARD_PAYMENT_MISSING'
+					},
+					rejection: {
+						reason: 'CARD_PAYMENT_NOT_FOUND',
+						suggestedAction: null,
+						actions: [],
+						cancel: null
+					},
+					signing: { uid: 'u-1', mark: '400000000134505' }
+				})
+			]
+		});
+		await page();
+		expect(text('till-sale-done-lead')).toBe(
+			"Η ΑΠΥ-Α 129 κόπηκε, αλλά ο πάροχος δεν τη δέχτηκε. Η απόδειξη έχει ήδη MARK, γι' αυτό δεν διορθώνεται ούτε ξαναστέλνεται από εδώ."
+		);
+		expect(screen.queryByTestId('till-sale-done-fix')).toBeNull();
+		expect(screen.queryByTestId('till-sale-done-again')).toBeNull();
+	});
+
+	it('🔴 w64-w5b · D-W64-5A (`sale.js:519` `fix`): refused with the server’s CORRECT — «Διόρθωση» under «ΑΑΔΕ» ⇒ 134 of the receipt, one step on (its «‹» comes back to 115)', async () => {
+		openDone({
+			reads: [
+				issuedView({
+					pageActions: ['CORRECT'],
+					transmission: {
+						state: 'REJECTED',
+						mark: null,
+						qrUrl: null,
+						rejectionReason: 'CARD_PAYMENT_MISSING'
+					}
+				})
+			]
+		});
+		await page();
+		const fix = within(screen.getByTestId('till-sale-done-row-aade')).getByTestId(
+			'till-sale-done-fix'
+		);
+		expect(fix).toHaveTextContent('Διόρθωση');
+		expect(fix).toHaveAttribute('href', `/doctor/till-documents/${DOCUMENT}/fix`);
+		vi.mocked(goto).mockClear();
+		await fireEvent.click(fix);
+		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-documents/${DOCUMENT}/fix`, {
+			state: { tillFix: { depth: 1 } }
+		});
+		expect(screen.queryByTestId('till-sale-done-again')).toBeNull();
 	});
 
 	it('🔴 D-W62-EH (negative): a QR link that is not `https:` is never drawn', async () => {
@@ -696,7 +758,9 @@ describe('🔴 a device’s print on the web’s 115 (wave 6.3, card w63-w6, scr
 	const failed = (failureReason = 'NO_RESPONSE') =>
 		devicePrint(60, { status: 'FAILED', failureReason, takenAt: at('15:09') });
 
-	it('D-W63-6A (`wwait` ⇒ `wdone`): «Τυπώνεται στη Sunmi V3H ρεσεψιόν…» read again at the server’s pace until «Τυπώθηκε στη …» — no button, nothing written', async () => {
+	// Rewritten by w64-w2b F1 (`docs.js` `del` «Τυπώθηκε στο Sunmi V3H»): the print done says «στο» (was «στη»).
+	// Rewritten by D-W64-2S (card w64-w2e): the device's job names its printer — the print done says the printer.
+	it('D-W63-6A · D-W64-2S (`wwait` ⇒ `wdone`): «Τυπώνεται στη Sunmi V3H ρεσεψιόν…» read again at the server’s pace until «Τυπώθηκε στον εκτυπωτή «…»» — no button, nothing written', async () => {
 		const { writes } = openDone({
 			reads: [
 				devicePrint(5),
@@ -711,7 +775,9 @@ describe('🔴 a device’s print on the web’s 115 (wave 6.3, card w63-w6, scr
 		expect(screen.queryByTestId('till-sale-done-row-patient-buttons')).toBeNull();
 		await waitFor(
 			() =>
-				expect(text('till-sale-done-row-patient-title')).toBe('Τυπώθηκε στη Sunmi V3H ρεσεψιόν'),
+				expect(text('till-sale-done-row-patient-title')).toBe(
+					'Τυπώθηκε στον εκτυπωτή «Ενσωματωμένος εκτυπωτής»'
+				),
 			{ timeout: 4000 }
 		);
 		expect(writes()).toEqual([]);

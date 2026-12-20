@@ -15,7 +15,8 @@
 		onAsk,
 		onAgain,
 		onLater,
-		onContinue
+		onContinue,
+		onCash
 	}: {
 		page: TillSaleFailPage;
 		/** A statement or a checkout on its way: its button busy, presses refused. */
@@ -27,6 +28,8 @@
 		onAgain?: () => void;
 		onLater?: () => void;
 		onContinue?: () => void;
+		/** 🔴 D-W64-44 (screen 133): «Μετρητά αντί για κάρτα · {ποσό}». */
+		onCash?: () => void;
 	} = $props();
 
 	type FailButton = {
@@ -45,6 +48,8 @@
 			// 🔴 D-W62-EC: «Δοκιμάστε ξανά» always calls (the gate is gone); missing anything, its hook opens 112.
 			case 'again':
 				return { label, tone, onPress: onAgain, loading: busy, testId };
+			case 'cash':
+				return { label, tone, onPress: onCash, loading: busy, testId };
 			case 'other':
 				return { label, tone, href: links.pay, testId };
 			case 'to-cart':

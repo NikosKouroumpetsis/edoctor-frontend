@@ -80,12 +80,15 @@ export const TILL_PAYMENT_METHODS_MAX_ROWS = 19;
 
 /**
  * 🔴 D-W61-B6 (screen 96, `till.js` `DAY`, `rows`): the day's page reads again every 60″ while it shows (never in the
- * background), as «Σήμερα» does (D-W51-24); «Τελευταίες αποδείξεις» the latest five; «Θέλουν προσοχή» at most twenty
- * documents of the server's pending list.
+ * background), as «Σήμερα» does (D-W51-24); «Τελευταίες αποδείξεις» the latest five. Rewritten by D-W64-61 · D-W64-68
+ * (screen 135; before: at most twenty documents of one office): «Θέλουν προσοχή» reads the pending list of every office
+ * in ONE read of the backend's largest page (200, `ERP_FINANCIAL_DOCUMENT_LIST_MAX_LIMIT`) — 96 keeps its first two cards,
+ * 135 shows them all.
  */
 export const TILL_HOME_POLL_MS = 60_000;
 export const TILL_HOME_LATEST_ROWS = 5;
-export const TILL_HOME_ATTENTION_ROWS = 20;
+export const TILL_ATTENTION_ROWS = 200;
+export const TILL_HOME_ATTENTION_CARDS = 2;
 
 /**
  * 🔴 U-65.6 · D-W61-B1 · 🔴 D-W62-G5 (`w62-b16` §8.9, the contract's `listAppointments`): «Ραντεβού χωρίς απόδειξη» reads the
@@ -94,6 +97,20 @@ export const TILL_HOME_ATTENTION_ROWS = 20;
  */
 export const TILL_HOME_APPOINTMENTS_LIMIT = 100;
 export const TILL_HOME_UNBILLED_STATUSES = 'checked_in,completed';
+
+/**
+ * 🔴 U-65.6 · D-W64-13 · D-W64-15 (screen 130 «Παραστατικά», `w64-b1` §1, the contract's `listErpFinancialDocuments`): the
+ * search at most 100 characters (the server's own bound; no hidden character — the page drops them before it asks), sent
+ * after a quiet moment (118's 300 ms); the documents read 25 a page by the server's cursor as the end of the list nears the
+ * screen (within its 200); «Εμφάνιση {ν} παραστατικών» of the filters asks the count once the choices rest for as long.
+ */
+export const TILL_DOCUMENTS_SEARCH_MAX_LENGTH = 100;
+export const TILL_DOCUMENTS_SEARCH_DEBOUNCE_MS = 300;
+export const TILL_DOCUMENTS_PAGE_ROWS = 25;
+export const TILL_DOCUMENTS_COUNT_DEBOUNCE_MS = 300;
+
+/** 🔴 D-W64-A6 (screen 139, `docs.js` `ptDocs`): 73's «Αποδείξεις» shows the person's three latest documents. */
+export const TILL_PERSON_CARD_ROWS = 3;
 
 /**
  * 🔴 U-65.6 · D-W62-30 / 32 (`w62-b3` §2, the backend's `ERP_WEBECR_TID_*` / `ERP_WEBECR_LABEL_MAX_LENGTH`, the contract's
@@ -153,6 +170,9 @@ export const TILL_SALE_CUSTOMER_SEARCH_DEBOUNCE_MS = 300;
 export const TILL_SALE_PAY_REFERENCE_MAX_LENGTH = 40;
 export const TILL_SALE_PAY_MOBILE_MAX_LENGTH = 20;
 export const TILL_SALE_PAY_EMAIL_MAX_LENGTH = 254;
+// 🔴 D-W64-2C (U-318): «Δόθηκαν» sent with a payment in cash — whole cents up to the server's 1 000 000
+// (`ERP_PAYMENT_CASH_GIVEN_MAX_IN_CENTS`).
+export const TILL_SALE_PAY_CASH_GIVEN_MAX_CENTS = 1_000_000;
 // 🔴 D-W62-BB: the name this browser's station asks for in an office (the application's `edoctor <platform>`), then
 // «(2)», «(3)» … while the office holds it; never a fact of the person or of the computer.
 export const TILL_BROWSER_STATION_NAME = 'edoctor web';

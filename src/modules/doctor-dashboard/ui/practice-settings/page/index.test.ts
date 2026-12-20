@@ -1012,3 +1012,100 @@ describe('🔴 wave 6.1 · screen 95 — «Λογαριασμός γιατρού
 		);
 	});
 });
+
+/*
+ * Wave 6.4 · screen 136 (D-W64-77, U-324; card w64-w7 §3): the gear of the till-only doctor's 75 opens 93's own address —
+ * «Ειδοποιήσεις» alone, his rows alone, no SMS to patients (`136-notify/shots/k2-settings.png`, `k2-w-settings.png`).
+ */
+describe('🔴 D-W64-77 · screen 136 — «Ειδοποιήσεις» of the till’s licence alone', () => {
+	const tillStanding = (kind: 'payments' | 'doctor', till: 'ACTIVE' | 'EXPIRED' = 'ACTIVE') =>
+		new DoctorStanding({
+			facts: () => ({
+				kind,
+				notice: null,
+				lastMode: 'DOCTOR',
+				card: null,
+				till: { status: till, endsAt: '2027-01-01T00:00:00.000Z' }
+			}),
+			switchTo: vi.fn(async () => true)
+		});
+
+	function notificationsOf(
+		standing: DoctorStanding,
+		address: DoctorPracticeSettingsAddress = { section: 'notifications', page: null }
+	) {
+		const server = sampleSmsServer();
+		vi.stubGlobal('fetch', vi.fn(server.fetch));
+		const client = new QueryClient({
+			defaultOptions: { queries: { retry: false, retryDelay: 0, gcTime: Infinity } }
+		});
+		vi.mocked(goto).mockClear();
+		render(Harness, { props: { client, address, standing } });
+		return server;
+	}
+
+	it.each([
+		['Β', 'ACTIVE'],
+		['Δ', 'EXPIRED']
+	] as const)(
+		'🔴 D-W64-77 (`k2-settings.png`): %s below 950 — the page alone: «Ειδοποιήσεις», «Οι ειδοποιήσεις σας», «‹» to his list; no list of the practice, no SMS — nothing of it asked',
+		async (_kind, till) => {
+			media(false);
+			const server = notificationsOf(tillStanding('payments', till));
+			const main = screen.getByTestId('doctor-practice-settings');
+			expect(main).toHaveAttribute('data-alone', 'true');
+			expect(main).toHaveAttribute('data-section', 'notifications');
+			const page = await screen.findByTestId('doctor-notifications');
+			expect(within(page).getByRole('heading', { level: 2 })).toHaveTextContent(/^Ειδοποιήσεις$/u);
+			expect(within(page).getByTestId('doctor-notifications-yours-title')).toHaveTextContent(
+				'Οι ειδοποιήσεις σας'
+			);
+			expect(within(page).getByTestId('doctor-notifications-back')).toHaveAttribute(
+				'href',
+				'/doctor/notifications'
+			);
+			expect(screen.queryByTestId('doctor-practice-settings-split')).toBeNull();
+			expect(screen.queryByTestId('doctor-sms-title')).toBeNull();
+			expect(screen.queryByTestId('doctor-sms-wait')).toBeNull();
+			expect(screen.queryByTestId('doctor-sms-foot')).toBeNull();
+			expect(main).not.toHaveTextContent(/SMS|ασθεν/u);
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			expect(server.calls).toHaveLength(0);
+			expect(document.title).toBe('Ειδοποιήσεις | eDoctor');
+			expect(goto).not.toHaveBeenCalled();
+		}
+	);
+
+	it('🔴 D-W64-77 · U-217 (`k2-w-settings.png`): from 950 the page in the MIDDLE of the frame, alone — and its «‹» stays (the prototype’s: the gear is his only way in)', async () => {
+		media(true);
+		notificationsOf(tillStanding('payments'));
+		const box = screen.getByTestId('doctor-practice-settings-alone');
+		expect(box.firstElementChild).toHaveClass('split:mx-auto', 'split:max-w-split-solo');
+		const page = await within(box).findByTestId('doctor-notifications');
+		expect(within(page).getByTestId('doctor-notifications-back')).not.toHaveClass('split:hidden');
+		expect(screen.queryByTestId('doctor-practice-settings-notifications')).toBeNull();
+	});
+
+	it('🔴 D-W64-77 (negative): Γ — two licences keep «Ειδοποιήσεις και SMS» inside «Ρυθμίσεις ιατρείου», beside its list, with the SMS; «‹» below 950 to «Ρυθμίσεις ιατρείου»', async () => {
+		media(false);
+		const server = notificationsOf(tillStanding('doctor'));
+		expect(screen.getByTestId('doctor-practice-settings')).not.toHaveAttribute('data-alone');
+		expect(screen.getByTestId('doctor-practice-settings-split')).toBeInTheDocument();
+		const page = await screen.findByTestId('doctor-notifications');
+		expect(within(page).getByRole('heading', { level: 2 })).toHaveTextContent(
+			'Ειδοποιήσεις και SMS'
+		);
+		expect(within(page).getByTestId('doctor-notifications-back')).toHaveAttribute(
+			'href',
+			'/doctor/practice-settings'
+		);
+		await screen.findByTestId('doctor-sms-switches');
+		expect(server.callsOf('GET', '/notification/settings/me')).toHaveLength(1);
+	});
+
+	it('D-W64-77 (negative): «Ιστορικό SMS» is not alone for the till’s licence (the frame sends him home: not his page)', async () => {
+		media(false);
+		notificationsOf(tillStanding('payments'), { section: 'notifications', page: 'history' });
+		expect(screen.getByTestId('doctor-practice-settings')).not.toHaveAttribute('data-alone');
+	});
+});

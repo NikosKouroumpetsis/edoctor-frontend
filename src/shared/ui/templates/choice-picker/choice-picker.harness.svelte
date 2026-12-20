@@ -12,6 +12,7 @@
 		note,
 		extras = false,
 		onDone = () => {},
+		bare = false,
 		open = $bindable(false)
 	}: {
 		value?: string | null;
@@ -25,6 +26,8 @@
 		/** The window alone with a box under its rows and its own buttons (`after`, `footer`). */
 		extras?: boolean;
 		onDone?: () => void;
+		/** The box without a glyph: a labelled field (no tile). */
+		bare?: boolean;
 		open?: boolean;
 	} = $props();
 
@@ -71,7 +74,7 @@
 		{value}
 		{options}
 		closeLabel="Κλείσιμο"
-		icon={clinic}
+		icon={bare ? undefined : clinic}
 		{note}
 		{onPick}
 		testId="choice-box"

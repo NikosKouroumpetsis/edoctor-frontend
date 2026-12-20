@@ -289,8 +289,9 @@ export function useDoctorTillSettingsScreen(data: () => DoctorTillSettingsScreen
 		saleRun: (cartId, attemptId) => href(doctorTillSaleRunPath(cartId, attemptId)),
 		// 🔴 D-W63-40 (screen 127): «Εμφάνιση απόδειξης» with one office in its search (102's).
 		lookOffice: (id) => `${href(doctorTillLookPath)}${doctorTillSeriesOfficeSearch(id)}`,
-		// 🔴 D-W63-57 (screen 128): «Ειδοποιήσεις και SMS» (93) — not a page of the till's licence alone (D-W61-1A).
-		notifications: tillOnly ? null : href(doctorNotificationSettingsPath),
+		// 🔴 D-W63-57 (screen 128): «Ειδοποιήσεις και SMS» (93) — rewritten by D-W64-7B (screen 136): his in every kind; the
+		// till's licence alone reads his own rows there (D-W64-77).
+		notifications: href(doctorNotificationSettingsPath),
 		// 🔴 D-W63-55: an account without an email — its page «Email επικοινωνίας» (94).
 		accountEmail: href(doctorAccountPagePath('email'))
 	});

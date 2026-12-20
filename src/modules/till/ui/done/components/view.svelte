@@ -5,12 +5,9 @@
 	import { Button } from '$shared/ui/primitives/button';
 	import { QrCode } from '$shared/ui/primitives/qr-code';
 	import { Skeleton } from '$shared/ui/primitives/skeleton';
-	import type {
-		TillSaleDonePage,
-		TillSaleDoneRow,
-		TillSaleDoneRowAction
-	} from '$modules/till/lib/sale-done';
+	import type { TillSaleDonePage } from '$modules/till/lib/sale-done';
 	import type { TillSaleDoneLinks, TillSaleDoneView } from '../types';
+	import RowButtons from './row-buttons.svelte';
 
 	let {
 		locale,
@@ -26,7 +23,9 @@
 		onPrintHere,
 		onSendAgain,
 		onNewReceipt,
-		onRetry
+		onRetry,
+		fixHref = null,
+		onOpenFix
 	}: {
 		locale: SupportedLocale;
 		view: TillSaleDoneView;
@@ -47,72 +46,15 @@
 		onSendAgain?: () => void;
 		onNewReceipt?: () => void;
 		onRetry?: () => void;
+		/** 🔴 w64-w5b (D-W64-5A): «Διόρθωση» of a refused receipt — 134's address and its press (one step on). */
+		fixHref?: string | null;
+		onOpenFix?: (event: MouseEvent) => void;
 	} = $props();
 
 	const options = $derived({ locale });
 	// The words a screen reader hears when a row changes by itself (the AADE's, the send's) — never the page's numbers.
 	const announced = $derived(page ? page.rows.map((row) => row.title).join(' · ') : '');
 </script>
-
-{#snippet rowButton(row: TillSaleDoneRow, action: TillSaleDoneRowAction, first: boolean)}
-	{#if action === 'print'}
-		<Button
-			label={m.payments_sale_pay_delivery_print({}, options)}
-			tone="outline"
-			hover={false}
-			radius="lg"
-			loading={printing}
-			onclick={() => onPrint?.()}
-			data-testid="till-sale-done-print"
-		/>
-	{:else if action === 'again'}
-		<Button
-			label={m.payments_sale_done_patient_again({}, options)}
-			tone="outline"
-			hover={false}
-			radius="lg"
-			loading={busy}
-			onclick={() => onRetryDelivery?.()}
-			data-testid="till-sale-done-retry"
-		/>
-	{:else if action === 'device'}
-		<Button
-			label={m.payments_sale_done_patient_device_again({ device: row.device ?? '' }, options)}
-			tone={first ? 'contrast' : 'outline'}
-			hover={false}
-			radius="lg"
-			loading={busy}
-			onclick={() => onReprint?.()}
-			data-testid="till-sale-done-print-device"
-		/>
-	{:else if action === 'browser'}
-		<Button
-			label={m.payments_sale_done_patient_browser({}, options)}
-			tone={first ? 'contrast' : 'outline'}
-			hover={false}
-			radius="lg"
-			loading={printing}
-			onclick={() => onPrintHere?.()}
-			data-testid="till-sale-done-print-browser"
-		/>
-	{/if}
-{/snippet}
-
-<!-- The row's buttons under its words (`sale.js` `.q-dbtns`), one under the other: a device's first one stands out
-     (D-W63-6A), the others as the 6.2's «Εκτύπωση» / «Ξανά». -->
-{#snippet rowButtons(row: TillSaleDoneRow)}
-	{#if row.action}
-		<div
-			data-testid="till-sale-done-row-{row.id}-buttons"
-			class="mt-2.5 flex flex-col items-start gap-2"
-		>
-			{@render rowButton(row, row.action, true)}
-			{#if row.alternative}
-				{@render rowButton(row, row.alternative, false)}
-			{/if}
-		</div>
-	{/if}
-{/snippet}
 
 <!-- Screen 115 «Εκδόθηκε» (D-W62-E4 … E8, `sale.js` `donePage`, `sale.css` `.q-done`): ONE column of 560 in the middle at
      every width, no «‹» and no «×» — the series, the title and its line of time and way, the card of 113 / 114 (the amount,
@@ -233,7 +175,18 @@
 									class="mt-0.5 block text-body-sm text-muted-foreground">{row.line}</small
 								>
 							{/if}
-							{@render rowButtons(row)}
+							<RowButtons
+								{locale}
+								{row}
+								{printing}
+								{busy}
+								{onPrint}
+								{onRetryDelivery}
+								{onReprint}
+								{onPrintHere}
+								{fixHref}
+								{onOpenFix}
+							/>
 						</div>
 					</li>
 				{/each}

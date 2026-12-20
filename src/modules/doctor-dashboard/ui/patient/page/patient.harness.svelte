@@ -15,7 +15,8 @@
 		links,
 		memory = null,
 		locale = 'el',
-		withBusiness = false
+		withBusiness = false,
+		withReceipts = false
 	}: {
 		client: QueryClient;
 		patientKey: DoctorPatientAddressKey;
@@ -25,6 +26,8 @@
 		locale?: 'el' | 'en';
 		/** 🔴 D-W62-5F: a stand-in of the business the screen composes (the till's row). */
 		withBusiness?: boolean;
+		/** 🔴 D-W64-A6: a stand-in of the patient's «Αποδείξεις» the screen composes (the till's section). */
+		withReceipts?: boolean;
 	} = $props();
 
 	untrack(() => {
@@ -32,11 +35,21 @@
 	});
 </script>
 
+{#snippet receipts()}
+	<section data-testid="receipts-slot">Αποδείξεις</section>
+{/snippet}
+
 {#snippet business()}
 	<p data-testid="business-slot">Επιχείρηση · Αθανάσιος Δήμου</p>
 {/snippet}
 
 <!-- Tests only: a patient's card under the page tree's query client. -->
 <QueryClientProvider {client}>
-	<DoctorPatient {locale} {patientKey} {links} business={withBusiness ? business : undefined} />
+	<DoctorPatient
+		{locale}
+		{patientKey}
+		{links}
+		business={withBusiness ? business : undefined}
+		receipts={withReceipts ? receipts : undefined}
+	/>
 </QueryClientProvider>

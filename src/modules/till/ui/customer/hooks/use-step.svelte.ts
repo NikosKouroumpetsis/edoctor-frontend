@@ -266,7 +266,15 @@ const EMPTY_CARD: TillCustomerCard = {
 	checkedAt: null,
 	patientId: null,
 	archivedAt: null,
-	invoices: { count: 0, totalCents: 0, firstAt: null, lastAt: null, documents: 0, recent: [] }
+	invoices: {
+		count: 0,
+		totalCents: 0,
+		firstAt: null,
+		lastAt: null,
+		documents: 0,
+		recent: [],
+		summary: null
+	}
 };
 
 export type TillCustomerStepForm = ReturnType<typeof useTillCustomerStep>;

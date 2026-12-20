@@ -67,6 +67,59 @@ declare global {
 			 * a link alone keeps each page's own way back.
 			 */
 			doctorReview?: { depth: number };
+			/**
+			 * Wave 6.4 (D-W64-2E, screen 131): a document's page opened from the list of 130 or from 96's latest receipts
+			 * (`depth` 1): its «‹» goes back that step, to the list — a link alone goes to the list in place.
+			 */
+			tillDocument?: { depth: number };
+			/**
+			 * Wave 6.4 (D-W64-A8, screen 139): the documents of ONE person opened from its card (73 or 119, `depth` 1) — the
+			 * list for one, or one of its documents — and a document opened from that list (one step more): each «‹» goes
+			 * back one step (the list's to the card) — a link alone goes to the list, the list to the card, in place.
+			 */
+			tillPerson?: { depth: number };
+			/**
+			 * Wave 6.4 (D-W64-38, screen 132): «Πιστωτικό» opened from its document's «Έκδοση πιστωτικού» (131, `depth` 1):
+			 * its «‹» goes back that step, to the same 131 — a link alone goes to the 131 in place.
+			 */
+			tillCredit?: { depth: number };
+			/**
+			 * Wave 6.4 (D-W64-34, screen 132 ⇒ 131): the credit note 132 just issued in cash, in place of 132 — its 131 says
+			 * «Εκδόθηκε το πιστωτικό …» (the navigation's memory alone: a reload, another document, never).
+			 */
+			tillCreditIssued?: { documentId: string };
+			/**
+			 * Wave 6.4 (D-W64-5A, screen 134): «Διόρθωση» opened from its document's 131 (`depth` 1), and «Άλλος πελάτης» /
+			 * «Νέος πελάτης με ΑΦΜ» opened from it (2, 3): their «‹» goes back that step — a link alone goes on in place.
+			 */
+			tillFix?: { depth: number };
+			/**
+			 * Wave 6.4 (D-W64-54, screen 134 ⇒ 131): the correction just sent, in place of 134 — its 131 says «Διορθώθηκε και
+			 * ξαναστάλθηκε» (the navigation's memory alone: the document's id, what changed, the number it had before).
+			 */
+			tillFixed?: {
+				documentId: string;
+				correction: 'restore' | 'issue-date' | 'counterpart' | 'series-number';
+				registry?: boolean;
+				from?: string;
+			};
+			/**
+			 * Wave 6.4 (D-W64-6A, screen 135): «Θέλουν προσοχή» opened from 96's «Όλα τα «Θέλουν προσοχή»» (`depth` 1, and
+			 * from 136's notifications later): its «‹» goes back that step — a link alone goes to 96 in place.
+			 */
+			tillAttention?: { depth: number };
+			/**
+			 * Wave 6.4 (D-W64-86, screen 137): «Αναφορές» opened from 96's «Αναφορές» or from the «Αναφορές» of 130's period
+			 * (`depth` 1): its «‹» goes back that step — to 96, or to 96's «Παραστατικά» with the list as it was; a link alone
+			 * (the weekly summary's email, a new tab) goes to 96 in place.
+			 */
+			tillReports?: { depth: number };
+			/**
+			 * Wave 6.4 (D-W64-96, screen 138): «Εξαγωγή για τον λογιστή» opened from 137's «Εξαγωγή για τον λογιστή» or from a line
+			 * of the doctor's notifications (`depth` 1): its «‹» goes back that step — a link alone (the email of an export, a new
+			 * tab) goes to 137 in place.
+			 */
+			tillExport?: { depth: number };
 		}
 		// interface Platform {}
 	}

@@ -26,6 +26,10 @@ const CATEGORIES = {
 	DOCTOR_PATIENT_CHANGES: true,
 	DOCTOR_RATINGS: true,
 	DOCTOR_MESSAGES: true,
+	// 🔴 D-W64-73 (screen 136): the till's three kinds, listed by the server only to a doctor with a till.
+	DOCTOR_TILL_ACTION: true,
+	DOCTOR_TILL_EXPORT: true,
+	DOCTOR_TILL_WEEKLY: true,
 	DOCTOR_ACCOUNT: true,
 	DOCTOR_OPERATIONS: true
 } as const satisfies Record<NotificationPreferenceCategory, true>;

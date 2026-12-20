@@ -3,7 +3,12 @@ import { ApiError } from '$shared/lib/http';
 import { personalQueryMeta } from '$shared/query';
 import { isFinalTillRefusal } from '$modules/till/api/failure';
 import { tillQueryKeys } from '$modules/till/api/keys';
-import { getTillAccountBlocked, getTillProvider, TILL_PROVIDER_PATH } from './endpoints';
+import {
+	getTillAccountBlock,
+	getTillAccountBlocked,
+	getTillProvider,
+	TILL_PROVIDER_PATH
+} from './endpoints';
 import type { TillProviderFacts } from './types';
 
 /**
@@ -33,6 +38,20 @@ export function tillProviderQuery() {
  * check, state 5), the same way — under the provider's root (a write of «Σύνδεση με τον πάροχο» reads it again), and again
  * when the page comes back to the front.
  */
+/**
+ * 🔴 w64-w6c (D-W64-6H, screens 107 / 112 / 101): the block of the account with its reason — of one office, or the doctor's
+ * (`null`) — under the provider's root (a write of «Σύνδεση με τον πάροχο» reads it again), again when the page comes back.
+ */
+export function tillAccountBlockQuery(officeId: string | null) {
+	return queryOptions({
+		queryKey: tillQueryKeys.accountBlock(officeId),
+		queryFn: ({ signal }) => getTillAccountBlock(officeId, signal),
+		refetchOnWindowFocus: 'always',
+		retry: (failures, error) => !isFinalTillRefusal(error) && failures < 1,
+		meta: personalQueryMeta
+	});
+}
+
 export function tillAccountBlockedQuery(officeId: string) {
 	return queryOptions({
 		queryKey: tillQueryKeys.accountBlocked(officeId),

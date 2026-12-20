@@ -30,16 +30,17 @@ import type { DoctorSmsField, DoctorSmsPendingPress, DoctorSmsState } from '../t
  * 🔴 Every press is written AT ONCE, ONE field (screen 59's way, D-W45-24): it moves at the press and holds its new place
  * while its writes are out, then the server's answer takes over («Αποθηκεύτηκε.», and screen 72's «SMS επιβεβαίωσης» is
  * read again); a refused write puts it back with the page's words (429 the shared ones) and reads again what the server
- * keeps; a `401` ends the session.
+ * keeps; a `401` ends the session. 🔴 D-W64-77: `enabled` false (the till's licence alone) reads nothing.
  */
-export function useDoctorSms(options: { locale: () => SupportedLocale }) {
+export function useDoctorSms(options: { locale: () => SupportedLocale; enabled?: () => boolean }) {
 	const client = useQueryClient();
 	const session = getSessionOptional();
 	const toasts = getToastsOptional();
 	const messages = () => ({ locale: options.locale() });
 
-	const switchesRead = createQuery(() => ({ ...doctorSmsSwitchesQuery(), enabled: browser }));
-	const accountRead = createQuery(() => ({ ...doctorSmsAccountQuery(), enabled: browser }));
+	const on = () => browser && (options.enabled?.() ?? true);
+	const switchesRead = createQuery(() => ({ ...doctorSmsSwitchesQuery(), enabled: on() }));
+	const accountRead = createQuery(() => ({ ...doctorSmsAccountQuery(), enabled: on() }));
 	// 🔴 Every field the page needs is READ every time (the library tells a result only what it saw read, 66's gotcha).
 	const switchesFacts = $derived({
 		data: switchesRead.data,

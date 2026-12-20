@@ -6,14 +6,17 @@ import {
 	readTillBranchFailure,
 	readTillCustomerFailure,
 	readTillCustomerHolder,
+	readTillCreditFailure,
 	readTillCustomersFailure,
 	readTillDeliveryFailure,
 	readTillDeviceFailure,
 	readTillDeviceHeld,
+	readTillFixFailure,
 	readTillItemFormFailure,
 	readTillItemsFailure,
 	readTillLiveFailure,
 	readTillPaymentMethodsFailure,
+	readTillRefundCashFailure,
 	readTillSaleFailure,
 	readTillSaleHeld,
 	readTillSeedFailure,
@@ -992,5 +995,105 @@ describe('🔴 D-W63-55 · a refused write of «Αποστολή με email κα
 		expect(readTillDeliveryFailure(words(400, 'ACCOUNT_EMAIL_MISSING'))).toBe('unknown');
 		expect(readTillDeliveryFailure(words(502, 'Bad gateway'))).toBe('unknown');
 		expect(readTillDeliveryFailure(new Error('ACCOUNT_EMAIL_MISSING'))).toBe('unknown');
+	});
+});
+
+describe('🔴 D-W64-3A · a refused credit note (wave 6.4, screen 132, card w64-w3)', () => {
+	const words = (status: number, message: string) =>
+		new ApiError(message, status, '/erp-financial-document/documents');
+
+	it('🔴 D-W64-3A (`w64-b3` §8): by its status, then by the code the server names as a whole word — the session, gone, too many, the busy series, no credit series, a document that changed, the delivery’s reasons, a recipient refused', () => {
+		expect(readTillCreditFailure(words(401, 'x'))).toBe('session');
+		expect(readTillCreditFailure(words(403, 'Forbidden'))).toBe('gone');
+		expect(readTillCreditFailure(words(404, 'Not found'))).toBe('gone');
+		expect(readTillCreditFailure(words(429, 'Too many'))).toBe('rate-limited');
+		expect(
+			readTillCreditFailure(
+				words(409, 'Already exist: SERIES_BUSY: a card payment of the series is pending.')
+			)
+		).toBe('busy');
+		expect(
+			readTillCreditFailure(
+				words(409, 'This ERP financial document already carries a credit note.')
+			)
+		).toBe('changed');
+		expect(
+			readTillCreditFailure(
+				words(
+					422,
+					'Validation Error: NO_CREDIT_SERIES: the office of this document has no active default credit series of its kind; name one in documentSeries.'
+				)
+			)
+		).toBe('no-series');
+		expect(
+			readTillCreditFailure(words(422, 'Only a completed ERP financial document can be refunded.'))
+		).toBe('changed');
+		expect(readTillCreditFailure(words(422, 'Validation Error: NO_SMS_UNITS'))).toBe(
+			'NO_SMS_UNITS'
+		);
+		expect(readTillCreditFailure(words(422, 'Validation Error: doc0037 phone'))).toBe('mobile');
+		expect(readTillCreditFailure(words(422, 'The email address is not valid'))).toBe('email');
+	});
+
+	it('D-W64-3A (negative): a code inside a longer word, another status, a provider’s refusal or no answer are none of them', () => {
+		expect(readTillCreditFailure(words(409, 'SERIES_BUSY_X'))).toBe('changed');
+		expect(readTillCreditFailure(words(422, 'NO_CREDIT_SERIES_X'))).toBe('changed');
+		expect(readTillCreditFailure(words(400, 'SERIES_BUSY'))).toBe('unknown');
+		expect(readTillCreditFailure(words(502, 'Bad gateway'))).toBe('unknown');
+		expect(readTillCreditFailure(new Error('SERIES_BUSY'))).toBe('unknown');
+	});
+});
+
+describe('🔴 D-W64-44 · a refused «Μετρητά αντί για κάρτα» (wave 6.4, screen 133, card w64-w4)', () => {
+	const words = (status: number, message: string) =>
+		new ApiError(message, status, '/erp-financial-document/payment-attempts');
+
+	it('D-W64-44 (`w64-b4` §8): by its status, then by the code the server names as a whole word — the session, gone (or no refund), too many, opened meanwhile, done meanwhile, another 409 / 422', () => {
+		expect(readTillRefundCashFailure(words(401, 'x'))).toBe('session');
+		expect(readTillRefundCashFailure(words(403, 'Forbidden'))).toBe('gone');
+		expect(readTillRefundCashFailure(words(404, 'Not found'))).toBe('gone');
+		expect(readTillRefundCashFailure(words(429, 'Too many'))).toBe('rate-limited');
+		expect(readTillRefundCashFailure(words(409, 'Already exist: CASH_INSTEAD_NOT_A_REFUND'))).toBe(
+			'gone'
+		);
+		expect(readTillRefundCashFailure(words(409, 'Already exist: CASH_INSTEAD_REFUND_OPENED'))).toBe(
+			'opened'
+		);
+		expect(readTillRefundCashFailure(words(409, 'Already exist: CASH_INSTEAD_REFUND_DONE'))).toBe(
+			'done'
+		);
+		expect(
+			readTillRefundCashFailure(
+				words(409, 'This ERP financial document already carries a credit note.')
+			)
+		).toBe('changed');
+		expect(
+			readTillRefundCashFailure(words(422, 'Validation Error: IDEMPOTENCY_KEY_REQUIRED'))
+		).toBe('changed');
+	});
+
+	it('D-W64-44 (negative): a code inside a longer word, another status, no answer are none of them', () => {
+		expect(readTillRefundCashFailure(words(409, 'CASH_INSTEAD_REFUND_OPENED_X'))).toBe('changed');
+		expect(readTillRefundCashFailure(words(400, 'CASH_INSTEAD_REFUND_OPENED'))).toBe('unknown');
+		expect(readTillRefundCashFailure(words(502, 'Bad gateway'))).toBe('unknown');
+		expect(readTillRefundCashFailure(new Error('CASH_INSTEAD_REFUND_DONE'))).toBe('unknown');
+	});
+});
+
+describe('🔴 D-W64-51 … 55 (card w64-w5, screen 134): a refused correction by its status alone', () => {
+	it('D-W64-51: 401 the session, 403 / 404 gone, 429 too many, 409 another change first, 422 no longer taken, anything else unknown — never the server’s words', () => {
+		const read = (status: number, message = 'ERP: x') =>
+			readTillFixFailure(new ApiError(message, status, '/p'));
+		expect([401, 403, 404, 429, 409, 422, 500, 0].map((status) => read(status))).toEqual([
+			'session',
+			'gone',
+			'gone',
+			'rate-limited',
+			'changed',
+			'refused',
+			'unknown',
+			'unknown'
+		]);
+		expect(readTillFixFailure(new Error('x'))).toBe('unknown');
 	});
 });

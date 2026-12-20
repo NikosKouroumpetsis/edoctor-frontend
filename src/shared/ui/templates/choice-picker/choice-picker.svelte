@@ -25,7 +25,10 @@
 		value: string | null;
 		options: readonly ChoicePickerOption[];
 		closeLabel: string;
-		/** The glyph in the box's 40 tile (the caller's, at its `icon-md` size). */
+		/**
+		 * The glyph in the box's 40 tile (the caller's, at its `icon-md` size); none: no tile, the words from the box's edge (a
+		 * labelled field, the prototype's `.r-fld`).
+		 */
 		icon?: Snippet;
 		/** A line under the window's choices (what another choice would cost); none by default. */
 		note?: string;
@@ -44,7 +47,8 @@
 <!-- 🔴 D-W61-5A (screen 89's «Ιατρείο» box, D-W53-67; `sw.css` `.w-hrpick`, `89-hours/shots/m-hub.png`, `m-pick.png`;
      `102-series/shots/m-multi.png`, `m-pick.png`): the box of a choice — the 40 tile with its glyph, the small word (12,
      muted) over the choice (16 / 600, cut on one line), «⌄» — that opens the choice over the page (`ChoiceDialog`: a sheet
-     below 744, the window from 744). No colour under the pointer (U-100); every word a text node (U-65.6). -->
+     below 744, the window from 744). No colour under the pointer (U-100); every word a text node (U-65.6). Without a glyph
+     (w64-w8b Ε5, screen 137's «Ιατρείο», `137-reports/shots/m-office-o2.png`) the box is a labelled field: no tile. -->
 <button
 	type="button"
 	aria-haspopup="dialog"
@@ -56,11 +60,13 @@
 		className
 	)}
 >
-	<span
-		class="grid size-control-sm shrink-0 place-items-center rounded-sm bg-chip text-muted-foreground"
-	>
-		{@render icon?.()}
-	</span>
+	{#if icon}
+		<span
+			class="grid size-control-sm shrink-0 place-items-center rounded-sm bg-chip text-muted-foreground"
+		>
+			{@render icon()}
+		</span>
+	{/if}
 	<span class="grid min-w-0 flex-1">
 		<span class="text-label-md text-muted-foreground">{label}</span>
 		<span data-slot="choice-picker-value" class="truncate text-body-lg font-semibold"

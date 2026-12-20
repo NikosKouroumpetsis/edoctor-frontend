@@ -34,6 +34,10 @@
 	<TillSaleDone
 		{locale}
 		{documentId}
-		links={{ till: '/doctor/till', cart: (cartId: string) => `/doctor/till-sale/${cartId}` }}
+		links={{
+			till: '/doctor/till',
+			cart: (cartId: string) => `/doctor/till-sale/${cartId}`,
+			fix: (documentId: string) => `/doctor/till-documents/${documentId}/fix`
+		}}
 	/>
 </QueryClientProvider>

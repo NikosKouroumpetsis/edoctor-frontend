@@ -47,7 +47,10 @@
 		card: (traderId: string) => `/doctor/patients/businesses/${traderId}`,
 		step: (traderId: string, step: 'contact' | 'edit') =>
 			`/doctor/patients/businesses/${traderId}/${step}`,
-		patient: (patientId: string) => `/doctor/patients/account/${patientId}`
+		patient: (patientId: string) => `/doctor/patients/account/${patientId}`,
+		documents: (traderId: string) => `/doctor/till-documents/for/business/${traderId}`,
+		document: (traderId: string, documentId: string) =>
+			`/doctor/till-documents/for/business/${traderId}/${documentId}`
 	};
 </script>
 

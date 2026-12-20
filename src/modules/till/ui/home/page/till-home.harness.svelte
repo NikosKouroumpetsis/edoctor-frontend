@@ -56,7 +56,27 @@
 			account: '/doctor/practice-settings/account',
 			// 🔴 D-W62-ED: the sale's addresses, as the screen resolves them.
 			cart: (cartId) => `/doctor/till-sale/${cartId}`,
-			run: (cartId, attemptId) => `/doctor/till-sale/${cartId}/payments/${attemptId}`
+			run: (cartId, attemptId) => `/doctor/till-sale/${cartId}/payments/${attemptId}`,
+			// 🔴 D-W64-2E (card w64-w2): a document's page (screen 131), as the screen resolves it.
+			document: (documentId) => `/doctor/till-documents/${documentId}`,
+			fix: (documentId) => `/doctor/till-documents/${documentId}/fix`,
+			// 🔴 D-W64-6A · D-W64-67 (card w64-w6, screen 135): as the screen resolves them.
+			attention: '/doctor/till-attention',
+			refund: (documentId, attemptId) => `/doctor/till-documents/${documentId}/refund/${attemptId}`,
+			devices: (officeId) =>
+				officeId
+					? '/doctor/till-settings/devices?office=' + officeId
+					: '/doctor/till-settings/devices',
+			// 🔴 D-W64-86 (card w64-w8, screen 137): as the screen resolves them (`doctorTillReportsSearch`).
+			reports: '/doctor/till-reports',
+			reportsOf: (address) =>
+				'/doctor/till-reports?period=' +
+				address.period +
+				'&from=' +
+				address.from +
+				'&to=' +
+				address.to +
+				(address.officeId ? '&officeId=' + address.officeId : '')
 		}}
 		{places}
 		{placesFailed}

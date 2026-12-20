@@ -1,5 +1,5 @@
 import type { TillSaleFollowUp } from '$modules/till/api/delivery';
-import type { TillSaleIssued } from '$modules/till/api/issued';
+import type { TillDocumentFacts, TillSaleIssued } from '$modules/till/api/issued';
 import { TILL_SALE_DONE_AGAIN_EMPTY, type TillSaleDoneAgainDraft } from './index';
 
 /**
@@ -38,6 +38,50 @@ export const DONE_NO_PRINT = {
 // 🔴 D-W63-6S: another computer's browser of the office, by its server id.
 export const DONE_OTHER_BROWSER_STATION = doneId(0xea);
 
+/**
+ * 🔴 D-W64-21 (screen 131): what the page of any document adds — an issued receipt in cash of one line, «Ιδιώτης», nothing
+ * sent, nothing offered; change what a state needs.
+ */
+export function sampleDocument(change: Partial<TillDocumentFacts> = {}): TillDocumentFacts {
+	return {
+		kind: 'receipt',
+		myDataType: '11.2',
+		stage: 'issued',
+		cardState: null,
+		canceledByYou: false,
+		createdAt: DONE_ISSUED_AT,
+		canceledAt: null,
+		actions: [],
+		creditedBy: null,
+		creditOf: null,
+		cardInProgress: null,
+		sourceCartId: null,
+		issuedFrom: null,
+		deliveries: [],
+		history: [],
+		customer: { kind: 'private', name: null, patient: null, traderId: null },
+		appointment: null,
+		trader: null,
+		lines: [
+			{
+				description: 'Επίσκεψη',
+				quantity: 1,
+				unitInCents: 9000,
+				vatRate: 0,
+				exemption: 7,
+				totalInCents: 9000
+			}
+		],
+		totals: { netInCents: 9000, vatInCents: 0, totalInCents: 9000 },
+		cashGivenInCents: null,
+		refund: { method: 'cash', amountInCents: 9000 },
+		// 🔴 D-W64-51 · D-W64-54 (card w64-w5): no refusal, no correction.
+		rejection: null,
+		corrections: [],
+		...change
+	};
+}
+
 /** One receipt's facts: cash, «Ιδιώτης», transmitted with its QR, printed by nobody named — change what a state needs. */
 export function sampleIssued(change: Partial<TillSaleIssued> = {}): TillSaleIssued {
 	return {
@@ -64,6 +108,7 @@ export function sampleIssued(change: Partial<TillSaleIssued> = {}): TillSaleIssu
 		smsUnits: 239,
 		serverAt: DONE_SERVER_AT,
 		pollMs: null,
+		document: sampleDocument(),
 		...change
 	};
 }
@@ -144,13 +189,13 @@ const invoice = {
 };
 const unsent = { mark: null, qrUrl: null, rejection: null };
 
-/** 🔴 D-W62-EB: every state of `q15` as the prototype draws it on the web, with «Δόθηκαν» where 112 left one. */
+/** 🔴 D-W62-EB: every state of `q15` as the prototype draws it on the web, with «Δόθηκαν» where the payment has one. */
 export const DONE_SAMPLES = {
-	cash: { issued: sampleIssued(), givenInCents: null },
-	cashgiven: { issued: sampleIssued(), givenInCents: 10000 },
+	cash: { issued: sampleIssued() },
+	// Rewritten by D-W64-2J (U-318): «Δόθηκαν» is the payment's own (the server's), no longer 112's memory.
+	cashgiven: { issued: sampleIssued({ document: sampleDocument({ cashGivenInCents: 10_000 }) }) },
 	card: {
-		issued: sampleIssued({ paidWith: webEcr, customerName: DONE_PATIENT, delivery: smsSent }),
-		givenInCents: null
+		issued: sampleIssued({ paidWith: webEcr, customerName: DONE_PATIENT, delivery: smsSent })
 	},
 	sending: {
 		issued: sampleIssued({
@@ -159,12 +204,10 @@ export const DONE_SAMPLES = {
 			transmission: { state: 'transmitting', ...unsent },
 			delivery: { ...smsSent, status: 'awaiting-transmission', doneAt: null },
 			pollMs: 2_000
-		}),
-		givenInCents: null
+		})
 	},
 	deferred: {
-		issued: sampleIssued({ transmission: { state: 'deferred', ...unsent }, pollMs: 30_000 }),
-		givenInCents: null
+		issued: sampleIssued({ transmission: { state: 'deferred', ...unsent }, pollMs: 30_000 })
 	},
 	claimed: {
 		issued: sampleIssued({
@@ -172,29 +215,25 @@ export const DONE_SAMPLES = {
 			customerName: DONE_PATIENT,
 			transmission: { state: 'awaiting-card', ...unsent },
 			pollMs: 30_000
-		}),
-		givenInCents: null
+		})
 	},
 	rejected: {
 		issued: sampleIssued({
 			...invoice,
 			transmission: { state: 'rejected', mark: null, qrUrl: null, rejection: 'invalid-data' }
-		}),
-		givenInCents: null
+		})
 	},
 	smsfail: {
 		issued: sampleIssued({
 			paidWith: webEcr,
 			customerName: DONE_PATIENT,
 			delivery: { ...smsSent, status: 'failed', doneAt: null, jobId: DONE_JOB }
-		}),
-		givenInCents: null
+		})
 	},
 	again: {
-		issued: sampleIssued({ customerName: DONE_PATIENT, delivery: smsSent }),
-		givenInCents: null
+		issued: sampleIssued({ customerName: DONE_PATIENT, delivery: smsSent })
 	},
-	againnew: { issued: sampleIssued(), givenInCents: null },
+	againnew: { issued: sampleIssued() },
 	sunmi: {
 		issued: sampleIssued({
 			paidWith: sunmiCard,
@@ -208,63 +247,55 @@ export const DONE_SAMPLES = {
 				jobId: DONE_JOB,
 				...DONE_NO_PRINT
 			}
-		}),
-		givenInCents: null
+		})
 	},
 	// 🔴 D-W63-6A (card w63-w6, screen 129): the web's device states — printing there (5″, untaken), not answering (60″
 	// untaken), failed (its printer did not answer), its ten minutes out, printed.
-	wwait: { issued: sampleDevicePrint(5_000), givenInCents: null },
-	woff: { issued: sampleDevicePrint(60_000), givenInCents: null },
+	wwait: { issued: sampleDevicePrint(5_000) },
+	woff: { issued: sampleDevicePrint(60_000) },
 	wfail: {
 		issued: sampleDevicePrint(60_000, {
 			status: 'failed',
 			failure: 'no-response',
 			takenAt: DONE_SERVER_AT - 58_000
-		}),
-		givenInCents: null
+		})
 	},
 	wexpired: {
-		issued: sampleDevicePrint(660_000, { status: 'failed', failure: 'expired' }),
-		givenInCents: null
+		issued: sampleDevicePrint(660_000, { status: 'failed', failure: 'expired' })
 	},
 	wdone: {
 		issued: sampleDevicePrint(60_000, {
 			status: 'done',
 			doneAt: DONE_SERVER_AT - 55_000,
 			takenAt: DONE_SERVER_AT - 58_000
-		}),
-		givenInCents: null
+		})
 	},
 	// 🔴 D-W63-6S (card w63-w6c): a browser's print — this browser's own waiting and printed (the page knows its station:
 	// `DONE_BROWSER_STATION`), another computer's of the office waiting.
-	bown: { issued: sampleBrowserPrint(60_000), givenInCents: null },
+	bown: { issued: sampleBrowserPrint(60_000) },
 	bprinted: {
-		issued: sampleBrowserPrint(60_000, { status: 'done', doneAt: DONE_SERVER_AT - 30_000 }),
-		givenInCents: null
+		issued: sampleBrowserPrint(60_000, { status: 'done', doneAt: DONE_SERVER_AT - 30_000 })
 	},
 	belse: {
 		issued: sampleBrowserPrint(60_000, {
 			stationId: DONE_OTHER_BROWSER_STATION,
 			stationName: 'edoctor web (2)'
-		}),
-		givenInCents: null
+		})
 	},
 	invoice: {
 		issued: sampleIssued({
 			...invoice,
 			delivery: { ...smsSent, method: 'EMAIL', recipientMasked: DONE_EMAIL }
-		}),
-		givenInCents: null
+		})
 	},
 	irisr: {
 		issued: sampleIssued({
 			paidWith: { method: 'iris-remote', place: null },
 			customerName: DONE_PATIENT,
 			delivery: smsSent
-		}),
-		givenInCents: null
+		})
 	}
-} satisfies Record<string, { issued: TillSaleIssued; givenInCents: number | null }>;
+} satisfies Record<string, { issued: TillSaleIssued }>;
 
 export type DoneSample = keyof typeof DONE_SAMPLES;
 

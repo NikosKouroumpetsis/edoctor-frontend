@@ -11,6 +11,7 @@ import { getDoctorStandingOptional } from '$shared/state/doctor-standing';
 import { getSessionOptional } from '$shared/state/session';
 import { getToastsOptional } from '$shared/ui/molecules/toast';
 import { readThisUserAgent } from '$shared/lib/user-agent';
+import { saveFile } from '$shared/lib/save-file';
 import {
 	createTillSaleBrowserPrint,
 	recordTillSaleBrowserPrint,
@@ -22,7 +23,11 @@ import {
 	type TillSaleBrowserPrint
 } from '$modules/till/api/delivery';
 import { readTillSaleAgainFailure } from '$modules/till/api/failure';
-import { tillSaleIssuedQuery, type TillSaleIssued } from '$modules/till/api/issued';
+import {
+	downloadTillDocumentPdf,
+	tillSaleIssuedQuery,
+	type TillSaleIssued
+} from '$modules/till/api/issued';
 import { tillQueryKeys } from '$modules/till/api/keys';
 import { tillSaleReceiptPrintQuery } from '$modules/till/api/receipt-print';
 import { ensureTillBrowserStation, readTillBrowserStation } from '$modules/till/api/stations';
@@ -31,6 +36,12 @@ import {
 	TILL_SALE_PAY_MOBILE_MAX_LENGTH
 } from '$modules/till/config';
 import { tillWriteFailureText } from '$modules/till/lib/business';
+import {
+	tillDocumentPage,
+	tillDocumentPdfName,
+	type TillDocumentFixed
+} from '$modules/till/lib/document';
+import type { TillOfficePlace } from '$modules/till/lib/offices';
 import {
 	TILL_SALE_DONE_AGAIN_EMPTY,
 	tillSaleDoneAgain,
@@ -41,8 +52,7 @@ import {
 } from '$modules/till/lib/sale-done';
 import { tillSaleDeliveryRefusalText } from '$modules/till/lib/sale-pay';
 import { tillSaleReceiptSheet } from '$modules/till/lib/sale-print';
-import type { TillSaleDoneLinks, TillSaleDoneView } from '../types';
-import { recallTillSaleGiven } from './given';
+import type { TillSaleDoneLinks, TillSaleDoneMode, TillSaleDoneView } from '../types';
 
 type Press = 'done' | 'skipped' | 'refused';
 
@@ -62,17 +72,30 @@ function isLost(error: unknown): boolean {
  * «Εκτύπωση» ONE new read of the print model, ONE `window.print()`, nothing kept after it — 🔴 D-W63-6S its job (this
  * browser's own still waiting, else a new one) recorded ONCE when it is over. A receipt not there for the doctor, or an
  * ended licence, leaves for «Ταμείο». «Νέα απόδειξη» is 96's (`ui/new-receipt`, D-W62-EA · ED).
+ * 🔴 D-W64-2G (screen 131, «αργότερα»): the same read, sheet and print for any document — its page in 131's words; an ended
+ * licence stays (U-245.7: it reads, prints and downloads), a document not the doctor's leaves by `onGone`; «Δόθηκαν» is the
+ * payment's own (D-W64-2J); 🔴 D-W64-2I «Λήψη PDF» ONE download a press, with the server's name.
  */
 export function useTillSaleDone(options: {
 	locale: () => SupportedLocale;
 	documentId: () => string;
 	links: () => TillSaleDoneLinks;
+	mode?: () => TillSaleDoneMode;
+	offices?: () => readonly TillOfficePlace[];
+	onGone?: () => void;
+	/** 🔴 D-W64-34: 131 of a credit note 132 just issued in cash (the navigation's memory). */
+	creditIssued?: () => boolean;
+	/** 🔴 D-W64-54: 131 of the correction 134 just sent (the navigation's memory). */
+	fixed?: () => TillDocumentFixed | null;
 }) {
 	const client = useQueryClient();
 	const session = getSessionOptional();
 	const toasts = getToastsOptional();
 	const standing = getDoctorStandingOptional();
 	const readOnly = $derived(standing?.tillReadOnly ?? false);
+	const later = $derived((options.mode?.() ?? 'issued') === 'later');
+	// 🔴 D-W64-K1 · D-W64-2K (U-324): the patient's card and the appointment only with the marketplace's licence.
+	const marketplace = $derived((standing?.kind ?? 'none') === 'doctor');
 
 	const read = createQuery(() => ({
 		...tillSaleIssuedQuery(options.documentId()),
@@ -80,24 +103,39 @@ export function useTillSaleDone(options: {
 	}));
 	const reads = $derived({ data: read.data, error: read.error, isSuccess: read.isSuccess });
 	const issued = $derived(reads.data ?? null);
-	// 🔴 D-W62-B9 · E5: what 112 left in the page's memory, read once — never a field, never sent.
-	const givenInCents = recallTillSaleGiven(
-		client,
-		untrack(() => options.documentId())
-	);
 	// 🔴 D-W63-6A (`sale.js` `q-pbrowser`): the job of a device's print the doctor printed here instead — the page's memory.
 	let printedHereFor = $state<string | null>(null);
 	// 🔴 D-W63-6F: this browser's own station in the receipt's office (its print is the browser's), READ only — none unknown.
 	const ownStationId = $derived(browser && issued ? readTillBrowserStation(issued.officeId) : null);
 	const page = $derived(
-		issued
-			? tillSaleDonePage(issued, { givenInCents, printedHereFor, ownStationId }, options.locale())
+		issued && !later
+			? tillSaleDonePage(issued, { printedHereFor, ownStationId }, options.locale())
+			: null
+	);
+	// 🔴 D-W64-21 · D-W64-2G (screen 131): the same document in 131's words.
+	const documentPage = $derived(
+		issued && later
+			? tillDocumentPage(
+					issued,
+					{
+						offices: options.offices?.() ?? [],
+						readOnly,
+						marketplace,
+						creditIssued: options.creditIssued?.() ?? false,
+						fixed: options.fixed?.() ?? null,
+						// 🔴 D-W64-3B: 115's context of the send, for the credit note 132 just issued.
+						send: { printedHereFor, ownStationId }
+					},
+					options.locale()
+				)
 			: null
 	);
 
 	// 🔴 D-W62-E4 · CE: a receipt not the doctor's (404, no licence) or an ended licence — «Ταμείο» (96 shows the truth).
+	// 🔴 D-W64-2G · U-245.7: on 131 an ended licence stays — it reads, prints and downloads.
 	const gone = $derived(
-		readOnly || (reads.error instanceof ApiError && [403, 404].includes(reads.error.status))
+		(readOnly && !later) ||
+			(reads.error instanceof ApiError && [403, 404].includes(reads.error.status))
 	);
 	// An answer that is no receipt of the page, or a refusal / no answer — «Δοκιμάστε ξανά»; the session's end and a 429
 	// (read again, slower) wait; leaving for «Ταμείο» waits too.
@@ -110,10 +148,14 @@ export function useTillSaleDone(options: {
 	});
 
 	let leaving = false;
-	/** The page leaves ONCE — for «Ταμείο», in place of itself. */
+	/** The page leaves ONCE — for «Ταμείο», in place of itself; 🔴 D-W64-2G 131 by its own way back. */
 	function leave(href: string) {
 		if (leaving) return;
 		leaving = true;
+		if (later && options.onGone) {
+			options.onGone();
+			return;
+		}
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		void goto(href, { replaceState: true });
 	}
@@ -179,6 +221,8 @@ export function useTillSaleDone(options: {
 	);
 
 	let busy = $state(false);
+	// 🔴 D-W64-2I: a download on its way — «Λήψη PDF» busy, presses refused.
+	let downloading = $state(false);
 	// 🔴 D-W62-E1 · E8: the key of ONE send — in the page's memory alone, the same for the same send while its answer is lost.
 	let reservation: { send: string; key: string } | null = null;
 	function keyOf(send: string): string {
@@ -259,7 +303,10 @@ export function useTillSaleDone(options: {
 				session?.expire({});
 				break;
 			case 'gone':
-				leave(options.links().till);
+				// 🔴 D-W64-2G (131): a press refused (403 / 404: a station of an ended licence, a PDF) never leaves the
+				// document, which is still read — the till's words; 115 leaves for «Ταμείο» as before.
+				if (later) say(tillWriteFailureText('unknown', options.locale()));
+				else leave(options.links().till);
 				break;
 			case 'mobile':
 			case 'email':
@@ -536,7 +583,8 @@ export function useTillSaleDone(options: {
 	function failedDevicePrint() {
 		const current = issued;
 		const delivery = current?.delivery ?? null;
-		const row = page?.rows.find((entry) => entry.id === 'patient');
+		// 🔴 D-W64-3B: on 131 right after 132, the same row of 115.
+		const row = page?.rows.find((entry) => entry.id === 'patient') ?? documentPage?.issuedSend;
 		if (!current || !delivery?.jobId || row?.action !== 'device') return null;
 		return { officeId: current.officeId, jobId: delivery.jobId, stationId: delivery.stationId };
 	}
@@ -567,6 +615,26 @@ export function useTillSaleDone(options: {
 	}
 
 	/**
+	 * 🔴 D-W64-29 · D-W64-2I (screen 131 «Λήψη PDF»): ONE download a press (a second press while it runs is none) — the
+	 * document's PDF in its office, handed to the browser with the server's name (its own rule when the browser may not read
+	 * it); a refusal says the till's words, the session's end ends it, a document not there leaves.
+	 */
+	async function download(): Promise<Press> {
+		const current = issued;
+		if (downloading || leaving || !current) return 'skipped';
+		downloading = true;
+		try {
+			const file = await downloadTillDocumentPdf(current.id, current.officeId);
+			saveFile(file.blob, file.fileName ?? tillDocumentPdfName(current));
+			return 'done';
+		} catch (error) {
+			return refusal(error);
+		} finally {
+			downloading = false;
+		}
+	}
+
+	/**
 	 * 🔴 D-W63-6A (`sale.js` `q-pbrowser`): «Εκτύπωση από τον browser» on a device's print that did not come out (or whose
 	 * device does not answer) — the browser's print, and the row is the browser's from now on.
 	 */
@@ -587,6 +655,14 @@ export function useTillSaleDone(options: {
 		},
 		get page() {
 			return page;
+		},
+		/** 🔴 D-W64-21 (screen 131): the document in 131's words, else none (115). */
+		get documentPage() {
+			return documentPage;
+		},
+		/** 🔴 D-W64-2I: «Λήψη PDF» on its way. */
+		get downloading() {
+			return downloading;
 		},
 		/** A send or an «Ξανά» on its way: its button busy, presses refused. */
 		get busy() {
@@ -616,9 +692,13 @@ export function useTillSaleDone(options: {
 		retry() {
 			void read.refetch();
 		},
-		/** 🔴 D-W62-E8: the window opens with nothing picked; what may be sent is read now. */
+		/**
+		 * 🔴 D-W62-E8: the window opens with nothing picked; what may be sent is read now. 🔴 D-W64-22: on 131 only when the
+		 * server offers «Στείλτε ξανά».
+		 */
 		openAgain() {
-			if (!issued || page?.rejected) return;
+			if (!issued) return;
+			if (later ? !documentPage?.buttons.includes('send-again') : page?.rejected) return;
 			Object.assign(draft, TILL_SALE_DONE_AGAIN_EMPTY);
 			againOpen = true;
 		},
@@ -646,7 +726,8 @@ export function useTillSaleDone(options: {
 		send,
 		retryDelivery,
 		reprint,
-		printHere
+		printHere,
+		download
 	};
 }
 

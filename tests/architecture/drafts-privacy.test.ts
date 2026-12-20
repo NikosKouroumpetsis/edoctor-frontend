@@ -57,7 +57,11 @@ const SCOPE = new RegExp(
 		// D-W62-66 … 6B (card w62-w6, screen 107): the sale's screen and route — the receipt, its customer and its note in
 		// the page's memory alone, never an address beyond the receipt's id, a storage or a log.
 		'screens/doctor/till-sale/',
-		'routes/doctor/\\(dashboard\\)/till-sale/'
+		'routes/doctor/\\(dashboard\\)/till-sale/',
+		// 🔴 D-W64-2E (card w64-w2, screen 131): a document's screen and route — the document, its customer and its sends in
+		// the page's memory alone, never an address beyond the document's id, a storage or a log.
+		'screens/doctor/till-documents/',
+		'routes/doctor/\\(dashboard\\)/till-documents/'
 	].join('|')})`,
 	'u'
 );
@@ -398,7 +402,8 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 			'src/modules/till/api/delivery/endpoints.ts',
 			'src/modules/till/lib/sale-done/index.ts',
 			'src/modules/till/ui/done/hooks/use-done.svelte.ts',
-			'src/modules/till/ui/done/hooks/given.ts',
+			// Rewritten by D-W64-2J (card w64-w2): «Δόθηκαν» is the payment's own (the server keeps it) — the page's memory
+			// of it (`hooks/given.ts`) is gone.
 			'src/modules/till/ui/done/components/view.svelte',
 			'src/modules/till/ui/done/components/again.svelte',
 			'src/modules/till/ui/done/page/index.svelte',
@@ -447,7 +452,54 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 			'src/modules/till/ui/delivery/page/index.svelte',
 			'src/modules/till/ui/delivery/components/mail.svelte',
 			'src/modules/till/ui/delivery/components/sms.svelte',
-			'src/modules/till/ui/delivery/components/preview.svelte'
+			'src/modules/till/ui/delivery/components/preview.svelte',
+			// 🔴 D-W64-21 … 2L (card w64-w2, screen 131): «Το παραστατικό» — the same read as 115 with its customer, its sends
+			// (masked) and its lines, its words, its page and its PDF handed to the browser; the list's words, period and
+			// filters in the page's memory alone (marked), never an address beyond the document's id, a storage or a log.
+			'src/modules/till/lib/document/index.ts',
+			'src/modules/till/ui/done/components/document.svelte',
+			'src/modules/till/ui/document/page/index.svelte',
+			'src/modules/till/ui/documents/hooks/memory.ts',
+			'src/screens/doctor/till-documents/[documentId]/hooks/use-screen.svelte.ts',
+			'src/routes/doctor/(dashboard)/till-documents/[documentId]/+page.ts',
+			// 🔴 D-W64-31 … 3A (card w64-w3, screen 132): «Πιστωτικό» — the preview read only, its masked recipient, the way
+			// and the recipient typed and the refund's key in the page's memory alone, this browser's station; the issued
+			// credit note's «Εκδόθηκε» in the navigation's memory alone; the list beside it shared with 131.
+			'src/modules/till/api/credit/endpoints.ts',
+			'src/modules/till/api/credit/map.ts',
+			'src/modules/till/api/credit/queries.ts',
+			'src/modules/till/lib/credit/index.ts',
+			'src/modules/till/ui/credit/hooks/use-credit.svelte.ts',
+			'src/modules/till/ui/credit/components/view.svelte',
+			'src/modules/till/ui/credit/page/index.svelte',
+			'src/modules/till/ui/document/components/list.svelte',
+			'src/screens/doctor/till-documents/[documentId]/credit/hooks/use-screen.svelte.ts',
+			'src/routes/doctor/(dashboard)/till-documents/[documentId]/credit/+page.ts',
+			// 🔴 D-W64-41 … 4E (card w64-w4, screen 133): «Επιστροφή σε εξέλιξη» — the refund read only, its masked recipient,
+			// the keys of «Ακύρωση», «Μετρητά αντί για κάρτα», «Δοκιμάστε ξανά», «Δήλωση» and the pick in the page's memory
+			// alone, this browser's station; the credit note's «Εκδόθηκε» in the navigation's memory alone.
+			'src/modules/till/lib/refund/index.ts',
+			'src/modules/till/ui/refund/hooks/use-refund.svelte.ts',
+			'src/modules/till/ui/refund/components/view.svelte',
+			'src/modules/till/ui/refund/page/index.svelte',
+			'src/screens/doctor/till-documents/[documentId]/refund/[attemptId]/hooks/use-screen.svelte.ts',
+			'src/routes/doctor/(dashboard)/till-documents/[documentId]/refund/[attemptId]/+page.ts',
+			// 🔴 D-W64-51 … 5C (card w64-w5, screen 134): «Διόρθωση απορριφθέντος» — the refused document read only, the day,
+			// the reason of a cancel and the choice of a customer in the page's memory alone; the correction's «Διορθώθηκε» in the
+			// navigation's memory alone (what changed, the old number); the writes with the till's reason, never kept.
+			'src/modules/till/api/correction/endpoints.ts',
+			'src/modules/till/api/correction/map.ts',
+			'src/modules/till/api/correction/queries.ts',
+			'src/modules/till/lib/fix/index.ts',
+			'src/modules/till/ui/fix/hooks/use-fix.svelte.ts',
+			'src/modules/till/ui/fix/hooks/use-other.svelte.ts',
+			'src/modules/till/ui/fix/components/view.svelte',
+			'src/modules/till/ui/fix/components/dialogs.svelte',
+			'src/modules/till/ui/fix/components/other.svelte',
+			'src/modules/till/ui/fix/components/new.svelte',
+			'src/modules/till/ui/fix/page/index.svelte',
+			'src/screens/doctor/till-documents/[documentId]/fix/[...step]/hooks/use-screen.svelte.ts',
+			'src/routes/doctor/(dashboard)/till-documents/[documentId]/fix/[...step]/+page.ts'
 		])
 			expect(paths, path).toContain(path);
 		expect(paths.every((path) => SCOPE.test(path))).toBe(true);
@@ -529,7 +581,9 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 		);
 	});
 
-	it('🔴 D-W62-E4 … EB (card w62-w14, screen 115): nothing of the issued receipt is kept by the browser — its one storage is this browser’s station by two ids, «Δόθηκαν» lives in the page’s memory (marked), the send’s key never in a rune, no address written', () => {
+	// Rewritten by D-W64-2J (U-318 over D-W62-B9 / E5, card w64-w2): «Δόθηκαν lives in the page’s memory (marked)» ⇒ it is the
+	// payment's own, read with the receipt — the files of 115 / 131 write no cache by hand at all.
+	it('🔴 D-W62-E4 … EB · D-W64-2J (cards w62-w14, w64-w2; screens 115, 131): nothing of the issued receipt is kept by the browser — its one storage is this browser’s station by two ids, «Δόθηκαν» the payment’s own, no cache written by hand, the send’s key never in a rune, no address written', () => {
 		const done = scoped().filter((file) =>
 			/till\/(?:ui\/done|lib\/sale-done|api\/issued|api\/delivery)\//u.test(file.path)
 		);
@@ -548,13 +602,59 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 		expect(hook).not.toMatch(/(?:read|write|forget)TillStation\w*\(/u);
 		expect(hook).toMatch(/let reservation: \{ send: string; key: string \} \| null = null;/u);
 		expect(hook).not.toMatch(/\$state[^;]*reservation|reservation[^;]*= \$state/u);
-		// D-W62-B9 · E5: «Δόθηκαν» only in the page's memory — the query cache of the tab, marked for the sign-out.
-		const given = done.find((file) => file.path.endsWith('hooks/given.ts'))?.text ?? '';
-		expect(given).toMatch(/setQueryDefaults\(key, \{ meta: personalQueryMeta \}\)/u);
+		// D-W64-2J: «Δόθηκαν» comes with the read — nothing of the receipt is written into the query cache by hand.
+		expect(done.some((file) => file.path.endsWith('hooks/given.ts'))).toBe(false);
 		expect(
 			done.filter((file) => /\bsetQueryData\b/u.test(file.text)).map((file) => file.path)
-		).toEqual(['src/modules/till/ui/done/hooks/given.ts']);
+		).toEqual([]);
 		expect(done.filter((file) => ADDRESS_WRITE.test(file.text))).toEqual([]);
+	});
+
+	it('🔴 D-W64-3A · D-W64-34 (card w64-w3, screen 132): nothing of «Πιστωτικό» is kept by the browser — no storage of its own (this browser’s station through the till’s ONE place), no cache written by hand, the refund’s key never in a rune, the navigation’s memory the credit note’s id alone, no address written', () => {
+		const credit = scoped().filter((file) =>
+			/till\/(?:ui\/credit|lib\/credit|api\/credit)\//u.test(file.path)
+		);
+		expect(credit.length).toBeGreaterThan(6);
+		expect(credit.filter((file) => /from '\$shared\/storage/u.test(file.text))).toEqual([]);
+		expect(credit.filter((file) => /\bsetQueryData\b/u.test(file.text))).toEqual([]);
+		expect(credit.filter((file) => ADDRESS_WRITE.test(file.text))).toEqual([]);
+		const hook = credit.find((file) => file.path.endsWith('use-credit.svelte.ts'))?.text ?? '';
+		expect(hook).toMatch(/ensureTillBrowserStation\(officeId\)/u);
+		expect(hook).toMatch(/let key: string \| null = null;/u);
+		expect(hook).not.toMatch(/\$state[^;]*\bkey\b|\bkey[^;]*= \$state/u);
+		expect(hook.match(/state: \{[^}]*\}/gu)).toEqual(['state: { tillCreditIssued: { documentId }']);
+	});
+
+	it('🔴 D-W64-44 · D-W64-46 (card w64-w4, screen 133): nothing of «Επιστροφή σε εξέλιξη» is kept by the browser — no storage of its own (this browser’s station through the till’s ONE place), no cache written by hand, no key in a rune, the navigation’s memory the credit note’s id alone, no address written', () => {
+		const refund = scoped().filter((file) => /till\/(?:ui\/refund|lib\/refund)\//u.test(file.path));
+		expect(refund.length).toBeGreaterThan(4);
+		expect(refund.filter((file) => /from '\$shared\/storage/u.test(file.text))).toEqual([]);
+		expect(refund.filter((file) => /\bsetQueryData\b/u.test(file.text))).toEqual([]);
+		expect(refund.filter((file) => ADDRESS_WRITE.test(file.text))).toEqual([]);
+		const hook = refund.find((file) => file.path.endsWith('use-refund.svelte.ts'))?.text ?? '';
+		expect(hook).toMatch(/ensureTillBrowserStation\(officeId\)/u);
+		for (const key of ['reservation', 'cashKey', 'againKey', 'decision']) {
+			expect(hook).toMatch(new RegExp(`let ${key}: [^\\n]+ = null;`, 'u'));
+			expect(hook).not.toMatch(new RegExp(`let ${key}[^\\n]*= \\$state`, 'u'));
+		}
+		expect(hook.match(/state: \{[^}]*\}/gu)).toEqual([
+			'state: { tillCreditIssued: { documentId: issuedCredit }'
+		]);
+	});
+
+	it('🔴 D-W64-53 · D-W64-54 (card w64-w5, screen 134): nothing of «Διόρθωση» is kept by the browser — no storage, no cache written by hand, no address written; the navigation’s memory the document’s id, what changed and the number it had alone', () => {
+		const fix = scoped().filter((file) =>
+			/till\/(?:ui\/fix|lib\/fix|api\/correction)\//u.test(file.path)
+		);
+		expect(fix.length).toBeGreaterThan(8);
+		expect(fix.filter((file) => /from '\$shared\/storage/u.test(file.text))).toEqual([]);
+		expect(fix.filter((file) => /\bsetQueryData\b/u.test(file.text))).toEqual([]);
+		expect(fix.filter((file) => ADDRESS_WRITE.test(file.text))).toEqual([]);
+		const hook = fix.find((file) => file.path.endsWith('use-fix.svelte.ts'))?.text ?? '';
+		expect(hook).toMatch(
+			/tillFixed: \{\s*documentId,\s*correction: done\.correction as TillCorrection,\s*\.\.\.\(done\.correction === 'counterpart' \? \{ registry: done\.registry \} : \{\}\),\s*\.\.\.\(from \? \{ from \} : \{\}\)\s*\}/u
+		);
+		expect(hook.match(/tillFixed/gu)).toHaveLength(1);
 	});
 
 	// Widened by D-W63-41 (card w63-w4): the paper's path (`ui/receipt`), its own slice since 127.

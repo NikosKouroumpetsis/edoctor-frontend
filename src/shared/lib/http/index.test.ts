@@ -7,12 +7,14 @@ import {
 	httpPublicPut,
 	httpSessionDelete,
 	httpSessionEnvelope,
+	httpSessionAttachment,
 	httpSessionFile,
 	httpSessionGet,
 	httpSessionPatch,
 	httpSessionPost,
 	httpSessionPut,
 	httpSessionUpload,
+	readAttachmentName,
 	requestLanguageHeaders
 } from '.';
 
@@ -94,6 +96,56 @@ describe('the session’s requests (U-80.1 Ε6)', () => {
 		await expect(
 			httpSessionFile('/erp/receipt-preview', undefined, { officeId: 'o-1' })
 		).rejects.toMatchObject({ status: 429, errorCode: 'EC429' });
+	});
+
+	it('🔴 D-W64-2I (wave 6.4, screen 131 «Λήψη PDF»): a download with the name the server gave it — `filename*` (UTF-8) first, else `filename`; none when the header cannot be read', async () => {
+		const spy = stubFetch(
+			new Response(new Uint8Array([37, 80, 68, 70]), {
+				status: 200,
+				headers: {
+					'Content-Type': 'application/pdf',
+					'Content-Disposition':
+						'attachment; filename="receipt-7.pdf"; filename*=UTF-8\'\'%CE%91%CE%A0%CE%A5-7.pdf'
+				}
+			})
+		);
+		const file = await httpSessionAttachment(
+			'/erp-print-station/documents/d-1/receipt',
+			undefined,
+			{
+				officeId: 'o-1',
+				format: 'pdf'
+			}
+		);
+		const [url, init] = spy.mock.calls[0] as unknown as [string, RequestInit];
+		expect(url).toMatch(/\/erp-print-station\/documents\/d-1\/receipt\?officeId=o-1&format=pdf$/u);
+		expect(init).toMatchObject({ method: 'GET', credentials: 'include', cache: 'no-store' });
+		expect(file.fileName).toBe('ΑΠΥ-7.pdf');
+		expect(file.blob.size).toBe(4);
+		// Another origin that does not expose the header: the browser reads none.
+		stubFetch(new Response(new Uint8Array([37]), { status: 200 }));
+		await expect(httpSessionAttachment('/x')).resolves.toMatchObject({ fileName: null });
+		stubFetch(answer(404, { errorCode: 'EC404', errorMessage: 'Not found' }));
+		await expect(httpSessionAttachment('/x')).rejects.toMatchObject({ status: 404 });
+	});
+
+	it('🔴 D-W64-2I · U-65.6 (negative): a name with a path, a character of control, a broken escape, nothing or past 255 is none', () => {
+		expect(readAttachmentName('attachment; filename="receipt-7.pdf"')).toBe('receipt-7.pdf');
+		expect(readAttachmentName("attachment; filename*=UTF-8''%CE%91-1.pdf")).toBe('Α-1.pdf');
+		for (const header of [
+			null,
+			'',
+			'attachment',
+			'attachment; filename=""',
+			'attachment; filename="../etc/passwd"',
+			'attachment; filename="a\\\\b.pdf"',
+			"attachment; filename*=UTF-8''%E0%A4%A.pdf",
+			"attachment; filename*=UTF-8''a%0Ab.pdf",
+			`attachment; filename="${'a'.repeat(256)}.pdf"`,
+			'attachment; filename=".."'
+		]) {
+			expect(readAttachmentName(header), String(header)).toBeNull();
+		}
 	});
 
 	it('D-W4-60 (negative): a public, anonymous read keeps the browser’s own caching — `no-store` is the session’s alone', async () => {

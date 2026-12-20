@@ -1123,6 +1123,7 @@ describe('🔴 wave 6.1 · screen 95 — the till’s licence alone in the docto
 	// 🔴 D-W61-1A: the closed list (`lib/till-only`) — his home and «Λογαριασμός γιατρού» with its three pages; every other
 	// page of the doctor, a direct address too, goes to his home, the page never drawn.
 	// Rewrites «… ⇒ his «Μενού»» by D-W61-02 · D-W61-B5 (card w61-w11, screen 96): his home is the tab «Ταμείο» now.
+	// Rewritten by D-W64-77 (card w64-w7 §3, screen 136): 93's address left this list (his, below); «Ιστορικό SMS» stays.
 	it.each([
 		'/doctor',
 		'/doctor/calendar',
@@ -1139,7 +1140,7 @@ describe('🔴 wave 6.1 · screen 95 — the till’s licence alone in the docto
 		'/doctor/practice-settings',
 		'/doctor/practice-settings/offices',
 		'/doctor/practice-settings/hours',
-		'/doctor/practice-settings/notifications',
+		'/doctor/practice-settings/notifications/history',
 		'/en/doctor/calendar'
 	])(
 		'🔴 D-W61-1A · D-W61-B5: %s ⇒ his «Ταμείο», in the page’s place — the page never drawn',
@@ -1166,6 +1167,9 @@ describe('🔴 wave 6.1 · screen 95 — the till’s licence alone in the docto
 		`${ACCOUNT}/licences`,
 		`${ACCOUNT}/email`,
 		`${ACCOUNT}/insurance`,
+		// Widened by D-W64-77 (card w64-w7 §3, screen 136): the gear of his 75 — 93's address, his rows alone.
+		'/doctor/practice-settings/notifications',
+		'/en/doctor/practice-settings/notifications',
 		'/en/doctor/menu'
 	])('🔴 U-247.1 · D-W61-1A: %s is his — the page drawn, nobody moved', (path) => {
 		visit(path);
@@ -1234,6 +1238,22 @@ describe('🔴 wave 6.1 · screen 95 — the till’s licence alone in the docto
 			view.unmount();
 		}
 		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+	});
+
+	it('🔴 D-W64-03 (U-323): «Ταμείο» of the capsule wears the cash register — its outline at rest, filled when current; never the card', () => {
+		const glyphOf = () =>
+			within(capsuleOf() as HTMLElement)
+				.getByRole('link', { name: 'Ταμείο' })
+				.querySelector('[data-slot="ionicon"]')
+				?.getAttribute('data-icon');
+		visit('/doctor/till');
+		const here = drawTillAlone();
+		expect(glyphOf()).toBe('till-register');
+		here.unmount();
+		visit(ACCOUNT);
+		drawTillAlone();
+		expect(glyphOf()).toBe('till-register-outline');
+		expect((capsuleOf() as HTMLElement).querySelector('[data-icon="card-outline"]')).toBeNull();
 	});
 
 	// Rewritten by round 2 of card w61-w1 (`95-entry/shots/w-only-menu-1440.png`): «Ειδοποιήσεις» first, as every doctor's,
@@ -1983,5 +2003,476 @@ describe('🔴 wave 6.2 · screen 107 «Νέα απόδειξη» in the doctor�
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
 		);
+	});
+});
+
+describe('🔴 wave 6.4 · screen 131 «Το παραστατικό» in the doctor’s frame (D-W64-2E · D-W64-2K, card w64-w2)', () => {
+	const DOCUMENT = '/doctor/till-documents/0199a0d0-0000-7000-8000-0000000000dd';
+
+	function drawAs(kind: DoctorStandingKind, till: 'ACTIVE' | 'EXPIRED' | null) {
+		const facts: DoctorStandingFacts = {
+			kind,
+			notice: null,
+			lastMode: 'DOCTOR',
+			card: null,
+			...(till ? { till: { status: till, endsAt: '2026-11-17T22:00:00.000Z' } } : {})
+		};
+		return render(Harness, {
+			props: {
+				session: sessionOf('member'),
+				standing: new DoctorStanding({ facts: () => facts, switchTo: vi.fn(async () => true) }),
+				children
+			}
+		});
+	}
+
+	// 🔴 D-W64-2K (table): Β the till alone, Γ both, Δ an ended licence — the page opens, «Ταμείο» current, the capsule
+	// kept below 744 (`131-doc/shots/w-mweb.png`: a page of the tab, not a step of a sale).
+	it.each([
+		['Β', 'payments', 'ACTIVE'],
+		['Γ', 'doctor', 'ACTIVE'],
+		['Δ', 'doctor', 'EXPIRED'],
+		['Δ (the till alone)', 'payments', 'EXPIRED']
+	] as const)(
+		'🔴 D-W64-2E · D-W64-2K (table) · %s: the document opens in the frame — «Ταμείο» the current tab, the capsule kept; nobody moved',
+		(_name, kind, till) => {
+			visit(DOCUMENT);
+			drawAs(kind, till);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+			expect(screen.getByRole('heading', { name: 'Σήμερα σελίδα' })).toBeInTheDocument();
+			expect(screen.getByTestId('doctor-nav-till')).toHaveAttribute('aria-current', 'page');
+			expect(capsuleOf()).not.toBeNull();
+			expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		}
+	);
+
+	it('🔴 D-W64-2K · U-324 (negative): Α, the marketplace alone, never sees a document — the doctor’s home in its place', async () => {
+		visit(DOCUMENT);
+		drawAs('doctor', null);
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+		expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
+	});
+
+	it('🔴 D-W64-2E (negative): a look-alike is no page of the till’s licence alone — his home, in its place', async () => {
+		visit('/doctor/till-documents/x');
+		drawAs('payments', 'ACTIVE');
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+	});
+});
+
+describe('🔴 wave 6.4 · screen 132 «Πιστωτικό» in the doctor’s frame (D-W64-38 · D-W64-36, card w64-w3)', () => {
+	const CREDIT = '/doctor/till-documents/0199a0d0-0000-7000-8000-0000000000dd/credit';
+
+	function drawAs(kind: DoctorStandingKind, till: 'ACTIVE' | 'EXPIRED' | null) {
+		const facts: DoctorStandingFacts = {
+			kind,
+			notice: null,
+			lastMode: 'DOCTOR',
+			card: null,
+			...(till ? { till: { status: till, endsAt: '2026-11-17T22:00:00.000Z' } } : {})
+		};
+		return render(Harness, {
+			props: {
+				session: sessionOf('member'),
+				standing: new DoctorStanding({ facts: () => facts, switchTo: vi.fn(async () => true) }),
+				children
+			}
+		});
+	}
+
+	// 🔴 D-W64-36 (table): Β the till alone and Γ both — 132 opens, «Ταμείο» current, over the capsule below 744 (its own
+	// bar, as 112: `132-credit/shots/w-mweb.png`); Δ passes the frame too and 132 itself leaves for its 131 (U-245.7).
+	it.each([
+		['Β', 'payments', 'ACTIVE'],
+		['Γ', 'doctor', 'ACTIVE'],
+		['Δ', 'doctor', 'EXPIRED']
+	] as const)(
+		'🔴 D-W64-38 · D-W64-36 (table) · %s: «Πιστωτικό» in the frame — «Ταμείο» the current tab, no capsule below 744; nobody moved',
+		(_name, kind, till) => {
+			visit(CREDIT);
+			drawAs(kind, till);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+			expect(screen.getByRole('heading', { name: 'Σήμερα σελίδα' })).toBeInTheDocument();
+			expect(screen.getByTestId('doctor-nav-till')).toHaveAttribute('aria-current', 'page');
+			expect(capsuleOf()).toBeNull();
+			expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		}
+	);
+
+	it('🔴 D-W64-36 · U-324 (negative): Α, the marketplace alone, never sees a credit note — the doctor’s home in its place', async () => {
+		visit(CREDIT);
+		drawAs('doctor', null);
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+		expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
+	});
+
+	it('🔴 D-W64-38 (negative): a look-alike is no page of the till’s licence alone — his home, in its place', async () => {
+		visit('/doctor/till-documents/x/credit');
+		drawAs('payments', 'ACTIVE');
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+	});
+});
+
+describe('🔴 wave 6.4 · screen 133 «Επιστροφή σε εξέλιξη» in the doctor’s frame (D-W64-4C · D-W64-4A, card w64-w4)', () => {
+	const REFUND =
+		'/doctor/till-documents/0199a0d0-0000-7000-8000-0000000000dd/refund/0199a0d0-0000-7000-8000-0000000000a4';
+
+	function drawAs(kind: DoctorStandingKind, till: 'ACTIVE' | 'EXPIRED' | null) {
+		const facts: DoctorStandingFacts = {
+			kind,
+			notice: null,
+			lastMode: 'DOCTOR',
+			card: null,
+			...(till ? { till: { status: till, endsAt: '2026-11-17T22:00:00.000Z' } } : {})
+		};
+		return render(Harness, {
+			props: {
+				session: sessionOf('member'),
+				standing: new DoctorStanding({ facts: () => facts, switchTo: vi.fn(async () => true) }),
+				children
+			}
+		});
+	}
+
+	// 🔴 D-W64-4A (table): Β the till alone and Γ both — 133 opens, «Ταμείο» current, the capsule kept below 744
+	// (`133-refund/shots/w-mweb.png`); Δ passes the frame too and 133 reads its refund as it is (U-245.7: nothing written).
+	it.each([
+		['Β', 'payments', 'ACTIVE'],
+		['Γ', 'doctor', 'ACTIVE'],
+		['Δ', 'doctor', 'EXPIRED']
+	] as const)(
+		'🔴 D-W64-4C · D-W64-4A (table) · %s: «Επιστροφή σε εξέλιξη» in the frame — «Ταμείο» the current tab, the capsule kept; nobody moved',
+		(_name, kind, till) => {
+			visit(REFUND);
+			drawAs(kind, till);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+			expect(screen.getByRole('heading', { name: 'Σήμερα σελίδα' })).toBeInTheDocument();
+			expect(screen.getByTestId('doctor-nav-till')).toHaveAttribute('aria-current', 'page');
+			expect(capsuleOf()).not.toBeNull();
+			expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		}
+	);
+
+	it('🔴 D-W64-4A · U-324 (negative): Α, the marketplace alone, never sees a refund — the doctor’s home in its place', async () => {
+		visit(REFUND);
+		drawAs('doctor', null);
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+		expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
+	});
+
+	it('🔴 D-W64-4C (negative): a look-alike is no page of the till’s licence alone — his home, in its place', async () => {
+		visit('/doctor/till-documents/0199a0d0-0000-7000-8000-0000000000dd/refund/x');
+		drawAs('payments', 'ACTIVE');
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+	});
+});
+
+describe('🔴 wave 6.4 · screen 134 «Διόρθωση απορριφθέντος» in the doctor’s frame (D-W64-5A · D-W64-5B, card w64-w5)', () => {
+	const FIX = '/doctor/till-documents/0199a0d0-0000-7000-8000-0000000000dd/fix';
+
+	function drawAs(kind: DoctorStandingKind, till: 'ACTIVE' | 'EXPIRED' | null) {
+		const facts: DoctorStandingFacts = {
+			kind,
+			notice: null,
+			lastMode: 'DOCTOR',
+			card: null,
+			...(till ? { till: { status: till, endsAt: '2026-11-17T22:00:00.000Z' } } : {})
+		};
+		return render(Harness, {
+			props: {
+				session: sessionOf('member'),
+				standing: new DoctorStanding({ facts: () => facts, switchTo: vi.fn(async () => true) }),
+				children
+			}
+		});
+	}
+
+	// 🔴 D-W64-5B (table): Β the till alone and Γ both — 134 and its pages open, «Ταμείο» current, the capsule kept below 744
+	// (`134-fix/shots/w-mweb.png`); Δ passes the frame and 134 itself goes back to its 131 (nothing corrected, U-245.7).
+	it.each([
+		['Β', 'payments', 'ACTIVE', FIX],
+		['Γ', 'doctor', 'ACTIVE', FIX],
+		['Γ', 'doctor', 'ACTIVE', `${FIX}/customer`],
+		['Β', 'payments', 'ACTIVE', `${FIX}/customer/new`],
+		['Δ', 'doctor', 'EXPIRED', FIX]
+	] as const)(
+		'🔴 D-W64-5A · D-W64-5B (table) · %s %s %s %s: «Διόρθωση» in the frame — «Ταμείο» the current tab, the capsule kept; nobody moved by the frame',
+		(_name, kind, till, path) => {
+			visit(path);
+			drawAs(kind, till);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+			expect(screen.getByTestId('doctor-nav-till')).toHaveAttribute('aria-current', 'page');
+			expect(capsuleOf()).not.toBeNull();
+			expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		}
+	);
+
+	it('🔴 D-W64-5B · U-324 (negative): Α, the marketplace alone, never sees a correction — the doctor’s home in its place', async () => {
+		visit(FIX);
+		drawAs('doctor', null);
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+	});
+
+	it('🔴 D-W64-5A (negative): a look-alike is no page of the till’s licence alone — his home, in its place', async () => {
+		visit(`${FIX}/date`);
+		drawAs('payments', 'ACTIVE');
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+	});
+});
+
+describe('🔴 wave 6.4 · screen 135 «Θέλουν προσοχή» in the doctor’s frame (D-W64-6A · D-W64-6C, card w64-w6)', () => {
+	const ATTENTION = '/doctor/till-attention';
+
+	function drawAs(kind: DoctorStandingKind, till: 'ACTIVE' | 'EXPIRED' | null) {
+		const facts: DoctorStandingFacts = {
+			kind,
+			notice: null,
+			lastMode: 'DOCTOR',
+			card: null,
+			...(till ? { till: { status: till, endsAt: '2026-11-17T22:00:00.000Z' } } : {})
+		};
+		return render(Harness, {
+			props: {
+				session: sessionOf('member'),
+				standing: new DoctorStanding({ facts: () => facts, switchTo: vi.fn(async () => true) }),
+				children
+			}
+		});
+	}
+
+	// 🔴 D-W64-6C (table, U-324): Β the till alone, Γ both and Δ the till ended — 135 opens, «Ταμείο» the current tab, the
+	// capsule kept below 744 (`135-attention/shots/m-attn.png`); Δ reads it (its buttons are the page's, D-W64-67).
+	it.each([
+		['Β', 'payments', 'ACTIVE'],
+		['Γ', 'doctor', 'ACTIVE'],
+		['Δ', 'payments', 'EXPIRED']
+	] as const)(
+		'🔴 D-W64-6A · D-W64-6C (table) · %s %s %s: «Θέλουν προσοχή» in the frame — «Ταμείο» the current tab, the capsule kept; nobody moved by the frame',
+		(_name, kind, till) => {
+			visit(ATTENTION);
+			drawAs(kind, till);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+			expect(screen.getByTestId('doctor-nav-till')).toHaveAttribute('aria-current', 'page');
+			expect(capsuleOf()).not.toBeNull();
+			expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		}
+	);
+
+	it('🔴 D-W64-6C · U-324 (negative): Α, the marketplace alone, never sees «Θέλουν προσοχή» — the doctor’s home in its place', async () => {
+		visit(ATTENTION);
+		drawAs('doctor', null);
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+	});
+
+	it('🔴 D-W64-6A (negative): a look-alike is no page of the till’s licence alone — his home, in its place', async () => {
+		visit(`${ATTENTION}s`);
+		drawAs('payments', 'ACTIVE');
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+	});
+});
+
+describe('🔴 wave 6.4 · screen 137 «Αναφορές» in the doctor’s frame (D-W64-86 · D-W64-89, card w64-w8)', () => {
+	const REPORTS = '/doctor/till-reports';
+
+	function drawAs(kind: DoctorStandingKind, till: 'ACTIVE' | 'EXPIRED' | null) {
+		const facts: DoctorStandingFacts = {
+			kind,
+			notice: null,
+			lastMode: 'DOCTOR',
+			card: null,
+			...(till ? { till: { status: till, endsAt: '2026-11-17T22:00:00.000Z' } } : {})
+		};
+		return render(Harness, {
+			props: {
+				session: sessionOf('member'),
+				standing: new DoctorStanding({ facts: () => facts, switchTo: vi.fn(async () => true) }),
+				children
+			}
+		});
+	}
+
+	// 🔴 D-W64-89 (table, U-324): Β the till alone, Γ both and Δ the till ended — 137 opens, «Ταμείο» the current tab, the
+	// capsule kept below 744 (`137-reports/shots/w-mweb.png`); Δ reads and prints it.
+	it.each([
+		['Β', 'payments', 'ACTIVE'],
+		['Γ', 'doctor', 'ACTIVE'],
+		['Δ', 'payments', 'EXPIRED']
+	] as const)(
+		'🔴 D-W64-86 · D-W64-89 (table) · %s %s %s: «Αναφορές» in the frame — «Ταμείο» the current tab, the capsule kept; nobody moved by the frame',
+		(_name, kind, till) => {
+			visit(REPORTS);
+			drawAs(kind, till);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+			expect(screen.getByTestId('doctor-nav-till')).toHaveAttribute('aria-current', 'page');
+			expect(capsuleOf()).not.toBeNull();
+			expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		}
+	);
+
+	it('🔴 D-W64-89 · U-324 (negative): Α, the marketplace alone, never sees «Αναφορές» — the doctor’s home in its place', async () => {
+		visit(REPORTS);
+		drawAs('doctor', null);
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+	});
+
+	it('🔴 D-W64-86 (negative): a look-alike is no page of the till’s licence alone — his home, in its place', async () => {
+		visit(`${REPORTS}/x`);
+		drawAs('payments', 'ACTIVE');
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+	});
+});
+
+describe('🔴 wave 6.4 · screen 138 «Εξαγωγή για τον λογιστή» in the doctor’s frame (D-W64-96 · D-W64-97, card w64-w9)', () => {
+	const EXPORT = '/doctor/till-export';
+
+	function drawAs(kind: DoctorStandingKind, till: 'ACTIVE' | 'EXPIRED' | null) {
+		const facts: DoctorStandingFacts = {
+			kind,
+			notice: null,
+			lastMode: 'DOCTOR',
+			card: null,
+			...(till ? { till: { status: till, endsAt: '2026-11-17T22:00:00.000Z' } } : {})
+		};
+		return render(Harness, {
+			props: {
+				session: sessionOf('member'),
+				standing: new DoctorStanding({ facts: () => facts, switchTo: vi.fn(async () => true) }),
+				children
+			}
+		});
+	}
+
+	// 🔴 D-W64-97 (table, U-324): Β the till alone, Γ both and Δ the till ended — 138 opens, «Ταμείο» the current tab, the
+	// capsule kept below 744 (`138-export/shots/w-mweb.png`); Δ downloads and sends as an active one.
+	it.each([
+		['Β', 'payments', 'ACTIVE'],
+		['Γ', 'doctor', 'ACTIVE'],
+		['Δ', 'payments', 'EXPIRED']
+	] as const)(
+		'🔴 D-W64-96 · D-W64-97 (table) · %s %s %s: «Εξαγωγή για τον λογιστή» in the frame — «Ταμείο» the current tab, the capsule kept; nobody moved by the frame',
+		(_name, kind, till) => {
+			visit(EXPORT);
+			drawAs(kind, till);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+			expect(screen.getByTestId('doctor-nav-till')).toHaveAttribute('aria-current', 'page');
+			expect(capsuleOf()).not.toBeNull();
+			expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		}
+	);
+
+	it('🔴 D-W64-97 · U-324 (negative): Α, the marketplace alone, never sees «Εξαγωγή για τον λογιστή» — the doctor’s home in its place', async () => {
+		visit(EXPORT);
+		drawAs('doctor', null);
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+	});
+
+	it('🔴 D-W64-96 (negative): a look-alike is no page of the till’s licence alone — his home, in its place', async () => {
+		visit(`${EXPORT}/x`);
+		drawAs('payments', 'ACTIVE');
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+	});
+});
+
+describe('🔴 wave 6.4 · screen 139 «Παραστατικά στον ασθενή και στην επιχείρηση» in the doctor’s frame (D-W64-A8 · D-W64-A9, card w64-w10)', () => {
+	const ID = '0193d000-0000-7000-8000-000000000139';
+	const PATIENT_LIST = `/doctor/till-documents/for/account/${ID}`;
+	const BUSINESS_DOCUMENT = `/doctor/till-documents/for/business/${ID}/${ID}`;
+
+	function drawAs(kind: DoctorStandingKind, till: 'ACTIVE' | 'EXPIRED' | null) {
+		const facts: DoctorStandingFacts = {
+			kind,
+			notice: null,
+			lastMode: 'DOCTOR',
+			card: null,
+			...(till ? { till: { status: till, endsAt: '2026-11-17T22:00:00.000Z' } } : {})
+		};
+		return render(Harness, {
+			props: {
+				session: sessionOf('member'),
+				standing: new DoctorStanding({ facts: () => facts, switchTo: vi.fn(async () => true) }),
+				children
+			}
+		});
+	}
+
+	// 🔴 D-W64-A9 (table, U-324): the list for one opens in the frame — «Ταμείο» the current tab, the capsule kept below 744
+	// (`139-person/shots/m-who-pt.png`) — for Γ (both, the till active or ended) a patient's and a business's; Β and Δ (the
+	// till alone) a business's.
+	it.each([
+		['Γ', 'doctor', 'ACTIVE', PATIENT_LIST],
+		['Γ', 'doctor', 'EXPIRED', PATIENT_LIST],
+		['Γ', 'doctor', 'ACTIVE', BUSINESS_DOCUMENT],
+		['Β', 'payments', 'ACTIVE', BUSINESS_DOCUMENT],
+		['Δ', 'payments', 'EXPIRED', BUSINESS_DOCUMENT]
+	] as const)(
+		'🔴 D-W64-A8 · D-W64-A9 (table) · %s %s %s %s: in the frame — «Ταμείο» the current tab, the capsule kept; nobody moved by the frame',
+		(_name, kind, till, path) => {
+			visit(path);
+			drawAs(kind, till);
+			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'open');
+			expect(screen.getByTestId('doctor-nav-till')).toHaveAttribute('aria-current', 'page');
+			expect(capsuleOf()).not.toBeNull();
+			expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		}
+	);
+
+	it('🔴 D-W64-A9 · U-324 (negative): Α, the marketplace alone, has no till — the doctor’s home in place of any list for one', async () => {
+		visit(PATIENT_LIST);
+		drawAs('doctor', null);
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
+	});
+
+	it('🔴 D-W64-A9 · D-W62-45 (negative): the till’s licence alone reads no patient — a patient’s list is no page of his, his home in its place', async () => {
+		visit(PATIENT_LIST);
+		drawAs('payments', 'ACTIVE');
+		await waitFor(() =>
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+		);
+		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});
 });

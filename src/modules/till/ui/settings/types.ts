@@ -56,7 +56,8 @@ export type TillSettingsLinks = {
 	device: (stationId: string, officeId: string | null) => string;
 	saleRun: (cartId: string, attemptId: string) => string;
 	lookOffice: (officeId: string) => string;
-	notifications: string | null;
+	/** 🔴 D-W64-7B (screen 136): 93, the doctor's in every kind — with the till's licence alone his rows alone. */
+	notifications: string;
 	accountEmail: string;
 };
 

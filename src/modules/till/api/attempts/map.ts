@@ -6,8 +6,13 @@ import {
 	TILL_SALE_RUN_POLL_MS
 } from '$modules/till/config';
 import type {
+	TillAttemptRef,
+	TillPaymentPlace,
+	TillRefundDocument,
+	TillRefundRun,
 	TillSaleRun,
 	TillSaleRunDelivery,
+	TillSaleRunKind,
 	TillSaleRunOutcome,
 	TillSaleRunPhase,
 	TillSaleRunPlace,
@@ -65,6 +70,9 @@ const OUTCOMES: Record<string, TillSaleRunOutcome> = {
 	MANUAL_REVIEW: 'manual-review',
 	AWAITING_TARGET_ANSWER: 'awaiting-target-answer'
 };
+// 🔴 D-W64-42 · D-W64-4D (`w64-b4` §8): the attempt's kind — a sale or a refund; anything else (a void, an instruction's
+// kind such as `deeplink-callback`) is no kind of these pages.
+const KINDS: Record<string, TillSaleRunKind> = { SALE: 'sale', REFUND: 'refund' };
 const SAYS: Record<string, TillSaleRunProviderSays> = {
 	APPROVED: 'approved',
 	DECLINED: 'declined',
@@ -197,6 +205,71 @@ export function mapTillSaleRun(
 		closesAt: instant(run.closesAt),
 		providerSays: own(SAYS, run.providerSays),
 		providerCheckedAt: instant(run.providerCheckedAt)
+	};
+}
+
+/**
+ * 🔴 D-W64-42 · D-W64-4D (`w64-b4` §8): the attempt's OWN kind, from the answer's `kind` and its closed list alone — a sale
+ * or a refund; the kind of its instruction never says it. `null` for anything else.
+ */
+export function readTillSaleRunKind(view: unknown): TillSaleRunKind | null {
+	return own(KINDS, record(view)?.kind);
+}
+
+/**
+ * 🔴 D-W64-64 · D-W64-4D (screen 135): the latest payment the pending list names for a card document — its server id and
+ * whether it is a refund, by the attempt's own kind (this file's ONE reader); a void, another kind or no id is none.
+ */
+export function mapTillAttemptRef(view: unknown): TillAttemptRef | null {
+	const id = serverId(record(view)?.id);
+	const kind = readTillSaleRunKind(view);
+	return id && kind ? { id, refund: kind === 'refund' } : null;
+}
+
+/** 🔴 D-W64-42: a document a refund names — a server id, its series' code, its number from 1; else none. */
+function documentOf(value: unknown): TillRefundDocument | null {
+	const document = record(value);
+	const id = serverId(document?.id);
+	const code = text(document?.abbreviation, MAX_CODE);
+	const number = whole(document?.number, 1);
+	return id && code && number !== null ? { id, code, number } : null;
+}
+
+/**
+ * 🔴 D-W64-42 · U-65.6 (screen 133 «Επιστροφή σε εξέλιξη»): ONE card refund as FACTS — 113's facts of the attempt
+ * (`mapTillSaleRun`, the same closed fields) when the attempt is a REFUND by its own kind and names its credit note, with
+ * the original it cancels (`null` once gone); a sale, a void or an answer without its credit note is no refund of the page.
+ */
+export function mapTillRefundRun(
+	view: TillSaleRunView | TillSaleRunAnswerView | null | undefined,
+	readAt: number
+): TillRefundRun | null {
+	if (readTillSaleRunKind(view) !== 'refund') return null;
+	const run = mapTillSaleRun(view, readAt);
+	const refund = record(record(view)?.refund);
+	const creditNote = documentOf(refund?.creditNote);
+	if (!run || !creditNote) return null;
+	return { ...run, refund: { creditNote, original: documentOf(refund?.original) } };
+}
+
+/**
+ * 🔴 D-W64-7C (screen 136, w64-w7c): where ONE payment's own page is — a sale or a refund by its own kind (this file's ONE
+ * reader of it), the receipt it is paid in, the document it is of, and for a refund the original (else its credit note);
+ * an answer that is no payment of the contract (no id, a void, another kind) is none.
+ */
+export function mapTillPaymentPlace(
+	view: TillSaleRunView | null | undefined
+): TillPaymentPlace | null {
+	const run = record(view);
+	const kind = readTillSaleRunKind(view);
+	if (!run || !serverId(run.id) || !kind) return null;
+	const refund = record(run.refund);
+	const original = documentOf(refund?.original) ?? documentOf(refund?.creditNote);
+	return {
+		refund: kind === 'refund',
+		cartId: serverId(run.cartId),
+		documentId: serverId(run.erpFinancialDocumentId),
+		originalId: kind === 'refund' ? (original?.id ?? null) : null
 	};
 }
 

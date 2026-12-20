@@ -374,6 +374,7 @@
 				placesFailed={delivery.placesFailed}
 				onRetryPlaces={delivery.onRetryPlaces}
 				{readOnly}
+				{tillOnly}
 				links={{
 					settings: links.settings,
 					notifications: links.notifications,

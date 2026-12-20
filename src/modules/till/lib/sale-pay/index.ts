@@ -14,6 +14,7 @@ import type {
 	TillWebEcrTerminal
 } from '$modules/till/api/terminals';
 import {
+	TILL_SALE_PAY_CASH_GIVEN_MAX_CENTS,
 	TILL_SALE_PAY_MOBILE_MAX_LENGTH,
 	TILL_SALE_PAY_REFERENCE_MAX_LENGTH
 } from '$modules/till/config';
@@ -174,7 +175,8 @@ function blockerWords(blocker: TillSaleBlocker, cart: TillSaleCart, locale: Loca
 		case 'APPOINTMENT_ITEM_MISSING':
 			return missingItemWords(cart, locale);
 		case 'ACCOUNT_BLOCKED':
-			return m.till_home_provider_title({}, options);
+			// Rewritten by w64-w6c (D-W64-6H): a blocked account is told by its title (before: «… θέλει έλεγχο»).
+			return m.till_attention_provider_title({}, options);
 		case 'SERIES_BUSY':
 			return m.payments_checkout_blocker_series_busy({}, options);
 		case 'CART_NOT_ACTIVE':
@@ -411,22 +413,27 @@ export function tillSalePayReference(typed: string): string | null {
 	return clampTextLength(plain, TILL_SALE_PAY_REFERENCE_MAX_LENGTH).trim() || null;
 }
 
-/** 🔴 D-W62-B9: «Δόθηκαν» as the field keeps it — the amount rules of 108 (never sent, only the change is shown). */
+/**
+ * 🔴 D-W62-B9: «Δόθηκαν» as the field keeps it — the amount rules of 108. Rewritten by D-W64-2C (U-318): what is sent is
+ * `tillSalePayCashGiven`'s.
+ */
 export function tillSalePayGivenTyped(raw: string, locale: Locale): string {
 	return tillSaleAmountTyped(raw, locale);
 }
 
 /**
- * 🔴 D-W62-B9 · EC (112 ⇒ 115): «Δόθηκαν» in cents of a payment in cash, for 115's memory alone (never sent, never kept
- * elsewhere); none for another way, or with nothing typed.
+ * 🔴 D-W64-2C · D-W64-2J (U-318 over D-W62-B9 / E5: «Δόθηκαν» is kept by the server now): what the checkout sends of it —
+ * whole cents from the payable up to the server's 1 000 000; none with nothing typed, less than the payable or past the
+ * bound (the server refuses those, 422, and the receipt must still be issued).
  */
-export function tillSalePayGivenCents(
-	plan: TillSaleCheckoutPlan,
-	draft: TillSalePayDraft
-): number | null {
-	if (plan.method !== 'cash') return null;
+export function tillSalePayCashGiven(payable: number, draft: TillSalePayDraft): number | null {
 	const given = tillSaleAmountCents(draft.given);
-	return given !== null && given > 0 ? given : null;
+	return given !== null &&
+		given >= payable &&
+		given > 0 &&
+		given <= TILL_SALE_PAY_CASH_GIVEN_MAX_CENTS
+		? given
+		: null;
 }
 
 /** «Ρέστα {ποσό}», or «Λιγότερα από το πληρωτέο ({ποσό}).»; nothing until an amount is typed. */
@@ -697,13 +704,17 @@ export function tillSalePayPlan(
 	if (delivery === 'SMS' && !stored.sms && sms === null) return null;
 	if (delivery === 'EMAIL' && !stored.email && email === null) return null;
 	const reference = method.key === 'iris-remote' ? tillSalePayReference(draft.reference) : null;
+	// 🔴 D-W64-2C · D-W64-2J: «Δόθηκαν» rides with a payment in cash when it covers the payable.
+	const given =
+		method.key === 'cash' ? tillSalePayCashGiven(cart.totals.totalInCents, draft) : null;
 	const base: TillSaleCheckoutPlan = {
 		expectedVersion: cart.version,
 		method: method.key,
 		delivery,
 		...(sms ? { smsRecipient: sms } : {}),
 		...(email ? { email } : {}),
-		...(printStationId ? { printStationId } : {})
+		...(printStationId ? { printStationId } : {}),
+		...(given !== null ? { cashGivenInCents: given } : {})
 	};
 	if (!TERMINAL_WAYS.includes(method.key)) return reference ? { ...base, reference } : base;
 	if (!place || place.off) return null;

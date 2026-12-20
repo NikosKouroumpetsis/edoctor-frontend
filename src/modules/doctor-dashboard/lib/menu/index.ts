@@ -62,8 +62,15 @@ export function buildDoctorMenuGroups(
 	till = false
 ): DoctorMenuRow[][] {
 	const options = { locale };
+	// 🔴 D-W64-03 (U-323): the till's row wears its cash register, as the tab «Ταμείο».
 	const tillRows: DoctorMenuRow[] = till
-		? [{ id: 'till-settings', label: m.till_settings_title({}, options), icon: 'card-outline' }]
+		? [
+				{
+					id: 'till-settings',
+					label: m.till_settings_title({}, options),
+					icon: 'till-register-outline'
+				}
+			]
 		: [];
 	// 🔴 D-W53-02 (`64-switch/sw.js` `DOC_MENU`, the application's `house-cross`): «Ρυθμίσεις ιατρείου» first.
 	const settings: DoctorMenuRow[] = [

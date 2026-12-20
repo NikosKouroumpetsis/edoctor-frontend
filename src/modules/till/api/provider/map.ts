@@ -1,3 +1,4 @@
+import { mapTillProviderBlock, type TillAttentionProvider } from '$modules/till/api/documents';
 import { TILL_ACCOUNT_FIELD_MAX_LENGTH } from '$modules/till/config';
 import type {
 	TillProviderChange,
@@ -76,4 +77,14 @@ export function toTillProviderUpdateBody(change: TillProviderChange): TillProvid
  */
 export function mapTillAccountBlocked(view: TillSettingsBundleView | null | undefined): boolean {
 	return record(record(view)?.account)?.blocked === true;
+}
+
+/**
+ * 🔴 w64-w6c (D-W64-6H, `w64-b6` §13): the bundle's block of the account with its reason and since when — the pending
+ * list's ONE reader (`mapTillProviderBlock`); `null` while nothing blocks it. Every other setting of the bundle is dropped.
+ */
+export function mapTillAccountBlock(
+	view: TillSettingsBundleView | null | undefined
+): TillAttentionProvider | null {
+	return mapTillProviderBlock(record(view)?.account);
 }

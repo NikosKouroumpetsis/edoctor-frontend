@@ -7,6 +7,7 @@
 	import { FactRow } from '$shared/ui/molecules/fact-row';
 	import { NoticeCard } from '$shared/ui/molecules/notice-card';
 	import { StateGlyph } from '$shared/ui/molecules/state-glyph';
+	import { StatusRow } from '$shared/ui/molecules/status-row';
 	import { Button } from '$shared/ui/primitives/button';
 	import { IconButton } from '$shared/ui/primitives/icon-button';
 	import { Skeleton } from '$shared/ui/primitives/skeleton';
@@ -23,6 +24,7 @@
 		tillCustomerTaxLabel,
 		tillCustomerTaxMasked
 	} from '$modules/till/lib/customer';
+	import { tillPersonAllText } from '$modules/till/lib/person';
 	import { useTillCustomer } from '../hooks';
 	import type { TillCustomerMemory } from '../hooks';
 	import type {
@@ -32,7 +34,6 @@
 		TillCustomerStep
 	} from '../types';
 	import Dialogs from './dialogs.svelte';
-	import DocumentRow from './document-row.svelte';
 	import Link from './link.svelte';
 
 	let {
@@ -87,6 +88,17 @@
 		event.preventDefault();
 		steps.open(links.step(traderId, step), 1);
 	};
+	// 🔴 D-W64-A7 · D-W64-A8: a document (131) and «Όλα τα τιμολόγια» (the list for one) open one step on, so «‹» comes back
+	// to this card; «(ν)» the server's `documentCount`, the list's `total` (D-W64-A4), never the rows'.
+	const allInvoices = $derived(
+		card ? tillPersonAllText(card.invoices.documents, 'business', locale) : null
+	);
+	const personSteps = useHistorySteps('tillPerson');
+	const openDocuments = (href: string) => (event: MouseEvent) => {
+		if (!isPlainClick(event)) return;
+		event.preventDefault();
+		personSteps.open(href, 1);
+	};
 	const sectionTitle = 'mb-1 text-label-lg font-semibold text-muted-foreground';
 	const headLink = 'text-body-sm font-semibold underline-offset-3';
 </script>
@@ -124,8 +136,9 @@
      business's mark, its name, «{ν} τιμολόγια · {σύνολο} · πρώτο …» and its tags; 🔴 D-W62-59 «Κλήση» only (no «Email»: the
      email never reaches the browser whole, U-169; «Νέο τιμολόγιο» comes with screen 111); «Στοιχεία τιμολογίου» (the tax
      number masked and fixed) with «Ενημέρωση από το μητρώο / VIES» or, typed by hand, «Επεξεργασία» and «Έλεγχος στο
-     μητρώο»; «Επικοινωνία»; 🔴 D-W62-5D «Ασθενής»; 🔴 D-W62-5A «Τιμολόγια», the five latest with their state and no «›»
-     (no «Όλα τα τιμολόγια» before 6.4); «Αρχειοθέτηση πελάτη» (U-255). Every word of the server a text node (U-65.6). -->
+     μητρώο»; «Επικοινωνία»; 🔴 D-W62-5D «Ασθενής»; 🔴 D-W62-5A «Τιμολόγια», the five latest with their state (🔴 D-W64-A7:
+     each opens its 131, «Όλα τα τιμολόγια (ν)» the list for one); «Αρχειοθέτηση πελάτη» (U-255). Every word of the server
+     a text node (U-65.6). -->
 <article
 	data-testid="till-customer"
 	data-state={customer.state}
@@ -436,15 +449,36 @@
 			</section>
 		{/if}
 
-		<!-- 🔴 D-W62-55 · D-W62-5A «Τιμολόγια» (`cuCard` `inv`): the five latest with their state, never a link before 6.4. -->
+		<!-- 🔴 D-W62-55 · D-W62-5A «Τιμολόγια» (`cuCard` `inv`): the five latest with their state. Rewritten by D-W64-A7 (screen
+		     139; before, never a link and «Όλα τα τιμολόγια» only past five): each opens its document (131) one step on, in
+		     73's rows' look, and «Όλα τα τιμολόγια ({ν})» — the list's `total` — opens the list for one whenever there is one. -->
 		<section data-testid="till-customer-invoices" class="mt-section">
 			{@render sectionHead(m.till_setup_customer_invoices_title({}, options))}
 			{#if documents.length > 0}
-				<ul class="flex flex-col border-t border-line">
+				<div class="flex flex-col border-t border-line">
 					{#each documents as row (row.id)}
-						<DocumentRow {row} testId={`till-customer-document-${row.id}`} />
+						<StatusRow
+							title={row.title}
+							subtitle={row.subtitle}
+							pill={row.pill}
+							href={links.document(traderId, row.id)}
+							onclick={openDocuments(links.document(traderId, row.id))}
+							testId={`till-customer-document-${row.id}`}
+						/>
 					{/each}
-				</ul>
+				</div>
+				{#if allInvoices}
+					<Button
+						tone="outline"
+						hover={false}
+						href={links.documents(traderId)}
+						onclick={openDocuments(links.documents(traderId))}
+						label={allInvoices}
+						textClass="text-body-md"
+						class="mt-4 w-full"
+						data-testid="till-customer-invoices-all"
+					/>
+				{/if}
 			{:else}
 				<p
 					data-testid="till-customer-invoices-none"

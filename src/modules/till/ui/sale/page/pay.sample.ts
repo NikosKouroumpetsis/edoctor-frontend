@@ -54,6 +54,8 @@ export type PayServer = {
 	devices?: unknown[];
 	/** 🔴 D-W63-52 (card w63-w5): the doctor's open ways of the receipt (`readiness.receiptDelivery`, PRINT always in it). */
 	methods?: string[];
+	/** 🔴 w64-w6c (D-W64-6H): the bundle's `account` (its block with the reason); none ⇒ the bundle is not served. */
+	account?: { blocked: boolean; reason: string | null; since: string | null };
 };
 
 export type PayCall = { method: string; path: string; headers: Headers; body: unknown };
@@ -216,6 +218,8 @@ export function servePay(server: PayServer = {}) {
 					iris: { provider: 'viva', configured: true, options: ['viva'] },
 					worldline: { required: false, missing: false, account: null }
 				});
+			} else if (path === '/erp-financial-settings/bundle' && server.account) {
+				reply = ok({ doctor: {}, office: null, health: null, account: server.account });
 			} else if (path === '/erp-financial-settings/doctor/webecr-terminals') {
 				reply = server.failTerminals ? refused(500, 'EC500') : ok(server.terminals ?? TERMINALS);
 			} else if (path === `${CART_PATH}/checkout`) {

@@ -4,8 +4,10 @@ import {
 	type NotificationInboxItemFacts
 } from '$modules/notifications/api/inbox';
 import {
+	DOCTOR_TILL_SAMPLE_IDS,
 	SAMPLE_IDS,
 	SAMPLE_NOW,
+	sampleDoctorTillInboxItems,
 	sampleInboxItem,
 	sampleInboxPage
 } from '$modules/notifications/api/inbox/inbox.sample';
@@ -244,6 +246,89 @@ describe('modules/notifications/lib/inbox · what a press opens (D-W45-45, D-W45
 		// (negative) `QUESTION` — no «οι ερωτήσεις μου» on the site — and no target open nothing.
 		expect(notificationTargetOf({ kind: 'QUESTION', id: SAMPLE_IDS.appointment })).toBeNull();
 		expect(notificationTargetOf(null)).toBeNull();
+	});
+});
+
+describe('modules/notifications/lib/inbox · 🔴 D-W64-74: a line of the till opens where it is fixed (screen 136)', () => {
+	it('🔴 D-W64-74 · D-W64-72: `TILL_DOCUMENT` ⇒ the refused receipt’s «Διόρθωση» (134) by the document; `TILL_CARD_PAYMENT` / `TILL_REFUND` ⇒ the payment nobody declared (114 / 133) by the payment; `TILL_ATTENTION` ⇒ «Θέλουν προσοχή» (135); `TILL_PROVIDER` ⇒ 101; `TILL_EXPORT` ⇒ 138 — the last four with no id', () => {
+		const id = DOCTOR_TILL_SAMPLE_IDS.document;
+		expect(notificationTargetOf({ kind: 'TILL_DOCUMENT', id })).toEqual({
+			kind: 'till-document',
+			id
+		});
+		expect(notificationTargetOf({ kind: 'TILL_CARD_PAYMENT', id })).toEqual({
+			kind: 'till-card',
+			id
+		});
+		expect(notificationTargetOf({ kind: 'TILL_REFUND', id })).toEqual({ kind: 'till-refund', id });
+		expect(notificationTargetOf({ kind: 'TILL_ATTENTION', id })).toEqual({
+			kind: 'till-attention'
+		});
+		expect(notificationTargetOf({ kind: 'TILL_PROVIDER', id })).toEqual({ kind: 'till-provider' });
+		// Rewritten by D-W64-93 · D-W64-96 (card w64-w9): the export opens 138 on its period — a send keeps its id (the press
+		// reads its period from the history), no month of its own.
+		expect(notificationTargetOf({ kind: 'TILL_EXPORT', id })).toEqual({
+			kind: 'till-export',
+			id,
+			month: null
+		});
+	});
+
+	it('🔴 D-W64-94 (card w64-w9): a month held back (`held`) opens 138 on the Greek month before its line — the 2nd of December ⇒ November, the 2nd of January ⇒ December of the year before; (negative) a send, a line of no instant or another target never has a month', () => {
+		const id = DOCTOR_TILL_SAMPLE_IDS.export;
+		const held = { kind: 'TILL_EXPORT' as const, id, topic: 'held' as const };
+		expect(notificationTargetOf(held, Date.parse('2026-12-02T06:00:00.000Z'))).toEqual({
+			kind: 'till-export',
+			id,
+			month: '2026-11'
+		});
+		expect(notificationTargetOf(held, Date.parse('2027-01-02T06:00:00.000Z'))).toMatchObject({
+			month: '2026-12'
+		});
+		// 31 December 23:30 in Athens is still December (D-118): its month before is November.
+		expect(notificationTargetOf(held, Date.parse('2026-12-31T21:30:00.000Z'))).toMatchObject({
+			month: '2026-11'
+		});
+		expect(notificationTargetOf(held, null)).toMatchObject({ month: null });
+		expect(
+			notificationTargetOf({ kind: 'TILL_EXPORT', id }, Date.parse('2026-12-02T06:00:00.000Z'))
+		).toMatchObject({ month: null });
+		expect(
+			notificationTargetOf(
+				{ kind: 'TILL_ATTENTION', id, topic: 'held' },
+				Date.parse('2026-12-02T06:00:00.000Z')
+			)
+		).toEqual({ kind: 'till-attention' });
+	});
+
+	it('🔴 D-W64-74 · D-W64-03 (U-323, `docs.js` `NI.till`): every line of the till — and the till’s licence — wears the tab’s cash register, never the card nor the fallback; the server’s words as they came', () => {
+		const items = mapNotificationInboxPage(sampleInboxPage(sampleDoctorTillInboxItems())).items;
+		const drawn = rows(items);
+		expect(new Set(drawn.map((row) => row.glyph))).toEqual(new Set(['till-register-outline']));
+		expect(drawn.map((row) => row.target?.kind)).toEqual([
+			'till-provider',
+			'till-document',
+			'till-attention',
+			'till-card',
+			'till-refund',
+			'till-attention',
+			'till-export',
+			'doctor-account'
+		]);
+		expect(drawn[1]).toMatchObject({
+			title: 'Η ΑΑΔΕ δεν δέχτηκε την ΑΠΥ-Α 125',
+			body: 'Δεν βρήκε την πληρωμή με κάρτα · 40,00 € · Ελένη Σταύρου',
+			when: 'πριν από 2 ώρες',
+			fresh: true
+		});
+		// Rewritten by D-W64-93 · D-W64-96 (card w64-w9): the export's id stays in the row's target (the press reads its
+		// period by it, as a payment's), never in the page or an address (the screen's guard); a waiting receipt's never.
+		expect(drawn[6]?.target).toEqual({
+			kind: 'till-export',
+			id: DOCTOR_TILL_SAMPLE_IDS.export,
+			month: null
+		});
+		expect(JSON.stringify(drawn)).not.toContain(DOCTOR_TILL_SAMPLE_IDS.overdueDocument);
 	});
 });
 

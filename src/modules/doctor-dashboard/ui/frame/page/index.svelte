@@ -59,7 +59,15 @@
 		isDoctorReviewStepPage,
 		isDoctorSmsHistoryPage,
 		isDoctorSpecializationsPickPage,
+		isDoctorTillAttentionPage,
+		isDoctorTillReportsPage,
+		isDoctorTillExportPage,
 		isDoctorTillBusinessPage,
+		isDoctorTillCreditPage,
+		isDoctorTillDocumentPage,
+		isDoctorTillFixPage,
+		isDoctorTillPersonPage,
+		isDoctorTillRefundPage,
 		isDoctorTillItemPage,
 		isDoctorTillOfficePage,
 		isDoctorTillPayPage,
@@ -107,7 +115,10 @@
 	 * 🔴 D-W61-01 · D-W61-2H: a page of «Ρυθμίσεις ταμείου» without a licence of the till goes to the doctor's home too;
 	 * 🔴 D-W61-A6: so does «Οδηγός πρώτης ρύθμισης» (screen 97); 🔴 D-W61-B5: and the tab «Ταμείο» (screen 96); 🔴 D-W62-45
 	 * (screen 118): and «Πελατολόγιο» at «Επιχειρήσεις» (the businesses are the till's, U-287); 🔴 D-W62-58 (screen 119) and
-	 * every page of a business under it.
+	 * every page of a business under it; 🔴 D-W64-2E (screen 131): and a document's page; 🔴 D-W64-38 (screen 132): and its
+	 * «Πιστωτικό»; 🔴 D-W64-4A · D-W64-4C (screen 133): and its «Επιστροφή σε εξέλιξη»; 🔴 D-W64-6C (screen 135): and «Θέλουν
+	 * προσοχή» (Α, the marketplace alone, goes to `/doctor`); 🔴 D-W64-89 (screen 137): and «Αναφορές»; 🔴 D-W64-A9 (screen
+	 * 139): and the list for one person (the till's licence alone opens a business's only, `isDoctorTillOnlyPage`).
 	 */
 	const gate = $derived.by(() => {
 		const status = session?.status ?? 'guest';
@@ -120,6 +131,14 @@
 			isDoctorTillSettingsPage(basePath) ||
 			isDoctorTillSetupPage(basePath) ||
 			isDoctorTillSalePage(basePath) ||
+			isDoctorTillDocumentPage(basePath) ||
+			isDoctorTillCreditPage(basePath) ||
+			isDoctorTillRefundPage(basePath) ||
+			isDoctorTillFixPage(basePath) ||
+			isDoctorTillPersonPage(basePath) ||
+			isDoctorTillAttentionPage(basePath) ||
+			isDoctorTillReportsPage(basePath) ||
+			isDoctorTillExportPage(basePath) ||
 			isDoctorPatientsBusinessesPage(basePath);
 		if (tillPage && !standing.hasTill) return 'away' as const;
 		return standing.tillOnly && !isDoctorTillOnlyPage(basePath)
@@ -218,6 +237,8 @@
 			isDoctorAccountPage(basePath) ||
 			isDoctorCalendarPushedPage(basePath) ||
 			isDoctorTillSalePage(basePath) ||
+			// 🔴 D-W64-38 (`132-credit/shots/w-mweb.png`): 132 over the capsule below 744, its own bar as 112's.
+			isDoctorTillCreditPage(basePath) ||
 			((isDoctorTillBusinessPage(basePath) ||
 				isDoctorTillOfficePage(basePath) ||
 				isDoctorTillProviderFormPage(basePath) ||
@@ -236,7 +257,25 @@
 	// 🔴 D-W51-85: «Μηνύματα» is the current tab on the doctor's messages and under them.
 	const messagesCurrent = $derived(isDoctorMessagesTab(basePath));
 	// 🔴 D-W61-B5 (screen 96): «Ταμείο» is the current tab on its own page; it is a tab only with a licence of the till.
-	const tillCurrent = $derived(isDoctorTillTab(basePath) || isDoctorTillSalePage(basePath));
+	// 🔴 D-W64-2E (screen 131): and on a document's page, which keeps the capsule (`131-doc/shots/w-mweb.png`); 🔴 D-W64-38
+	// (screen 132): and on its «Πιστωτικό»; 🔴 D-W64-4C (screen 133): and on its «Επιστροφή σε εξέλιξη», which keeps the
+	// capsule too (`133-refund/shots/w-mweb.png`); 🔴 D-W64-5A (screen 134): and on its «Διόρθωση», the capsule kept as 131's;
+	// 🔴 D-W64-6A (screen 135): and on «Θέλουν προσοχή», the capsule kept (`135-attention/shots/m-attn.png`); 🔴 D-W64-86
+	// (screen 137): and on «Αναφορές», the capsule kept (`137-reports/shots/w-mweb.png`); 🔴 D-W64-96 (screen 138): and on
+	// «Εξαγωγή για τον λογιστή», the capsule kept (`138-export/shots/w-mweb.png`); 🔴 D-W64-A8 (screen 139): and on the list
+	// for one person and its documents, the capsule kept (`139-person/shots/m-who-pt.png`).
+	const tillCurrent = $derived(
+		isDoctorTillTab(basePath) ||
+			isDoctorTillSalePage(basePath) ||
+			isDoctorTillDocumentPage(basePath) ||
+			isDoctorTillCreditPage(basePath) ||
+			isDoctorTillRefundPage(basePath) ||
+			isDoctorTillFixPage(basePath) ||
+			isDoctorTillPersonPage(basePath) ||
+			isDoctorTillAttentionPage(basePath) ||
+			isDoctorTillReportsPage(basePath) ||
+			isDoctorTillExportPage(basePath)
+	);
 	const hasTill = $derived(standing?.hasTill ?? false);
 	// 🔴 D-W51-73: «Μενού» stays the current tab on «Οι ασθενείς μου» and what is under it (it opens inside the tab).
 	// 🔴 D-W52-22: and on «Το προφίλ μου» (screen 77), a row of the «Μενού» — never a tab of its own (U-186.2).
@@ -278,7 +317,8 @@
 	);
 
 	// 🔴 U-81.2 (below 744): the doctor's capsule — Σήμερα · Ημερολόγιο (D-W53-82) · Ταμείο (D-W61-B5, with a licence of
-	// the till) · Μηνύματα · Μενού, the messages' count as the patient's tab.
+	// the till) · Μηνύματα · Μενού, the messages' count as the patient's tab. 🔴 D-W64-03 (U-323): «Ταμείο» wears the
+	// cash register (filled when current, as «Ημερολόγιο»); the card is «πληρωμή με κάρτα» alone.
 	const doctorTabs = $derived<BottomNavItem[]>([
 		{
 			key: 'today',
@@ -299,8 +339,8 @@
 		{
 			key: 'till',
 			label: m.doctor_dashboard_tabs_till({}, options),
-			icon: 'card-outline',
-			activeIcon: 'card-outline',
+			icon: 'till-register-outline',
+			activeIcon: 'till-register',
 			href: href(doctorTillPath),
 			current: tillCurrent
 		},

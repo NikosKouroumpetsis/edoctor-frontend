@@ -1092,7 +1092,9 @@ describe('the screen of «Συσκευές και εκτυπωτές» (wave 6.3
 		);
 	});
 
-	it('🔴 D-W63-58 · D-W63-57 (card w63-w5, screen 128): «Αποστολή με email και SMS» — the doctor’s offices read once (the office of its preview), «‹» to the list, «Ειδοποιήσεις και SMS» a link to 93; for the till’s licence alone the same row without one; nothing written on opening', async () => {
+	// Rewrites «… for the till’s licence alone the same row without one» by D-W64-7B (follow-up w64-w7b of screen 136): his
+	// row is «Ειδοποιήσεις», a link to his 93 (D-W64-77).
+	it('🔴 D-W63-58 · D-W63-57 · w64-w7b · D-W64-7B (card w63-w5, screen 128): «Αποστολή με email και SMS» — the doctor’s offices read once (the office of its preview), «‹» to the list, «Ειδοποιήσεις και SMS» a link to 93; for the till’s licence alone «Ειδοποιήσεις», a link to his 93; nothing written on opening', async () => {
 		(page as { url: URL }).url = new URL('http://localhost/doctor/till-settings/delivery');
 		drawAt({ section: 'delivery' });
 		const body = await screen.findByTestId('till-delivery-body', {}, { timeout: 2000 });
@@ -1110,10 +1112,10 @@ describe('the screen of «Συσκευές και εκτυπωτές» (wave 6.3
 		cleanup();
 		drawAt({ section: 'delivery' }, 'payments');
 		await screen.findByTestId('till-delivery-body', {}, { timeout: 2000 });
-		expect(screen.queryByTestId('till-delivery-notifications')).toBeNull();
-		expect(screen.getByTestId('till-delivery-units')).toHaveTextContent(
-			'Υπόλοιπο: 240 SMS · κάθε απόδειξη με SMS χρησιμοποιεί μονάδες'
-		);
+		const own = screen.getByTestId('till-delivery-notifications');
+		expect(own).toHaveAttribute('href', '/doctor/practice-settings/notifications');
+		expect(own).toHaveTextContent(/^\s*Ειδοποιήσεις\s*Υπόλοιπο: 240 SMS/u);
+		expect(own).not.toHaveTextContent('Ειδοποιήσεις και SMS');
 	});
 
 	it('🔴 D-W63-25 (card w63-w2): a device’s address (`devices/<id>`) draws its page (125) with the office of its search; a device the office does not have ⇒ 124 of that office, in its place', async () => {

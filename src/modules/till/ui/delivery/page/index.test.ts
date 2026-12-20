@@ -150,11 +150,14 @@ const media = (matches: boolean) =>
 function open({
 	server = {},
 	till = 'ACTIVE',
-	notifications = '/doctor/practice-settings/notifications'
+	notifications = '/doctor/practice-settings/notifications',
+	kind = 'doctor'
 }: {
 	server?: Server;
 	till?: 'ACTIVE' | 'EXPIRED';
-	notifications?: string | null;
+	notifications?: string;
+	/** 🔴 D-W64-7B: `payments` the till's licence alone (Β, Δ with an ended till). */
+	kind?: 'doctor' | 'payments';
 } = {}) {
 	media(true);
 	const calls = serve(server);
@@ -170,7 +173,7 @@ function open({
 	});
 	const standing = new DoctorStanding({
 		facts: () => ({
-			kind: 'doctor',
+			kind,
 			notice: null,
 			lastMode: 'DOCTOR',
 			card: { firstName: 'Ελένη', lastName: 'Παππά', specialtyName: 'Καρδιολόγος' },
@@ -378,13 +381,32 @@ describe('«Αποστολή με email και SMS» — the page (wave 6.3, scr
 		);
 	});
 
-	it('🔴 D-W63-57: when 93 is not the doctor’s (the till’s licence alone) — the same row, no link, no «›»', async () => {
-		open({ notifications: null });
+	// Rewrites «🔴 D-W63-57: when 93 is not the doctor’s (the till’s licence alone) — the same row, no link, no «›»» by
+	// D-W64-7B (`97` §4.7, the follow-up w64-w7b of screen 136): 93 is his too (D-W64-77), with his own rows.
+	it.each([
+		['Β', 'ACTIVE'],
+		['Δ', 'EXPIRED']
+	] as const)(
+		'🔴 w64-w7b · D-W64-7B: %s, the till’s licence alone — the row is «Ειδοποιήσεις» with «›», a link to his 93; the units left stay under it',
+		async (_kind, till) => {
+			open({ kind: 'payments', till });
+			await ready();
+			const row = screen.getByTestId('till-delivery-notifications');
+			expect(row.tagName).toBe('A');
+			expect(row).toHaveAttribute('href', '/doctor/practice-settings/notifications');
+			expect(row.querySelector('[data-icon="chevron-forward"]')).not.toBeNull();
+			expect(words(row)).toBe(
+				'Ειδοποιήσεις Υπόλοιπο: 240 SMS · κάθε απόδειξη με SMS χρησιμοποιεί μονάδες'
+			);
+			expect(screen.queryByTestId('till-delivery-units')).toBeNull();
+		}
+	);
+
+	it('w64-w7b · D-W64-7B (negative): Γ — two licences keep «Ειδοποιήσεις και SMS» with «›», as it was', async () => {
+		open();
 		await ready();
-		expect(screen.queryByTestId('till-delivery-notifications')).toBeNull();
-		const row = screen.getByTestId('till-delivery-units');
-		expect(row.closest('a')).toBeNull();
-		expect(row.querySelector('[data-icon="chevron-forward"]')).toBeNull();
+		const row = screen.getByTestId('till-delivery-notifications');
+		expect(row).toHaveAttribute('href', '/doctor/practice-settings/notifications');
 		expect(words(row)).toBe(
 			'Ειδοποιήσεις και SMS Υπόλοιπο: 240 SMS · κάθε απόδειξη με SMS χρησιμοποιεί μονάδες'
 		);

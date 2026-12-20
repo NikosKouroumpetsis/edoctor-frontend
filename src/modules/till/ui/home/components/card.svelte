@@ -17,16 +17,16 @@
 		amount?: string | null;
 		/** Something to act on: the warm dot before the title (`.k-card.warn`). */
 		warm?: boolean;
-		/** 🔴 D-W62-ED (`till.css` `.k-card .a-btn`): its ONE way on, under it at the start («Δείτε την πληρωμή», «Συνέχεια»). */
+		/** 🔴 D-W62-ED (`till.css` `.k-card .a-btn`): its ONE way on, under it at the start («Δείτε την πληρωμή», «Συνέχεια», «Διόρθωση»). */
 		action?: Snippet;
 		testId: string;
 	} = $props();
 </script>
 
 <!-- 🔴 D-W61-B6 · D-W62-ED (`till.css` `.k-card`): one card of «Θέλουν προσοχή» or «Ανοιχτή απόδειξη» — the line-2 border, the
-     12 corner, 16 inside; its title, its line, its amount at the right and, with 6.2, its ONE way on under them (a card of
-     6.4's — «Διόρθωση» — has none yet, D-W61-08). No colour or shadow under the pointer (U-100); every word a text node
-     (U-65.6). -->
+     12 corner, 16 inside; its title, its line, its amount at the right and, with 6.2, its ONE way on under them (rewritten
+     by w64-w5b, D-W64-5A: a refused receipt's «Διόρθωση» ⇒ 134). No colour or shadow under the pointer (U-100); every word a
+     text node (U-65.6). -->
 <li data-testid={testId} class="rounded-md border border-line-2 bg-card p-4">
 	<div class="flex flex-row items-center gap-3.5">
 		<div class="flex min-w-0 flex-1 flex-col gap-0.5">

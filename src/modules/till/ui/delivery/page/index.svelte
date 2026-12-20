@@ -12,8 +12,16 @@
 	import { useTillDelivery } from '../hooks';
 	import type { TillDeliveryProps } from '../types';
 
-	let { locale, places, placesFailed, onRetryPlaces, readOnly, links, note }: TillDeliveryProps =
-		$props();
+	let {
+		locale,
+		places,
+		placesFailed,
+		onRetryPlaces,
+		readOnly,
+		links,
+		note,
+		tillOnly = false
+	}: TillDeliveryProps = $props();
 
 	const options = $derived({ locale });
 	const page = useTillDelivery({
@@ -37,6 +45,12 @@
 		backTestId: 'till-delivery-back'
 	});
 	const headingClass = 'text-label-lg font-semibold text-muted-foreground';
+	// 🔴 D-W64-7B (screen 136): the till's licence alone reads his 93 as «Ειδοποιήσεις» (his rows, no SMS to patients).
+	const notificationsTitle = $derived(
+		tillOnly
+			? m.notifications_inbox_title({}, options)
+			: m.doctor_practice_settings_notifications({}, options)
+	);
 	const WAIT_ROWS = [0, 1, 2];
 </script>
 
@@ -55,9 +69,7 @@
 
 {#snippet smsWords()}
 	<span class="flex min-w-0 flex-1 flex-col">
-		<span class="text-body-lg break-words text-foreground"
-			>{m.doctor_practice_settings_notifications({}, options)}</span
-		>
+		<span class="text-body-lg break-words text-foreground">{notificationsTitle}</span>
 		<span data-slot="till-delivery-units" class="text-body-sm break-words text-muted-foreground"
 			>{page.unitsLine}</span
 		>
@@ -193,32 +205,23 @@
 										class="mt-2"
 									/>
 								{/if}
-								<!-- 🔴 D-W63-57 (`print.js` `smsSec`, `.p-rows .k-irow`): «Ειδοποιήσεις και SMS» with the units left — 93's
-								     link («›») only when 93 is the doctor's; the till's licence alone reads it without one. -->
+								<!-- 🔴 D-W63-57 (`print.js` `smsSec`, `.p-rows .k-irow`): «Ειδοποιήσεις και SMS» with the units left and 93's
+								     link («›»); 🔴 D-W64-7B: the till's licence alone too, as «Ειδοποιήσεις» — his 93 (D-W64-77). -->
 								<div data-testid="till-delivery-units-row" class="mt-2">
-									{#if links.notifications}
-										<!-- The page's address, already resolved by the screen in the page's language. -->
-										<!-- eslint-disable svelte/no-navigation-without-resolve -->
-										<a
-											href={links.notifications}
-											data-testid="till-delivery-notifications"
-											class="flex min-h-row w-full flex-row items-center gap-3.5 py-2 text-start transition-opacity duration-standard ease-standard outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:opacity-70"
-										>
-											{@render smsWords()}
-											<Ionicon
-												name="chevron-forward"
-												class="icon-md shrink-0 text-muted-foreground"
-											/>
-										</a>
-										<!-- eslint-enable svelte/no-navigation-without-resolve -->
-									{:else}
-										<div
-											data-testid="till-delivery-units"
-											class="flex min-h-row w-full flex-row items-center gap-3.5 py-2"
-										>
-											{@render smsWords()}
-										</div>
-									{/if}
+									<!-- The page's address, already resolved by the screen in the page's language. -->
+									<!-- eslint-disable svelte/no-navigation-without-resolve -->
+									<a
+										href={links.notifications}
+										data-testid="till-delivery-notifications"
+										class="flex min-h-row w-full flex-row items-center gap-3.5 py-2 text-start transition-opacity duration-standard ease-standard outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:opacity-70"
+									>
+										{@render smsWords()}
+										<Ionicon
+											name="chevron-forward"
+											class="icon-md shrink-0 text-muted-foreground"
+										/>
+									</a>
+									<!-- eslint-enable svelte/no-navigation-without-resolve -->
 								</div>
 							{/if}
 						</section>

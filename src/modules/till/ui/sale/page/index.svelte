@@ -7,6 +7,7 @@
 	import { Skeleton } from '$shared/ui/primitives/skeleton';
 	import { TextButton } from '$shared/ui/primitives/text-button';
 	import type { TillItemDetailFacts } from '$modules/till/api/items';
+	import { tillProviderBlockNotice } from '$modules/till/lib/attention';
 	import { tillSalePayEntry } from '$modules/till/lib/sale-pay';
 	import { TillItemForm } from '$modules/till/ui/items';
 	import Add from '../components/add.svelte';
@@ -150,7 +151,24 @@
 				</div>
 			{:else}
 				{@const cart = sale.cart}
-				{#if sale.providerNeedsCheck}
+				{#if sale.providerBlock}
+					<!-- 🔴 w64-w6c (D-W64-6H): a blocked account — «Ο πάροχος δεν δέχεται αποδείξεις», its true reason since when
+					     and «Η απόδειξη μένει ανοιχτή και πληρώνεται μόλις λυθεί.» (`lib/attention`, ONE place). -->
+					{@const blockNotice = tillProviderBlockNotice(
+						sale.providerBlock,
+						'sale',
+						sale.now,
+						locale
+					)}
+					<NoticeCard
+						tone="warm"
+						title={blockNotice.title}
+						lines={[blockNotice.line]}
+						action={toProvider}
+						testId="till-sale-provider"
+						class="mt-5"
+					/>
+				{:else if sale.providerNeedsCheck}
 					<NoticeCard
 						tone="warm"
 						title={m.till_home_provider_title({}, options)}

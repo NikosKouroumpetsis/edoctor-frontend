@@ -46,6 +46,15 @@ describe('shared/lib/navigation · readHistoryDepth (review w3-w3 R1 MINOR-5)', 
 		// D-W51-73 (screen 73, card w51-w9): so does a patient's card and what it opens (`doctorPatient`).
 		// D-W51-90 (screen 75, card w51-w11): so does the 68 opened from the doctor's notifications (`doctorNotification`).
 		// D-W52-91 / 92 (screen 84, card w52-w8): so do a reply, a report and the 68 opened from «Κριτικές» (`doctorReview`).
+		// D-W64-2E (screen 131, card w64-w2): so does a document's page opened from the list of 130 (`tillDocument`).
+		// D-W64-38 (screen 132, card w64-w3): and «Πιστωτικό» opened from its document (`tillCredit`); the issued credit
+		// note's memory (`tillCreditIssued`) counts no depth.
+		// Widened by D-W64-5A (screen 134, card w64-w5): and «Διόρθωση» with its pages (`tillFix`); the correction's memory
+		// (`tillFixed`) counts no depth.
+		// Widened by D-W64-6A (screen 135, card w64-w6): and «Θέλουν προσοχή» opened from 96 (`tillAttention`).
+		// Widened by D-W64-86 (screen 137, card w64-w8): and «Αναφορές» opened from 96 or 130 (`tillReports`).
+		// Widened by D-W64-96 (screen 138, card w64-w9): and «Εξαγωγή για τον λογιστή» opened from 137 or 75 (`tillExport`).
+		// Widened by D-W64-A8 (screen 139, card w64-w10): and the documents of one person opened from its card (`tillPerson`).
 		expectTypeOf<HistoryDepthFlow>().toEqualTypeOf<
 			| 'booking'
 			| 'onboarding'
@@ -55,6 +64,13 @@ describe('shared/lib/navigation · readHistoryDepth (review w3-w3 R1 MINOR-5)', 
 			| 'doctorPatient'
 			| 'doctorNotification'
 			| 'doctorReview'
+			| 'tillDocument'
+			| 'tillCredit'
+			| 'tillFix'
+			| 'tillAttention'
+			| 'tillReports'
+			| 'tillExport'
+			| 'tillPerson'
 		>();
 		const source = readFileSync(
 			join(projectRoot, 'src/shared/lib/navigation/stored-page-state.ts'),

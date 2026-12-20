@@ -2124,8 +2124,8 @@ widths="menu" centred`, the first section beside the list from 950); an ended li
   closed list (`doctorTillSalePayPath`; 113 `payments/<id>` joined with card w62-w12, 115 joins with its screen). 107's «Πληρωμή» lives
   in «Σύνολο» (from 744) and in the bar (below 744) with ONE reason under it (`lib/sale-pay` `tillSalePayEntry`: long in
   the card, D-W62-BG short in the bar). 🔴 D-W62-EC (card w62-w14b): the gate of D-W62-BD is gone as a notion — 107's
-  «Πληρωμή» is 112's link when nothing locks it, and 112's press leads to 113 (card / IRIS) or 115 (with «Δόθηκαν» in the
-  page's memory, `ui/done` `rememberTillSaleGiven`) through the screen's `links.run` / `links.done`. The SMS
+  «Πληρωμή» is 112's link when nothing locks it, and 112's press leads to 113 (card / IRIS) or 115 (🔴 D-W64-2J: «Δόθηκαν»
+  sent with the cash checkout, read back from the payment) through the screen's `links.run` / `links.done`. The SMS
   left come with the receipt (D-W62-BJ, card w62-w11b: `readiness.receiptSms.unitsLeft`, `null` when the receipt provider
   sends the SMS; the screen reads no SMS packages, and «μένουν {ν} SMS» shows only a number). `ui/sale/hooks/use-pay`
   reads the office's devices (121's `tillCardTerminalsQuery`, with `prints`) and WebECR terminals on opening, keeps the

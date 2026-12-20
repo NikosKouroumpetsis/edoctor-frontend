@@ -24,6 +24,19 @@ describe('ChoicePicker / ChoiceDialog (D-W61-5A: screen 89’s «Ιατρείο�
 		expect(screen.queryByTestId('choice-window')).toBeNull();
 	});
 
+	it('🔴 w64-w8b Ε5 (screen 137, `m-office-o2.png`): without a glyph the box is a labelled field — no tile, the small word over the choice, «⌄»; the same window', async () => {
+		render(Harness, { props: { bare: true } });
+		const box = screen.getByTestId('choice-box');
+		expect(box.querySelector('.size-control-sm.bg-chip')).toBeNull();
+		expect(words(box)).toBe('Ιατρείο Λεωφ. Κηφισίας 120');
+		expect(box).toHaveClass('w-full', 'min-h-touch', 'rounded-md', 'border-input');
+		expect(box.querySelector('[data-icon="chevron-down"]')).not.toBeNull();
+		await user().click(box);
+		expect(
+			within(await screen.findByTestId('choice-window')).getByRole('heading', { level: 2 })
+		).toHaveTextContent('Ιατρείο');
+	});
+
 	it('🔴 D-W53-67 · U-112: a press opens the window — its title the box’s word, the choices one under the other with their line, the chosen one checked', async () => {
 		render(Harness);
 		await user().click(screen.getByTestId('choice-box'));

@@ -740,6 +740,14 @@ Wave 6.3 · screen 128 «Αποστολή με email και SMS» (card w63-w5; 
   shared scale) and shown at the prototype's 300 (`receipt-mail-preview`, the zoom between them), the phone of its SMS
   (`receipt-sms` 260).
 
+Wave 6.4 · screen 130 «Παραστατικά» (card w64-w1; 🔴 D-W64-03, U-323):
+
+- `icons/ionicon`: `till-register-outline` and `till-register` (selected) — eDoctor's own cash register, the approved
+  drawing of `review/wave6/136-notify/icon.html` (no font has it): traced from its 24 strokes (2 wide, round) to ONE
+  filled outline on the 512 artboard, whole numbers and `M` / `L` / `Z` only (the kit's form), by
+  `tooling/scripts/w64-w1-till-register-glyph.py`. The tab «Ταμείο» (filled when current) and the row «Ρυθμίσεις
+  ταμείου»; `card-outline` stays the card's («πληρωμή με κάρτα»). Story «Till register» of `Icons/Ionicon`.
+
 ## Provider access
 
 Provider internals stay private. Screens and modules consume provider state through exported hooks, context helpers, or explicit props.

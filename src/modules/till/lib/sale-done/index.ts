@@ -11,6 +11,7 @@ import type {
 	TillSaleIssued,
 	TillSaleIssuedDelivery,
 	TillSalePrintFailure,
+	TillSalePrintKind,
 	TillSaleRejection
 } from '$modules/till/api/issued';
 import { TILL_SALE_PRINT_SILENT_MS } from '$modules/till/config';
@@ -36,7 +37,8 @@ type Locale = 'el' | 'en';
  * What a row's button does: the browser's print (D-W62-E9) or «Ξανά» on a send that failed (D-W62-E7); 🔴 D-W63-6A (screen
  * 129) on a device's print that did not come out, «Ξανά στη {συσκευή}» (`device`) or «Εκτύπωση από τον browser» (`browser`).
  */
-export type TillSaleDoneRowAction = 'print' | 'again' | 'device' | 'browser';
+/** 🔴 w64-w5b (D-W64-5A, `sale.js:519`): `fix` — «Διόρθωση» under a refused receipt's «ΑΑΔΕ» ⇒ 134. */
+export type TillSaleDoneRowAction = 'print' | 'again' | 'device' | 'browser' | 'fix';
 
 /**
  * One of the two rows (`sale.js` `.q-drows`): its key on the left, its title, a muted line, a button under them — 🔴
@@ -70,12 +72,12 @@ export type TillSaleDonePage = {
 };
 
 /**
- * The page beside the receipt's facts: «Δόθηκαν» as 112 left it in the page's memory (D-W62-B9), else none; 🔴 D-W63-6A the
- * job of a device's print the doctor chose to print from the browser instead (the page's memory alone), else none; 🔴
- * D-W63-6F this browser's own station in the receipt's office, where it knows one, else none.
+ * The page beside the receipt's facts: 🔴 D-W63-6A the job of a device's print the doctor chose to print from the browser
+ * instead (the page's memory alone), else none; 🔴 D-W63-6F this browser's own station in the receipt's office, where it
+ * knows one, else none. Rewritten by D-W64-2J (U-318): «Δόθηκαν» is the payment's own (`document.cashGivenInCents`), no
+ * longer the page's memory of 112.
  */
 export type TillSaleDoneContext = {
-	givenInCents: number | null;
 	printedHereFor?: string | null;
 	ownStationId?: string | null;
 };
@@ -87,13 +89,15 @@ const serverDayOf = (issued: TillSaleIssued, at: number) =>
 	zonedDay(issued.serverAt ?? at, PLATFORM_TIME_ZONE);
 
 /**
- * 🔴 D-W62-E5 · D-W62-CF (`sale.js:483` `pay`): the way it was paid — the 120's word for every way, and for a card or an
- * IRIS where: «WebECR» at a terminal, «{συσκευή} · {πάροχος}» on a device of the office, the web's «Στην εφαρμογή ·
- * {πάροχος}» for the application's own device; the way alone when the server names no place.
+ * 🔴 D-W62-E5 · D-W62-CF · D-W64-2Q (`docs.js` `place`): the way it was paid — the 120's word for every way, and for a
+ * card or an IRIS «{τρόπος} · {πάροχος} · {συσκευή}» (115 and 131 alike): the device the server names, for the
+ * application's own payment the device that issued it (`issuedOn`), else «Στην εφαρμογή»; «WebECR» at a terminal; the way
+ * alone when the server names no place.
  */
 export function tillSaleDoneMethod(
 	paidWith: TillSaleIssued['paidWith'],
-	locale: Locale
+	locale: Locale,
+	issuedOn: string | null = null
 ): string | null {
 	if (!paidWith) return null;
 	const options = { locale };
@@ -101,16 +105,11 @@ export function tillSaleDoneMethod(
 	if (method === 'free') return tillHomeWayLabel(method, locale);
 	const word = tillPayMethodLabel(method, locale);
 	if ((method !== 'pos' && method !== 'iris') || !place) return word;
-	const provider = tillPaymentProviderName(place.provider);
-	const where =
-		place.kind === 'webecr'
-			? tillPaymentProviderName('webecr')
-			: place.kind === 'this-device'
-				? m.payments_sale_run_where_app({ provider }, options)
-				: place.name
-					? m.payments_sale_pay_where_device({ device: place.name, provider }, options)
-					: provider;
-	return [word, where].filter(Boolean).join(' · ');
+	if (place.kind === 'webecr') return [word, tillPaymentProviderName('webecr')].join(' · ');
+	const own = place.kind === 'this-device';
+	const device =
+		place.name ?? (own ? (issuedOn ?? m.payments_sale_done_where_app({}, options)) : null);
+	return [word, tillPaymentProviderName(place.provider), device].filter(Boolean).join(' · ');
 }
 
 /**
@@ -119,7 +118,9 @@ export function tillSaleDoneMethod(
  */
 function leadOf(issued: TillSaleIssued, locale: Locale): string | null {
 	const options = { locale };
-	const method = tillSaleDoneMethod(issued.paidWith, locale) ?? '';
+	const method =
+		tillSaleDoneMethod(issued.paidWith, locale, issued.document.issuedFrom?.stationName ?? null) ??
+		'';
 	if (issued.issuedAt === null) return method || null;
 	const iso = isoOf(issued.issuedAt);
 	const time = tillHomeClock(iso);
@@ -131,8 +132,14 @@ function leadOf(issued: TillSaleIssued, locale: Locale): string | null {
 	return m.payments_sale_done_lead_day({ date, time, method }, options).replace(/ · $/u, '');
 }
 
-/** 🔴 D-W62-E0 (U-65.6): the provider's refusal in our words — one sentence per reason of the closed list. */
-function reasonOf(rejection: TillSaleRejection | null, locale: Locale): string | null {
+/**
+ * 🔴 D-W62-E0 (U-65.6): the provider's refusal in our words — one sentence per reason of the closed list; 🔴 D-W64-23: 131's
+ * note says the same.
+ */
+export function tillSaleDoneReason(
+	rejection: TillSaleRejection | null,
+	locale: Locale
+): string | null {
 	const options = { locale };
 	switch (rejection) {
 		case 'invalid-data':
@@ -157,9 +164,12 @@ function reasonOf(rejection: TillSaleRejection | null, locale: Locale): string |
 /**
  * 🔴 D-W62-E5 · EH (`sale.js:472-478` `aade`): the row «ΑΑΔΕ» — transmitted with its MARK, on its way, deferred, held for the
  * card's confirmation, refused with our reason when it is a known one; NONE for a series without myDATA or a document that
- * is no receipt (`NOT_TRANSMITTED` / `NOT_ISSUED` have no words).
+ * is no receipt (`NOT_TRANSMITTED` / `NOT_ISSUED` have no words). 🔴 D-W64-2G: 131's row of an issued document is this one.
  */
-function aadeRowOf(issued: TillSaleIssued, locale: Locale): TillSaleDoneRow | null {
+export function tillSaleDoneAadeRow(
+	issued: TillSaleIssued,
+	locale: Locale
+): TillSaleDoneRow | null {
 	const options = { locale };
 	const row = (title: string, line: string | null): TillSaleDoneRow => ({
 		id: 'aade',
@@ -193,7 +203,10 @@ function aadeRowOf(issued: TillSaleIssued, locale: Locale): TillSaleDoneRow | nu
 				m.payments_sale_done_aade_claimed_body({}, options)
 			);
 		case 'rejected':
-			return row(m.payments_sale_done_aade_rejected({}, options), reasonOf(rejection, locale));
+			return row(
+				m.payments_sale_done_aade_rejected({}, options),
+				tillSaleDoneReason(rejection, locale)
+			);
 		default:
 			return null;
 	}
@@ -295,10 +308,36 @@ function browserRowOf(
 	);
 }
 
+/** Where a print came out, as the server names it (D-W64-2S): its printer, its station and the station's kind. */
+export type TillPrintedPlace = {
+	printerName: string | null;
+	stationName: string | null;
+	stationKind: TillSalePrintKind | null;
+};
+
+/**
+ * 🔴 D-W64-2R · D-W64-2S (`sale.js:499`, `docs.js:245, 331`): ONE «Τυπώθηκε» for 115 and 131, in «Στον ασθενή» / «Στον
+ * πελάτη» and «Ιστορικό» — the printer by its name, else «από τον browser» on a web station, else «στο {συσκευή}» on a
+ * device, else «Τυπώθηκε».
+ */
+export function tillPrintedText(place: TillPrintedPlace, locale: Locale): string {
+	const options = { locale };
+	if (place.printerName) {
+		return m.payments_sale_done_patient_printer({ name: place.printerName }, options);
+	}
+	if (place.stationKind === 'browser') {
+		return m.payments_sale_done_patient_browser_printed({}, options);
+	}
+	if (place.stationKind === 'device' && place.stationName) {
+		return m.payments_sale_done_patient_device({ device: place.stationName }, options);
+	}
+	return m.till_document_history_printed({}, options);
+}
+
 /**
  * 🔴 D-W62-E7 · D-W63-6A (`sale.js:486-516` `del`, `wwait` / `wfail` / `woff`): a print as the web sees it.
- * - Done: «Τυπώθηκε στη {συσκευή}» (D-W62-00, the device that printed it), or on a printer by its name in «» when no device
- *   is named; the deferred note under it.
+ * - Done: 🔴 D-W64-2S `tillPrintedText` (rewrites D-W63-6A «the device first») — the printer by its name in «», else «στο
+ *   {συσκευή}» (a station of a print not the browser's is a device's); the deferred note under it.
  * - Of a device (its job names a printer): «Τυπώνεται στη {συσκευή}…» while it waits; «Η {συσκευή} δεν απαντά» once it waits
  *   20″ untaken, with «Εκτύπωση από τον browser»; «Η {συσκευή} δεν τύπωσε» with the reason, «Ξανά στη {συσκευή}» and
  *   «Εκτύπωση από τον browser» once it failed or its ten minutes ran out — never silently the browser's any more.
@@ -326,9 +365,10 @@ function printRowOf(
 				? m.payments_sale_done_patient_deferred_note({}, options)
 				: null;
 		return row(
-			stationName
-				? m.payments_sale_done_patient_device({ device: stationName }, options)
-				: m.payments_sale_done_patient_printer({ name: printerName ?? '' }, options),
+			tillPrintedText(
+				{ printerName, stationName, stationKind: stationName ? 'device' : null },
+				locale
+			),
 			note
 		);
 	}
@@ -426,14 +466,28 @@ function patientRowOf(
 }
 
 /**
- * 🔴 D-W62-B9 · E5 (`sale.js:484` `change`): «Δόθηκαν · Ρέστα» only for cash, from the page's memory of 112 alone, and only
- * when what was given covers the amount.
+ * 🔴 D-W64-3B (screen 131 right after 132): the row «Στον ασθενή» as 115 draws it «μόλις εκδόθηκε» — the state of the
+ * print («Εκτύπωση από τον browser» with «Εκτύπωση», a device's «Τυπώνεται…», «Ξανά …») or of the SMS / email — for the
+ * credit note 132 just issued; the same ONE rule as 115's own row.
  */
-function changeOf(
+export function tillSaleDonePatientRow(
 	issued: TillSaleIssued,
-	givenInCents: number | null,
+	context: TillSaleDoneContext,
+	locale: Locale
+): TillSaleDoneRow {
+	return patientRowOf(issued, context, locale);
+}
+
+/**
+ * 🔴 D-W62-B9 · E5 (`sale.js:484` `change`): «Δόθηκαν · Ρέστα» only for cash, and only when what was given covers the
+ * amount. Rewritten by D-W64-2J (U-318 over D-W62-B9 / E5): what was given is the payment's own, as the server keeps it
+ * (`document.cashGivenInCents`) — on 115 and on 131 alike, after a refresh too.
+ */
+export function tillSaleDoneChange(
+	issued: TillSaleIssued,
 	locale: Locale
 ): TillSaleDonePage['change'] {
+	const givenInCents = issued.document.cashGivenInCents;
 	if (issued.paidWith?.method !== 'cash' || givenInCents === null || givenInCents <= 0) return null;
 	if (givenInCents < issued.amountInCents) return null;
 	const options = { locale };
@@ -447,11 +501,28 @@ function changeOf(
 }
 
 /**
+ * 🔴 D-W62-E5: the sentence under «Η απόδειξη θέλει διόρθωση». 🔴 D-W64-5D (w64-w5d): with a MARK on record its second sentence
+ * is 131's own — nothing is corrected or sent again from here (never «διορθώνεται χωρίς νέα πληρωμή»); an invoice's own words.
+ */
+function rejectedLead(issued: TillSaleIssued, locale: Locale): string {
+	const options = { locale };
+	const { code, number } = issued.series;
+	if ((issued.document.rejection?.mark ?? null) === null) {
+		return m.payments_sale_done_rejected_lead({ code, number }, options);
+	}
+	const rest =
+		issued.document.kind === 'invoice'
+			? m.till_document_rejected_marked_body_invoice({}, options)
+			: m.till_document_rejected_marked_body({}, options);
+	return `${m.payments_sale_done_rejected_head({ code, number }, options)} ${rest}`;
+}
+
+/**
  * 🔴 D-W62-E5 … E7 · EH (screen 115 «Εκδόθηκε», `sale.js` `donePage`): ONE issued receipt as its page in words — the series,
  * «Εκδόθηκε» with «Σήμερα {ώρα} · {τρόπος}» (or «Η απόδειξη θέλει διόρθωση» with its sentence, when the provider refused
- * it), the card (amount, the number bold, «{ν} είδη · {πελάτης}», «Δόθηκαν · Ρέστα», the QR only once transmitted and only
- * when it fits a symbol), the rows «ΑΑΔΕ» and «Στον ασθενή», «Στείλτε ξανά» (never for a refused one) and whether the
- * server still moves something (it reads again).
+ * it), the card (amount, the number bold, «{ν} είδη · {πελάτης}», «Δόθηκαν · Ρέστα» (D-W64-2J: the payment's own), the QR only once transmitted and only
+ * when it fits a symbol), the rows «ΑΑΔΕ» (🔴 w64-w5b: «Διόρθωση» ⇒ 134 of a refused one with the server's CORRECT) and
+ * «Στον ασθενή», «Στείλτε ξανά» (never for a refused one) and whether the server still moves something (it reads again).
  */
 export function tillSaleDonePage(
 	issued: TillSaleIssued,
@@ -462,22 +533,26 @@ export function tillSaleDonePage(
 	const rejected = issued.transmission.state === 'rejected';
 	const { name, code, number } = issued.series;
 	const qr = issued.transmission.qrUrl;
-	const aade = aadeRowOf(issued, locale);
+	const row = tillSaleDoneAadeRow(issued, locale);
+	// Rewritten by w64-w5b (D-W64-5A, the end of D-W61-08 for 115): «Διόρθωση» under «ΑΑΔΕ» of a refused receipt ⇒ 134, only
+	// with the server's CORRECT (an ended licence never reaches 115).
+	const aade =
+		row && rejected && issued.document.actions.includes('correct')
+			? { ...row, action: 'fix' as const }
+			: row;
 	return {
 		rejected,
 		eyebrow: name ?? code,
 		title: rejected
 			? m.payments_sale_done_rejected_title({}, options)
 			: m.payments_sale_done_title({}, options),
-		lead: rejected
-			? m.payments_sale_done_rejected_lead({ code, number }, options)
-			: leadOf(issued, locale),
+		lead: rejected ? rejectedLead(issued, locale) : leadOf(issued, locale),
 		amount: tillAmountText(issued.amountInCents, locale),
 		number: `${code} ${number}`,
 		summary: `${tillSaleCountText(issued.itemCount, locale)} · ${
 			issued.customerName ?? m.payments_customer_type_citizen({}, options)
 		}`,
-		change: changeOf(issued, context.givenInCents, locale),
+		change: tillSaleDoneChange(issued, locale),
 		qr: qr && qrVersionFor(qr) !== null ? qr : null,
 		rows: [...(aade ? [aade] : []), patientRowOf(issued, context, locale)],
 		sendAgain: !rejected,

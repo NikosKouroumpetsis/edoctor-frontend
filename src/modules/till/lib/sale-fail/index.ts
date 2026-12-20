@@ -60,8 +60,9 @@ export type TillSaleFailKind =
 	| 'review'
 	| 'lost';
 
-/** What a button of 114 does. */
+/** What a button of 114 does; 🔴 D-W64-44 (screen 133) `cash`: «Μετρητά αντί για κάρτα · {ποσό}» of a card refund. */
 export type TillSaleFailAction =
+	| 'cash'
 	| 'again'
 	| 'other'
 	| 'to-cart'

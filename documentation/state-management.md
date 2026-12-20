@@ -195,7 +195,10 @@ lastMethod }` for «Καλωσορίσατε και πάλι»; the tab keeps on
   patient's `/messages` asks `side=patient`, the doctor's `/doctor/messages` (inside the doctor's frame) `side=doctor`;
   the badge counts the side of the page's mode (`$shared/lib/mode-side` `modeSideOfPath`, shared since screen 75 with the
   notifications' dots: the doctor's dashboard, the sign-up aside, reads the doctor's), each side a cache of its own (`messagesQueryKeys.unread(side)`; a write asks every side
-  again, `unreads()`). «Δέχομαι νέες συνομιλίες» is the doctor's mode's only.
+  again, `unreads()`). «Δέχομαι νέες συνομιλίες» is the doctor's mode's only. 🔴 D-W64-K1 (U-324): the messages are the
+  marketplace's — the `unread-host` sits under `DoctorStandingHost` in the root layout and asks `side=doctor` only once the
+  server said the account holds the marketplace (`DoctorStanding.known` and `kind === 'doctor'`); the till's licence
+  alone, a registration and the wait before the answer ask nothing of the doctor's side (its badge is 0).
 - The doctor's side (D-W51-79 / 80 / 86 / 87): under each patient's name the appointment it is about
   (`appointmentLine`, read at the boundary by `api/conversations` `mapAppointmentLine`, worded by `lib/appointment-line`
   with the shared «πότε» of `$shared/lib/appointment-when` `appointmentNearWhenLabel` / `appointmentNearDayLabel`),
@@ -885,12 +888,13 @@ record`, `id` a uuid) and a record's `/edit` («Στοιχεία ασθενή»)
 - **The address** (D-W62-B7): `/doctor/till-sale/<cartId>/pay`. 107's «Πληρωμή» opens it when nothing locks it
   (`checkoutBlockers` in the server's order, offline first); 🔴 D-W62-EC (round B of 115): the gate of D-W62-BD is gone as
   a notion — «Έκδοση» / «Χρέωση» send the checkout, and it leads to 113 of its payment (card / IRIS) or to 115 of the
-  issued receipt (with «Δόθηκαν» in the page's memory), in place of 112.
+  issued receipt, in place of 112 (🔴 D-W64-2C: «Δόθηκαν» goes with a cash checkout as `payment.cashGivenInCents`).
 - **The reads** (personal; opening writes NOTHING): the receipt (107's: its ways `allowedPaymentMethods`, the mobile and
   the email ONLY masked with their source, whether an SMS goes now and 🔴 D-W62-BJ the SMS units left — a number when
   the platform sends it, `null` when the receipt provider does, then no «μένουν {ν} SMS»; the whole values are never
   read, U-169), the office's devices (121's read, `prints`) and WebECR terminals. No read of the SMS packages.
-- **The page's memory**: the way, where, the receipt's way, «Δόθηκαν» (only for the change — NEVER sent), «Αναφορά της
+- **The page's memory**: the way, where, the receipt's way, «Δόθηκαν» (🔴 D-W64-2C · U-318: sent with a cash payment that
+  covers the payable, up to 1 000 000 — `lib/sale-pay` `tillSalePayCashGiven`; never with another way), «Αναφορά της
   τράπεζας», the mobile / email typed, whether «Έκδοση» was tried; and 🔴 the payment's `Idempotency-Key`
   (`till-sale:<cartId>:<uuid>`) — in the hook alone, never a storage: a second press while one runs is none, an answer
   that never came (no network, 5xx) keeps the key (the same payment), a refusal of the server frees it.
@@ -967,10 +971,9 @@ record`, `id` a uuid) and a record's `/edit` («Στοιχεία ασθενή»)
   or an ended licence ⇒ «Ταμείο» in place of the page.
 - **The read again** (D-W62-E5): at the server's `pollIntervalMs` while the transmission or a send moves (2″ / 30″, 1″ …
   60″ kept, 10″ after a 429), in front only, and never once it is `null`: the page changes by itself and stops.
-- **«Δόθηκαν · Ρέστα»** (D-W62-B9 · E5): only from the page's memory of 112 — `rememberTillSaleGiven` writes the given
-  cents into the tab's query cache under `saleGiven(documentId)` (marked personal first), 115 reads it once
-  (`recallTillSaleGiven`); never an address, a storage or the server, gone with a refresh. 112 writes it (D-W62-EC) right
-  before it opens 115 — a payment in cash with something typed alone (`lib/sale-pay` `tillSalePayGivenCents`).
+- **«Δόθηκαν · Ρέστα»** (D-W62-B9 · E5, rewritten by D-W64-2J · U-318): from the cash payment the server keeps
+  (`payments[].cashGivenInCents`, the `document` facts of `api/issued`) — on 115 and on 131 alike, after a refresh too;
+  only for cash, only when it covers the amount. The page's memory of 112 (`rememberTillSaleGiven`) is gone.
 - **«Στείλτε ξανά»** (D-W62-E1 · E8): the shared `ActionDialog`, no address of its own. Opening it reads what may be sent
   (`GET …/delivery/documents/{id}/follow-up`, `api/delivery`: each way as the server allows it, the kept recipient ONLY as
   `phoneMasked` / `emailMasked`). The pick, the mobile / email typed and «Αποστολή» pressed live in the hook's runes. No way ⇒
@@ -1016,7 +1019,9 @@ limit=1`, then its page for the receipt — both on the press alone, nothing wri
 - **A device's print on the web's 115** (D-W63-65 · D-W63-6A · D-W63-6F, cards w63-w6 / w6b, screen 129): the receipt's
   read (`api/issued`) carries the latest print's reason (closed list), «Αντίγραφο», its device's first take, its job's
   station and when the job was written; the page's rules (`lib/sale-done` `printRowOf`) tell «Τυπώνεται στη …» / «δεν
-  απαντά» (20″ untaken since `createdAt`, by the server's clock) / «δεν τύπωσε» / «Τυπώθηκε στη …» — a print on this
+  απαντά» (20″ untaken since `createdAt`, by the server's clock) / «δεν τύπωσε» / «Τυπώθηκε …» (🔴 D-W64-2S, ONE rule for 115
+  and 131, «Στον ασθενή» and «Ιστορικό», `lib/sale-done` `tillPrintedText`: the printer by its name, else «από τον browser»
+  on a web station, else «στο {συσκευή}», else «Τυπώθηκε»; the server tells a send's `stationKind`) — a print on this
   browser's own station (`readTillBrowserStation`, by its id) or one without a printer stays the browser's. «Ξανά στη
   {συσκευή}» posts ONE new print on the job's `stationId` with the press's key (no read before it); «Εκτύπωση από τον browser» on such a row prints here and keeps the job's id in a rune
   (`printedHereFor`, the page's memory) so the row is the browser's for that job. 🔴 D-W63-6S: a print the server names a
@@ -1044,6 +1049,399 @@ limit=1`, then its page for the receipt — both on the press alone, nothing wri
   `addServiceLine`: the item, the service, `linkDoctorService` only with «πάντα», the version last read; never a quantity
   or a price), written only while the service still waits. The toast reads the answer: tied ⇒ «… θα κόβεται πάντα ως
   …», else «Προστέθηκε: …».
+
+## «Παραστατικά» (wave 6.4, screen 130)
+
+- **The address** (D-W64-1D): none of its own — the second pill of 96 on `/doctor/till`, a rune of the page (`pill`,
+  66's «Σήμερα · Επερχόμενα»), opened by the pill or by «Όλα τα παραστατικά» under the latest receipts; the pills alone
+  stay above it (no day, no office, no «Νέα απόδειξη»). Never a page under `/doctor/till` (D-W61-B5).
+- **The reads** (all personal, `till/api/documents`, under `tillQueryKeys.documents()`): ONE `createInfiniteQuery` of
+  `GET /erp-financial-document/documents?pageByCursor=true` for the filter (`tillDocumentsQuery`, keyed by
+  `tillDocumentsKey`), 25 a page, each next page by the `nextCursor` the page before named as the end nears the screen
+  (`nearEnd`); every office unless «Ιατρείο» names one (`officeIds`). The first page's `summary` is the money of the whole
+  filter (the period's band: takings, count, credit notes apart); each page's `days` the net of its Greek days (beside
+  each day's heading) — never summed in the browser (D-W64-14, D-W61-B2). The row keeps the server's `customer` (the
+  business, else the patient; `null` «Ιδιώτης», and never a patient for the till's licence alone: the SERVER's rule,
+  D-W64-K1), its kind, stage, AADE state and the credit notes' numbers — no tax number, not even masked (U-169) — and
+  (card w64-w1b) whether it was cancelled by hand (`cancelReason` `MANUAL` ⇒ «Ακυρώθηκε από εσάς», any other ⇒ «Δεν
+  εκδόθηκε: η κάρτα δεν πέρασε», D-W64-1E: never guessed from the way) and the card's `deviceName`, written after the way
+  only while the card runs (D-W64-1F; on an issued, refused or failed one the device is screen 131's). The AADE's reason
+  for a refusal is not the row's (screen 134, D-W64-1G).
+- **The filter** (D-W64-12 / 13): the words of «Αριθμός, πελάτης, ΑΦΜ ή MARK» (cut at 100, hidden characters dropped,
+  asked after 300 ms; the server searches numbers, «ΑΠΥ-Α 128», MARK, tax digits and names), the period (the week from
+  Monday, Greek days up to the server's today; «Από - έως» waits for its two days), and the choices of «Φίλτρα» (kinds,
+  the four rows of «Πληρωμή» — Μετρητά, Κάρτα, IRIS, Κατάθεση, as the prototype and the application, IRIS asked as
+  `iris,iris-remote` and counted once, D-W64-1H — states, one office) live in the runes of `use-documents` alone — never
+  an address, a storage or a log (D-W62-48).
+  «Φίλτρα» is a draft until «Εμφάνιση {ν} παραστατικών»: ν is the server's `summary.count` of a ONE-row read of the draft
+  (`tillDocumentsCountQuery`, after 300 ms of rest, the last count kept meanwhile); the window's «×» forgets it.
+- **Reads only**: nothing is written. Since screen 131 (D-W64-2E, the end of D-W64-1C) each row is ONE link to its
+  document's page — from 96's pill one step on (`page.state.tillDocument`), beside a document in place. An ended licence
+  reads every document with «Βλέπετε, τυπώνετε και κατεβάζετε τα παραστατικά σας…» (U-245.7). A `401` ends the session
+  once.
+- **The list's two places** (D-W64-2E): its words, period and filters are kept in the page's memory alone
+  (`tillQueryKeys.documentsMemory()`, marked personal: gone at a sign-out and with a refresh; `ui/documents/hooks/memory.ts`)
+  so the list beside a document starts as 96's pill left it; a document's «‹» marks `back`, and 96 then opens on
+  «Παραστατικά» with the list as it was. Any other visit of 96 forgets it.
+
+## «Το παραστατικό» (wave 6.4, screen 131)
+
+- **The address** (D-W64-2E): `/doctor/till-documents/<documentId>` (a server id, anything else a 404;
+  `DD/lib/paths` `readDoctorTillDocumentAddress`), a sister of the sale's pages: the till's licence only (the frame's
+  gate, the till's licence alone included), «Ταμείο» the current tab, the capsule kept. From 1128 96's pills in the middle
+  under the bar, where 130 has them (w64-w3e F6, `ui/document`'s `TillDocumentFrame`: the two columns fill the rest),
+  under them the list of 130 at the left (the open row ringed) and the document in the middle of the rest (`SplitView`
+  from 1128); below 1128 the document alone with «‹» (`useHistorySteps('tillDocument')`: back the step it came from, else
+  96 in place). Opened by a row of 130, by 96's «Τελευταίες αποδείξεις», by «Το πιστωτικό …» / «Η απόδειξη» of another
+  document.
+- **One read, one piece** (D-W64-21 · D-W64-2G): the same `GET /erp-financial-document/documents/{id}` as 115 and ONE
+  mapper (`api/issued`, its `document` facts: kind by myDATA, stage, the server's `pageActions`, the credit note that
+  cancelled it or the document a credit note credits, the card running with its place, the device it was issued on, every
+  send with its time — recipients masked —, «Ιστορικό», the customer by its keys, the business's WHOLE tax number, tax
+  office and address (on this page alone, D-W62-40; never its phone; a tax office's own «ΔΟΥ» said once, w64-w2b F7), the
+  lines and sums, «Δόθηκαν» of the cash payment). Since w64-w2b (w64-b2d §13): a line of «Ιστορικό» that is a print keeps
+  where it came out (station, printer — nothing else on any line, U-169), in the server's order (never re-sorted); the
+  appointment comes with its start and service («Σάββατο 14 Νοεμβρίου, 12:00 · Επίσκεψη»); the sends, newest first from
+  the server, are written oldest first; a credit note's issue names what it credits; the card's way is «{τρόπος} · {πάροχος} ·
+  {συσκευή}» on 115 and 131 alike — D-W64-2Q: for the application's own payment the device that issued it
+  (`issuedFrom.stationName`), else «Στην εφαρμογή». 🔴 D-W64-4H (w64-w4d): the server names that station itself now
+  (`place.id` / `place.name` with `THIS_DEVICE`), so 113 / 114 / 133's «πού» reads «{συσκευή} · {πάροχος}» too
+  (`lib/sale-run` `tillSaleRunWhere`; «Στην εφαρμογή · {πάροχος}» only without a name); the titles stay the pages' own.
+  115's slice (`ui/done`) draws both moments: `mode="issued"` (115) and `mode="later"` (131: its words in
+  `lib/document`), with 115's «Στείλτε ξανά» and browser's print.
+- **What it offers** (D-W64-22 · 2F, D-118): the buttons of `pageActions` alone — «Στείλτε ξανά», «Εκτύπωση» (an ended
+  licence: the browser's print of a job, U-245.7), «Λήψη PDF»; «Διόρθωση» draws nothing until 134. Since 132 (D-W64-38):
+  «Έκδοση πιστωτικού» is the last, quiet, underlined link under them with its line, only with `ISSUE_CREDIT` and never
+  with an ended licence; it opens 132 one step on (`useHistorySteps('tillCredit')`). An ended licence stays on the page
+  (115 leaves it for «Ταμείο»).
+- **«Λήψη PDF»** (D-W64-29 · 2I): `GET /erp-print-station/documents/{id}/receipt?officeId&format=pdf` through
+  `httpSessionAttachment` (the session's cookies, `no-store`), anything but `application/pdf` refused, handed to the
+  browser by `saveFile` under the server's name (`Content-Disposition` `filename*`) — the browser of another origin reads
+  it only if the API exposes the header; else the server's own rule «{σειρά}-{αριθμός}.pdf». Nothing kept.
+- **The links** (D-W64-2H, D-W64-K1): 113 by the document's `sourceCartId` and the running attempt, another document,
+  the business (119); the patient's card (73) and the appointment (68) only with the server's keys AND the marketplace's
+  licence (the screen gives none to the till's licence alone). 🔴 D-W64-4F (w64-w4b): a credit note whose card refund runs
+  (the server's `cardInProgress`, its newest attempt) says «Επιστροφή με κάρτα σε εξέλιξη» · «… Το πιστωτικό εκδίδεται μόλις
+  γίνει η επιστροφή.» with «Δείτε την επιστροφή» ⇒ 133 (`…/<creditOf>/refund/<attemptId>`); its «ΑΑΔΕ» and «Ιστορικό» say
+  the refund too («Φεύγει μόλις γίνει η επιστροφή.», «Η επιστροφή με κάρτα ξεκίνησε»).
+- **«Δόθηκαν»** (D-W64-2C · 2J, U-318): 112 sends `payment.cashGivenInCents` with a cash payment that covers the payable
+  (up to 1 000 000); 115 and 131 read it from the payment — no longer the page's memory of 112.
+
+## «Πιστωτικό» (wave 6.4, screen 132)
+
+- **The address** (D-W64-38): `/doctor/till-documents/<documentId>/credit` (the document's closed rule, `credit` alone
+  under it; `DD/lib/paths` `isDoctorTillCreditPage`): the till's licence only (the frame's gate), «Ταμείο» the current tab,
+  over the capsule below 744 with its own bar (as 112). From 1128 131's frame: 96's pills over both columns
+  (`TillDocumentFrame`, w64-w3e F6), the list of 130 at the left (`ui/document`'s `TillDocumentList`, the credited
+  document's row ringed) and 132 beside it; below 1128 the page alone with «‹» back to
+  the 131 it came from (`useHistorySteps('tillCredit')`, else that 131 in place). Two columns («Επιστροφή» beside) from
+  950 when alone and from 1440 beside the list; one column between.
+- **Two reads, nothing written on opening** (D-W64-33): 131's `GET …/documents/{id}` (the number, the lines, the customer,
+  how it was paid, the SMS left) and `GET …/documents/{id}/refund-preview` (`api/credit`, ONE mapper: `allowed` and its
+  closed `reason`, the kind, the series and the number it takes — never reserved —, the ways back, the default way to the
+  patient with its masked recipient, the two notices), under `tillQueryKeys.documents()` so an issue makes it old with the
+  lists. Its words in `lib/credit` (pure); 🔴 w64-w3c F1: each line of «Τι ακυρώνει» by 131's ONE rule of «Τι γράφει»
+  (`lib/document` `tillDocumentLineText`: «1 × 40,00 € · ΦΠΑ 24 %», «… · Χωρίς ΦΠΑ (άρθρο 22)»).
+- **The card / IRIS, else cash** (D-W64-31, 🔴 D-W64-47 since 133): «Επιστροφή χρημάτων» draws the preview's card / IRIS
+  first and chosen when the server takes it back («Στην κάρτα» «{πάροχος} · ανοίγει στη συσκευή «{συσκευή}», όπου
+  πληρώθηκε…», a WebECR terminal «… στο τερματικό «{τερματικό}», …» — 🔴 w64-w4e W-F2 (D-W62-CD), the application's words;
+  the device by `place.name`, for the application's own by `issuedFrom`, none named «… ανοίγει στη συσκευή όπου
+  πληρώθηκε. …» — 🔴 w64-w4f, never «στην εφαρμογή», which stays in the lines «Κάρτα · {πάροχος} · Στην εφαρμογή»
+  alone (D-W64-2Q); «Με IRIS»), off with «Η {πάροχος} δεν κάνει
+  επιστροφές από το eDoctor.» and the way to do it at the provider when it does not (Nexi), «Μετρητά» one below; the
+  choice in the page's memory alone (`draft.money`). To the card: «Επιστροφή {ποσό} στην κάρτα» / «… με IRIS», «Κάρτα ·
+  {πάροχος}» beside, «Στην κάρτα» + «Επιστροφή» in the bar; «Εκτύπωση» says «Στη συσκευή «{συσκευή}», μόλις γίνει η
+  επιστροφή.»
+  only when the office's devices (121's read, `tillCardTerminalsQuery`, read only for such a card) say that device prints
+  (the server's rule, `w64-b4` §11), else the browser. «Το πιστωτικό στον ασθενή» is 112's ways (a mobile / an email to type when the server keeps none; no
+  SMS left ⇒ «Εκτύπωση»), in the page's memory alone. 🔴 D-W64-3C (w64-w3b): SMS and Email only while the doctor keeps
+  them open — a third read, the doctor's delivery preferences (`tillDeliverySettingsQuery`, screen 128: the source 112's
+  readiness decides on); the server's default only when open, else the first open way («Εκτύπωση», always there).
+  🔴 w64-w3d F4: the SMS is that same source's `receiptSms` — units counted only when eDoctor sends it (`null` when the
+  provider does: it goes, no count); none left ⇒ SMS off with 112's words («Δεν έχετε διαθέσιμα SMS…»). Never the units
+  of 131's «Στείλτε ξανά» (`issued.smsUnits`), which do not ask who sends it.
+- **Who may** (D-W64-36, U-245.7): Α never passes the frame; Β / Γ see the page (Β: the server names no patient, «Ιδιώτης»);
+  Δ (an ended licence) reads nothing and leaves for the document's 131 in place, as does a preview that says the document
+  takes no credit note now (`LICENCE_NOT_ACTIVE`, `NOT_COMPLETED`, `CREDIT_NOTE`, `ALREADY_CREDITED`). `NO_CREDIT_SERIES`
+  stays, «Έκδοση πιστωτικού» locked with why; a busy series locks it under its warm notice.
+- **«Έκδοση πιστωτικού»** (D-W64-3A · 35 · 32): ONE `POST …/actions/refund` a press — `payment.method: cash`, the way with a
+  recipient typed now, `print.stationId` of this browser (`ensureTillBrowserStation`, 115's way), NEVER `documentSeries`
+  (the server's default credit series) — with one `Idempotency-Key` (`till-credit:<documentId>:<uuid>`, kept while an
+  answer is lost, freed by a refusal; never a rune). Issued ⇒ the lists, the day and the document read again, and the
+  credit note's 131 in place of 132 with `page.state.tillCreditIssued = { documentId }`: that 131 alone says the green
+  «Εκδόθηκε το πιστωτικό …» (D-W64-34; a reload, a link or another document never). A refusal says the till's words.
+  🔴 D-W64-3B (w64-w3b): on that 131 «Στον ασθενή» is 115's row «μόλις εκδόθηκε» (`tillSaleDonePatientRow`: «Εκτύπωση
+  από τον browser» with «Εκτύπωση», a device's «Τυπώνεται…», «Ξανά …», the SMS / email sent) with 115's buttons
+  (`ui/done/components/row-buttons.svelte`, shared by 115 and 131) — the credit note prints as a sale's receipt; any later
+  opening is 131's sends as always.
+- **To the card** (🔴 D-W64-47 · D-W64-41): the same ONE refund with `payment { method: pos | iris, provider,
+targetStationId }` — the station it was paid on when the preview names it (`refundMethods[].place.id` of a device of the
+  office; the application's own device and a WebECR terminal are the server's to find) — and the same key; the answer's
+  `paymentAttempt.id` ⇒ 133 of it in place of 132 (the credit note waits for the card's «yes»). The busy series' notice
+  has «Δείτε την επιστροφή» ⇒ 133 of `busySeries.attemptId` (133 moves itself to the original the server names).
+
+## «Επιστροφή σε εξέλιξη» (wave 6.4, screen 133)
+
+- **The address** (D-W64-4C): `/doctor/till-documents/<documentId>/refund/<attemptId>` (two server ids; `DD/lib/paths`
+  `isDoctorTillRefundPage`): the till's licence only (the frame's gate: Α never), «Ταμείο» the current tab, the capsule
+  kept below 744 (`133-refund/shots/w-mweb.png`). From 1128 131's frame (`TillDocumentFrame`: 96's pills, the list of 130
+  with the original's row ringed) and 133 in the middle of the rest; below 1128 the page alone, no «‹» (113's rule).
+  The address names the original the server names (`refund.original.id`), else the page moves itself there in place.
+- **113 / 114 with the refund's words** (D-W64-48): `ui/refund` renders `ui/run`'s two pieces (`TillSaleRunPageView`,
+  `TillSaleFailView`, testids `till-sale-run-*` / `till-sale-fail-*` under `till-refund`) with pages built by `lib/refund`
+  (pure: «Στάλθηκε στη συσκευή «{συσκευή}»», «Ο ασθενής παίρνει πίσω τα χρήματα στη συσκευή «{συσκευή}»», «Η επιστροφή
+  περιμένει στη {πάροχος}», the terminal's «… του τερματικού «{τερματικό}»» — 🔴 w64-w4e W-F2 (D-W62-CD): a device or a
+  terminal inside a sentence in quotes, 113's very keys where the words are the same (`payments_sale_run_pick_title`,
+  `_nopick_title`, `_step_device`, `_stop_device`); steps ending «Έκδοση πιστωτικού»; «Επιστροφή στην κάρτα · {πού}», «Ακυρώνει την {αριθμός} ·
+  {πελάτης}»; «Δεν έγινε» «Δεν επιστράφηκε τίποτα· …»; «Δεν ξέρουμε αν έγινε η επιστροφή» with «Επιστράφηκε» /
+  «Δεν επιστράφηκε»). The eyebrow «Πιστωτικά λιανικής / τιμολογίων · {σύντμηση}» from the original's kind (its 131 read).
+- **Two reads, nothing written on opening**: the refund (`api/attempts` `tillRefundRunQuery`, `GET …/payment-attempts/
+{id}` under `tillQueryKeys.documents()`, 113's pace and misses; `mapTillRefundRun` = 113's facts + `refund` only when
+  the attempt's OWN `kind` is REFUND — 🔴 D-W64-4D: never an instruction's kind) and the original's 131 (its kind, its
+  office). A sale or a payment not the doctor's ⇒ the document's 131 in place.
+- **The ends** (D-W64-43 · 46): the doctor's «Ακύρωση» (before the device took it) ⇒ 132 with «Η επιστροφή ακυρώθηκε·
+  δεν επιστράφηκε τίποτα»; «Δεν επιστράφηκε» ⇒ the original's 131; paid back ⇒ «Επιστράφηκε · Εκδίδεται το πιστωτικό …»
+  2″ then the credit note's 131 with `page.state.tillCreditIssued` — its green says «Τα {ποσό} επιστράφηκαν στην κάρτα
+  του ασθενή ({πάροχος} · {συσκευή}). …» and «Επιστροφή: Κάρτα · {πάροχος} · {συσκευή}» (`lib/document`, D-W64-2Q).
+- **The writes, ONE a press, each key in the page's memory alone (never a rune)**: «Μετρητά αντί για κάρτα · {ποσό}»
+  (D-W64-44: `POST …/payment-attempts/{id}/cash-instead`, `till-refund-cash:<attemptId>:<uuid>`, this browser's station)
+  ⇒ the cash credit note's 131 with 132's green; a device that opened it meanwhile (409) ⇒ the refund read again.
+  «Δοκιμάστε ξανά» ⇒ the preview read again and ONE new refund with the same card, provider, device and way
+  (`lib/refund` `tillRefundAgainPlan`) ⇒ 133 of it; anything missing ⇒ 132. «Δήλωση» / «Ρωτήστε ξανά τον πάροχο» as 114
+  (D-W64-45). An ended licence (Δ, D-W64-4A) reads the refund as it is and writes nothing.
+
+## «Διόρθωση απορριφθέντος» (wave 6.4, screen 134)
+
+- **The addresses** (D-W64-5A): `/doctor/till-documents/<documentId>/fix`, «Άλλος πελάτης» `…/fix/customer` and its
+  «Νέος πελάτης με ΑΦΜ» `…/fix/customer/new` (ONE route `fix/[...step]`, `DD/lib/paths` `readDoctorTillFixAddress` /
+  `isDoctorTillFixPage`): the till's licence only (the frame's gate: Α never), «Ταμείο» the current tab, the capsule kept.
+  From 1128 131's frame (`TillDocumentFrame` + the list of 130, the document's row ringed), below it the page alone with
+  «‹». Opened by 131's «Διόρθωση» (the refusal's note, only with the server's `CORRECT` and a licence that did not end)
+  one step on (`page.state.tillFix`, depth 1; «Άλλος πελάτης» 2, «Νέος πελάτης» 3); 🔴 w64-w5b (D-W64-5A) also by 96's
+  «Θέλουν προσοχή» (a refused receipt whose pending `nextAction` is `CORRECT`, never with an ended licence; the cards'
+  number, words and order unchanged) and by 115's «Διόρθωση» under «ΑΑΔΕ» (`pageActions` `CORRECT`), each one step on.
+- **The reads, nothing written on opening**: the document's 131 (`api/issued`, its `rejection`: the category, the
+  suggested correction, the corrections the server takes now, the cancel's card / IRIS money; `corrections[]`) and,
+  when «Αλλαγή αριθμού» is offered, the series' next number (`api/correction` `tillNextSeriesNumberQuery`, under
+  `tillQueryKeys.documents()`). Δ (an ended licence), a document no longer refused, or not the doctor's ⇒ its 131.
+- **The words** (`lib/fix`, pure): the reason by its category (never a code, D-W64-51; none of the five ⇒ «Δεν τη δέχτηκε
+  η ΑΑΔΕ» with 115's word of the provider's code), the rows in the server's order with the suggested one first
+  («Προτείνεται»), the cancel last; with a MARK (D-W64-56) the reason alone. The same category reads «Δεν τη δέχτηκε η
+  ΑΑΔΕ · {λόγος}» in 130's row and 131's «ΑΑΔΕ» (ONE place: `lib/documents` `tillDocumentsRejectedText`, D-W64-58).
+  🔴 D-W64-5D (w64-w5c): the MARK on record of a refused document (`signing.mark` ⇒ `rejection.mark`) changes the words —
+  134's reason keeps its title, its sentence «… έχει ήδη MARK {mark} από την ΑΑΔΕ, γι' αυτό δεν διορθώνεται ούτε
+  ξαναστέλνεται από εδώ.»; 131's note keeps the reason's sentence, its second «… έχει ήδη MARK, γι' αυτό …»; (w64-w5d)
+  115's lead of a receipt refused at issue the same second sentence after «Η {σειρά} {ν} κόπηκε, αλλά ο πάροχος δεν τη
+  δέχτηκε.» (`lib/sale-done` `rejectedLead`, 131's own key). 🔴 D-W64-5E (w64-w5e): with an ended licence (Δ) and no MARK,
+  131's second sentence is «Με άδεια που έληξε δεν διορθώνεται· μετά την ανανέωση, διορθώνεται από εδώ.» (the same for an
+  invoice); a MARK's words come first. No action is promised that does not exist.
+- **The writes, ONE a press** (`api/correction` `correctTillDocument`): «Ξανά αποστολή» at once; «Αλλαγή ημερομηνίας»
+  (the day of the payment first, up to the SERVER's today, sent as the document's own time moved to that day),
+  «Αλλαγή αριθμού» (the number seen), «Αλλαγή πελάτη» («Ενημέρωση από το μητρώο της ΑΑΔΕ»: 119's registry check / apply,
+  then the stored business by its id ALONE, D-W64-52; «Άλλος πελάτης»: 111's businesses or 111's «Νέος πελάτης» with
+  `keeps`, then the same) from their windows (`ActionDialog`, U-321: fields 28 from the buttons, the buttons 12 apart);
+  every reason the till's own (D-W64-53, `tillFixReason`); the cancel with «Γιατί ακυρώνεται» typed (1 … 500).
+- **The end** (D-W64-54): the document's 131 in place of 134 with `page.state.tillFixed` (the document's id, what
+  changed, the old number) — its green «Διορθώθηκε και ξαναστάλθηκε», «ΑΑΔΕ» «Διαβιβάζεται…» «Διορθώθηκε {πότε} και
+  ξαναστάλθηκε. …», «Ιστορικό» «Διορθώθηκε: ημερομηνία 13/11/2026»; the print again is the SERVER's (never the page's).
+  A cancel ⇒ 131 «Ακυρώθηκε από εσάς» (the server's own) and a toast. A refusal: 409 / 422 ⇒ the window closed, the
+  page read again, the till's words; 403 / 404 ⇒ its 131.
+
+## «Θέλουν προσοχή» (wave 6.4, screen 135, and 96's section)
+
+- **The address** (D-W64-6A): `/doctor/till-attention`, nothing under it (`DD/lib/paths` `isDoctorTillAttentionPage`): the
+  till's licence only (the frame's gate: Α ⇒ `/doctor`), «Ταμείο» the current tab, the capsule kept; 96's one column in
+  the middle. Opened by 96's «Όλα τα «Θέλουν προσοχή» ({ν})» one step on (`page.state.tillAttention`, depth 1); its «‹»
+  goes back that step, else to 96 in place.
+- **ONE read for both** (D-W64-62, `api/documents` `tillAttentionQuery()`, key `tillQueryKeys.dayAttention()` under the
+  day's root): `GET …/documents/pending?limit=200`, every office, again every 60″ while a page shows. `mapTillAttention`
+  keeps the provider's block (its closed reason and since when, never the provider's text), the server's
+  `counters.total` (rows but «Για ενημέρωση», plus the block) and each document ONCE in the server's order with its
+  office and street, the customer's name, the refused one's category, the CORRECT / RETRY the server gives, the card's
+  latest attempt (`api/attempts` `mapTillAttemptRef`: a refund by its own kind), the wait and its 36 hours, the device.
+  96 reads it on the day and with an ended licence (D-W64-68: Δ sees the section now).
+- **The rules** (`lib/attention`, pure): the groups in D-W64-61's order (the provider, «Δεν τα δέχτηκε η ΑΑΔΕ», «Πληρωμές
+  με κάρτα», «Περιμένουν διαβίβαση», «Εκτυπωτές», «Για ενημέρωση» uncounted; a document the server flags for another
+  reason stands with the card payments when the reason is a payment's, else with what waits); ONE button each (D-W64-67:
+  «Διόρθωση» ONLY with CORRECT, «Αποστολή τώρα» ONLY with RETRY, «Δήλωση» / «Δείτε την πληρωμή», «Συσκευές και εκτυπωτές»
+  with the row's office, «Το παραστατικό»; with an ended licence every button that changes something is «Το
+  παραστατικό»); the words of each card (the office at its end only with more than one office with a till); 96 keeps the
+  first two cards, its own words for a refused one and every card payment, the server's count beside the title. 🔴
+  D-W64-6I (w64-w6d): a card's title by its attempt's kind from ONE function, `tillAttentionCardTitle` — runs: «Πληρωμή
+  με κάρτα σε εξέλιξη» / «Επιστροφή με κάρτα σε εξέλιξη»; nobody knows: «Δεν ξέρουμε αν πέρασε η κάρτα» / 133's «Δεν
+  ξέρουμε αν έγινε η επιστροφή». 🔴 D-W64-6J (w64-w6e): on 96 EVERY card payment is D-W61-B6's — that name without the
+  amount, then «ποσό · ώρα» (`m-96.png`); 135 keeps its own line.
+- **The slice** (`ui/attention`): the page (135) and `TillAttentionSection` (96's section) draw the same card
+  (`components/entry.svelte`); `use-actions` owns the two presses that act before they leave — «Δείτε την πληρωμή» /
+  «Δήλωση» (the attempt the list names read, then 113 / 114; a refund's 133 at once) and «Αποστολή τώρα» (D-W64-65: ONE
+  `POST /erp-transmission-financial-documents/documents/{id}/actions/transmit` a press, the button waiting, then the
+  day's root, the documents' lists and the document read again; the provider's refusal in the body «Ο πάροχος δεν απαντά
+  αυτή τη στιγμή…», 429 «Πολλές προσπάθειες…», 401 the session's end). 🔴 In the mock the send reaches the provider's
+  real sandbox: it is checked by tests only, never pressed live.
+- **ONE message of a blocked provider on 96** (w64-w6b, D-W64-6G): the notice of state 5 (D-W61-4C, «Η σύνδεση με τον
+  πάροχο θέλει έλεγχο») is drawn only for `ESP_UNVERIFIED` while nothing blocks the account (`lib/home`
+  `tillHomeProviderNotice`); a blocked account (the bundle's `account.blocked` or the pending list's `provider`) is told
+  once, by the provider's card of «Θέλουν προσοχή» with its true reason. «Νέα απόδειξη» stays off as before
+  (`tillHomeProviderNeedsCheck`).
+- **The block's reason on 107, 112 and 101** (w64-w6c, D-W64-6H): the bundle's `account { blocked, reason, since }` is
+  read by the pending list's ONE reader (`api/documents` `mapTillProviderBlock`, through `api/provider`
+  `tillAccountBlockQuery`, of the receipt's office or the doctor's); its words come from `lib/attention`
+  `tillProviderBlockNotice` alone — «Ο πάροχος δεν δέχεται αποδείξεις», 135's reason sentence since when, then 107 «…
+  πληρώνεται μόλις λυθεί.», 112 «… εκδίδεται μόλις λυθεί.», 101 nothing more. A reason or instant not read is «anything
+  else». `ESP_UNVERIFIED` without a block keeps its words.
+
+## The till's notifications (wave 6.4, screen 136)
+
+- **No list of its own** (D-W64-71): the till's lines come in the doctor's own list (75) and the till's three kinds in his
+  centre (93); nothing new is read — the same `GET /notification/inbox/me?side=doctor` and `/notification/preferences/me`.
+- **The list** (D-W64-74, `modules/notifications`): `api/inbox` keeps the contract's `TILL` glyph (the tab's cash register,
+  `till-register-outline`, also on the till's licence) and its six till targets, each with the server's id (a uuid, else
+  none); `lib/inbox` `notificationTargetOf` turns them into the page's `till-document` (134, by the document),
+  `till-card` / `till-refund` (by the payment), `till-attention`, `till-provider` and `till-export` (no id). The screen
+  (`screens/doctor/notifications`) resolves where each opens: 134, 135, 101, 96 for the export until 138 (D-W64-7A); a
+  card or a refund links to 135 and its press reads the payment first (`modules/till` `useTillAttentionActions`
+  `openAttempt`: `tillSaleRunQuery` ⇒ 113 / 114 by its receipt, `tillRefundRunQuery` ⇒ 133 by the original or its credit
+  note; w64-w7b: a payment with no refund of 133, gone or unanswered ⇒ the line's own link, 135, one step on — 401 alone
+  ends the session). 🔴 D-W64-7C (w64-w7c): where a payment opens is ONE decision, `lib/attention` `tillPaymentPage`
+  over `api/attempts` `mapTillPaymentPlace` — its receipt ⇒ 113 / 114, a refund ⇒ 133, a sale with no receipt of its own
+  (a payment of the history) ⇒ its document's 131 one step on (`tillDocument`), nothing to address it by ⇒ 135;
+  96 / 135 read the place of a sale card once (`useTillPaymentPlace`, fresh a minute) and show «Το παραστατικό» for it,
+  and their «Δήλωση» / «Δείτε την πληρωμή» take the same decision at the press. 🔴 D-W64-7D (w64-w7d): where a card
+  payment stands is ONE state, `api/attempts` `TillCardState` (`running` / `uncertain` / `review`), read from 131's
+  document status (`PAYMENT_PENDING` / `PAYMENT_UNCERTAIN` / `PAYMENT_MANUAL_REVIEW`) and from 135 / 96's category
+  (`awaitingDevice` / `uncertain` / `manualReview`), named by ONE map, `lib/documents` `tillCardStateName` (113 / 133's
+  existing words): with support it is «Η πληρωμή (επιστροφή) πέρασε στην υποστήριξη» everywhere — 131 with 113 / 133's
+  approved sentence and no «Φεύγει μόλις περάσει η κάρτα», 135 with the line of one that runs, and «Το παραστατικό»
+  (131, nothing read) on 135 / 96. 🔴 D-W64-7E (w64-w7e): 130's row too (`api/documents` `documentOf` keeps `cardState`
+  by the status; `tillDocumentsNote` names it by the map); its filter «Κατάσταση» keeps ONE row «Πληρωμή με κάρτα σε
+  εξέλιξη» for all three (the server's `CARD_IN_PROGRESS`). Every press goes ONE step on, in the flow the opened page goes back
+  with (`tillFix` for 134, `tillAttention` for 135, `doctorNotification` else), so «‹» comes back to the list. A doctor
+  without a till's licence (Α) is led nowhere by a till line; the till's licence alone (Β) only to his closed list.
+- **The centre** (D-W64-73, `lib/preferences`): the closed list takes `DOCTOR_TILL_ACTION` (email «Πάντα», push a switch),
+  `DOCTOR_TILL_EXPORT` and `DOCTOR_TILL_WEEKLY` right before «Λογαριασμός και άδεια»; which of them show is the server's
+  answer (U-324). «Λογαριασμός και άδεια» carries the till's line by the kinds listed (both licences, or the till alone).
+- **The till's licence alone** (D-W64-77): his gear opens 93's own address (`DD/lib/till-only` lists it; «Ιστορικό SMS»
+  never), drawn alone like his «Λογαριασμός γιατρού» — «Ειδοποιήσεις», his rows, «‹» to his list at every width, and no
+  SMS to patients (`useDoctorSms` reads nothing). His empty list says what needs action in the till. D-W64-7B (w64-w7b):
+  128's row of 93 is his too — «Ειδοποιήσεις» with «›» for the till's licence alone (`ui/delivery` `tillOnly`), «Ειδοποιήσεις
+  και SMS» as before with both licences.
+
+## «Αναφορές» (wave 6.4, screen 137)
+
+- **The address** (D-W64-86): `/doctor/till-reports`, nothing under it (`DD/lib/paths` `isDoctorTillReportsPage`): the
+  till's licence only (the frame's gate: Α ⇒ `/doctor`), «Ταμείο» the current tab, the capsule kept; one column (720 from
+  744), 1120 from 1128 (the total left, the chart right, the breakdowns in two columns). Its search names the period alone —
+  `period`, `from`, `to`, `officeId` (`doctorTillReportsSearch` / `readDoctorTillReportsSearch`: a small word, two days, a
+  uuid; anything else `null`) — read ONCE as the page opens (`lib/reports` `tillReportStart`: a known word, else «Μήνας»;
+  never after today; «Από-έως» at most the server's ten years); the choices after it are the page's memory alone. The
+  weekly summary's email opens `?period=week&from=<Δευτέρα>&to=<Κυριακή>` (D-W64-8A).
+- **The ways in** (D-W64-86): 96's «Αναφορές» under «Εισπράξεις σήμερα» (and, with an ended licence, under «Όλα τα
+  παραστατικά») opens its month; the «Αναφορές» of 130's period total its period, days and office, the list's memory
+  marked `back` (`returnToTillDocuments`) — on 96's pill and, from 1128, in the list beside a document (131 … 134, D-W64-8C:
+  the same band, the same button; their links carry `reportsOf`) — all one step on (`page.state.tillReports`, depth 1), so
+  «‹» goes back to the page it came from (96, its «Παραστατικά» as it was, or that document); opened directly, «‹» goes to
+  96 in place. With more than one office, «Ιατρείο» is the web's labelled field of a choice (`ChoicePicker` without its
+  glyph, the whole width), opening the window of the offices with «Όλα τα ιατρεία» first.
+- **ONE read a period** (D-W64-81, `api/reports` `tillReportQuery`, key `tillQueryKeys.documentsReport(…)` under
+  `documents()`): `GET /erp-financial-document/reports/summary?from&to&groupBy[&officeId][&compareFrom&compareTo]`, read
+  each time the period, the office or the comparison changes, never again in the background. `mapTillReport` keeps the
+  sales and the credit notes apart, the dense series, the ways, VAT, items, offices, the appointments (`null` for the
+  till's licence alone, D-W64-K1) and the comparison; an answer without its sales, credit notes, unit or period FAILS
+  (D-W64-88: «Δεν φορτώθηκαν οι αναφορές», never «0,00 €»).
+- **The rules** (`lib/reports`, pure): the six periods and their names, «‹ ›» (never past today's), the unit (by month for
+  a year, «Μήνα-μήνα» and «Από-έως» past 92 days), ONE table of the comparison (D-W64-87; «την προηγούμενη Τρίτη» but «το
+  προηγούμενο Σάββατο»; a week's days after a comma, «την προηγούμενη εβδομάδα, 2–8 Νοεμβρίου (…)», D-W64-87 «Διόρθωση
+  16/12»), the hero's line and its net (a credit note, and a net below zero, with «−» U+2212: `lib/items`
+  `tillSignedAmountText`, the ONE place every negative amount of the till is written — D-W64-8C · Ε4, see «The till's
+  money sign» below), the chart's geometry from the tokens (four gridlines, today's bar in
+  the words' colour, the rest the muted words' colour lighter), «Τρόποι πληρωμής» grouped as 130's «Πληρωμή» (D-W64-1H),
+  ΦΠΑ, items (four, then «Όλα τα είδη»), offices, appointments, and when «Ραντεβού χωρίς απόδειξη» shows.
+- **96's number** (D-W64-88): «Ραντεβού χωρίς απόδειξη: {ν}» is 96's own read of today (`tillUnbilledQuery`, the office of
+  this device), on today / this week / this month with both licences and a licence that has not ended; it links to 96's
+  section (`#till-home-unbilled-title`): 96 opens on «Ταμείο» (never the list's «Παραστατικά», whatever it left) and lands
+  on the section ONCE, when the navigation has ended (`afterNavigate`, after SvelteKit's own scroll, which goes to the top
+  while the section is not there yet), the section is in the page (an attachment on its list) and every read that draws
+  above it has answered (`aboveUnbilledSettled`: takings, «Θέλουν προσοχή», the open receipt, the account — w64-w8f Ε8) —
+  whichever comes first, the section's data (137 leaves it in the cache) or the rest of 96's reads (w64-w8d Ε6). The
+  person's own move first (a wheel, a touch, a key, a press) and the page never moves under them; the title stops under
+  the held pills (`scroll-mt-till-top`, w64-w8e Ε7).
+- **The print** (D-W64-88 · D-W62-E9): «Εκτύπωση» is the browser's print (ONE `window.print()`, the reports' hook); the
+  paper is the report's own print sheet in the body (`[data-print-sheet]`, `hidden print:block`, there while the report
+  shows), so the browser's own print gives it too — the total, the units as a table, every breakdown; no frame, no button.
+
+### The till's money sign (D-W64-8C · Ε4, cards w64-w8b / w64-w8c)
+
+- Every amount of the till is written by `T/lib/items`: `tillAmountText` (the size, two decimals, the language's way) and
+  `tillSignedAmountText`, the ONE rule for an amount below zero — «−» (U+2212) before its size, as the application (its
+  `Intl` gives U+2212 on iOS / Hermes) and the prototype; a zero is never signed. `tillAmountText` sends any amount below
+  zero through the same rule, so no screen of the till writes `Intl`'s hyphen (Chrome's for el is U+002D). A sign built in
+  place (a credit note's amount, a net that can fall below zero) calls `tillSignedAmountText`: 130's rows, day nets and
+  period band, 131's credit note (amount, net, VAT, total, lines), 132's amount, 119's credit note and total, 137's total.
+  `tests/architecture/till-rules.test.ts` keeps euros in `lib/items` alone (and the chart's whole-euro figure of a bar in
+  `lib/reports`, sales never below zero) and no sign built inside `tillAmountText(…)`.
+
+## «Εξαγωγή για τον λογιστή» (wave 6.4, screen 138)
+
+- **The address** (D-W64-96): `/doctor/till-export`, nothing under it (`DD/lib/paths` `isDoctorTillExportPage`): the till's
+  licence only (the frame's gate: Α ⇒ `/doctor`; Β, Γ and Δ open it — `DD/lib/till-only` lists it), «Ταμείο» the current
+  tab, the capsule kept; one column (720 from 744), 1120 from 1128 (the period left, the rest right). Its search is 137's —
+  `period`, `from`, `to`, `officeId` (`doctorTillExportSearch` / `readDoctorTillExportSearch` are 137's own rule) — read
+  ONCE as the page opens (`lib/export` `tillExportStart`: a month / quarter / year and its first day, a `range` or no word
+  read from its two days by the server's own rule `tillExportKindOf`; a row the page offers, an older month with the
+  fourteen; else the previous whole month). The choices after it are the page's memory alone.
+- **The ways in**: 137's «Εξαγωγή για τον λογιστή» (before «Εκτύπωση») opens the month 137 shows, else the previous whole
+  month, with 137's office; the lines of 136 in 75 (`TILL_EXPORT`) open their period — a send by its id, read from the
+  history on the press (`ui/export` `useTillExportSendPlace`: the line names the send alone; the id stays in the row's
+  target, never in the page or an address), a month held back (`TILL_EXPORT_HELD`, `topic: 'held'`) by the Greek month
+  before its line, in its link. Both one step on (`page.state.tillExport`, depth 1): «‹» goes back there; opened directly
+  (an email's link), «‹» goes to 137 in place. «Θέλουν προσοχή» of what waits opens 135 one step on (`tillAttention`).
+- **The reads** (D-W64-95): ONE summary of 137 by month (`tillReportQuery`, `groupBy=month`, from the earliest month a row
+  may show — the year before, the fourteen months — up to today, with the office) for every row of the three kinds, summed
+  here (`tillExportRows`); «Τι θα πάρει» from `GET …/accountant-export/preview` of the period chosen (key
+  `tillQueryKeys.documentsExport(…)` under `documents()`); the accountant (`…/settings`) and the history (`…/sends`) under
+  ONE root of their own (`exportAccountant()`), read again after every write. `api/accountant-export` maps each answer
+  (U-65.6): a preview or settings without their parts FAIL («Δεν φορτώθηκε η εξαγωγή», never «0 αποδείξεις»), a send of no
+  known id / period / trigger / status is dropped, each send once; 🔴 U-169 an address is shown ONLY with the server's
+  mask (`•••` in place of one without it).
+- **The writes**: the accountant's email (`PUT …/settings/email`; its form checked in the window — the till's
+  `tillCustomerEmailProblem` after the trim — and by the server, whose 422 says the window's words), «Κάθε μήνα αυτόματα»
+  (`PUT …/settings/auto-monthly`, at once ⇒ «Αποθηκεύτηκε.»; a 422 `ACCOUNTANT_EMAIL_MISSING` opens the email's window),
+  the send (`POST …/sends`, after «Αποστολή στον λογιστή;» with the masked address and an optional plain-text note ≤ 500;
+  without an email the email's window first, «Αποθήκευση και συνέχεια», then the question) ⇒ «Στάλθηκε στον λογιστή» on
+  top (the page's memory, gone with another period). «Λήψη PDF» reads `GET …/pdf` as a file (131's way: anything but a
+  PDF refused, the server's name from `Content-Disposition`, else `accountant-export-{from}-{to}.pdf`) and hands it to the
+  shared `saveFile`, «Ετοιμάζεται το PDF…» on its way, ONE a press.
+- **The history's notes**: «Στάλθηκε στις {ημέρα}» on a row is the last `SENT` of that very period and office; «Δεν
+  παραδόθηκε: {περίοδος}» on top is the newest `FAILED` not sent again since (`tillExportFailure`). An ended licence
+  (Δ) downloads, sends and sets as an active one; only the note on top says it (`tillLicenceNote(…, 'export')`).
+
+## «Παραστατικά στον ασθενή και στην επιχείρηση» (wave 6.4, screen 139)
+
+- **The address** (D-W64-A8): `/doctor/till-documents/for/<kind>/<id>[/<documentId>]` — `kind` one of `account`,
+  `relative`, `record` (73's key) or `business` (119's id), server ids alone, never a name (`DD/lib/paths`
+  `doctorTillPersonPath`, `readDoctorTillPersonAddress`, `isDoctorTillPersonPage`; the route `till-documents/for/[...path]`,
+  anything else a 404). The frame's gate as every page of the till (Α ⇒ `/doctor`); the till's licence alone (Β, Δ) opens
+  a business's list only (`isDoctorTillBusinessDocumentsPage` in `DD/lib/till-only`), a patient's sends him home
+  (D-W62-45). «Ταμείο» the current tab, the capsule kept; 96's pills over the page (below 1128 too, the list alone under
+  them; a document alone has none, as 131).
+- **The reads** (D-W64-A1 … A6): the list with `patientId` + `patientKind` (`ACCOUNT | RELATIVE | RECORD`) or `traderId`
+  (`api/documents` `getTillPersonDocuments`), by the cursor, under `documents()` (`tillQueryKeys.documentsPerson`, so a new
+  document makes it old): 73's «Αποδείξεις» ONE read of three (`tillPersonDocumentsQuery`, `limit=3`), the list for one
+  25 a page (`tillPersonDocumentsPagesQuery`). The `summary` carries `salesCount` / `creditCount` (D-W64-A4,
+  `readTillDocumentsSummary`; kept only when the server sends both).
+- **The words** (`lib/person`): ONE line of a person's money for 73, the list's head and 119's head —
+  `tillPersonTotalsText` «{ν} αποδείξεις|τιμολόγια · {ποσό}[ · {κ} πιστωτικό|πιστωτικά −{ποσό}]» from `salesCount`,
+  `takingsInCents`, `creditCount`, `creditsInCents`; «Όλες οι αποδείξεις ({ν})» / «Όλα τα τιμολόγια ({ν})» from the list's
+  `total` (`summary.count`; 119's `documentCount`). Never counted again from the rows (D-W64-AF: a refused one is no sale).
+  ONE row for 73 and 119 (`tillPersonDocumentRow`: «{σειρά αριθμός} · {ημέρα}», «{ποσό} · {τρόπος}», the `pstate` pill).
+- **Who sees what** (D-W64-A9, `tillPersonReceiptsShown`): 73's «Αποδείξεις» only with the marketplace AND the till
+  (active or ended) — the screen composes `TillPersonReceipts` after «Προηγούμενα ραντεβού» (the card's `receipts` slot),
+  nothing drawn and nothing read otherwise. 119's invoices open their 131, «Όλα τα τιμολόγια» whenever there is one.
+- **The way back** (`page.state.tillPerson`, depth): a row of 73 / 119 and «Όλες …» open one step on; a row of the list one
+  step more (below 1128) or in place (from 1128, the steps kept). The list's «‹» («Πίσω στην καρτέλα») goes back every step
+  (to the card), the document's «‹» one step (the list, or the card that opened it); opened from a link, in place. The
+  name comes from the card's read (73's for a patient, with the marketplace; 119's for a business), never the address.
+  131 beside the list is the shared `TillDocumentPane` (its «Έκδοση πιστωτικού» / «Διόρθωση» as on 131). Reads only.
 
 ## The doctor's «Το προφίλ μου» (wave 5.2, screen 77)
 

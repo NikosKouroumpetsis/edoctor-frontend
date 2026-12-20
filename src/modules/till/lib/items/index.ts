@@ -117,14 +117,34 @@ export function tillItemLine(item: TillItemFacts, tillOnly: boolean, locale: Loc
 	return profile ? `${vat} · ${profile}` : vat;
 }
 
-/** 🔴 D-W61-0A: an amount of cents in the language, always with its two decimals («60,00 €» / «€60.00»). */
-export function tillAmountText(cents: number, locale: Locale): string {
+/** The size of an amount of cents in the language, two decimals («60,00 €» / «€60.00») — never a sign of its own. */
+function sizeText(cents: number, locale: Locale): string {
 	return new Intl.NumberFormat(locale, {
 		style: 'currency',
 		currency: 'EUR',
 		minimumFractionDigits: 2,
 		maximumFractionDigits: 2
-	}).format(cents / 100);
+	}).format(Math.abs(cents) / 100);
+}
+
+/** The minus sign of an amount taken off (U+2212), the prototype's and the application's — never `Intl`'s hyphen. */
+const MINUS = '\u2212';
+
+/**
+ * 🔴 D-W61-0A: an amount of cents in the language, always with its two decimals («60,00 €» / «€60.00»); one below 0 through
+ * the till's one sign rule (`tillSignedAmountText`, D-W64-8C · Ε4), so no screen of the till writes `Intl`'s hyphen.
+ */
+export function tillAmountText(cents: number, locale: Locale): string {
+	return cents < 0 ? tillSignedAmountText(cents, locale) : sizeText(cents, locale);
+}
+
+/**
+ * 🔴 D-W64-8C · Ε4 (w64-w8b, w64-w8c: every screen of the till): THE ONE place where a negative amount is written —
+ * «−60,00 €», the minus sign (U+2212) before the language's amount of its size; zero and more as they are. A credit note,
+ * a net below zero: every amount the till signs goes through here.
+ */
+export function tillSignedAmountText(cents: number, locale: Locale): string {
+	return cents < 0 ? `${MINUS}${sizeText(cents, locale)}` : sizeText(cents, locale);
 }
 
 /** 🔴 D-W61-79: an item's FINAL price, or «Τιμή στην απόδειξη» when it has none (0: asked at the receipt). */

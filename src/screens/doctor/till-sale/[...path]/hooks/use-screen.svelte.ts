@@ -16,6 +16,7 @@ import { clampDoctorPatientSearch } from '$modules/doctor-dashboard/lib/new';
 import { doctorOfficePlace } from '$modules/doctor-dashboard/lib/offices';
 import { buildDoctorPatientListRow } from '$modules/doctor-dashboard/lib/patients';
 import {
+	doctorTillDocumentFixPath,
 	doctorTillPath,
 	doctorTillSaleAddPath,
 	doctorTillSaleCartPath,
@@ -61,7 +62,9 @@ export function useDoctorTillSaleScreen(data: () => DoctorTillSaleScreenData) {
 	const documentId = $derived(address.page === 'done' ? address.documentId : null);
 	const doneLinks = $derived<TillSaleDoneLinks>({
 		till: href(doctorTillPath),
-		cart: (newCartId: string) => href(doctorTillSaleCartPath(newCartId))
+		cart: (newCartId: string) => href(doctorTillSaleCartPath(newCartId)),
+		// 🔴 w64-w5b (D-W64-5A): «Διόρθωση» of a refused receipt ⇒ 134.
+		fix: (issuedId: string) => href(doctorTillDocumentFixPath(issuedId))
 	});
 	const from = $derived.by(() => {
 		const id = page.url.searchParams.get('from');

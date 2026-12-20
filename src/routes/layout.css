@@ -771,6 +771,20 @@
 	scroll-margin-top: calc(var(--spacing-bar-top) + var(--spacing-reading-row) + --spacing(4));
 }
 
+/*
+ * w64-w8e Ε7 (screen 96 «Ταμείο»): where a section of 96 stops — under its held pills (`till-home-top`: 8 over, the pill
+ * 48, 10 under) plus 16, below 744; from 744 under the top bar (64) as well (the pills held at `tablet:top-bar-top`).
+ */
+@utility scroll-mt-till-top {
+	scroll-margin-top: calc(--spacing(2) + var(--spacing-touch) + --spacing(2.5) + --spacing(4));
+}
+
+@utility scroll-mt-till-top-bar {
+	scroll-margin-top: calc(
+		var(--spacing-bar-top) + --spacing(2) + var(--spacing-touch) + --spacing(2.5) + --spacing(4)
+	);
+}
+
 @layer base {
 	* {
 		@apply border-border outline-ring/50;

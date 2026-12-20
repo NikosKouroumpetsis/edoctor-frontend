@@ -509,6 +509,56 @@ export async function httpSessionFile(
 	signal?: AbortSignal,
 	params?: HttpQueryParams
 ): Promise<Blob> {
+	return (await sessionFileResponse(path, signal, params)).blob();
+}
+
+/**
+ * 🔴 D-W64-2I (wave 6.4, screen 131 «Λήψη PDF»): a file the session downloads, with the name the server gave it in its
+ * `Content-Disposition` (RFC 6266: `filename*` UTF-8 first, else `filename`) — `null` when the browser may not read that
+ * header (an API of another origin that does not expose it) or it names nothing a file may be called.
+ */
+export async function httpSessionAttachment(
+	path: string,
+	signal?: AbortSignal,
+	params?: HttpQueryParams
+): Promise<{ blob: Blob; fileName: string | null }> {
+	const response = await sessionFileResponse(path, signal, params);
+	const fileName = readAttachmentName(response.headers.get('content-disposition'));
+	return { blob: await response.blob(), fileName };
+}
+
+// A file's name past this, or with a path or a character of control in it, is no name of a download.
+const ATTACHMENT_NAME_MAX = 255;
+
+/**
+ * 🔴 D-W64-2I · U-65.6: the name of a download from its `Content-Disposition` (RFC 6266 / 5987) — `filename*=UTF-8''…` first
+ * (percent-decoded), else `filename="…"`; none for a missing header, a broken escape, a path, a character of control or a
+ * name past 255.
+ */
+export function readAttachmentName(header: string | null): string | null {
+	if (!header) return null;
+	const extended = /filename\*\s*=\s*UTF-8''([^;\s]+)/iu.exec(header)?.[1];
+	let name: string | null = null;
+	if (extended) {
+		try {
+			name = decodeURIComponent(extended);
+		} catch {
+			name = null;
+		}
+	}
+	name ??= /filename\s*=\s*"([^"]*)"/iu.exec(header)?.[1] ?? null;
+	if (!name) return null;
+	const clean = name.trim();
+	if (!clean || clean.length > ATTACHMENT_NAME_MAX) return null;
+	return /[/\\\p{Cc}]/u.test(clean) || clean === '.' || clean === '..' ? null : clean;
+}
+
+/** The answer of a session's file read (its status checked: a refusal carries its status and code), never read as JSON. */
+async function sessionFileResponse(
+	path: string,
+	signal?: AbortSignal,
+	params?: HttpQueryParams
+): Promise<Response> {
 	const url = buildUrl(path, params);
 	let response: Response;
 
@@ -536,7 +586,7 @@ export async function httpSessionFile(
 		);
 	}
 
-	return response.blob();
+	return response;
 }
 
 /**

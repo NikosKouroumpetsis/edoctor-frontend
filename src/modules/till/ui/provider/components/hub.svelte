@@ -117,6 +117,17 @@
 		<!-- Below 950 the note stands under the lead; from 950 the settings' page draws it above the section. -->
 		<div class="mb-6 split:hidden">{@render note()}</div>
 	{/if}
+	{#if provider.blocked}
+		<!-- 🔴 w64-w6c (D-W64-6H): the provider blocks the account — «Ο πάροχος δεν δέχεται αποδείξεις» and the reason's
+		     sentence since when, above the card of the connection (its state is the stored details', not the block). -->
+		<NoticeCard
+			tone="warm"
+			title={provider.blocked.title}
+			lines={[provider.blocked.line]}
+			testId="till-provider-blocked"
+			class="mb-4"
+		/>
+	{/if}
 	<div data-testid="till-provider-state" data-state={status.state}>
 		<NoticeCard
 			tone={status.state === 'connected' ? 'done' : 'warm'}

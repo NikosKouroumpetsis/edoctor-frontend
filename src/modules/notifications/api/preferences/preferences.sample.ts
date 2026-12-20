@@ -127,3 +127,51 @@ export function sampleDoctorCentreView(set: Record<string, boolean> = {}) {
 		]
 	};
 }
+
+/**
+ * Tests only (screen 136, D-W64-73 · D-W64-77, `w64-b7` «Για τους clients»): the doctor's centre with a till — the till's
+ * three kinds as the server's table writes them («Ταμείο: χρειάζεται κίνηση» email always and a push switch on, the export
+ * email on and push off, the week email off), right after `DOCTOR_MESSAGES`. `both` (Γ): the marketplace's kinds around
+ * them; `till` (Β, and Δ with an ended till): the till's three and `DOCTOR_ACCOUNT` alone (D-W64-K2).
+ */
+export function sampleDoctorTillCentreView(
+	kind: 'both' | 'till',
+	set: Record<string, boolean> = {}
+) {
+	const toggle = (category: string, channel: string, on: boolean) =>
+		cell(channel, 'TOGGLE', set[`${category}:${channel}`] ?? on);
+	const till = [
+		{
+			category: 'DOCTOR_TILL_ACTION',
+			cells: [cell('EMAIL', 'ALWAYS', true), toggle('DOCTOR_TILL_ACTION', 'PUSH', true)]
+		},
+		{
+			category: 'DOCTOR_TILL_EXPORT',
+			cells: [
+				toggle('DOCTOR_TILL_EXPORT', 'EMAIL', true),
+				toggle('DOCTOR_TILL_EXPORT', 'PUSH', false)
+			]
+		},
+		{ category: 'DOCTOR_TILL_WEEKLY', cells: [toggle('DOCTOR_TILL_WEEKLY', 'EMAIL', false)] }
+	];
+	const [patient, doctor] = sampleDoctorCentreView(set).sections;
+	const marketplace = doctor.categories;
+	const account = marketplace.filter((entry) => entry.category === 'DOCTOR_ACCOUNT');
+	const categories =
+		kind === 'both'
+			? [
+					...marketplace.filter((entry) =>
+						[
+							'DOCTOR_NEW_APPOINTMENTS',
+							'DOCTOR_PATIENT_CHANGES',
+							'DOCTOR_RATINGS',
+							'DOCTOR_MESSAGES'
+						].includes(entry.category)
+					),
+					...till,
+					...account,
+					...marketplace.filter((entry) => entry.category === 'DOCTOR_OPERATIONS')
+				]
+			: [...till, ...account];
+	return { updatedAt: null, sections: [patient, { side: 'DOCTOR', categories }] };
+}

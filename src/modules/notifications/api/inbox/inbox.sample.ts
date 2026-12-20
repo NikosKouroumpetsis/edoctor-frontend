@@ -183,3 +183,101 @@ export function sampleDoctorInboxItems(): SampleInboxItem[] {
 		})
 	];
 }
+
+/** 🔴 D-W64-74 (screen 136): fixed ids of the till's lines of the doctor's side and of what they are about. */
+export const DOCTOR_TILL_SAMPLE_IDS = {
+	blocked: '018f3c1e-0000-7000-8000-000000000e01',
+	rejected: '018f3c1e-0000-7000-8000-000000000e02',
+	many: '018f3c1e-0000-7000-8000-000000000e03',
+	card: '018f3c1e-0000-7000-8000-000000000e04',
+	refund: '018f3c1e-0000-7000-8000-000000000e05',
+	overdue: '018f3c1e-0000-7000-8000-000000000e06',
+	exported: '018f3c1e-0000-7000-8000-000000000e07',
+	licence: '018f3c1e-0000-7000-8000-000000000e08',
+	document: '018f3c1e-0000-7000-8000-000000000ea2',
+	overdueDocument: '018f3c1e-0000-7000-8000-000000000ea6',
+	cardAttempt: '018f3c1e-0000-7000-8000-000000000eb4',
+	refundAttempt: '018f3c1e-0000-7000-8000-000000000eb5',
+	export: '018f3c1e-0000-7000-8000-000000000ec7'
+} as const;
+
+/**
+ * 🔴 D-W64-72 · D-W64-74 (screen 136, `w64-b7` «Για τους clients», `docs.js` `ntfHook`): the till's eight lines of the
+ * doctor's side, newest first, in the server's words — the provider stopped, one receipt the AADE refused, two within ten
+ * minutes (ONE line), a card and a refund nobody declared, a receipt waiting over 36 hours, the export sent, the till's
+ * licence that ends (`DOCTOR`); every one with the cash register (`TILL`). Made-up people.
+ */
+export function sampleDoctorTillInboxItems(): SampleInboxItem[] {
+	const ids = DOCTOR_TILL_SAMPLE_IDS;
+	const till = (given: Partial<SampleInboxItem> & { id: string }) =>
+		item({ icon: 'TILL', ...given });
+	return [
+		till({
+			id: ids.blocked,
+			kind: 'TILL_PROVIDER_BLOCKED',
+			title: 'Ο πάροχος δεν δέχεται αποδείξεις',
+			body: 'Από σήμερα 12:10. Μέχρι να συνδεθεί ξανά, δεν εκδίδεται καμία απόδειξη.',
+			occurredAt: '2026-11-12T09:30:00.000Z',
+			target: { kind: 'TILL_PROVIDER', id: DOCTOR_SAMPLE_IDS.doctor }
+		}),
+		till({
+			id: ids.rejected,
+			kind: 'TILL_DOCUMENT_REJECTED',
+			title: 'Η ΑΑΔΕ δεν δέχτηκε την ΑΠΥ-Α 125',
+			body: 'Δεν βρήκε την πληρωμή με κάρτα · 40,00 € · Ελένη Σταύρου',
+			occurredAt: '2026-11-12T08:00:00.000Z',
+			target: { kind: 'TILL_DOCUMENT', id: ids.document }
+		}),
+		till({
+			id: ids.many,
+			kind: 'TILL_DOCUMENTS_REJECTED',
+			title: '2 αποδείξεις δεν έγιναν δεκτές από την ΑΑΔΕ',
+			body: 'ΑΠΥ-Α 125 και ΑΠΥ-Α 109 · δείτε τι χρειάζεται η καθεμία',
+			occurredAt: '2026-11-12T07:50:00.000Z',
+			target: { kind: 'TILL_ATTENTION', id: DOCTOR_SAMPLE_IDS.doctor }
+		}),
+		till({
+			id: ids.card,
+			kind: 'TILL_CARD_UNCERTAIN',
+			title: 'Δεν ξέρουμε αν πέρασε η κάρτα',
+			body: '60,00 € · Τερματικό ρεσεψιόν · δηλώστε τι έδειξε το τερματικό',
+			occurredAt: '2026-11-12T07:30:00.000Z',
+			target: { kind: 'TILL_CARD_PAYMENT', id: ids.cardAttempt }
+		}),
+		till({
+			id: ids.refund,
+			kind: 'TILL_REFUND_UNCERTAIN',
+			title: 'Δεν ξέρουμε αν έγινε η επιστροφή',
+			body: '60,00 € · Τερματικό ρεσεψιόν · δηλώστε τι έδειξε το τερματικό',
+			occurredAt: '2026-11-12T07:20:00.000Z',
+			target: { kind: 'TILL_REFUND', id: ids.refundAttempt }
+		}),
+		till({
+			id: ids.overdue,
+			kind: 'TILL_TRANSMISSION_OVERDUE',
+			title: 'Απόδειξη περιμένει διαβίβαση πάνω από 36 ώρες',
+			body: 'ΑΠΥ-Α 124 · ο πάροχος δεν απαντά από την Πέμπτη 09:50',
+			occurredAt: '2026-11-12T07:00:00.000Z',
+			read: true,
+			target: { kind: 'TILL_ATTENTION', id: ids.overdueDocument }
+		}),
+		till({
+			id: ids.exported,
+			kind: 'TILL_EXPORT_SENT',
+			title: 'Η εξαγωγή Οκτωβρίου στάλθηκε στον λογιστή',
+			body: 'PDF · 1–31 Οκτωβρίου · 212 παραστατικά',
+			occurredAt: '2026-11-02T08:00:00.000Z',
+			read: true,
+			target: { kind: 'TILL_EXPORT', id: ids.export }
+		}),
+		till({
+			id: ids.licence,
+			kind: 'LICENSE_EXPIRING',
+			title: 'Η άδεια ταμείου λήγει σε 7 ημέρες',
+			body: 'Στις 19 Νοεμβρίου 2026. Μετά βλέπετε το ταμείο, αλλά δεν κόβετε αποδείξεις. Για ανανέωση, γράψτε μας.',
+			occurredAt: '2026-11-01T08:00:00.000Z',
+			read: true,
+			target: { kind: 'DOCTOR', id: DOCTOR_SAMPLE_IDS.doctor }
+		})
+	];
+}

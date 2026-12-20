@@ -18,11 +18,13 @@ export type NotificationInboxTargetKind = NotificationInboxItemView['target']['k
  * What a line is about (D-W45-45): a kind and an id, never an address — the page opens its own screen. 🔴 D-W53-108.8: a
  * line about the doctor's account (`DOCTOR`) that is about his insurance (`LIABILITY_INSURANCE_*`, its kind) says so
  * (`topic`), so it opens «Ασφάλιση αστικής ευθύνης» rather than the account's hub; the line's kind itself is not kept.
+ * 🔴 D-W64-94 (screen 138, card w64-w9): a line of the export that was HELD for corrections (`TILL_EXPORT_HELD`, its id the
+ * doctor's) says so too (`held`), so it opens 138 on its month rather than on a send.
  */
 export type NotificationInboxTargetFacts = {
 	kind: NotificationInboxTargetKind;
 	id: string;
-	topic?: 'insurance';
+	topic?: 'insurance' | 'held';
 };
 
 /**

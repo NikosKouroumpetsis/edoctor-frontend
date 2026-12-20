@@ -32,7 +32,6 @@ import type { TillPayMethodKind } from '$modules/till/lib/pay-methods';
 import { tillSaleLostPage } from '$modules/till/lib/sale-fail';
 import {
 	TILL_SALE_PAY_EMPTY_DRAFT,
-	tillSalePayGivenCents,
 	tillSalePayGivenTyped,
 	tillSalePayKey,
 	tillSalePayPlan,
@@ -40,7 +39,6 @@ import {
 	type TillSalePayDraft,
 	type TillSalePayOffice
 } from '$modules/till/lib/sale-pay';
-import { rememberTillSaleGiven } from '$modules/till/ui/done';
 import type { TillSaleLinks } from '../types';
 import type { TillSale } from './use-sale.svelte';
 
@@ -167,18 +165,16 @@ export function useTillSalePay(options: {
 	}
 
 	/**
-	 * 🔴 D-W62-EC: where a checkout that went through leaves — 113 of its payment (card / IRIS), else 115 of its issued receipt
-	 * with «Δόθηκαν» in the page's memory alone (D-W62-B9 · E5), else (an answer of none) «Ταμείο». In place of 112: the
-	 * browser's «back» never returns to a payment that left.
+	 * 🔴 D-W62-EC: where a checkout that went through leaves — 113 of its payment (card / IRIS), else 115 of its issued receipt,
+	 * else (an answer of none) «Ταμείο». In place of 112: the browser's «back» never returns to a payment that left.
+	 * Rewritten by D-W64-2J: «Δόθηκαν» went with the checkout (the payment keeps it), nothing is left in the page's memory.
 	 */
-	function leaveFor(checked: TillSaleCheckedOut | null, plan: TillSaleCheckoutPlan) {
+	function leaveFor(checked: TillSaleCheckedOut | null) {
 		const links = options.links();
 		let href = links.till;
 		if (checked?.attemptId) {
 			href = links.run(checked.attemptId);
 		} else if (checked) {
-			const given = tillSalePayGivenCents(plan, draft);
-			if (given !== null) rememberTillSaleGiven(client, checked.documentId, given);
 			href = links.done(checked.documentId);
 		}
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
@@ -201,7 +197,7 @@ export function useTillSalePay(options: {
 			lost = false;
 			sent = null;
 			void client.invalidateQueries({ queryKey: tillQueryKeys.day() });
-			leaveFor(checked, plan);
+			leaveFor(checked);
 			return 'done';
 		} catch (error) {
 			const held = readTillSaleHeld(error);

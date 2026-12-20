@@ -1,4 +1,6 @@
 import type { ApiRequestBody, ApiResponseData } from '$shared/lib/api-client';
+import type { TillDocumentsSummary } from '$modules/till/api/documents';
+import type { TillPaymentMethod } from '$modules/till/api/payment-methods';
 
 /** `GET /erp-trader/traders` as the contract writes it (a page, its total and the archived count); it stays in `api/`. */
 export type TillCustomersPageView = ApiResponseData<'listErpTraders', 200>;
@@ -72,8 +74,11 @@ export type TillPatientLinksView = ApiResponseData<'listErpTraderPatientLinks', 
 export type TillLookupBody = ApiRequestBody<'lookupErpTrader'>;
 export type TillLookupView = ApiResponseData<'lookupErpTrader', 200>;
 
-/** 🔴 D-W62-55: how one document of a business stands — issued, an invoice a credit note cancelled, the credit note. */
-export type TillCustomerDocumentState = 'issued' | 'cancelled' | 'credit';
+/**
+ * 🔴 D-W62-55: how one document of a business stands — issued, an invoice a credit note cancelled, the credit note. 🔴
+ * D-W64-A5 (screen 139, the card's rows are the list's first): one the AADE refused, a card payment that still runs.
+ */
+export type TillCustomerDocumentState = 'issued' | 'cancelled' | 'credit' | 'rejected' | 'progress';
 
 /**
  * 🔴 D-W62-55 (`sale.js` `cuCard` `inv`): one of the five latest documents of a business — its series and number («ΤΠΥ-Α 39»),
@@ -87,6 +92,8 @@ export type TillCustomerDocument = {
 	amountCents: number;
 	state: TillCustomerDocumentState;
 	creditOf: string | null;
+	/** 🔴 D-W64-A5 · D-W64-A7: its way of payment (the first payment's), for «{ποσό} · {τρόπος}»; `null` none. */
+	method: TillPaymentMethod | null;
 };
 
 /**
@@ -100,6 +107,11 @@ export type TillCustomerInvoices = {
 	lastAt: string | null;
 	documents: number;
 	recent: TillCustomerDocument[];
+	/**
+	 * 🔴 D-W64-A5 · D-W64-A7 (screen 139): the `summary` of the business's list itself — its head «{ν} τιμολόγια · {ποσό} · {κ}
+	 * πιστωτικό {ποσό}» like the list's; `null` an answer without it.
+	 */
+	summary: TillDocumentsSummary | null;
 };
 
 /**

@@ -26,6 +26,11 @@ export type DoctorNotificationsProps = {
 	page: DoctorNotificationSettingsPage;
 	links: DoctorNotificationsLinks;
 	yours?: Snippet;
+	/**
+	 * 🔴 D-W64-77 (screen 136): the till's licence alone — «Ειδοποιήσεις», his own rows only (no SMS to patients: they are
+	 * the appointments'), «‹» to his list (`links.settings`) at every width.
+	 */
+	tillOnly?: boolean;
 };
 
 /** Where a read of the page stands: on its way, without an answer, or answered. */

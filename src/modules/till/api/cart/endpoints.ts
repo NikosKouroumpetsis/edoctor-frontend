@@ -287,7 +287,10 @@ export async function abandonTillSaleCart(cartId: string, expectedVersion: numbe
 	await httpSessionDelete<TillSaleCartView>(cartPath(cartId), { body });
 }
 
-/** 🔴 D-W62-BD · D-W62-B0 … B3: a plan of 112 as the contract's body — the way and where, the receipt's way, the station. */
+/**
+ * 🔴 D-W62-BD · D-W62-B0 … B3: a plan of 112 as the contract's body — the way and where, the receipt's way, the station;
+ * 🔴 D-W64-2C «Δόθηκαν» of a payment in cash.
+ */
 function checkoutBody(plan: TillSaleCheckoutPlan): TillSaleCheckoutBody {
 	return {
 		expectedVersion: plan.expectedVersion,
@@ -296,7 +299,8 @@ function checkoutBody(plan: TillSaleCheckoutPlan): TillSaleCheckoutBody {
 			...(plan.provider ? { provider: plan.provider } : {}),
 			...(plan.terminalId ? { terminalId: plan.terminalId } : {}),
 			...(plan.targetStationId ? { targetStationId: plan.targetStationId } : {}),
-			...(plan.reference ? { reference: plan.reference } : {})
+			...(plan.reference ? { reference: plan.reference } : {}),
+			...(plan.cashGivenInCents !== undefined ? { cashGivenInCents: plan.cashGivenInCents } : {})
 		},
 		delivery: {
 			method: plan.delivery,

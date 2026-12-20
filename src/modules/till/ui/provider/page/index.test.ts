@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/svelte';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { QueryClient } from '@tanstack/svelte-query';
 import { goto } from '$app/navigation';
@@ -65,6 +65,8 @@ type Server = {
 	espDelete?: Answer;
 	gsisWrite?: Answer;
 	gsisDelete?: Answer;
+	/** 🔴 w64-w6c (D-W64-6H): the bundle's `account` (its block with the reason); none ⇒ the bundle is not served. */
+	account?: { blocked: boolean; reason: string | null; since: string | null };
 };
 type Call = { method: string; path: string; body: unknown };
 
@@ -121,6 +123,9 @@ function serve(start: Server) {
 			}
 			if (path === '/doctor/activation/readiness') {
 				reply = ok({ blockers: (server.blockers ?? []).map((code) => ({ code })) });
+			}
+			if (path === '/erp-financial-settings/bundle' && server.account) {
+				reply = ok({ doctor: {}, office: null, health: null, account: server.account });
 			}
 			return new Response(JSON.stringify(reply.body), { status: reply.status });
 		})
@@ -866,5 +871,44 @@ describe('from 950 (D-W61-4E, U-217)', () => {
 		expect(screen.getByTestId('till-settings-provider')).toHaveAttribute('aria-current', 'page');
 		expect(screen.getByTestId('till-connection-back').parentElement).toHaveClass('split:hidden');
 		expect(screen.getByTestId('till-connection')).toHaveTextContent('Σύνδεση με τον πάροχο');
+	});
+});
+
+describe('🔴 w64-w6c · D-W64-6H · 101’s notice of a blocked account (wave 6.4, screen 135’s finding)', () => {
+	it('🔴 w64-w6c · D-W64-6H (U-309): `NO_CREDITS` — «Ο πάροχος δεν δέχεται αποδείξεις» and the reason’s sentence alone, since when; the card of the connection stays as it is', async () => {
+		const calls = open({
+			server: {
+				esp: ESP_OK,
+				gsis: GSIS,
+				account: { blocked: true, reason: 'NO_CREDITS', since: '2026-11-28T08:05:00.000Z' }
+			}
+		}).calls;
+		await hub();
+		const notice = await screen.findByTestId('till-provider-blocked');
+		expect(notice).toHaveTextContent('Ο πάροχος δεν δέχεται αποδείξεις');
+		expect(notice).toHaveTextContent(
+			'Τελείωσαν οι μονάδες στον πάροχο, από σήμερα 10:05. Μέχρι να ανανεωθούν, δεν εκδίδεται καμία απόδειξη.'
+		);
+		expect(notice).not.toHaveTextContent('Η απόδειξη μένει ανοιχτή');
+		expect(notice).not.toHaveTextContent('στοιχεία σύνδεσης');
+		expect(screen.getByTestId('till-provider-status')).toHaveTextContent(
+			'Ο πάροχος είναι συνδεδεμένος'
+		);
+		const bundle = calls.filter((call) => call.path === '/erp-financial-settings/bundle');
+		expect(bundle.map((call) => call.method)).toEqual(['GET']);
+	});
+
+	it('🔴 w64-w6c · D-W64-6H (negative): nothing blocks the account (or no answer) — no notice; the page as it was', async () => {
+		open({
+			server: { esp: ESP_OK, gsis: GSIS, account: { blocked: false, reason: null, since: null } }
+		});
+		await hub();
+		await waitFor(() => expect(screen.getByTestId('till-provider-state')).toBeInTheDocument());
+		expect(screen.queryByTestId('till-provider-blocked')).toBeNull();
+		cleanup();
+		open({ server: { esp: ESP_DROPPED, gsis: GSIS } });
+		await hub();
+		await waitFor(() => expect(screen.getByTestId('till-provider-state')).toBeInTheDocument());
+		expect(screen.queryByTestId('till-provider-blocked')).toBeNull();
 	});
 });

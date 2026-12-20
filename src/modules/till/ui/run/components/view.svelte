@@ -21,7 +21,8 @@
 		links,
 		onCancel,
 		onKeepWaiting,
-		onRetry
+		onRetry,
+		onCash
 	}: {
 		locale: SupportedLocale;
 		view: TillSaleRunView;
@@ -30,10 +31,13 @@
 		offline?: string | null;
 		/** A cancel on its way: its button busy, presses refused. */
 		busy?: boolean;
-		links: TillSaleRunLinks;
+		/** «Πίσω στο ταμείο», «Πίσω στην απόδειξη» (🔴 D-W64-48: the original's 131 for a card refund). */
+		links: Pick<TillSaleRunLinks, 'till' | 'cart'>;
 		onCancel?: () => void;
 		onKeepWaiting?: () => void;
 		onRetry?: () => void;
+		/** 🔴 D-W64-44 (screen 133): «Μετρητά αντί για κάρτα · {ποσό}». */
+		onCash?: () => void;
 	} = $props();
 
 	const options = $derived({ locale });
@@ -72,6 +76,14 @@
 					tone: 'outline',
 					onPress: onKeepWaiting,
 					testId: 'till-sale-run-keep-waiting'
+				};
+			case 'cash':
+				return {
+					label: m.till_refund_cash({ amount: page?.amount ?? '' }, options),
+					tone: 'contrast',
+					onPress: onCash,
+					loading: busy,
+					testId: 'till-sale-run-cash'
 				};
 			case 'to-till':
 				return {
@@ -171,7 +183,7 @@
 				{#if page.steps.length > 0}
 					<ol
 						data-testid="till-sale-run-steps"
-						aria-label={m.payments_sale_run_steps({}, options)}
+						aria-label={page.stepsLabel ?? m.payments_sale_run_steps({}, options)}
 						class="px-5 pt-2 pb-3"
 					>
 						{#each page.steps as step (step.id)}

@@ -39,6 +39,7 @@ import {
 	type TillSaleFailure
 } from '$modules/till/api/failure';
 import { tillQueryKeys } from '$modules/till/api/keys';
+import { tillAccountBlockQuery } from '$modules/till/api/provider';
 import { tillReadinessOfficesQuery } from '$modules/till/api/readiness';
 import { tillWriteFailureText } from '$modules/till/lib/business';
 import { tillHomeDay, tillHomeOffices, tillHomeProviderNeedsCheck } from '$modules/till/lib/home';
@@ -161,6 +162,18 @@ export function useTillSale(options: {
 		readiness: { data: readinessRead.data }
 	});
 	const cart = $derived(reads.cart.data ?? null);
+	// 🔴 w64-w6c (D-W64-6H): the account the provider blocks (the receipt's readiness, or its `ACCOUNT_BLOCKED`) — its
+	// reason and since when read from the bundle, only then; a block not read yet, or of no reason, is «anything else».
+	const accountBlocked = $derived(
+		(cart?.accountBlocked ?? false) || (cart?.blockers.includes('ACCOUNT_BLOCKED') ?? false)
+	);
+	const blockRead = createQuery(() => ({
+		...tillAccountBlockQuery(cart?.officeId ?? null),
+		enabled: browser && !readOnly && accountBlocked
+	}));
+	const block = $derived(
+		accountBlocked ? (blockRead.data ?? { reason: 'other' as const, since: null }) : null
+	);
 	const gone = $derived(
 		(reads.cart.error instanceof ApiError && [403, 404].includes(reads.cart.error.status)) ||
 			(reads.cart.isSuccess && reads.cart.data === null)
@@ -346,6 +359,17 @@ export function useTillSale(options: {
 				reads.readiness.data?.blockers ?? [],
 				cart?.accountBlocked ?? false
 			);
+		},
+		/**
+		 * 🔴 w64-w6c (D-W64-6H): the provider's block of the account with its reason (`null` none) — 107 and 112 tell it with
+		 * «Ο πάροχος δεν δέχεται αποδείξεις», not with the check of the connection.
+		 */
+		get providerBlock() {
+			return block;
+		},
+		/** The server's «now» (D-118): the block's «από {πότε}». */
+		get now() {
+			return now;
 		},
 		get noteOpen() {
 			return noteOpen;

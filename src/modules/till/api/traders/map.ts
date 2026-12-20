@@ -1,4 +1,5 @@
 import { isUuid } from '$shared/lib/ids';
+import { readTillDocumentMethod, readTillDocumentsSummary } from '$modules/till/api/documents';
 import type {
 	TillCustomerCard,
 	TillCustomerChange,
@@ -152,10 +153,13 @@ const RECENT = 5;
 // 🔴 U-169 (the server's `maskEmailForDisplay`): the middle of an email's local part, hidden.
 const HIDDEN_MIDDLE = '***';
 
+// 🔴 D-W64-A5 (screen 139): and the two the list's first rows may be — refused by the AADE, a card payment still running.
 const DOCUMENT_STATES: Record<string, TillCustomerDocumentState> = {
 	ISSUED: 'issued',
 	CANCELLED_BY_CREDIT: 'cancelled',
-	CREDIT: 'credit'
+	CREDIT: 'credit',
+	REJECTED: 'rejected',
+	IN_PROGRESS: 'progress'
 };
 
 // 🔴 D-W62-52: the contract's word of each registry detail ⇒ the page's (`jobTitle` is the activity).
@@ -221,7 +225,8 @@ function mapDocument(view: unknown): TillCustomerDocument | null {
 		issuedAt,
 		amountCents: Math.abs(cents(row.totalAmountInCents)),
 		state,
-		creditOf
+		creditOf,
+		method: readTillDocumentMethod(row.paymentMethod)
 	};
 }
 
@@ -265,7 +270,8 @@ export function mapTillCustomerCard(view: unknown): TillCustomerCard | null {
 			firstAt: instant(invoices?.firstInvoiceAt),
 			lastAt: instant(invoices?.lastInvoiceAt),
 			documents: Math.max(count(invoices?.documentCount), recent.length),
-			recent
+			recent,
+			summary: readTillDocumentsSummary(invoices?.summary)
 		}
 	};
 }

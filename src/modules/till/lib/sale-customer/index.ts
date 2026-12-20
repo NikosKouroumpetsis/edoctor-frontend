@@ -126,6 +126,24 @@ export function tillSaleBusinessRow(
 	now: number,
 	locale: Locale
 ): TillSaleChoiceRow {
+	return tillBusinessChoiceRow(
+		customer,
+		cart.customer?.kind === 'business' && cart.customer.traderId === customer.id,
+		now,
+		locale
+	);
+}
+
+/**
+ * 🔴 D-W64-51 (111's row, for 134's «Άλλος πελάτης» too): one business — its name, the line of 111 (its masked tax number,
+ * town, last invoice, «ασθενής σας»), whether it is the chosen one.
+ */
+export function tillBusinessChoiceRow(
+	customer: TillCustomerFacts,
+	chosen: boolean,
+	now: number,
+	locale: Locale
+): TillSaleChoiceRow {
 	const options = { locale };
 	const date = customer.lastInvoiceAt ? tillCustomerDay(customer.lastInvoiceAt, now, locale) : null;
 	const line = [
@@ -139,7 +157,7 @@ export function tillSaleBusinessRow(
 		id: customer.id,
 		name: customer.name,
 		line: line || null,
-		chosen: cart.customer?.kind === 'business' && cart.customer.traderId === customer.id
+		chosen
 	};
 }
 

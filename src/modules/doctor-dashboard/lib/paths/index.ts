@@ -1445,6 +1445,302 @@ export function isDoctorTillSalePage(basePath: string): boolean {
 }
 
 /**
+ * 🔴 D-W64-6A (wave 6.4, screen 135 «Θέλουν προσοχή»): `/doctor/till-attention` — everything that waits for the doctor from
+ * every office, ONE page in 96's middle column (nothing under it); opened by 96's «Όλα τα «Θέλουν προσοχή»» (and 136's
+ * notifications later). A sister of 96, never under the tab (D-W61-B5).
+ */
+export const doctorTillAttentionPath = '/doctor/till-attention';
+
+/**
+ * 🔴 D-W64-6A: 135 itself, never a look-alike (nothing under it) — open only with a licence of the till (the frame's gate),
+ * «Ταμείο» the current tab, the capsule kept below 744 (`135-attention/shots/m-*.png`).
+ */
+export function isDoctorTillAttentionPage(basePath: string): boolean {
+	return basePath === doctorTillAttentionPath;
+}
+
+/**
+ * 🔴 D-W64-86 (wave 6.4, screen 137 «Αναφορές»): `/doctor/till-reports` — the till's reports, ONE page in the doctor's frame
+ * (U-215, nothing under it); opened by 96's «Αναφορές», by the «Αναφορές» of 130's period and by the weekly summary's email
+ * (D-W64-8A). A sister of 96, never under the tab (D-W61-B5).
+ */
+export const doctorTillReportsPath = '/doctor/till-reports';
+
+/** 🔴 D-W64-86: 137 itself, never a look-alike — open only with a licence of the till (the frame's gate). */
+export function isDoctorTillReportsPage(basePath: string): boolean {
+	return basePath === doctorTillReportsPath;
+}
+
+/**
+ * 🔴 D-W64-86 · U-65.6: what the search of 137 may name — a period's word, its two days (`YYYY-MM-DD`) and one office (its
+ * server id); never a personal word (the weekly summary's `?period=week&from=…&to=…`, D-W64-8A).
+ */
+export type DoctorTillReportsSearch = {
+	period: string | null;
+	from: string | null;
+	to: string | null;
+	officeId: string | null;
+};
+
+const REPORTS_PERIOD = /^[a-z]{1,12}$/u;
+const REPORTS_DAY = /^\d{4}-\d{2}-\d{2}$/u;
+
+/** 🔴 D-W64-86: `?period=week&from=2026-11-09&to=2026-11-15[&officeId=<id>]` — only what is named, escaped. */
+export function doctorTillReportsSearch(search: Partial<DoctorTillReportsSearch>): string {
+	const params = new URLSearchParams();
+	for (const key of ['period', 'from', 'to', 'officeId'] as const) {
+		const value = search[key];
+		if (value) params.set(key, value);
+	}
+	const text = params.toString();
+	return text ? `?${text}` : '';
+}
+
+/**
+ * 🔴 D-W64-86 · U-65.6: the search of 137 as the page may read it — each name once, a word of small letters, a day's shape, a
+ * uuid; anything else (two values, a longer word, a name of another shape) is `null` (the page's own choice).
+ */
+export function readDoctorTillReportsSearch(search: URLSearchParams): DoctorTillReportsSearch {
+	const one = (key: string, shape: (value: string) => boolean) => {
+		const values = search.getAll(key);
+		return values.length === 1 && shape(values[0]) ? values[0] : null;
+	};
+	return {
+		period: one('period', (value) => REPORTS_PERIOD.test(value)),
+		from: one('from', (value) => REPORTS_DAY.test(value)),
+		to: one('to', (value) => REPORTS_DAY.test(value)),
+		officeId: one('officeId', isUuid)
+	};
+}
+
+/**
+ * 🔴 D-W64-96 (wave 6.4, screen 138 «Εξαγωγή για τον λογιστή»): `/doctor/till-export` — the PDF of a period for the
+ * accountant, ONE page in the doctor's frame (U-215, nothing under it); opened by 137's «Εξαγωγή για τον λογιστή» and by
+ * the lines and emails of the export (136, D-W64-93: `?period=month|quarter|year|range&from=…&to=…`). A sister of 96, never
+ * under the tab (D-W61-B5).
+ */
+export const doctorTillExportPath = '/doctor/till-export';
+
+/** 🔴 D-W64-96: 138 itself, never a look-alike — open only with a licence of the till (the frame's gate). */
+export function isDoctorTillExportPage(basePath: string): boolean {
+	return basePath === doctorTillExportPath;
+}
+
+/**
+ * 🔴 D-W64-93 · D-W64-96 · U-65.6: the search of 138 names the same four words as 137's — a period's word, its two days and
+ * one office — written and read by the same rule (the server's link `doctor/till-export?period=…&from=…&to=…`).
+ */
+export type DoctorTillExportSearch = DoctorTillReportsSearch;
+export const doctorTillExportSearch = doctorTillReportsSearch;
+export const readDoctorTillExportSearch = readDoctorTillReportsSearch;
+
+/**
+ * 🔴 D-W64-2E (wave 6.4, screen 131 «Το παραστατικό»): `/doctor/till-documents/<documentId>` — one document of the till by
+ * its server id (escaped): from 1128 beside the list of 130, below it a page of its own with «‹». A sister of the sale's
+ * pages, never under the tab (D-W61-B5); the list itself stays the second pill of 96 (D-W64-1D).
+ */
+export const doctorTillDocumentsPath = '/doctor/till-documents';
+
+/** 🔴 D-W64-2E: the address of ONE document's page (screen 131). */
+export function doctorTillDocumentPath(documentId: string): string {
+	return `${doctorTillDocumentsPath}/${encodeURIComponent(documentId)}`;
+}
+
+/**
+ * 🔴 D-W64-2E · U-65.6: the route's parameter against its closed rule — a server id (a uuid), nothing under it; anything
+ * else (a word, a look-alike, a slash more) is a 404.
+ */
+export function readDoctorTillDocumentAddress(
+	rest: string | undefined
+): { documentId: string } | undefined {
+	return rest && isUuid(rest) ? { documentId: rest } : undefined;
+}
+
+/**
+ * 🔴 D-W64-2E: a page of one document of the till (never a look-alike) — open only with a licence of the till (the frame's
+ * gate), «Ταμείο» the current tab, the capsule kept (`131-doc/shots/w-mweb.png`).
+ */
+export function isDoctorTillDocumentPage(basePath: string): boolean {
+	return (
+		basePath.startsWith(`${doctorTillDocumentsPath}/`) &&
+		readDoctorTillDocumentAddress(basePath.slice(doctorTillDocumentsPath.length + 1)) !== undefined
+	);
+}
+
+const CREDIT_PAGE = '/credit';
+
+/**
+ * 🔴 D-W64-38 (wave 6.4, screen 132 «Πιστωτικό»): the credit note of ONE document — `/doctor/till-documents/<documentId>/
+ * credit`, opened by 131's «Έκδοση πιστωτικού»: from 1128 beside the list of 130, below it a page of its own with «‹».
+ */
+export function doctorTillDocumentCreditPath(documentId: string): string {
+	return `${doctorTillDocumentPath(documentId)}${CREDIT_PAGE}`;
+}
+
+/**
+ * 🔴 D-W64-38: 132 of one document (never a look-alike: the document's closed rule, `credit` alone under it) — open only
+ * with a licence of the till (the frame's gate), «Ταμείο» the current tab, over the capsule below 744 as 112 (its bar).
+ */
+export function isDoctorTillCreditPage(basePath: string): boolean {
+	const prefix = `${doctorTillDocumentsPath}/`;
+	return (
+		basePath.startsWith(prefix) &&
+		basePath.endsWith(CREDIT_PAGE) &&
+		readDoctorTillDocumentAddress(basePath.slice(prefix.length, -CREDIT_PAGE.length)) !== undefined
+	);
+}
+
+const REFUND_PAGE = '/refund/';
+
+/**
+ * 🔴 D-W64-4C (wave 6.4, screen 133 «Επιστροφή σε εξέλιξη»): ONE card refund of a document — `/doctor/till-documents/
+ * <documentId>/refund/<attemptId>`, the original and the payment by their server ids (escaped): from 1128 beside the list of
+ * 130, below it a page of its own (the capsule kept). Opened by 132's «Επιστροφή … στην κάρτα» and «Δείτε την επιστροφή».
+ */
+export function doctorTillDocumentRefundPath(documentId: string, attemptId: string): string {
+	return `${doctorTillDocumentPath(documentId)}${REFUND_PAGE}${encodeURIComponent(attemptId)}`;
+}
+
+/**
+ * 🔴 D-W64-4C · U-65.6: the route's two parameters against their closed rule — two server ids (uuids), nothing else;
+ * anything else (a word, a look-alike, a slash more) is a 404.
+ */
+export function readDoctorTillRefundAddress(
+	documentId: string | undefined,
+	attemptId: string | undefined
+): { documentId: string; attemptId: string } | undefined {
+	return documentId && attemptId && isUuid(documentId) && isUuid(attemptId)
+		? { documentId, attemptId }
+		: undefined;
+}
+
+/**
+ * 🔴 D-W64-4C: 133 of one document (never a look-alike: the two closed rules, `refund/<id>` alone under it) — open only with
+ * a licence of the till (the frame's gate), «Ταμείο» the current tab, the capsule kept below 744 (`w-mweb.png`).
+ */
+export function isDoctorTillRefundPage(basePath: string): boolean {
+	const prefix = `${doctorTillDocumentsPath}/`;
+	if (!basePath.startsWith(prefix)) return false;
+	const [documentId, refund, attemptId, ...more] = basePath.slice(prefix.length).split('/');
+	return (
+		refund === REFUND_PAGE.slice(1, -1) &&
+		more.length === 0 &&
+		readDoctorTillRefundAddress(documentId, attemptId) !== undefined
+	);
+}
+
+const FIX_PAGE = '/fix';
+const FIX_STEPS = { '': 'fix', customer: 'customer', 'customer/new': 'new' } as const;
+
+/** 🔴 D-W64-5A: which page of «Διόρθωση» — 134 itself, «Άλλος πελάτης», or «Νέος πελάτης με ΑΦΜ» under it. */
+export type DoctorTillFixStep = (typeof FIX_STEPS)[keyof typeof FIX_STEPS];
+
+/**
+ * 🔴 D-W64-5A (wave 6.4, screen 134 «Διόρθωση απορριφθέντος»): the correction of ONE refused document —
+ * `/doctor/till-documents/<documentId>/fix`, opened by 131's «Διόρθωση»: from 1128 beside the list of 130, below it a page of
+ * its own with «‹»; «Άλλος πελάτης» (`…/fix/customer`, U-102: a page) and its «Νέος πελάτης με ΑΦΜ» (`…/customer/new`).
+ */
+export function doctorTillDocumentFixPath(
+	documentId: string,
+	step: DoctorTillFixStep = 'fix'
+): string {
+	const rest = step === 'customer' ? '/customer' : step === 'new' ? '/customer/new' : '';
+	return `${doctorTillDocumentPath(documentId)}${FIX_PAGE}${rest}`;
+}
+
+/**
+ * 🔴 D-W64-5A · U-65.6: the route's parameters against their closed rule — the document's server id (a uuid) and one of the
+ * three pages under `fix`; anything else (a word, a look-alike, a slash more) is a 404.
+ */
+export function readDoctorTillFixAddress(
+	documentId: string | undefined,
+	rest: string | undefined
+): { documentId: string; step: DoctorTillFixStep } | undefined {
+	if (!documentId || !isUuid(documentId) || rest === undefined) return undefined;
+	return Object.hasOwn(FIX_STEPS, rest)
+		? { documentId, step: FIX_STEPS[rest as keyof typeof FIX_STEPS] }
+		: undefined;
+}
+
+/**
+ * 🔴 D-W64-5A: 134 of one document and its pages (never a look-alike) — open only with a licence of the till (the frame's
+ * gate), «Ταμείο» the current tab, the capsule kept below 744 as 131 (`134-fix/shots/m-*.png`).
+ */
+export function isDoctorTillFixPage(basePath: string): boolean {
+	const prefix = `${doctorTillDocumentsPath}/`;
+	if (!basePath.startsWith(prefix)) return false;
+	const [documentId, fix, ...rest] = basePath.slice(prefix.length).split('/');
+	return (
+		fix === FIX_PAGE.slice(1) &&
+		!basePath.endsWith('/') &&
+		readDoctorTillFixAddress(documentId, rest.join('/')) !== undefined
+	);
+}
+
+/** 🔴 D-W64-A8: the word of the address under which the documents of ONE person live. */
+const PERSON_PAGE = 'for';
+const PERSON_KINDS = ['account', 'relative', 'record', 'business'] as const;
+
+/**
+ * 🔴 D-W64-A8 (screen 139): whom a list of documents is for — a patient by the key of 73's card (`account`, `relative`,
+ * `record`) or a business by its card's id (`business`, 119). Only a kind and a server id: never a name.
+ */
+export type DoctorTillPersonKey = { kind: (typeof PERSON_KINDS)[number]; id: string };
+
+/**
+ * 🔴 D-W64-A8 (wave 6.4, screen 139 «Παραστατικά στον ασθενή και στην επιχείρηση»): the list of 130 for ONE person —
+ * `/doctor/till-documents/for/<kind>/<id>` — and one of its documents open (`…/<id>/<documentId>`): from 1128 the list at
+ * the left and the document at the right, below it the document alone with «‹». The address holds ids and a kind alone
+ * (the name comes from the card's read, never from here); the tab «Ταμείο», as 131.
+ */
+export function doctorTillPersonPath(
+	person: DoctorTillPersonKey,
+	documentId: string | null = null
+): string {
+	const base = `${doctorTillDocumentsPath}/${PERSON_PAGE}/${person.kind}/${encodeURIComponent(person.id)}`;
+	return documentId ? `${base}/${encodeURIComponent(documentId)}` : base;
+}
+
+/**
+ * 🔴 D-W64-A8 · U-65.6: the route's rest against its closed rule — one of the four kinds, a server id (a uuid) and at most a
+ * document's server id under it; anything else (a word, a name, a look-alike, a slash more) is a 404.
+ */
+export function readDoctorTillPersonAddress(
+	rest: string | undefined
+): { person: DoctorTillPersonKey; documentId: string | null } | undefined {
+	if (!rest) return undefined;
+	const [kindWord, id = '', documentId, ...deeper] = rest.split('/');
+	const kind = PERSON_KINDS.find((candidate) => candidate === kindWord);
+	if (!kind || !isUuid(id) || deeper.length > 0) return undefined;
+	if (documentId !== undefined && !isUuid(documentId)) return undefined;
+	return { person: { kind, id }, documentId: documentId ?? null };
+}
+
+/** 🔴 D-W64-A8: the address's person as `/doctor/till-documents/for/…` names it (`undefined` any other page). */
+function tillPersonAddressOf(basePath: string) {
+	const prefix = `${doctorTillDocumentsPath}/${PERSON_PAGE}/`;
+	return basePath.startsWith(prefix)
+		? readDoctorTillPersonAddress(basePath.slice(prefix.length))
+		: undefined;
+}
+
+/**
+ * 🔴 D-W64-A8: the list for one person and its documents (never a look-alike) — open only with a licence of the till (the
+ * frame's gate), «Ταμείο» the current tab, the capsule kept.
+ */
+export function isDoctorTillPersonPage(basePath: string): boolean {
+	return tillPersonAddressOf(basePath) !== undefined;
+}
+
+/**
+ * 🔴 D-W64-A9 (U-324, D-W62-45): the list for one BUSINESS — the till's licence alone opens it (119 is his); a patient's
+ * list is the doctor's with the marketplace too, never in the till's closed list.
+ */
+export function isDoctorTillBusinessDocumentsPage(basePath: string): boolean {
+	return tillPersonAddressOf(basePath)?.person.kind === 'business';
+}
+
+/**
  * 🔴 D-W61-01 · D-W61-2H: a page of «Ρυθμίσεις ταμείου» (the list or one of its sections, never a look-alike) — the till's
  * pages, open only with a licence of the till (the frame's gate).
  */

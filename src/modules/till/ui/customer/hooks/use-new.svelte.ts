@@ -351,7 +351,7 @@ export function useTillNewCustomer(options: {
 			const receiptId = found?.receiptId;
 			if (!receiptId || options.readOnly() || busy) return;
 			const ends = end;
-			if (ends) {
+			if (ends && !ends.keeps) {
 				const kept = keep;
 				await finish(() => ends.found(receiptId, kept));
 				return;
@@ -364,7 +364,7 @@ export function useTillNewCustomer(options: {
 			if (options.readOnly() || busy) return;
 			if (Object.keys(tillCustomerManualProblems(manual, options.locale())).length > 0) return;
 			const ends = end;
-			if (ends && !keep) {
+			if (ends && !keep && !ends.keeps) {
 				const details = { ...manual, taxNumber };
 				await finish(() => ends.byHand(details));
 				return;

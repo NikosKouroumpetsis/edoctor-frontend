@@ -278,13 +278,16 @@ describe('🔴 screen 112 «Πληρωμή» (wave 6.2, card w62-w11; D-W62-B8 �
 		expect(words(screen.getByTestId('till-sale-pay-delivery-SMS'))).toBe('SMS Μένουν 1 SMS');
 	});
 
+	// Rewritten by w64-w6c (D-W64-6H): the note says «Ο πάροχος δεν δέχεται αποδείξεις» and the block's reason (before: «…
+	// αποδείξεις τώρα», «Η σύνδεση με τον πάροχο θέλει έλεγχο. …»); a reason not read (here no bundle) is «anything else».
 	it('🔴 D-W62-BC (`q12=blocked`): the provider’s block — the note with «Σύνδεση παρόχου» (101), the button off with its reason', async () => {
 		openPay({ blockers: ['ACCOUNT_BLOCKED'] });
 		await ready();
 		const note = screen.getByTestId('till-sale-pay-blocked');
-		expect(note).toHaveTextContent('Ο πάροχος δεν δέχεται αποδείξεις τώρα');
+		expect(note).toHaveTextContent('Ο πάροχος δεν δέχεται αποδείξεις');
+		expect(note).not.toHaveTextContent('αποδείξεις τώρα');
 		expect(note).toHaveTextContent(
-			'Η σύνδεση με τον πάροχο θέλει έλεγχο. Η απόδειξη μένει ανοιχτή και εκδίδεται μόλις διορθωθεί.'
+			'Μέχρι να λυθεί, δεν εκδίδεται καμία απόδειξη. Η απόδειξη μένει ανοιχτή και εκδίδεται μόλις λυθεί.'
 		);
 		expect(screen.getByTestId('till-sale-pay-blocked-action')).toHaveAttribute(
 			'href',
@@ -292,7 +295,7 @@ describe('🔴 screen 112 «Πληρωμή» (wave 6.2, card w62-w11; D-W62-B8 �
 		);
 		expect(screen.getByTestId('till-sale-pay-action')).toBeDisabled();
 		expect(screen.getByTestId('till-sale-pay-why')).toHaveTextContent(
-			'Η σύνδεση με τον πάροχο θέλει έλεγχο'
+			'Ο πάροχος δεν δέχεται αποδείξεις'
 		);
 		expect(screen.getByTestId('till-sale-pay-bar-count')).toHaveTextContent(
 			'Ο πάροχος θέλει έλεγχο'
@@ -385,7 +388,8 @@ describe('🔴 D-W62-B7 · D-W62-BG · EC · 107’s «Πληρωμή» (card w6
 			['COUNTERPART_REQUIRED', 'Το τιμολόγιο θέλει επιχείρηση με ΑΦΜ.', 'Λείπει ο πελάτης'],
 			['CART_RULES', 'Μια γραμμή ξεπερνά το όριο του είδους.', 'Γραμμή πάνω από όριο'],
 			['TAX_ANSWER_MISSING', 'Απαντήστε για την παρακράτηση φόρου.', 'Λείπει απάντηση για φόρο'],
-			['ACCOUNT_BLOCKED', 'Η σύνδεση με τον πάροχο θέλει έλεγχο', 'Ο πάροχος θέλει έλεγχο'],
+			// Rewritten by w64-w6c (D-W64-6H): «Ο πάροχος δεν δέχεται αποδείξεις» (before: «… θέλει έλεγχο»).
+			['ACCOUNT_BLOCKED', 'Ο πάροχος δεν δέχεται αποδείξεις', 'Ο πάροχος θέλει έλεγχο'],
 			[
 				'SERIES_BUSY',
 				'Ένα άλλο παραστατικό της σειράς δεν έχει ολοκληρωθεί ακόμη. Περιμένετε λίγο και δοκιμάστε ξανά.',
@@ -544,5 +548,31 @@ describe('🔴 D-W63-52 · 112 follows «Αποστολή με email και SMS�
 		expect(screen.getByTestId('till-sale-pay-action')).toBeDisabled();
 		await fireEvent.click(screen.getByTestId('till-sale-pay-action'));
 		expect(writes()).toEqual([]);
+	});
+});
+
+describe('🔴 w64-w6c · D-W64-6H · 112’s closed «Πληρωμή» of a blocked account (wave 6.4, screen 135’s finding)', () => {
+	it('🔴 w64-w6c · D-W64-6H (U-309): `NO_CREDITS` — «Ο πάροχος δεν δέχεται αποδείξεις», the reason since when and «… εκδίδεται μόλις λυθεί.»; never the provider’s text', async () => {
+		const { calls } = openPay({
+			blockers: ['ACCOUNT_BLOCKED'],
+			account: { blocked: true, reason: 'NO_CREDITS', since: '2026-11-14T08:05:00.000Z' }
+		});
+		await ready();
+		const note = screen.getByTestId('till-sale-pay-blocked');
+		await waitFor(() => expect(note).toHaveTextContent('Τελείωσαν οι μονάδες'));
+		expect(note).toHaveTextContent('Ο πάροχος δεν δέχεται αποδείξεις');
+		expect(note).toHaveTextContent(
+			'Τελείωσαν οι μονάδες στον πάροχο, από σήμερα 10:05. Μέχρι να ανανεωθούν, δεν εκδίδεται καμία απόδειξη. Η απόδειξη μένει ανοιχτή και εκδίδεται μόλις λυθεί.'
+		);
+		expect(note).not.toHaveTextContent('θέλει έλεγχο');
+		expect(screen.getByTestId('till-sale-pay-action')).toBeDisabled();
+		expect(calls.filter((call) => call.path === '/erp-financial-settings/bundle')).toHaveLength(1);
+	});
+
+	it('🔴 w64-w6c · D-W64-6H (negative): no block — no note and no read of the bundle', async () => {
+		const { calls } = openPay({});
+		await ready();
+		expect(screen.queryByTestId('till-sale-pay-blocked')).toBeNull();
+		expect(calls.some((call) => call.path === '/erp-financial-settings/bundle')).toBe(false);
 	});
 });

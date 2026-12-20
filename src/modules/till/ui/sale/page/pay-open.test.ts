@@ -4,7 +4,6 @@ import { goto } from '$app/navigation';
 import { tillStationStorageKey } from '$shared/config/env';
 import { readTillStation, writeTillStation } from '$shared/storage/till-station-storage';
 import { tillWriteFailureText } from '$modules/till/lib/business';
-import { recallTillSaleGiven } from '$modules/till/ui/done/hooks';
 import {
 	CART,
 	CART_PATH,
@@ -75,8 +74,11 @@ describe('🔴 D-W62-BD · EC · 112’s presses (card w62-w11, w62-w14b; stubbe
 	});
 
 	// Rewritten by D-W62-EC (card w62-w14b): «⇒ «Ταμείο»» (until 115) — the issued receipt's 115, «Δόθηκαν» in the page's memory.
-	it('🔴 D-W62-BB · BD · EC: the first payment in the office makes this browser a station, then ONE checkout with its key in the header — cash, Print, «Δόθηκαν» never sent; ⇒ 115 of the issued receipt with «Δόθηκαν» in the page’s memory alone', async () => {
-		const { calls, client } = openPay();
+	// Rewritten by D-W64-2C · D-W64-2J (U-318 over D-W62-B9 / E5, card w64-w2): «Δόθηκαν never sent … in the page's memory
+	// alone» ⇒ «Δόθηκαν» rides with the cash payment (`payment.cashGivenInCents`, the server keeps it); nothing is left in the
+	// page's memory — 115 reads it from the payment.
+	it('🔴 D-W62-BB · BD · EC · D-W64-2C: the first payment in the office makes this browser a station, then ONE checkout with its key in the header — cash with «Δόθηκαν», Print; ⇒ 115 of the issued receipt', async () => {
+		const { calls } = openPay();
 		await ready();
 		expect(window.localStorage.getItem(tillStationStorageKey)).toBeNull();
 		await fireEvent.input(screen.getByTestId('till-sale-pay-given-field'), {
@@ -98,23 +100,20 @@ describe('🔴 D-W62-BD · EC · 112’s presses (card w62-w11, w62-w14b; stubbe
 		expect(checkout.headers.get('Idempotency-Key')).toMatch(KEY);
 		expect(checkout.body).toEqual({
 			expectedVersion: 4,
-			payment: { method: 'cash' },
+			payment: { method: 'cash', cashGivenInCents: 10_000 },
 			delivery: { method: 'PRINT' },
 			print: { stationId: STATION }
 		});
-		expect(JSON.stringify(checkout.body)).not.toMatch(/100|given/u);
 		expect(calls.indexOf(stations(calls)[0])).toBeLessThan(calls.indexOf(checkout));
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/done/${DOCUMENT}`, {
 				replaceState: true
 			})
 		);
-		// D-W62-B9 · E5: «Δόθηκαν» (100,00 €) for 115 in the query cache of the tab alone — marked personal, never stored.
-		expect(recallTillSaleGiven(client, DOCUMENT)).toBe(10_000);
 	});
 
-	it('🔴 D-W62-EC: a card ⇒ ONE checkout (a double press is one) ⇒ 113 of its payment; no «Δόθηκαν» kept', async () => {
-		const { calls, client } = openPay({ checkout: [charged] });
+	it('🔴 D-W62-EC · D-W64-2C: a card ⇒ ONE checkout (a double press is one) ⇒ 113 of its payment; no «Δόθηκαν» sent', async () => {
+		const { calls } = openPay({ checkout: [charged] });
 		await ready();
 		await fireEvent.click(screen.getByTestId('till-sale-pay-method-pos'));
 		const action = screen.getByTestId('till-sale-pay-action');
@@ -127,7 +126,7 @@ describe('🔴 D-W62-BD · EC · 112’s presses (card w62-w11, w62-w14b; stubbe
 		);
 		expect(checkouts(calls)).toHaveLength(1);
 		expect(goto).toHaveBeenCalledTimes(1);
-		expect(recallTillSaleGiven(client, DOCUMENT)).toBeNull();
+		expect(JSON.stringify(checkouts(calls)[0].body)).not.toMatch(/cashGiven/u);
 	});
 
 	it('🔴 D-W62-BB (negative): a station this browser remembers in the office is not written again; the key of a new payment is new', async () => {

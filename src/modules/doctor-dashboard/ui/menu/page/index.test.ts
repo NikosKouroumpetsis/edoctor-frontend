@@ -194,8 +194,9 @@ describe('🔴 wave 6.1 · screen 98 — the row «Ρυθμίσεις ταμεί
 		});
 	}
 
+	// Rewritten by D-W64-03 (U-323, card w64-w1): the row wears the till's cash register — the card glyph was its first.
 	it.each(['ACTIVE', 'EXPIRED'] as const)(
-		'🔴 D-W61-2H: both licences (the till %s) — «Ρυθμίσεις ταμείου» right after «Ρυθμίσεις ιατρείου», the card glyph, a link to its page',
+		'🔴 D-W61-2H · D-W64-03: both licences (the till %s) — «Ρυθμίσεις ταμείου» right after «Ρυθμίσεις ιατρείου», the cash register glyph, a link to its page',
 		(till) => {
 			drawBoth(till);
 			const rows = [
@@ -208,8 +209,13 @@ describe('🔴 wave 6.1 · screen 98 — the row «Ρυθμίσεις ταμεί
 				['Ρυθμίσεις λογαριασμού', '/profile/account-settings']
 			]);
 			expect(
-				screen.getByTestId('doctor-menu-till-settings').querySelector('[data-icon="card-outline"]')
+				screen
+					.getByTestId('doctor-menu-till-settings')
+					.querySelector('[data-icon="till-register-outline"]')
 			).not.toBeNull();
+			expect(
+				screen.getByTestId('doctor-menu-till-settings').querySelector('[data-icon="card-outline"]')
+			).toBeNull();
 		}
 	);
 

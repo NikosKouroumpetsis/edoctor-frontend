@@ -6,7 +6,16 @@
 	import { tillHomeReceiptsText, tillHomeWayLabel } from '$modules/till/lib/home';
 	import { tillAmountText } from '$modules/till/lib/items';
 
-	let { takings, locale }: { takings: TillDayTakings | null; locale: SupportedLocale } = $props();
+	let {
+		takings,
+		locale,
+		reports
+	}: {
+		takings: TillDayTakings | null;
+		locale: SupportedLocale;
+		/** 🔴 D-W64-86: «Αναφορές» under the day's takings — 137's address and how it opens (one step on). */
+		reports?: { href: string; onOpen: (event: MouseEvent) => void };
+	} = $props();
 
 	const options = $derived({ locale });
 	const none = $derived(takings !== null && takings.receipts === 0);
@@ -14,8 +23,10 @@
 
 <!-- 🔴 D-W61-B6 · U-183.1 (`till.js` `summary`, `till.css` `.k-sum`): «Εισπράξεις σήμερα» — the server's daily report, not
      statistics: the day's total with its two decimals (D-W61-0A), how many receipts, and each way under a line (the way
-     15, its count 13 muted, its amount 600). None today: «0,00 €» and «Δεν έχετε κόψει απόδειξη σήμερα.». 🔴 D-W61-B9: no
-     «Αναφορές» on the web (6.4). Every word a text node (U-65.6). -->
+     15, its count 13 muted, its amount 600). None today: «0,00 €» and «Δεν έχετε κόψει απόδειξη σήμερα.». Rewritten by
+     D-W64-86 (card w64-w8, screen 137; before, D-W61-B9: no «Αναφορές» on the web): «Αναφορές» under the takings, underlined
+     (`till.js` `summary` `.more`) — 137 on its month, one step on; with no receipt today too (the month may have some).
+     Every word a text node (U-65.6). -->
 <div
 	data-testid="till-home-takings"
 	data-none={none || undefined}
@@ -51,6 +62,18 @@
 					</li>
 				{/each}
 			</ul>
+		{/if}
+		{#if reports}
+			<!-- The screen's address, already resolved (a module knows no route). -->
+			<!-- eslint-disable svelte/no-navigation-without-resolve -->
+			<a
+				href={reports.href}
+				onclick={reports.onOpen}
+				data-testid="till-home-reports"
+				class="mt-3 -mb-2 inline-flex min-h-touch min-w-touch items-center rounded-md text-body-sm font-semibold text-foreground underline underline-offset-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+				>{m.till_reports_title({}, options)}</a
+			>
+			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		{/if}
 	{:else}
 		<div aria-hidden="true" class="mt-2 grid gap-2">

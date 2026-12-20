@@ -458,3 +458,18 @@ describe('🔴 D-W62-D6 · DE · «Δοκιμάστε ξανά»: the same way, 
 		).toMatchObject({ provider: 'webecr', terminalId: TERMINAL_ID });
 	});
 });
+
+describe('🔴 w64-w4d D-W64-4H · 114 names the application’s own device (card w64-w4d)', () => {
+	it('🔴 w64-w4d D-W64-4H: the card of 114 «Ταμείο ιατρείου · Viva» for the application’s own named station; «Άκυρο» still in Viva', () => {
+		const inApp = sampleFail({
+			phase: 'cancelled',
+			outcome: 'cancelled-in-provider-app',
+			place: { kind: 'this-device', id: runId(0xe9), name: 'Ταμείο ιατρείου', provider: 'viva' }
+		});
+		const page = tillSaleFailPage(inApp, FAIL_CONTEXT, 'el');
+		expect(page.where).toBe('Ταμείο ιατρείου · Viva');
+		expect(page.lead).toBe(
+			'Πατήθηκε «Άκυρο» στη Viva. Δεν χρεώθηκε τίποτα και η απόδειξη δεν κόπηκε.'
+		);
+	});
+});

@@ -25,7 +25,13 @@
      18/600, the count in a chip, its line under it (13 muted), what it holds under it. Every word a text node (U-65.6). -->
 <section aria-labelledby={headingId} data-testid={`till-home-${id}`} class="mt-6">
 	<div class="flex flex-row items-center gap-2">
-		<h2 id={headingId} class="text-title-sm font-semibold text-foreground">{title}</h2>
+		<!-- w64-w8e Ε7: a way to the section (137's «Ραντεβού χωρίς απόδειξη») stops with its title under the held pills. -->
+		<h2
+			id={headingId}
+			class="scroll-mt-till-top text-title-sm font-semibold text-foreground tablet:scroll-mt-till-top-bar"
+		>
+			{title}
+		</h2>
 		{#if count !== null}
 			<span
 				data-testid={`till-home-${id}-count`}

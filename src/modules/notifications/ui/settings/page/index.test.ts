@@ -7,6 +7,7 @@ import QueryHarness from '$shared/query/query.harness.svelte';
 import type { Session, SessionStatus } from '$shared/state/session';
 import {
 	sampleDoctorCentreView,
+	sampleDoctorTillCentreView,
 	samplePreferencesView
 } from '$modules/notifications/api/preferences/preferences.sample';
 import Harness from './settings.harness.svelte';
@@ -711,5 +712,114 @@ describe('notifications/ui/settings · «Οι ειδοποιήσεις σας» 
 		await screen.findByTestId('notification-dialog');
 		expect(channel('SMS')).toHaveTextContent('SMS to you');
 		expect(screen.getByTestId('notification-dialog-done')).toHaveTextContent('OK');
+	});
+});
+
+/* Wave 6.4 · screen 136 «Ειδοποιήσεις ταμείου» (D-W64-73 · D-W64-77; card w64-w7 §3 / §4): the till's rows of 93. */
+describe('notifications/ui/settings · 🔴 D-W64-73: the till’s rows of «Οι ειδοποιήσεις σας» (screen 136)', () => {
+	const doctorRows = () =>
+		within(screen.getByTestId('notification-rows-doctor'))
+			.getAllByRole('listitem')
+			.map((entry) => entry.querySelector('h4')?.textContent);
+
+	it.each([
+		{
+			case: 'Γ',
+			view: () => sampleDoctorTillCentreView('both'),
+			rows: [
+				'Νέα ραντεβού και αιτήματα',
+				'Αλλαγές από ασθενείς',
+				'Κριτικές',
+				'Μηνύματα από ασθενείς',
+				'Ταμείο: χρειάζεται κίνηση',
+				'Εξαγωγή για τον λογιστή',
+				'Σύνοψη εβδομάδας του ταμείου',
+				'Λογαριασμός και άδεια',
+				'Ημερολόγιο και αιτήματα που λήγουν'
+			]
+		},
+		{
+			case: 'Β / Δ',
+			view: () => sampleDoctorTillCentreView('till'),
+			rows: [
+				'Ταμείο: χρειάζεται κίνηση',
+				'Εξαγωγή για τον λογιστή',
+				'Σύνοψη εβδομάδας του ταμείου',
+				'Λογαριασμός και άδεια'
+			]
+		},
+		{
+			case: 'Α',
+			view: () => sampleDoctorCentreView(),
+			rows: [
+				'Νέα ραντεβού και αιτήματα',
+				'Αλλαγές από ασθενείς',
+				'Κριτικές',
+				'Μηνύματα από ασθενείς',
+				'Λογαριασμός και άδεια',
+				'Ημερολόγιο και αιτήματα που λήγουν'
+			]
+		}
+	])(
+		'🔴 D-W64-73 · D-W64-77: $case — the rows the server lists, the till’s three right before «Λογαριασμός και άδεια», as the existing rows',
+		async ({ view, rows }) => {
+			server = view() as never;
+			draw({ side: 'doctor' });
+			await screen.findByTestId('notification-row-DOCTOR_ACCOUNT');
+			expect(doctorRows()).toEqual(rows);
+		}
+	);
+
+	it('🔴 D-W64-73 (`w-1440-sheet.png`): «Αλλαγή» of «Ταμείο: χρειάζεται κίνηση» — its line, «Email» LOCKED on with «Πάντα» (no switch), the push a switch, on; a press is ONE write of that one cell, «Αποθηκεύτηκε.»', async () => {
+		server = sampleDoctorTillCentreView('till') as never;
+		draw({ side: 'doctor' });
+		await screen.findByTestId('notification-row-DOCTOR_ACCOUNT');
+		expect(summary('DOCTOR_TILL_ACTION')).toHaveTextContent(
+			'Ενεργό: Email, Ειδοποιήσεις εφαρμογής'
+		);
+		expect(summary('DOCTOR_TILL_WEEKLY')).toHaveTextContent('Ανενεργό');
+		expect(row('DOCTOR_ACCOUNT')).not.toHaveAttribute('data-change');
+		await user().click(change('DOCTOR_TILL_ACTION'));
+		const window = await screen.findByTestId('notification-dialog');
+		expect(within(window).getByRole('heading', { level: 2 })).toHaveTextContent(
+			'Ταμείο: χρειάζεται κίνηση'
+		);
+		expect(window).toHaveTextContent(
+			'Ο πάροχος σταμάτησε, η ΑΑΔΕ δεν δέχτηκε απόδειξη, κάρτα ή επιστροφή που δεν ξέρουμε αν πέρασε, διαβίβαση που αργεί πάνω από 36 ώρες.'
+		);
+		expect(channel('EMAIL')).toHaveAttribute('data-control', 'always');
+		expect(channel('EMAIL')).toHaveTextContent('Πάντα');
+		expect(screen.queryByTestId('notification-switch-EMAIL')).toBeNull();
+		expect(toggle('PUSH')).toHaveAttribute('aria-checked', 'true');
+		await user().click(toggle('PUSH'));
+		expect(await screen.findByText('Αποθηκεύτηκε.')).toBeInTheDocument();
+		expect(puts()).toHaveLength(1);
+		expect(puts()[0].body).toEqual({
+			cells: [{ category: 'DOCTOR_TILL_ACTION', channel: 'PUSH', enabled: false }]
+		});
+		await waitFor(() => expect(summary('DOCTOR_TILL_ACTION')).toHaveTextContent('Ενεργό: Email'));
+	});
+
+	it('D-W64-73: «Εξαγωγή για τον λογιστή» — email on, push off; «Σύνοψη εβδομάδας του ταμείου» — the email alone, off', async () => {
+		server = sampleDoctorTillCentreView('both') as never;
+		draw({ side: 'doctor' });
+		await screen.findByTestId('notification-row-DOCTOR_ACCOUNT');
+		await user().click(change('DOCTOR_TILL_EXPORT'));
+		await screen.findByTestId('notification-dialog');
+		expect(screen.getByTestId('notification-dialog')).toHaveTextContent(
+			'Όταν φεύγει η εξαγωγή στον λογιστή σας, ή αν δεν φτάσει.'
+		);
+		expect(toggle('EMAIL')).toHaveAttribute('aria-checked', 'true');
+		expect(toggle('PUSH')).toHaveAttribute('aria-checked', 'false');
+		await user().click(screen.getByTestId('notification-dialog-done'));
+		await waitFor(() => expect(screen.queryByTestId('notification-dialog')).toBeNull());
+		await user().click(change('DOCTOR_TILL_WEEKLY'));
+		await screen.findByTestId('notification-dialog');
+		expect(screen.getByTestId('notification-dialog')).toHaveTextContent(
+			'Κάθε Δευτέρα στις 08:00: εισπράξεις, αποδείξεις, ό,τι εκκρεμεί.'
+		);
+		expect(toggle('EMAIL')).toHaveAttribute('aria-checked', 'false');
+		expect(screen.queryByTestId('notification-channel-PUSH')).toBeNull();
+		expect(puts()).toHaveLength(0);
 	});
 });

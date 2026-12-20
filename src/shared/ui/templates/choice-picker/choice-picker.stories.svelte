@@ -53,6 +53,18 @@
 	{/snippet}
 </Story>
 
+<Story name="Office Field Without A Glyph">
+	{#snippet template()}
+		<ChoicePicker
+			label="Ιατρείο"
+			value={office}
+			options={OFFICES}
+			closeLabel="Κλείσιμο"
+			onPick={(next) => (office = next)}
+		/>
+	{/snippet}
+</Story>
+
 <Story name="Office Box With A Note">
 	{#snippet template()}
 		<ChoicePicker

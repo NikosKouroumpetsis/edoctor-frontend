@@ -199,6 +199,10 @@ const doctorTitles: Partial<Record<NotificationPreferenceCategory, Words>> = {
 		m.notifications_center_category_doctor_patient_changes({}, options),
 	DOCTOR_RATINGS: (options) => m.notifications_center_category_doctor_ratings({}, options),
 	DOCTOR_MESSAGES: (options) => m.notifications_center_category_doctor_messages({}, options),
+	// 🔴 D-W64-73 (screen 136, `docs.js` `ntcHook`): the till's three kinds, the prototype's words.
+	DOCTOR_TILL_ACTION: (options) => m.notifications_center_category_doctor_till_action({}, options),
+	DOCTOR_TILL_EXPORT: (options) => m.notifications_center_category_doctor_till_export({}, options),
+	DOCTOR_TILL_WEEKLY: (options) => m.notifications_center_category_doctor_till_weekly({}, options),
 	DOCTOR_ACCOUNT: (options) => m.notifications_center_category_doctor_account({}, options),
 	DOCTOR_OPERATIONS: (options) => m.notifications_center_category_doctor_operations({}, options)
 };
@@ -208,8 +212,40 @@ const doctorLines: Partial<Record<NotificationPreferenceCategory, Words>> = {
 	DOCTOR_PATIENT_CHANGES: (options) =>
 		m.notifications_settings_line_doctor_patient_changes({}, options),
 	DOCTOR_RATINGS: (options) => m.notifications_settings_line_doctor_ratings({}, options),
-	DOCTOR_MESSAGES: (options) => m.notifications_settings_line_doctor_messages({}, options)
+	DOCTOR_MESSAGES: (options) => m.notifications_settings_line_doctor_messages({}, options),
+	DOCTOR_TILL_ACTION: (options) => m.notifications_settings_line_doctor_till_action({}, options),
+	DOCTOR_TILL_EXPORT: (options) => m.notifications_settings_line_doctor_till_export({}, options),
+	DOCTOR_TILL_WEEKLY: (options) => m.notifications_settings_line_doctor_till_weekly({}, options)
 };
+
+// 🔴 D-W64-73 · U-324: the kinds that say which licences the doctor's side is of — the till's three, and the marketplace's.
+const TILL_KINDS = new Set<NotificationPreferenceCategory>([
+	'DOCTOR_TILL_ACTION',
+	'DOCTOR_TILL_EXPORT',
+	'DOCTOR_TILL_WEEKLY'
+]);
+const MARKETPLACE_KINDS = new Set<NotificationPreferenceCategory>([
+	'DOCTOR_NEW_APPOINTMENTS',
+	'DOCTOR_PATIENT_CHANGES',
+	'DOCTOR_RATINGS',
+	'DOCTOR_MESSAGES',
+	'DOCTOR_OPERATIONS'
+]);
+
+/**
+ * 🔴 D-W64-73 (`docs.js` `ntcHook`): the line of «Λογαριασμός και άδεια» once the till is in it, by the kinds the server
+ * listed — both licences (Γ) «Η άδειά σας και η άδεια ταμείου…», the till alone (Β, Δ) «Η άδεια ταμείου και αλλαγές…»;
+ * the marketplace alone (Α) as it was, none.
+ */
+function doctorAccountLine(
+	kinds: readonly NotificationPreferenceCategory[],
+	options: MessageOptions
+): string | null {
+	if (!kinds.some((kind) => TILL_KINDS.has(kind))) return null;
+	return kinds.some((kind) => MARKETPLACE_KINDS.has(kind))
+		? m.notifications_settings_line_doctor_account_till({}, options)
+		: m.notifications_settings_line_doctor_account_till_only({}, options);
+}
 const doctorChannelLabels: Record<NotificationPreferenceChannel, Words> = {
 	...channelLabels,
 	SMS: (options) => m.notifications_doctor_channel_sms({}, options)
@@ -224,7 +260,8 @@ const doctorScopeNotes: Partial<Record<NotificationPreferenceScope, Words>> = {
  * rows — ONLY the `DOCTOR` section and ONLY its six kinds (the closed list, in its order; a kind of the patient's side, one
  * the page cannot name, or with no channel, is no row; each kind once). Each row: the title, «Ενεργό: …» / «Πάντα: …» /
  * «Ανενεργό» with the SMS called «SMS», the window's line, and «Αλλαγή» only with a switch. A cell the doctor's side
- * cannot have (one «the doctor decides») is left out: the doctor IS the doctor.
+ * cannot have (one «the doctor decides») is left out: the doctor IS the doctor. 🔴 D-W64-73 (screen 136): the till's three
+ * kinds before «Λογαριασμός και άδεια» when the server lists them (Β, Γ, Δ), and that row's line says the till's licence.
  */
 export function buildDoctorNotificationRows(
 	facts: NotificationPreferencesFacts,
@@ -235,6 +272,10 @@ export function buildDoctorNotificationRows(
 		.filter((section) => section.side === 'DOCTOR')
 		.flatMap((section) => section.categories);
 	const words = { labels: doctorChannelLabels, notes: doctorScopeNotes };
+	const accountLine = doctorAccountLine(
+		entries.filter((entry) => entry.cells.length > 0).map((entry) => entry.category),
+		options
+	);
 	return categories.flatMap((category) => {
 		const entry = entries.find((candidate) => candidate.category === category);
 		const title = doctorTitles[category]?.(options);
@@ -248,7 +289,8 @@ export function buildDoctorNotificationRows(
 				category,
 				title,
 				summary: buildSummary(cells, options, (cell) => channelLabels[cell.channel](options)),
-				line: doctorLines[category]?.(options) ?? null,
+				line:
+					category === 'DOCTOR_ACCOUNT' ? accountLine : (doctorLines[category]?.(options) ?? null),
 				canChange: cells.some((cell) => cell.control === 'switch'),
 				cells
 			}

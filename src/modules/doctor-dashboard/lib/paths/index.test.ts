@@ -1,5 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import {
+	doctorTillPersonPath,
+	isDoctorTillBusinessDocumentsPage,
+	isDoctorTillPersonPage,
+	readDoctorTillPersonAddress,
+	doctorTillAttentionPath,
+	isDoctorTillAttentionPage,
+	doctorTillExportPath,
+	doctorTillExportSearch,
+	doctorTillReportsPath,
+	doctorTillReportsSearch,
+	isDoctorTillExportPage,
+	isDoctorTillReportsPage,
+	readDoctorTillExportSearch,
+	readDoctorTillReportsSearch,
+	doctorTillDocumentCreditPath,
+	doctorTillDocumentFixPath,
+	doctorTillDocumentRefundPath,
+	doctorTillDocumentPath,
+	doctorTillDocumentsPath,
+	isDoctorTillCreditPage,
+	isDoctorTillFixPage,
+	isDoctorTillRefundPage,
+	isDoctorTillDocumentPage,
+	readDoctorTillFixAddress,
+	readDoctorTillRefundAddress,
+	readDoctorTillDocumentAddress,
 	doctorTillSaleAddPath,
 	doctorTillSaleCartPath,
 	doctorTillSaleCustomerPath,
@@ -2370,6 +2396,247 @@ describe('🔴 wave 6.2 · screen 107 «Νέα απόδειξη» in the address
 		expect(isDoctorTillSalePage('/doctor/till-sale/done')).toBe(false);
 	});
 
+	it('🔴 D-W64-2E (card w64-w2, screen 131): «Το παραστατικό» at `/doctor/till-documents/<documentId>` — a sister of the sale’s pages, never under the tab; its look-alikes never', () => {
+		const document = '0199a0d0-0000-7000-8000-0000000000dd';
+		expect(doctorTillDocumentsPath).toBe('/doctor/till-documents');
+		expect(doctorTillDocumentPath(document)).toBe(`/doctor/till-documents/${document}`);
+		expect(doctorTillDocumentPath('../x')).toBe('/doctor/till-documents/..%2Fx');
+		expect(readDoctorTillDocumentAddress(document)).toEqual({ documentId: document });
+		expect(isDoctorTillDocumentPage(doctorTillDocumentPath(document))).toBe(true);
+		expect(isDoctorTillTab(doctorTillDocumentPath(document))).toBe(false);
+		expect(isDoctorTillSalePage(doctorTillDocumentPath(document))).toBe(false);
+		for (const rest of [undefined, '', 'x', `${document}/`, `${document}x`, '%3Cscript%3E']) {
+			expect(readDoctorTillDocumentAddress(rest), String(rest)).toBeUndefined();
+		}
+		for (const path of [
+			'/doctor/till-documents',
+			'/doctor/till-documents/x',
+			`/doctor/till-documents/${document}/x`,
+			`/doctor/till-document/${document}`,
+			`/doctor/till/${document}`
+		]) {
+			expect(isDoctorTillDocumentPage(path), path).toBe(false);
+		}
+	});
+
+	it('🔴 D-W64-38 (card w64-w3, screen 132): «Πιστωτικό» at `/doctor/till-documents/<documentId>/credit` — under its document, by the same closed rule; its look-alikes never', () => {
+		const document = '0199a0d0-0000-7000-8000-0000000000dd';
+		expect(doctorTillDocumentCreditPath(document)).toBe(
+			`/doctor/till-documents/${document}/credit`
+		);
+		expect(doctorTillDocumentCreditPath('../x')).toBe('/doctor/till-documents/..%2Fx/credit');
+		expect(isDoctorTillCreditPage(doctorTillDocumentCreditPath(document))).toBe(true);
+		// 132 is no 131, no tab, no page of a sale.
+		expect(isDoctorTillDocumentPage(doctorTillDocumentCreditPath(document))).toBe(false);
+		expect(isDoctorTillTab(doctorTillDocumentCreditPath(document))).toBe(false);
+		expect(isDoctorTillSalePage(doctorTillDocumentCreditPath(document))).toBe(false);
+		expect(isDoctorTillCreditPage(doctorTillDocumentPath(document))).toBe(false);
+		for (const path of [
+			'/doctor/till-documents/credit',
+			'/doctor/till-documents/x/credit',
+			`/doctor/till-documents/${document}x/credit`,
+			`/doctor/till-documents/${document}/credits`,
+			`/doctor/till-documents/${document}/credit/x`,
+			`/doctor/till-documents/${document}/x/credit`,
+			`/doctor/till-documents/${document}/credit/`,
+			`/doctor/till-document/${document}/credit`
+		]) {
+			expect(isDoctorTillCreditPage(path), path).toBe(false);
+		}
+	});
+
+	it('🔴 D-W64-4C (card w64-w4, screen 133): «Επιστροφή σε εξέλιξη» at `/doctor/till-documents/<documentId>/refund/<attemptId>` — two server ids by their closed rule; its look-alikes never', () => {
+		const document = '0199a0d0-0000-7000-8000-0000000000dd';
+		const attempt = '0199a0d0-0000-7000-8000-0000000000a4';
+		expect(doctorTillDocumentRefundPath(document, attempt)).toBe(
+			`/doctor/till-documents/${document}/refund/${attempt}`
+		);
+		expect(doctorTillDocumentRefundPath(document, '../x')).toBe(
+			`/doctor/till-documents/${document}/refund/..%2Fx`
+		);
+		expect(isDoctorTillRefundPage(doctorTillDocumentRefundPath(document, attempt))).toBe(true);
+		expect(readDoctorTillRefundAddress(document, attempt)).toEqual({
+			documentId: document,
+			attemptId: attempt
+		});
+		// 133 is no 131, no 132, no tab, no page of a sale.
+		const refund = doctorTillDocumentRefundPath(document, attempt);
+		expect(isDoctorTillDocumentPage(refund)).toBe(false);
+		expect(isDoctorTillCreditPage(refund)).toBe(false);
+		expect(isDoctorTillTab(refund)).toBe(false);
+		expect(isDoctorTillSalePage(refund)).toBe(false);
+		expect(isDoctorTillRefundPage(doctorTillDocumentCreditPath(document))).toBe(false);
+		for (const path of [
+			`/doctor/till-documents/${document}/refund`,
+			`/doctor/till-documents/${document}/refund/`,
+			`/doctor/till-documents/${document}/refund/x`,
+			`/doctor/till-documents/x/refund/${attempt}`,
+			`/doctor/till-documents/${document}/refunds/${attempt}`,
+			`/doctor/till-documents/${document}/refund/${attempt}/`,
+			`/doctor/till-documents/${document}/refund/${attempt}/x`,
+			`/doctor/till-documents/${document}/credit/refund/${attempt}`,
+			`/doctor/till-document/${document}/refund/${attempt}`
+		]) {
+			expect(isDoctorTillRefundPage(path), path).toBe(false);
+		}
+		for (const [documentId, attemptId] of [
+			[undefined, attempt],
+			[document, undefined],
+			['x', attempt],
+			[document, '<script>'],
+			[`${document}x`, attempt]
+		]) {
+			expect(readDoctorTillRefundAddress(documentId, attemptId)).toBeUndefined();
+		}
+	});
+
+	it('🔴 D-W64-5A (card w64-w5, screen 134): «Διόρθωση» at `/doctor/till-documents/<documentId>/fix`, «Άλλος πελάτης» `…/fix/customer`, «Νέος πελάτης» `…/customer/new` — by their closed rule; their look-alikes never', () => {
+		const document = '0199a0d0-0000-7000-8000-0000000000dd';
+		const base = `/doctor/till-documents/${document}/fix`;
+		expect(doctorTillDocumentFixPath(document)).toBe(base);
+		expect(doctorTillDocumentFixPath(document, 'customer')).toBe(`${base}/customer`);
+		expect(doctorTillDocumentFixPath(document, 'new')).toBe(`${base}/customer/new`);
+		expect(doctorTillDocumentFixPath('../x')).toBe('/doctor/till-documents/..%2Fx/fix');
+		for (const path of [base, `${base}/customer`, `${base}/customer/new`]) {
+			expect(isDoctorTillFixPage(path), path).toBe(true);
+			// 134 is no 131, no 132, no 133, no tab.
+			expect(isDoctorTillDocumentPage(path), path).toBe(false);
+			expect(isDoctorTillCreditPage(path), path).toBe(false);
+			expect(isDoctorTillRefundPage(path), path).toBe(false);
+			expect(isDoctorTillTab(path), path).toBe(false);
+		}
+		expect(readDoctorTillFixAddress(document, '')).toEqual({ documentId: document, step: 'fix' });
+		expect(readDoctorTillFixAddress(document, 'customer/new')).toEqual({
+			documentId: document,
+			step: 'new'
+		});
+		for (const path of [
+			`${base}/`,
+			`${base}es`,
+			`${base}/date`,
+			`${base}/customer/`,
+			`${base}/customer/new/x`,
+			`${base}/new`,
+			'/doctor/till-documents/x/fix',
+			`/doctor/till-documents/${document}/credit/fix`,
+			`/doctor/till-document/${document}/fix`
+		]) {
+			expect(isDoctorTillFixPage(path), path).toBe(false);
+		}
+		for (const [documentId, rest] of [
+			[undefined, ''],
+			[document, undefined],
+			['x', ''],
+			[document, 'constructor'],
+			[document, '__proto__'],
+			[document, '<script>']
+		]) {
+			expect(readDoctorTillFixAddress(documentId, rest)).toBeUndefined();
+		}
+	});
+
+	it('🔴 D-W64-6A (card w64-w6, screen 135): «Θέλουν προσοχή» at `/doctor/till-attention`, nothing under it — no tab, no document; its look-alikes never', () => {
+		expect(doctorTillAttentionPath).toBe('/doctor/till-attention');
+		expect(isDoctorTillAttentionPage('/doctor/till-attention')).toBe(true);
+		expect(isDoctorTillTab('/doctor/till-attention')).toBe(false);
+		expect(isDoctorTillDocumentPage('/doctor/till-attention')).toBe(false);
+		for (const path of [
+			'/doctor/till-attention/',
+			'/doctor/till-attention/x',
+			'/doctor/till-attentions',
+			'/doctor/till/attention',
+			'/doctor/Till-attention',
+			'/doctor/till-documents/attention'
+		]) {
+			expect(isDoctorTillAttentionPage(path), path).toBe(false);
+		}
+	});
+
+	it('🔴 D-W64-86 (card w64-w8, screen 137): «Αναφορές» at `/doctor/till-reports`, nothing under it — no tab, no page of 135; its look-alikes never', () => {
+		expect(doctorTillReportsPath).toBe('/doctor/till-reports');
+		expect(isDoctorTillReportsPage('/doctor/till-reports')).toBe(true);
+		expect(isDoctorTillTab('/doctor/till-reports')).toBe(false);
+		expect(isDoctorTillAttentionPage('/doctor/till-reports')).toBe(false);
+		for (const path of [
+			'/doctor/till-reports/',
+			'/doctor/till-reports/week',
+			'/doctor/till-report',
+			'/doctor/till/reports',
+			'/doctor/Till-reports'
+		]) {
+			expect(isDoctorTillReportsPage(path), path).toBe(false);
+		}
+	});
+
+	it('🔴 D-W64-96 (card w64-w9, screen 138): «Εξαγωγή για τον λογιστή» at `/doctor/till-export`, nothing under it — no tab, no 137; its look-alikes never', () => {
+		expect(doctorTillExportPath).toBe('/doctor/till-export');
+		expect(isDoctorTillExportPage('/doctor/till-export')).toBe(true);
+		expect(isDoctorTillTab('/doctor/till-export')).toBe(false);
+		expect(isDoctorTillReportsPage('/doctor/till-export')).toBe(false);
+		for (const path of [
+			'/doctor/till-export/',
+			'/doctor/till-export/month',
+			'/doctor/till-exports',
+			'/doctor/till/export',
+			'/doctor/till-reports/export',
+			'/doctor/Till-export'
+		]) {
+			expect(isDoctorTillExportPage(path), path).toBe(false);
+		}
+	});
+
+	it('🔴 D-W64-93 · D-W64-96 · U-65.6 (card w64-w9): the search of 138 is 137’s — the server’s link of an export (`?period=quarter&from&to`) reads back as it was written; anything of another shape names nothing', () => {
+		const office = '0199a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b';
+		expect(
+			doctorTillExportSearch({ period: 'quarter', from: '2026-07-01', to: '2026-09-30' })
+		).toBe('?period=quarter&from=2026-07-01&to=2026-09-30');
+		expect(
+			readDoctorTillExportSearch(
+				new URLSearchParams(`period=range&from=2026-07-01&to=2026-09-30&officeId=${office}`)
+			)
+		).toEqual({ period: 'range', from: '2026-07-01', to: '2026-09-30', officeId: office });
+		expect(
+			readDoctorTillExportSearch(
+				new URLSearchParams('period=month&period=year&from=<x>&to=2026-09-30T00:00&officeId=1')
+			)
+		).toEqual({ period: null, from: null, to: null, officeId: null });
+	});
+
+	it('🔴 D-W64-86 · D-W64-8A (card w64-w8): the search of 137 names a period, its two days and one office — the weekly summary’s link reads back as it was written', () => {
+		const office = '0199a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b';
+		expect(doctorTillReportsSearch({ period: 'week', from: '2026-11-09', to: '2026-11-15' })).toBe(
+			'?period=week&from=2026-11-09&to=2026-11-15'
+		);
+		expect(doctorTillReportsSearch({ period: 'month', officeId: office })).toBe(
+			`?period=month&officeId=${office}`
+		);
+		expect(doctorTillReportsSearch({})).toBe('');
+		expect(
+			readDoctorTillReportsSearch(
+				new URLSearchParams(`period=week&from=2026-11-09&to=2026-11-15&officeId=${office}`)
+			)
+		).toEqual({ period: 'week', from: '2026-11-09', to: '2026-11-15', officeId: office });
+	});
+
+	it('🔴 D-W64-86 · U-65.6 (negative): a search of another shape names nothing — two values, a long or capital word, a day of another shape, an office that is no uuid, a script', () => {
+		expect(
+			readDoctorTillReportsSearch(
+				new URLSearchParams(
+					'period=week&period=month&from=9/11/2026&to=2026-11-15T00:00&officeId=1%27%20OR%201'
+				)
+			)
+		).toEqual({ period: null, from: null, to: null, officeId: null });
+		expect(
+			readDoctorTillReportsSearch(new URLSearchParams('period=WEEK&from=<script>&to='))
+		).toEqual({ period: null, from: null, to: null, officeId: null });
+		expect(readDoctorTillReportsSearch(new URLSearchParams('period=abcdefghijklmnop'))).toEqual({
+			period: null,
+			from: null,
+			to: null,
+			officeId: null
+		});
+	});
+
 	// D-W62-84 (card w62-w8): 109 is in the list now (above) — `…/lines/1` stays out.
 	it('D-W62-66 · D-W62-75 · U-65.6 (negative): the sale without a receipt, a look-alike, a word, a slash or a page that comes with its screen (110 … 115) — no page of the sale', () => {
 		for (const rest of [
@@ -2816,5 +3083,70 @@ describe('🔴 wave 6.3 · screen 125 «Η συσκευή» in the address (D-W6
 		}
 		expect(isDoctorTillDevicePage(`/doctor/practice-settings/devices/${STATION}`)).toBe(false);
 		expect(isDoctorTillDevicePage(`/doctor/till-settings/terminals/webecr/${STATION}`)).toBe(false);
+	});
+});
+
+describe('🔴 wave 6.4 · screen 139 «Παραστατικά στον ασθενή και στην επιχείρηση» in the address (D-W64-A8, card w64-w10)', () => {
+	const PERSON = '0199a0d0-0000-7000-8000-0000000000aa';
+	const DOCUMENT = '0199a0d0-0000-7000-8000-0000000000dd';
+
+	it('🔴 D-W64-A8: the list for one at `/doctor/till-documents/for/<kind>/<id>` and its document under it — ids and a kind ALONE, never a name', () => {
+		expect(doctorTillPersonPath({ kind: 'account', id: PERSON })).toBe(
+			`/doctor/till-documents/for/account/${PERSON}`
+		);
+		expect(doctorTillPersonPath({ kind: 'business', id: PERSON }, DOCUMENT)).toBe(
+			`/doctor/till-documents/for/business/${PERSON}/${DOCUMENT}`
+		);
+		expect(doctorTillPersonPath({ kind: 'record', id: '../x' })).toBe(
+			'/doctor/till-documents/for/record/..%2Fx'
+		);
+		for (const kind of ['account', 'relative', 'record', 'business'] as const) {
+			for (const documentId of [null, DOCUMENT]) {
+				const path = doctorTillPersonPath({ kind, id: PERSON }, documentId);
+				// Only the closed words and server ids: no letter of a name could ride in it.
+				expect(path, path).toMatch(
+					/^\/doctor\/till-documents\/for\/(?:account|relative|record|business)\/[\da-f-]{36}(?:\/[\da-f-]{36})?$/u
+				);
+				expect(isDoctorTillPersonPage(path), path).toBe(true);
+				// No other page of the till reads it as its own.
+				expect(isDoctorTillDocumentPage(path), path).toBe(false);
+				expect(isDoctorTillTab(path), path).toBe(false);
+				// 🔴 D-W64-A9: the till's licence alone opens a business's list, never a patient's.
+				expect(isDoctorTillBusinessDocumentsPage(path), path).toBe(kind === 'business');
+			}
+		}
+	});
+
+	it('🔴 D-W64-A8 · U-65.6 (negative): the reader’s closed rule — no kind, a name, a word, a look-alike, a slash more', () => {
+		expect(readDoctorTillPersonAddress(`relative/${PERSON}/${DOCUMENT}`)).toEqual({
+			person: { kind: 'relative', id: PERSON },
+			documentId: DOCUMENT
+		});
+		for (const rest of [
+			undefined,
+			'',
+			PERSON,
+			`patient/${PERSON}`,
+			`trader/${PERSON}`,
+			`account/${PERSON}/`,
+			`account/${PERSON}/x`,
+			`account/${PERSON}/${DOCUMENT}/credit`,
+			'account/Ιωάννα Καρρά',
+			'business/Φαρμακευτική Αττικής Α.Ε.',
+			'constructor/x',
+			`__proto__/${PERSON}`
+		]) {
+			expect(readDoctorTillPersonAddress(rest), String(rest)).toBeUndefined();
+		}
+		for (const path of [
+			'/doctor/till-documents/for',
+			`/doctor/till-documents/for/${PERSON}`,
+			`/doctor/till-documents/fors/account/${PERSON}`,
+			`/doctor/till-document/for/account/${PERSON}`,
+			`/doctor/till-documents/${PERSON}`
+		]) {
+			expect(isDoctorTillPersonPage(path), path).toBe(false);
+			expect(isDoctorTillBusinessDocumentsPage(path), path).toBe(false);
+		}
 	});
 });

@@ -24,7 +24,7 @@
 	import { useDoctorPatientCard } from '../hooks';
 	import type { DoctorPatientProps } from '../types';
 
-	let { locale, patientKey, links, business }: DoctorPatientProps = $props();
+	let { locale, patientKey, links, business, receipts }: DoctorPatientProps = $props();
 
 	const options = $derived({ locale });
 	const read = useDoctorPatientCard({ patientKey: () => patientKey });
@@ -275,6 +275,9 @@
 			onMore={() => read.showMore('past')}
 			testId="doctor-patient-past"
 		/>
+
+		<!-- 🔴 D-W64-A6 (screen 139): the patient's «Αποδείξεις» after the appointments, the screen's (the till's). -->
+		{@render receipts?.()}
 	{:else if read.state === 'missing'}
 		<!-- 🔴 D-W51-63: another doctor's patient and one that does not exist read the same. -->
 		<EmptyState

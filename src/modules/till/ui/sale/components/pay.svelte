@@ -14,6 +14,7 @@
 		TILL_SALE_PAY_MOBILE_MAX_LENGTH,
 		TILL_SALE_PAY_REFERENCE_MAX_LENGTH
 	} from '$modules/till/config';
+	import { tillProviderBlockNotice } from '$modules/till/lib/attention';
 	import { TillSaleFailView } from '$modules/till/ui/run';
 	import { useTillSalePay, type TillSale } from '../hooks';
 	import type { TillSaleLinks } from '../types';
@@ -40,6 +41,16 @@
 		offline: () => offline
 	});
 	const view = $derived(pay.view);
+	// 🔴 w64-w6c (D-W64-6H): the block's notice — «Ο πάροχος δεν δέχεται αποδείξεις», its reason since when, «Η απόδειξη μένει
+	// ανοιχτή και εκδίδεται μόλις λυθεί.»; a block not read yet is «anything else» (`lib/attention`, ONE place).
+	const blockNotice = $derived(
+		tillProviderBlockNotice(
+			sale.providerBlock ?? { reason: 'other', since: null },
+			'issue',
+			sale.now,
+			locale
+		)
+	);
 	const h2 = 'text-body-lg font-semibold text-foreground';
 </script>
 
@@ -134,8 +145,8 @@
 						{#if view.blocked}
 							<NoticeCard
 								tone="warm"
-								title={m.payments_sale_pay_blocked_title({}, options)}
-								lines={[m.payments_sale_pay_blocked_body({}, options)]}
+								title={blockNotice.title}
+								lines={[blockNotice.line]}
 								action={toProvider}
 								testId="till-sale-pay-blocked"
 								class="mb-5"

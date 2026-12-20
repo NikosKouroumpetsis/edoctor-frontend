@@ -46,4 +46,8 @@ outlines are used unmodified. What the package itself says, read locally on 29/1
 Licence of these three glyphs: άδεια όπως διανέμεται στο @expo/vector-icons (MIT πακέτου), προς επιβεβαίωση από τον
 owner.
 
+Two glyphs are eDoctor's own drawing, of no font: `till-register-outline` and `till-register` (the till's cash register,
+U-323 · D-W64-03: the tab «Ταμείο» and the row «Ρυθμίσεις ταμείου»; the approved drawing of
+`review/wave6/136-notify/icon.html`, traced to this artboard by the task's tooling). No third party's licence applies.
+
 The brand marks next to this folder carry their own sources (see each component).

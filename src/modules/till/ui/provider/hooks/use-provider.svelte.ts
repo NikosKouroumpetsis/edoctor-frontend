@@ -3,6 +3,7 @@ import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-qu
 import { browser } from '$app/environment';
 import { m } from '$paraglide/messages.js';
 import { ApiError } from '$shared/lib/http';
+import { readServerNow } from '$shared/lib/server-clock';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import { getSessionOptional } from '$shared/state/session';
 import { getToastsOptional } from '$shared/ui/molecules/toast';
@@ -10,11 +11,13 @@ import { readTillLiveFailure } from '$modules/till/api/failure';
 import { tillQueryKeys } from '$modules/till/api/keys';
 import {
 	removeTillProvider,
+	tillAccountBlockQuery,
 	tillProviderQuery,
 	verifyTillProvider,
 	type TillProviderFacts
 } from '$modules/till/api/provider';
 import { tillRegistryQuery } from '$modules/till/api/registry';
+import { tillProviderBlockNotice } from '$modules/till/lib/attention';
 import { tillLiveFailureText, tillProviderStatus } from '$modules/till/lib/provider';
 import type { TillProviderAsked, TillProviderView } from '../types';
 
@@ -40,6 +43,8 @@ export function useTillProvider(options: {
 
 	const providerRead = createQuery(() => ({ ...tillProviderQuery(), enabled: browser }));
 	const registryRead = createQuery(() => ({ ...tillRegistryQuery(), enabled: browser }));
+	// 🔴 w64-w6c (D-W64-6H): the provider's block of the doctor's account with its reason (the bundle, no office named).
+	const blockRead = createQuery(() => ({ ...tillAccountBlockQuery(null), enabled: browser }));
 	// 🔴 Every field the page needs is READ every time (the library tells a result only what it saw read, 66's gotcha).
 	const provider = $derived({
 		data: providerRead.data,
@@ -75,6 +80,14 @@ export function useTillProvider(options: {
 		return Date.now();
 	});
 	const status = $derived(tillProviderStatus(provider.data ?? null, now, options.locale()));
+	// 🔴 w64-w6c (D-W64-6H): «Ο πάροχος δεν δέχεται αποδείξεις» and the reason's sentence alone, since when on the server's
+	// clock (D-118); `null` while nothing blocks the account (or its read got no answer).
+	const blocked = $derived.by(() => {
+		const block = blockRead.data ?? null;
+		return block
+			? tillProviderBlockNotice(block, 'provider', readServerNow(), options.locale())
+			: null;
+	});
 
 	let asked = $state<TillProviderAsked | null>(null);
 	const opts = () => ({ locale: options.locale() });
@@ -112,6 +125,10 @@ export function useTillProvider(options: {
 		},
 		get status() {
 			return status;
+		},
+		/** 🔴 w64-w6c (D-W64-6H): the notice of a blocked account (`null` none). */
+		get blocked() {
+			return blocked;
 		},
 		/** «Έλεγχος σύνδεσης» on its way: the button says so and takes no second press. */
 		get checking() {

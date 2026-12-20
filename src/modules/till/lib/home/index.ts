@@ -205,6 +205,19 @@ export function tillHomeProviderNeedsCheck(
 	return blockers.includes('ESP_UNVERIFIED') || blocked;
 }
 
+/**
+ * 🔴 w64-w6b · D-W64-6G (screen 135, live finding): the notice of state 5 is drawn ONLY for a cause that is not the
+ * account's block — `ESP_UNVERIFIED` (the stored credentials failed their check) while nothing blocks the account. A
+ * blocked account (the bundle's `account.blocked`, or the pending list's `provider`) is told ONCE, by the provider's card of
+ * «Θέλουν προσοχή» with its true reason (D-W64-63); «Νέα απόδειξη» stays off either way (`tillHomeProviderNeedsCheck`).
+ */
+export function tillHomeProviderNotice(
+	blockers: readonly TillReadinessBlocker[],
+	blocked: boolean
+): boolean {
+	return blockers.includes('ESP_UNVERIFIED') && !blocked;
+}
+
 /** 🔴 D-W61-B6: «7 αποδείξεις», «1 απόδειξη». */
 export function tillHomeReceiptsText(count: number, locale: Locale): string {
 	const options = { locale };
@@ -274,8 +287,17 @@ export function tillHomeReceiptLine(receipt: TillReceiptFacts, locale: Locale): 
 		.join(' · ');
 }
 
+/**
+ * 🔴 D-W61-B6: what 96's two cards of «Θέλουν προσοχή» read of a document — its id, kind, number, total, time and the
+ * server's CORRECT (narrowed by D-W64-64: the rest of 135's facts are `lib/attention`'s).
+ */
+export type TillHomeAttentionItem = Pick<
+	TillAttentionFacts,
+	'id' | 'kind' | 'number' | 'totalInCents' | 'at' | 'correct'
+>;
+
 /** 🔴 D-W61-B6: «Η απόδειξη {αριθμός} δεν διαβιβάστηκε» / «Πληρωμή με κάρτα σε εξέλιξη». */
-export function tillHomeAttentionTitle(item: TillAttentionFacts, locale: Locale): string {
+export function tillHomeAttentionTitle(item: TillHomeAttentionItem, locale: Locale): string {
 	const options = { locale };
 	return item.kind === 'rejected'
 		? m.till_home_attention_rejected({ number: item.number ?? '—' }, options)
@@ -284,7 +306,7 @@ export function tillHomeAttentionTitle(item: TillAttentionFacts, locale: Locale)
 
 /** 🔴 D-W61-B6: the line under it — the amount and when («40,00 € · 12:31»); no words of the provider (U-65.6). */
 export function tillHomeAttentionLine(
-	item: TillAttentionFacts,
+	item: TillHomeAttentionItem,
 	day: string,
 	locale: Locale
 ): string {

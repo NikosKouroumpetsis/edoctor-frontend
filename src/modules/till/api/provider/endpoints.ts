@@ -4,7 +4,9 @@ import {
 	httpSessionPatch,
 	httpSessionPost
 } from '$shared/lib/http';
+import type { TillAttentionProvider } from '$modules/till/api/documents';
 import {
+	mapTillAccountBlock,
 	mapTillAccountBlocked,
 	mapTillProvider,
 	toTillProviderCreateBody,
@@ -26,6 +28,22 @@ export const TILL_SETTINGS_BUNDLE_PATH = '/erp-financial-settings/bundle';
  * 🔴 D-W61-B7 (screen 96, `w61-b11` §4): whether the provider's account of the session's own doctor is blocked, read from
  * the bundle of one office (with the cookies; nothing in the request names a doctor) — that flag alone is kept.
  */
+/**
+ * 🔴 w64-w6c (D-W64-6H): the block of the session's own doctor's account with its reason and since when, from the bundle —
+ * of one office (`null`: the doctor's, no office named; the server answers both alike), with the cookies.
+ */
+export async function getTillAccountBlock(
+	officeId: string | null,
+	signal?: AbortSignal
+): Promise<TillAttentionProvider | null> {
+	return mapTillAccountBlock(
+		await httpSessionGet<TillSettingsBundleView>(TILL_SETTINGS_BUNDLE_PATH, {
+			params: officeId ? { officeId } : {},
+			signal
+		})
+	);
+}
+
 export async function getTillAccountBlocked(
 	officeId: string,
 	signal?: AbortSignal

@@ -20,6 +20,17 @@ describe('Ionicon', () => {
 			expect(ionicons[name], name).toMatch(/^M[\d -]+(?:[LQZM][\d -]*)+Z$/);
 	});
 
+	it('🔴 D-W64-03 (U-323): the till’s cash register — its outline and its selected form, each within the kit’s 32 … 480 of the artboard', () => {
+		for (const name of ['till-register-outline', 'till-register'] as const) {
+			expect(ioniconNames, name).toContain(name);
+			const figures = (ionicons[name].match(/\d+/gu) ?? []).map(Number);
+			expect(Math.min(...figures), name).toBeGreaterThanOrEqual(32);
+			expect(Math.max(...figures), name).toBeLessThanOrEqual(480);
+		}
+		// The selected one is the same drawing filled: a different outline, never the outline twice.
+		expect(ionicons['till-register']).not.toBe(ionicons['till-register-outline']);
+	});
+
 	it('U-03.3: is decorative by default, sized and coloured by its classes', () => {
 		const { container } = render(Ionicon, {
 			props: { name: 'heart-outline', class: 'icon-lg text-accent' }

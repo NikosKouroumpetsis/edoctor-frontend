@@ -55,30 +55,84 @@ const card = (patch: Partial<TillCustomerCard> = {}): TillCustomerCard => ({
 		firstAt: '2026-03-02T10:00:00.000Z',
 		lastAt: '2026-11-14T10:00:00.000Z',
 		documents: 3,
-		recent: []
+		recent: [],
+		// Widened by D-W64-A5 (card w64-w10): the business's list's own `summary` rides with the card.
+		summary: {
+			count: 3,
+			takingsInCents: 36000,
+			creditsInCents: 0,
+			netInCents: 36000,
+			salesCount: 3,
+			creditCount: 0
+		}
 	},
+	...patch
+});
+const summary = (patch: Partial<NonNullable<TillCustomerCard['invoices']['summary']>>) => ({
+	...card().invoices.summary!,
 	...patch
 });
 
 describe('🔴 D-W62-55 · the head of the card (`sale.js` `cuCard`)', () => {
-	it('«3 τιμολόγια · 360,00 € · πρώτο 2 Μαρτίου 2026», one «1 τιμολόγιο · …», none «Κανένα τιμολόγιο ακόμη»; English', () => {
+	// Rewritten by D-W64-A7 (card w64-w10, screen 139; before, the card's own count and its amount less the credit notes):
+	// the head is the business's list's `summary` in the ONE words of 73's card and the list's head, «πρώτο» its first sale.
+	it('🔴 D-W64-A7: «3 τιμολόγια · 360,00 € · πρώτο 2 Μαρτίου 2026» from the list’s `summary`; «· 1 πιστωτικό −60,00 €» with a credit note; one «1 τιμολόγιο · …»; none «Κανένα τιμολόγιο ακόμη»; English', () => {
 		expect(plain(tillCustomerStats(card(), 'el'))).toBe(
 			'3 τιμολόγια · 360,00 € · πρώτο 2 Μαρτίου 2026'
 		);
 		expect(
 			plain(
 				tillCustomerStats(
-					card({ invoices: { ...card().invoices, count: 1, totalCents: 6000 } }),
+					card({
+						invoices: {
+							...card().invoices,
+							summary: summary({ creditCount: 1, creditsInCents: 6000, netInCents: 30000 })
+						}
+					}),
+					'el'
+				)
+			)
+		).toBe('3 τιμολόγια · 360,00 € · 1 πιστωτικό −60,00 € · πρώτο 2 Μαρτίου 2026');
+		expect(
+			plain(
+				tillCustomerStats(
+					card({
+						invoices: {
+							...card().invoices,
+							summary: summary({ salesCount: 1, takingsInCents: 6000 })
+						}
+					}),
 					'el'
 				)
 			)
 		).toBe('1 τιμολόγιο · 60,00 € · πρώτο 2 Μαρτίου 2026');
 		expect(
-			tillCustomerStats(card({ invoices: { ...card().invoices, count: 0, firstAt: null } }), 'el')
+			tillCustomerStats(
+				card({
+					invoices: {
+						...card().invoices,
+						firstAt: null,
+						summary: summary({ salesCount: 0, takingsInCents: 0 })
+					}
+				}),
+				'el'
+			)
 		).toBe('Κανένα τιμολόγιο ακόμη');
+		// An answer without the list's `summary` tells nothing it would have to count again.
+		expect(tillCustomerStats(card({ invoices: { ...card().invoices, summary: null } }), 'el')).toBe(
+			'Κανένα τιμολόγιο ακόμη'
+		);
 		expect(plain(tillCustomerStats(card(), 'en'))).toBe(
 			'3 invoices · €360.00 · first March 2, 2026'
 		);
+	});
+
+	it('🔴 D-W64-A7 (U-309): the count and the amount are the `summary`’s, never the card’s own `count` / `totalCents` — they disagree, the summary wins', () => {
+		const head = tillCustomerStats(
+			card({ invoices: { ...card().invoices, count: 9, totalCents: 1 } }),
+			'el'
+		);
+		expect(plain(head)).toBe('3 τιμολόγια · 360,00 € · πρώτο 2 Μαρτίου 2026');
 	});
 
 	it('the tags: where it was checked, and «Και ασθενής σας» for one linked to a patient', () => {
@@ -118,7 +172,9 @@ describe('🔴 D-W62-55 · the head of the card (`sale.js` `cuCard`)', () => {
 });
 
 describe('🔴 D-W62-55 · D-W62-5A · a document of the card', () => {
-	it('«ΤΠΥ-Α 39 · Δευτέρα 2 Νοεμβρίου» and its amount; a credit note «Πιστωτικό του ΤΠΥ-Α 35 · -60,00 €»; each state’s pill', () => {
+	// Rewritten by D-W64-A7 (card w64-w10, screen 139; before, «Πιστωτικό του ΤΠΥ-Α 35 · −60,00 €» and the amount alone): the
+	// SAME row as 73's «Αποδείξεις» — «{ποσό} · {τρόπος}» (a credit note below 0, U+2212) and the state's pill.
+	it('🔴 D-W64-A7: «ΤΠΥ-Α 39 · Δευτέρα 2 Νοεμβρίου», «360,00 € · Κάρτα»; a credit note «−60,00 € · Μετρητά»; each state’s pill (refused, running too)', () => {
 		const issued = tillCustomerDocumentRow(
 			{
 				id: 'a',
@@ -126,7 +182,8 @@ describe('🔴 D-W62-55 · D-W62-5A · a document of the card', () => {
 				issuedAt: '2026-11-02T10:00:00.000Z',
 				amountCents: 36000,
 				state: 'issued',
-				creditOf: null
+				creditOf: null,
+				method: 'pos'
 			},
 			NOW,
 			'el'
@@ -134,7 +191,7 @@ describe('🔴 D-W62-55 · D-W62-5A · a document of the card', () => {
 		expect({ ...issued, subtitle: plain(issued.subtitle) }).toEqual({
 			id: 'a',
 			title: 'ΤΠΥ-Α 39 · Δευτέρα 2 Νοεμβρίου',
-			subtitle: '360,00 €',
+			subtitle: '360,00 € · Κάρτα',
 			pill: { label: 'Εκδόθηκε', tone: 'success' }
 		});
 		const credit = tillCustomerDocumentRow(
@@ -144,12 +201,13 @@ describe('🔴 D-W62-55 · D-W62-5A · a document of the card', () => {
 				issuedAt: '2026-10-22T10:00:00.000Z',
 				amountCents: 6000,
 				state: 'credit',
-				creditOf: 'ΤΠΥ-Α 35'
+				creditOf: 'ΤΠΥ-Α 35',
+				method: 'cash'
 			},
 			NOW,
 			'el'
 		);
-		expect(plain(credit.subtitle)).toBe('Πιστωτικό του ΤΠΥ-Α 35 · -60,00 €');
+		expect(plain(credit.subtitle)).toBe('−60,00 € · Μετρητά');
 		expect(credit.pill).toEqual({ label: 'Πιστωτικό', tone: 'muted' });
 		expect(
 			tillCustomerDocumentRow(
@@ -159,7 +217,8 @@ describe('🔴 D-W62-55 · D-W62-5A · a document of the card', () => {
 					issuedAt: '2025-10-20T10:00:00.000Z',
 					amountCents: 6000,
 					state: 'cancelled',
-					creditOf: null
+					creditOf: null,
+					method: null
 				},
 				NOW,
 				'el'
@@ -168,6 +227,22 @@ describe('🔴 D-W62-55 · D-W62-5A · a document of the card', () => {
 			title: 'ΤΠΥ-Α 35 · Δευτέρα 20 Οκτωβρίου 2025',
 			pill: { label: 'Ακυρώθηκε με πιστωτικό', tone: 'muted' }
 		});
+		const pillOf = (state: 'rejected' | 'progress') =>
+			tillCustomerDocumentRow(
+				{
+					id: state,
+					label: 'ΤΠΥ-Α 40',
+					issuedAt: '2026-11-03T10:00:00.000Z',
+					amountCents: 1000,
+					state,
+					creditOf: null,
+					method: 'pos'
+				},
+				NOW,
+				'el'
+			).pill;
+		expect(pillOf('rejected')).toEqual({ label: 'Δεν τη δέχτηκε η ΑΑΔΕ', tone: 'refused' });
+		expect(pillOf('progress')).toEqual({ label: 'Σε εξέλιξη', tone: 'warning' });
 	});
 });
 

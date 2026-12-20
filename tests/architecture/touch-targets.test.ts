@@ -104,6 +104,12 @@ const EXCEPTIONS: TouchException[] = [
 		marker: 'data-slot="calendar-block"',
 		reason:
 			'U-29.2 · D-W53-85.2 (wave 5.3, screen 90): an appointment of the week’s and the day’s grid is as high as its length, 24 at least (`sw.js` `clGrid`) — WCAG 2.2 SC 2.5.8 AA (≥ 24 × 24), the owner’s «κανένα πρόβλημα» of U-29.2; at 48 a short visit would cover the next one. The same appointment is a 48 row in the day’s list (month, the phone’s week); our 48 is a stricter rule of our own'
+	},
+	{
+		path: 'src/modules/till/ui/reports/components/chart.svelte',
+		marker: 'data-slot="till-reports-bar"',
+		reason:
+			'D-W64-88 (wave 6.4, screen 137, `docs.js` `chart` `.z-hit`): a bar’s target is its unit’s whole slot of the chart — the plot’s full height, its width the chart’s over its units (a month’s 31 days at 402: ~11) — WCAG 2.2 SC 2.5.8 AA «Equivalent»: «Ως πίνακας» on the same page says every unit in its rows, with nothing to press; our 48 is a stricter rule of our own'
 	}
 ];
 

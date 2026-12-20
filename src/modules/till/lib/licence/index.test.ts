@@ -26,6 +26,18 @@ describe('the note of an ended licence of the till (wave 6.1, D-W61-2K, U-245.7)
 		expect(tillLicenceNote(null, 'el', 'home')).toBeNull();
 	});
 
+	it('🔴 U-245.7 (screen 130, card w64-w1, `docs.js` `docsTab` `.z-ro`): on «Παραστατικά» the same title and its own line — every document seen, printed, downloaded; nothing new', () => {
+		expect(tillLicenceNote('2026-10-31T21:59:59.000Z', 'el', 'documents')).toEqual({
+			title: 'Η άδεια ταμείου έληξε στις 31 Οκτωβρίου 2026',
+			lines: [
+				'Βλέπετε, τυπώνετε και κατεβάζετε τα παραστατικά σας. Νέα παραστατικά, πιστωτικά και διορθώσεις δεν γίνονται.'
+			]
+		});
+		expect(tillLicenceNote('2026-10-31T21:59:59.000Z', 'en', 'documents')?.lines).toEqual([
+			'You see, print and download your documents. New documents, credit notes and corrections are not made.'
+		]);
+	});
+
 	it('(negative) no day, or a day the calendar lacks — no note', () => {
 		expect(tillLicenceNote(null, 'el')).toBeNull();
 		expect(tillLicenceNote('', 'el')).toBeNull();

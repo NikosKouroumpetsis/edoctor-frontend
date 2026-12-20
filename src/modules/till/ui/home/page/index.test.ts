@@ -2,9 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { QueryClient } from '@tanstack/svelte-query';
-import { goto } from '$app/navigation';
+import { afterNavigate, goto } from '$app/navigation';
+import { page } from '$app/state';
 import { DoctorStanding } from '$shared/state/doctor-standing';
 import { ToastState } from '$shared/ui/molecules/toast';
+import { tillUnbilledQuery } from '$modules/till/api/documents';
+import { returnToTillDocuments } from '$modules/till/ui/documents';
 import Harness from './till-home.harness.svelte';
 
 /*
@@ -70,8 +73,13 @@ type Server = {
 	menu?: unknown[];
 	sales?: { rows: unknown[]; documents: number; total: number };
 	pending?: unknown[];
+	/** 🔴 D-W64-61 · D-W64-63 (screen 135): the pending list's counters and the provider's block. */
+	counters?: Record<string, number>;
+	provider?: unknown;
 	cart?: unknown;
 	receipts?: unknown[];
+	/** 🔴 D-W64-15 (screen 130): the rows of «Παραστατικά» (by the cursor); else the latest receipts. */
+	documents?: unknown[];
 	appointments?: unknown[];
 	billed?: string[];
 	blocked?: boolean;
@@ -118,9 +126,12 @@ const CART = {
 	lines: [{ description: 'Ιατρική επίσκεψη' }, { description: 'Ιατρική πράξη' }],
 	totals: { totalAmountInCents: 10000 }
 };
+// Fixture rewritten by D-W64-11 (card w64-w1, `w64-b1` §6): the row's name is the server's `customer`; its counterpart
+// carries the tax number masked only (D-W62-4A).
 const RECEIPTS = [
 	doc(4, {
-		counterpart: { name: 'Βασιλική Θεοδώρου', taxNumber: '800000014' },
+		customer: 'Βασιλική Θεοδώρου',
+		counterpart: { name: 'Βασιλική Θεοδώρου', taxNumberMasked: '•••••0014' },
 		paymentMethod: 'pos'
 	}),
 	doc(3, { issueDate: '2026-11-14T09:45:00.000Z', totalAmountInCents: 4000 })
@@ -256,12 +267,33 @@ function serve(server: Server) {
 					break;
 				}
 				case '/erp-financial-document/documents/pending':
-					data = { counters: {}, items: server.pending ?? [] };
+					data = {
+						counters: server.counters ?? {},
+						items: server.pending ?? [],
+						provider: server.provider ?? null
+					};
 					break;
 				case '/erp-cart/carts/active':
 					data = server.cart ?? null;
 					break;
 				case '/erp-financial-document/documents':
+					// 🔴 D-W64-15 (screen 130): a read by the cursor answers the page with its money and its days.
+					if (search.pageByCursor) {
+						const items = server.documents ?? server.receipts ?? [];
+						data = {
+							items,
+							total: items.length,
+							nextCursor: null,
+							summary: {
+								count: items.length,
+								takingsInCents: 0,
+								creditsInCents: 0,
+								netInCents: 0
+							},
+							days: []
+						};
+						break;
+					}
 					data = search.appointmentIds
 						? {
 								items: (server.billed ?? []).map((appointmentId, index) =>
@@ -323,7 +355,9 @@ function draw(
 		office = null,
 		onOffice = () => {},
 		offline = false,
-		locale = 'el'
+		locale = 'el',
+		client = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } }),
+		hold
 	}: {
 		kind?: 'doctor' | 'payments';
 		till?: 'ACTIVE' | 'EXPIRED';
@@ -332,10 +366,21 @@ function draw(
 		onOffice?: (officeId: string) => void;
 		offline?: boolean;
 		locale?: 'el' | 'en';
+		/** A client that already holds reads (what another page left in the cache). */
+		client?: QueryClient;
+		/** These paths answer only once `until` settles (reads that come after the navigation). */
+		hold?: { paths: readonly string[]; until: Promise<void> };
 	} = {}
 ) {
 	const calls = serve(server);
-	const client = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
+	if (hold) {
+		const answer = globalThis.fetch;
+		vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) => {
+			const url = new URL(input instanceof Request ? input.url : String(input));
+			if (hold.paths.includes(url.pathname.replace(/^\/api\/v1/u, ''))) await hold.until;
+			return answer(input, init);
+		});
+	}
 	const toasts = new ToastState();
 	const show = vi.spyOn(toasts, 'show');
 	const view = render(Harness, {
@@ -362,6 +407,21 @@ function draw(
 /** The language's own spaces (a no-break one before «€») read as one. */
 const words = (value: string | null | undefined) => (value ?? '').replace(/\s+/gu, ' ').trim();
 const reads = (calls: Call[]) => calls.map((call) => call.path);
+/** 🔴 w64-w8f Ε8: the reads that draw above «Ραντεβού χωρίς απόδειξη» — takings, «Θέλουν προσοχή», the open receipt, the account. */
+const ABOVE_UNBILLED = [
+	'/erp-financial-document/reports/daily-payments',
+	'/erp-financial-document/documents/pending',
+	'/erp-cart/carts/active',
+	'/erp-financial-settings/bundle'
+] as const;
+
+/**
+ * SvelteKit ends a navigation, AFTER its own scroll (`@sveltejs/kit` `client.js`, `navigate`): every `afterNavigate` of the
+ * page (the appointments' precedent, `screens/appointments/[...path]/page/index.test.ts`).
+ */
+function navigationEnds() {
+	for (const [told] of vi.mocked(afterNavigate).mock.calls as unknown as [() => void][]) told();
+}
 
 beforeEach(() => {
 	vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
@@ -375,7 +435,9 @@ afterEach(() => {
 });
 
 describe('🔴 D-W61-B6 · the day (wave 6.1, screen 96)', () => {
-	it('🔴 D-W61-B6 · D-W61-0A (`96-home/shots/w-ready-1440-full.png`): a normal day of both licences — the pill «Ταμείο», the day, the takings by way with their two decimals, «Θέλουν προσοχή · 2», the open receipt, «Ραντεβού χωρίς απόδειξη · 1», the latest receipts', async () => {
+	// Rewritten by D-W64-1D (card w64-w1, screen 130): the pill «Ταμείο» is chosen beside the second, «Παραστατικά» (before:
+	// the one pill of the page); the rest of the day is as it was.
+	it('🔴 D-W61-B6 · D-W61-0A · D-W64-1D (`96-home/shots/w-ready-1440-full.png`): a normal day of both licences — the pill «Ταμείο» chosen (then «Παραστατικά»), the day, the takings by way with their two decimals, «Θέλουν προσοχή · 2», the open receipt, «Ραντεβού χωρίς απόδειξη · 1», the latest receipts', async () => {
 		draw(NORMAL_DAY);
 		const takings = await screen.findByTestId('till-home-takings-total');
 		await waitFor(() => expect(words(takings.textContent)).toBe('170,00 €'));
@@ -385,7 +447,11 @@ describe('🔴 D-W61-B6 · the day (wave 6.1, screen 96)', () => {
 			'aria-selected',
 			'true'
 		);
-		expect(within(main).getAllByRole('tab')).toHaveLength(1);
+		expect(
+			within(main)
+				.getAllByRole('tab')
+				.map((tab) => tab.textContent?.trim())
+		).toEqual(['Ταμείο', 'Παραστατικά']);
 		expect(words(screen.getByTestId('till-home-date').textContent)).toBe('Σάββατο 14 Νοεμβρίου');
 		expect(screen.getByText('Εισπράξεις σήμερα')).toBeInTheDocument();
 		expect(words(screen.getByTestId('till-home-takings-count').textContent)).toBe('4 αποδείξεις');
@@ -454,8 +520,8 @@ describe('🔴 D-W61-B6 · the day (wave 6.1, screen 96)', () => {
 		] as const) {
 			for (const piece of pieces) expect(row).toHaveTextContent(piece);
 		}
-		// U-169: the customer's tax number never reaches the page.
-		expect(document.body.textContent).not.toContain('800000014');
+		// U-169: the customer's tax number never reaches the page, not even masked.
+		expect(document.body.textContent).not.toContain('0014');
 		expect(screen.queryByTestId('till-home-office')).toBeNull();
 	});
 
@@ -490,22 +556,51 @@ describe('🔴 D-W61-B6 · the day (wave 6.1, screen 96)', () => {
 	// three ways in are here now («Νέα απόδειξη», «Συνέχεια», «Δείτε την πληρωμή»); nothing of 6.4 still (D-W61-B9).
 	// Rewritten by D-W62-G7 · U-285.1 (card w62-w16, screen 117): the fourth way in, «Απόδειξη» of an appointment of
 	// «Ραντεβού χωρίς απόδειξη» (before: no «Απόδειξη» on the page).
-	it('🔴 D-W61-B9 · D-W62-ED · G7 (negative): on the web nothing of 6.4 — no «Παραστατικά», «Διόρθωση», «Αναφορές», «Όλα τα παραστατικά»; no receipt pressed; 6.2’s ways in alone: «Νέα απόδειξη» (two places by width), «Συνέχεια», «Δείτε την πληρωμή», an appointment’s «Απόδειξη»', async () => {
+	// Rewritten by D-W64-1D (card w64-w1, screen 130 — the card names this guard): 6.4 opens with the second pill
+	// «Παραστατικά» and «Όλα τα παραστατικά» under the latest receipts (before: neither); «Διόρθωση», «Αναφορές» and a
+	// pressed receipt stay away (D-W64-1C: screens 131 / 134 / 137).
+	// Rewritten by D-W64-2E (card w64-w2, screen 131 — the end of D-W64-1C): a receipt is pressed now, ONE link to its
+	// document's page (before: none); «Διόρθωση» and «Αναφορές» stay away (134 / 137).
+	// Rewritten by w64-w5b (D-W64-5A, screen 134 — the end of D-W61-08 for «Θέλουν προσοχή»): the refused receipt the server
+	// says CORRECT of has «Διόρθωση», ONE link to its 134 (before: none); «Αναφορές» stays away (137).
+	// Rewritten by D-W64-86 (card w64-w8, screen 137 — the card names this guard): «Αναφορές» is here now, ONE link under
+	// «Εισπράξεις σήμερα» to 137 (before: none); never a button.
+	it('🔴 D-W61-B9 · D-W62-ED · G7 · D-W64-1D · D-W64-2E · D-W64-5A · D-W64-86 (negative): of 6.4 only screens 130, 131, 134 and 137 — the pill «Παραστατικά», «Όλα τα παραστατικά», each receipt a link to its document, a refused one’s «Διόρθωση» ⇒ 134, ONE «Αναφορές» ⇒ 137; 6.2’s ways in: «Νέα απόδειξη» (two places by width), «Συνέχεια», «Δείτε την πληρωμή», an appointment’s «Απόδειξη»', async () => {
 		draw(NORMAL_DAY);
 		await screen.findByTestId('till-home-latest');
 		await screen.findByTestId('till-home-unbilled');
 		const main = screen.getByTestId('till-home');
-		for (const word of ['Παραστατικά', 'Διόρθωση', 'Αναφορές', 'Όλα τα παραστατικά']) {
-			expect(within(main).queryByText(word), word).toBeNull();
-			expect(within(main).queryByRole('button', { name: word }), word).toBeNull();
-		}
+		expect(within(main).getAllByRole('link', { name: 'Αναφορές' })).toHaveLength(1);
+		expect(within(main).getByRole('link', { name: 'Αναφορές' })).toHaveAttribute(
+			'href',
+			'/doctor/till-reports'
+		);
+		expect(within(main).queryByRole('button', { name: 'Αναφορές' })).toBeNull();
+		expect(within(main).queryByRole('button', { name: 'Διόρθωση' })).toBeNull();
+		expect(within(main).getAllByRole('link', { name: 'Διόρθωση' })).toHaveLength(1);
+		expect(
+			within(main)
+				.getAllByRole('tab')
+				.map((tab) => tab.textContent?.trim())
+		).toEqual(['Ταμείο', 'Παραστατικά']);
+		expect(
+			within(screen.getByTestId('till-home-latest')).getByRole('button', {
+				name: 'Όλα τα παραστατικά'
+			})
+		).toHaveAttribute('data-testid', 'till-home-all-documents');
 		expect(within(main).getAllByRole('button', { name: 'Απόδειξη' })).toHaveLength(1);
 		expect(within(main).queryByRole('link', { name: 'Απόδειξη' })).toBeNull();
 		expect(
 			within(main)
 				.getAllByRole('link')
-				.map((link) => link.dataset.testid)
-		).toEqual(['till-home-open-resume']);
+				.map((link) => link.dataset.testid ?? link.getAttribute('href'))
+		).toEqual([
+			'till-home-reports',
+			'till-home-attention-rejected-fix',
+			'till-home-open-resume',
+			`/doctor/till-documents/${id(4)}`,
+			`/doctor/till-documents/${id(3)}`
+		]);
 		expect(
 			within(main)
 				.getAllByRole('button')
@@ -514,14 +609,18 @@ describe('🔴 D-W61-B6 · the day (wave 6.1, screen 96)', () => {
 			'till-home-new-top',
 			'till-home-attention-card-open',
 			'till-home-unbilled-cut',
+			'till-home-all-documents',
 			'till-home-new-float'
 		]);
-		expect(within(main).getAllByRole('tab')).toHaveLength(1);
 		expect(
 			within(screen.getByTestId('till-home-attention-rejected')).queryByRole('button')
 		).toBeNull();
 		for (const row of within(main).getAllByTestId('till-home-receipt')) {
-			expect(row.querySelector('a, button')).toBeNull();
+			expect(row.querySelectorAll('a')).toHaveLength(1);
+			expect(row.querySelector('button')).toBeNull();
+			expect(row.querySelector('a')?.getAttribute('href')).toBe(
+				`/doctor/till-documents/${row.dataset.id}`
+			);
 		}
 	});
 
@@ -550,7 +649,10 @@ describe('🔴 D-W61-B6 · the day (wave 6.1, screen 96)', () => {
 			...NORMAL_DAY,
 			cart: { ...CART, lines: [{ description: '<img src=x onerror=alert(1)>' }] },
 			receipts: [
-				doc(4, { counterpart: { name: '<script>alert(1)</script>', taxNumber: '800000026' } })
+				doc(4, {
+					customer: '<script>alert(1)</script>',
+					counterpart: { name: '<script>alert(1)</script>', taxNumberMasked: '•••••0026' }
+				})
 			]
 		});
 		await screen.findByTestId('till-home-open-card');
@@ -796,10 +898,10 @@ describe('🔴 D-W61-B7 · the first set-up and the provider (wave 6.1, screen 9
 		expect(menus.map((call) => call.search.officeId)).toEqual([B]);
 	});
 
-	it.each([
-		['ESP_UNVERIFIED', false],
-		[null, true]
-	] as const)(
+	// Rewritten by w64-w6b (D-W64-6G, screen 135's live finding): the notice is drawn for `ESP_UNVERIFIED` alone; the row of a
+	// blocked account (`[null, true]`) left this table — that account is told once, by the provider's card of «Θέλουν
+	// προσοχή» with its true reason (below, «🔴 w64-w6b · D-W64-6G»).
+	it.each([['ESP_UNVERIFIED', false]] as const)(
 		'🔴 D-W61-B7 (state 5, `96-home/shots/w-provider-1440.png`): a set-up till whose provider needs a check (%s, blocked %s) is NOT the first set-up — the day, with «Η σύνδεση με τον πάροχο θέλει έλεγχο» and «Σύνδεση παρόχου» to screen 101',
 		async (blocker, blocked) => {
 			draw({ ...NORMAL_DAY, blockers: blocker ? [blocker] : [], blocked });
@@ -866,10 +968,16 @@ describe('🔴 D-W61-B8 · an ended licence and no connection (wave 6.1, screen 
 		}
 		const latest = calls.find((call) => call.path === '/erp-financial-document/documents');
 		expect(latest?.search).toEqual({ officeId: A, limit: '5' });
+		// Rewritten by w64-w6 (D-W64-68 · D-W64-6C, screen 135): Δ sees «Θέλουν προσοχή» now — the pending list of every
+		// office is read (before: not read); nothing of the sale still.
+		await waitFor(() =>
+			expect(
+				calls.find((call) => call.path === '/erp-financial-document/documents/pending')?.search
+			).toEqual({ limit: '200' })
+		);
 		for (const path of [
 			'/erp-item/items',
 			'/erp-financial-document/reports/daily-payments',
-			'/erp-financial-document/documents/pending',
 			'/erp-cart/carts/active',
 			'/appointment/appointments',
 			'/erp-financial-settings/bundle'
@@ -1074,8 +1182,10 @@ describe('🔴 D-W62-ED · 6.2’s ways in on 96 (wave 6.2, card w62-w14b, round
 	});
 
 	it('🔴 D-W62-ED · D-W62-01 (negative): the till cannot sell — off with its reason (the provider, no connection), a press writes nothing; an ended licence or the first set-up: no «Νέα απόδειξη» at all', async () => {
+		// Rewritten by w64-w6c (D-W64-6H): a blocked account is the reason «Ο πάροχος δεν δέχεται αποδείξεις» (before: «Η
+		// σύνδεση με τον πάροχο θέλει έλεγχο», which `ESP_UNVERIFIED` alone keeps — the describe of D-W64-6H below).
 		for (const [server, options, reason] of [
-			[{ ...NORMAL_DAY, blocked: true }, {}, 'Η σύνδεση με τον πάροχο θέλει έλεγχο'],
+			[{ ...NORMAL_DAY, blocked: true }, {}, 'Ο πάροχος δεν δέχεται αποδείξεις'],
 			[NORMAL_DAY, { offline: true }, 'Δεν υπάρχει σύνδεση στο διαδίκτυο']
 		] as const) {
 			cleanup();
@@ -1123,25 +1233,30 @@ describe('🔴 D-W62-ED · 6.2’s ways in on 96 (wave 6.2, card w62-w14b, round
 		expect(writes()).toEqual([]);
 	});
 
-	it('D-W62-ED (negative): a document with no payment, or a payment of no receipt — the page’s words, it stays', async () => {
-		for (const server of [
-			{ ...NORMAL_DAY, attempts: [] },
-			{
-				...NORMAL_DAY,
-				attempts: [{ id: ATTEMPT, erpFinancialDocumentId: id(7) }],
-				attempt: { ...RUN, cartId: null }
-			}
-		]) {
-			cleanup();
-			const { messages } = draw(server);
-			await userEvent.setup().click(await screen.findByTestId('till-home-attention-card-open'));
-			await waitFor(() =>
-				expect(messages()).toEqual([
-					'Δεν μπορέσαμε να φορτώσουμε τη σελίδα. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.'
-				])
-			);
-			expect(goto).not.toHaveBeenCalled();
-		}
+	// Rewrites «… or a payment of no receipt — the page’s words, it stays» by D-W64-7C (w64-w7c, `97` §4.7): a payment of no
+	// receipt of its own opens its document's 131 one step on; a document with no payment keeps the page's words.
+	it('D-W62-ED (negative): a document with no payment — the page’s words, it stays; 🔴 w64-w7c · D-W64-7C: a payment of no receipt opens its document’s 131 one step on', async () => {
+		const { messages } = draw({ ...NORMAL_DAY, attempts: [] });
+		await userEvent.setup().click(await screen.findByTestId('till-home-attention-card-open'));
+		await waitFor(() =>
+			expect(messages()).toEqual([
+				'Δεν μπορέσαμε να φορτώσουμε τη σελίδα. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.'
+			])
+		);
+		expect(goto).not.toHaveBeenCalled();
+		cleanup();
+		const second = draw({
+			...NORMAL_DAY,
+			attempts: [{ id: ATTEMPT, erpFinancialDocumentId: id(7) }],
+			attempt: { ...RUN, cartId: null }
+		});
+		await userEvent.setup().click(await screen.findByTestId('till-home-attention-card-open'));
+		await waitFor(() =>
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-documents/${id(7)}`, {
+				state: { tillDocument: { depth: 1 } }
+			})
+		);
+		expect(second.messages()).toEqual([]);
 	});
 });
 
@@ -1265,5 +1380,691 @@ describe('🔴 D-W62-G7 · G8 · GC · «Ραντεβού χωρίς απόδε�
 		await screen.findByTestId('till-home-expired');
 		expect(screen.queryByTestId('till-home-unbilled-cut')).toBeNull();
 		expect(screen.queryByTestId('till-home-unbilled-resume')).toBeNull();
+	});
+});
+
+describe('🔴 D-W64-1D · «Παραστατικά», the second pill (wave 6.4, card w64-w1, screen 130)', () => {
+	const ROW = {
+		...doc(9, { customer: 'Βασιλική Θεοδώρου', paymentMethod: 'pos' }),
+		kind: 'RECEIPT',
+		state: 'TRANSMITTED',
+		canceledByCredit: null,
+		creditOf: null,
+		cancelReason: null,
+		deviceName: null
+	};
+	const documentReads = (calls: Call[]) =>
+		calls.filter(
+			(call) => call.path === '/erp-financial-document/documents' && call.search.pageByCursor
+		);
+
+	it('🔴 D-W64-1D (`130-docs/shots/m-list.png`): the pill «Παραστατικά» opens the documents on the same page — the pills alone above them (no day, no office, no «Νέα απόδειξη»), every office; «Ταμείο» brings the day back', async () => {
+		const user = userEvent.setup();
+		const { calls } = draw({ ...NORMAL_DAY, documents: [ROW] }, { places: TWO, office: B });
+		await screen.findByTestId('till-home-latest');
+		expect(screen.getByTestId('till-home-new-top')).toBeInTheDocument();
+		expect(documentReads(calls)).toHaveLength(0);
+
+		await user.click(screen.getByRole('tab', { name: 'Παραστατικά' }));
+		const list = await screen.findByTestId('till-documents');
+		expect(screen.getByRole('tab', { name: 'Παραστατικά' })).toHaveAttribute(
+			'aria-selected',
+			'true'
+		);
+		await waitFor(() => expect(within(list).getAllByTestId('till-documents-row')).toHaveLength(1));
+		expect(within(list).getByTestId('till-documents-row')).toHaveTextContent('Βασιλική Θεοδώρου');
+		for (const gone of [
+			'till-home-date',
+			'till-home-new-top',
+			'till-home-new-float',
+			'till-home-takings',
+			'till-home-latest',
+			'till-home-office'
+		]) {
+			expect(screen.queryByTestId(gone), gone).toBeNull();
+		}
+		// Every office: 96's office of this device is no filter of the documents.
+		expect(documentReads(calls)[0].search).toEqual({ pageByCursor: 'true', limit: '25' });
+
+		await user.click(screen.getByRole('tab', { name: 'Ταμείο' }));
+		await screen.findByTestId('till-home-takings');
+		expect(screen.queryByTestId('till-documents')).toBeNull();
+		expect(screen.getByTestId('till-home-new-top')).toBeInTheDocument();
+	});
+
+	it('🔴 D-W64-1D (`till.js` `.t-all`): «Όλα τα παραστατικά» under the latest receipts opens the same pill — the address stays `/doctor/till`, nothing written', async () => {
+		const { calls } = draw({ ...NORMAL_DAY, documents: [ROW] });
+		const all = await screen.findByTestId('till-home-all-documents');
+		expect(all.tagName).toBe('BUTTON');
+		expect(all).toHaveTextContent('Όλα τα παραστατικά');
+		await userEvent.setup().click(all);
+		await screen.findByTestId('till-documents');
+		expect(screen.getByRole('tab', { name: 'Παραστατικά' })).toHaveAttribute(
+			'aria-selected',
+			'true'
+		);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
+		expect(calls.every((call) => call.method === 'GET')).toBe(true);
+	});
+
+	// 🔴 D-W64-17 · U-324 (`96-three-doctor-kinds-audit.md`): Β the till alone and Γ both licences see the pill, Δ (the till
+	// ended) too — its «Όλα τα παραστατικά» under the latest of any day and the documents with the ended licence's notice.
+	// Α (the marketplace alone) has no 96 at all: the frame sends `/doctor/till` home (`DD/ui/frame` «D-W61-B5 (negative)»).
+	it.each([
+		['Β: the till alone', 'payments', 'ACTIVE'],
+		['Γ: both licences', 'doctor', 'ACTIVE'],
+		['Δ: the till ended', 'payments', 'EXPIRED']
+	] as const)(
+		'🔴 D-W64-17 (table) · %s — «Παραστατικά» on 96, the documents read',
+		async (_, kind, till) => {
+			const { calls } = draw(
+				{
+					offices: [{ officeId: A, branchExists: true, activeSeriesCount: 2 }],
+					items: 3,
+					receipts: [ROW],
+					documents: [ROW]
+				},
+				{ kind, till }
+			);
+			await userEvent.setup().click(await screen.findByTestId('till-home-all-documents'));
+			await screen.findByTestId('till-documents');
+			await waitFor(() => expect(documentReads(calls)).toHaveLength(1));
+			if (till === 'EXPIRED') {
+				expect(await screen.findByTestId('till-documents-expired')).toHaveTextContent(
+					'Βλέπετε, τυπώνετε και κατεβάζετε τα παραστατικά σας.'
+				);
+				expect(screen.queryByTestId('till-home-expired')).toBeNull();
+			} else {
+				expect(screen.queryByTestId('till-documents-expired')).toBeNull();
+			}
+			// Reads only, and none of the marketplace's from the documents.
+			expect(calls.every((call) => call.method === 'GET')).toBe(true);
+		}
+	);
+});
+
+describe('🔴 w64-w5b · «Θέλουν προσοχή» ⇒ 134 (wave 6.4, D-W64-5A · D-W64-5B)', () => {
+	it('🔴 w64-w5b · D-W64-5A: a refused receipt the server says CORRECT of — «Διόρθωση» ⇒ its 134 one step on; the cards’ words, number and order as before', async () => {
+		draw(NORMAL_DAY);
+		const rejected = await screen.findByTestId('till-home-attention-rejected');
+		const fix = within(rejected).getByTestId('till-home-attention-rejected-fix');
+		expect(fix).toHaveTextContent('Διόρθωση');
+		expect(fix).toHaveAttribute('href', `/doctor/till-documents/${id(5)}/fix`);
+		vi.mocked(goto).mockClear();
+		await fireEvent.click(fix);
+		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-documents/${id(5)}/fix`, {
+			state: { tillFix: { depth: 1 } }
+		});
+		expect(
+			within(screen.getByTestId('till-home-attention-card')).queryByTestId(
+				'till-home-attention-rejected-fix'
+			)
+		).toBeNull();
+	});
+
+	// Rewritten by w64-w6 (D-W64-67 · D-W64-68, screen 135): without the server's CORRECT a refused one has «Το παραστατικό»
+	// ⇒ its 131 one step on (before: no button at all) — still never «Διόρθωση».
+	it('🔴 w64-w5b · D-W64-5A · D-W64-67 (negative): a refused receipt the server does not say CORRECT of — no «Διόρθωση»; «Το παραστατικό» ⇒ its 131', async () => {
+		draw({ ...NORMAL_DAY, pending: [{ ...PENDING[0], nextAction: 'REVIEW' }, PENDING[1]] });
+		const rejected = await screen.findByTestId('till-home-attention-rejected');
+		expect(within(rejected).queryByTestId('till-home-attention-rejected-fix')).toBeNull();
+		expect(within(rejected).queryByText('Διόρθωση')).toBeNull();
+		expect(within(rejected).getByRole('link')).toHaveAttribute(
+			'href',
+			`/doctor/till-documents/${id(5)}`
+		);
+		expect(within(rejected).getByRole('link')).toHaveTextContent('Το παραστατικό');
+	});
+});
+
+describe('🔴 D-W64-61 … 6C · «Θέλουν προσοχή» on 96 (wave 6.4, card w64-w6, screen 135)', () => {
+	const WAITS = {
+		...doc(8, { transmissionStatus: 'RETRY_SCHEDULED', transmissionStep: 'TRANSMIT' }),
+		category: 'deferred',
+		nextAction: 'RETRY',
+		lastError: null,
+		deferredSince: '2026-11-14T07:50:00.000Z',
+		overdue: false
+	};
+	const SIX = [
+		PENDING[0],
+		PENDING[1],
+		WAITS,
+		{ ...doc(9), category: 'unconfirmedPrint', nextAction: 'REVIEW', lastError: null },
+		{ ...doc(10), category: 'needsAttention', nextAction: 'REVIEW', lastError: null },
+		{ ...doc(11), category: 'deferred', nextAction: 'WAIT', lastError: null },
+		{ ...doc(12), category: 'canceledWithNumber', nextAction: 'REVIEW', lastError: null }
+	];
+	const cards = () =>
+		within(screen.getByTestId('till-home-attention'))
+			.getAllByRole('listitem')
+			.map((item) => item.dataset.testid);
+
+	it('🔴 D-W64-62 · D-W64-68 (`135-attention/shots/w-1440-96.png`): ONE read of every office; the first two cards, the server’s count beside the title, «Όλα τα «Θέλουν προσοχή» (6)» ⇒ 135 one step on', async () => {
+		const { calls } = draw({ ...NORMAL_DAY, pending: SIX, counters: { total: 6 } });
+		const all = await screen.findByTestId('till-home-attention-all');
+		expect(
+			calls
+				.filter((call) => call.path === '/erp-financial-document/documents/pending')
+				.map((call) => call.search)
+		).toEqual([{ limit: '200' }]);
+		expect(screen.getByTestId('till-home-attention-count')).toHaveTextContent('6');
+		expect(cards()).toEqual(['till-home-attention-rejected', 'till-home-attention-card']);
+		expect(all.tagName).toBe('A');
+		expect(all).toHaveTextContent('Όλα τα «Θέλουν προσοχή» (6)');
+		expect(all).toHaveAttribute('href', '/doctor/till-attention');
+		vi.mocked(goto).mockClear();
+		await fireEvent.click(all);
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-attention', {
+			state: { tillAttention: { depth: 1 } }
+		});
+	});
+
+	it('🔴 D-W64-68 (negative): two or fewer things waiting — no «Όλα τα «Θέλουν προσοχή»»; nothing waiting but «Για ενημέρωση» — no section', async () => {
+		draw(NORMAL_DAY);
+		await screen.findByTestId('till-home-attention');
+		expect(screen.queryByTestId('till-home-attention-all')).toBeNull();
+		cleanup();
+		draw({ ...NORMAL_DAY, pending: [SIX[6]], counters: { total: 0 } });
+		await screen.findByTestId('till-home-latest');
+		expect(screen.queryByTestId('till-home-attention')).toBeNull();
+	});
+
+	it('🔴 D-W64-63 · D-W64-68: the provider’s block first — «Ο πάροχος δεν δέχεται αποδείξεις», its reason since when, the dark «Σύνδεση παρόχου» ⇒ 101', async () => {
+		draw({
+			...NORMAL_DAY,
+			provider: { blocked: true, reason: 'NO_CREDITS', since: '2026-11-12T10:10:00.000Z' },
+			counters: { total: 3 }
+		});
+		const provider = await screen.findByTestId('till-home-attention-provider');
+		expect(cards()).toEqual(['till-home-attention-provider', 'till-home-attention-rejected']);
+		expect(screen.getByTestId('till-home-attention-count')).toHaveTextContent('3');
+		expect(provider).toHaveTextContent('Ο πάροχος δεν δέχεται αποδείξεις');
+		expect(provider).toHaveTextContent(
+			'Τελείωσαν οι μονάδες στον πάροχο, από 12 Νοεμβρίου, 12:10. Μέχρι να ανανεωθούν, δεν εκδίδεται καμία απόδειξη.'
+		);
+		const connect = within(provider).getByTestId('till-home-attention-provider-connect');
+		expect(connect).toHaveTextContent('Σύνδεση παρόχου');
+		expect(connect).toHaveAttribute('href', '/doctor/till-settings/provider');
+		expect(screen.getByTestId('till-home-attention-all')).toHaveTextContent(
+			'Όλα τα «Θέλουν προσοχή» (3)'
+		);
+	});
+
+	it('🔴 D-W64-68 · D-W64-51: the refused one’s reason in plain words first in its line, as 131 / 134 — never a code nor the provider’s words', async () => {
+		draw({
+			...NORMAL_DAY,
+			pending: [
+				{
+					...PENDING[0],
+					rejection: { reason: 'CARD_PAYMENT_NOT_FOUND', suggestedAction: 'RESTORE_TRANSMISSION' }
+				},
+				PENDING[1]
+			]
+		});
+		const rejected = await screen.findByTestId('till-home-attention-rejected');
+		expect(words(rejected.textContent)).toContain(
+			'Δεν βρήκε την πληρωμή με κάρτα · 20,00 € · 12:20'
+		);
+		expect(rejected.textContent).not.toMatch(/CARD_PAYMENT|Τ\.Κ\./u);
+	});
+
+	it('🔴 D-W64-62: more than one office with a till — every office’s list, each card with its office', async () => {
+		draw(
+			{
+				...NORMAL_DAY,
+				offices: [
+					{ officeId: A, branchExists: true, activeSeriesCount: 2 },
+					{ officeId: B, branchExists: true, activeSeriesCount: 2 }
+				],
+				pending: [
+					{ ...PENDING[0], office: { id: A, name: 'Κηφισίας 120' } },
+					{ ...PENDING[1], officeId: B, office: { id: B, name: 'Πατησίων 45' } }
+				]
+			},
+			{ places: TWO }
+		);
+		const rejected = await screen.findByTestId('till-home-attention-rejected');
+		expect(rejected).toHaveTextContent('Κηφισίας 120');
+		expect(screen.getByTestId('till-home-attention-card')).toHaveTextContent('Πατησίων 45');
+	});
+
+	// 🔴 D-W64-6C · U-324 (table): Β (the till alone) and Γ (both) see «Διόρθωση» and «Αποστολή τώρα» with the server's CORRECT
+	// / RETRY; Δ (the till ended) sees the section now (before: hidden), every button that changes something «Το παραστατικό».
+	// Α (the marketplace alone) has no 96: the frame sends `/doctor/till` home (`DD/ui/frame` «D-W61-B5 (negative)»).
+	it.each([
+		['Β: the till alone', 'payments', 'ACTIVE', ['fix', 'send']],
+		['Γ: both licences', 'doctor', 'ACTIVE', ['fix', 'send']],
+		['Δ: the till ended', 'payments', 'EXPIRED', ['document', 'document']]
+	] as const)(
+		'🔴 D-W64-6C (table) · %s — the section and its buttons',
+		async (_, kind, till, actions) => {
+			draw(
+				{
+					...NORMAL_DAY,
+					pending: [PENDING[0], WAITS],
+					receipts: till === 'EXPIRED' ? RECEIPTS : NORMAL_DAY.receipts
+				},
+				{ kind, till }
+			);
+			await screen.findByTestId('till-home-attention');
+			expect(
+				within(screen.getByTestId('till-home-attention'))
+					.getAllByRole('listitem')
+					.map((item) => item.dataset.action)
+			).toEqual(actions);
+			if (till === 'EXPIRED') {
+				expect(screen.getByTestId('till-home')).toHaveAttribute('data-view', 'expired');
+				expect(screen.queryByText('Διόρθωση')).toBeNull();
+				expect(screen.queryByText('Αποστολή τώρα')).toBeNull();
+			}
+		}
+	);
+});
+
+describe('🔴 w64-w6b · D-W64-6G · ONE message of a blocked provider on 96 (wave 6.4, screen 135, live finding)', () => {
+	const BLOCK = { blocked: true, reason: 'NO_CREDITS', since: '2026-11-12T10:10:00.000Z' };
+
+	it('🔴 w64-w6b · D-W64-6G (`w64-live/s6/after/w6-p-96-402.png`): an account the provider blocks — no notice of state 5, ONE message: the provider’s card first in «Θέλουν προσοχή», its true reason, the dark «Σύνδεση παρόχου»; «Νέα απόδειξη» stays off', async () => {
+		draw({ ...NORMAL_DAY, blocked: true, provider: BLOCK, counters: { total: 3 } });
+		const card = await screen.findByTestId('till-home-attention-provider');
+		expect(card).toHaveTextContent(
+			'Τελείωσαν οι μονάδες στον πάροχο, από 12 Νοεμβρίου, 12:10. Μέχρι να ανανεωθούν, δεν εκδίδεται καμία απόδειξη.'
+		);
+		expect(
+			within(screen.getByTestId('till-home-attention'))
+				.getAllByRole('listitem')
+				.map((item) => item.dataset.testid)[0]
+		).toBe('till-home-attention-provider');
+		expect(screen.getByTestId('till-home-attention-provider-connect')).toHaveAttribute(
+			'href',
+			'/doctor/till-settings/provider'
+		);
+		await screen.findByTestId('till-home-takings');
+		expect(screen.queryByTestId('till-home-provider')).toBeNull();
+		// Nothing seen says the old reason; the disabled «Νέα απόδειξη» keeps a hidden description (D-W62-ED; its words are
+		// «Ο πάροχος δεν δέχεται αποδείξεις» since w64-w6c, D-W64-6H — the describe below).
+		expect(
+			screen.queryByText('Η σύνδεση με τον πάροχο θέλει έλεγχο', {
+				ignore: '[hidden], script, style'
+			})
+		).toBeNull();
+		expect(screen.queryByText(/δεν δέχεται τα στοιχεία σύνδεσης/u)).toBeNull();
+		const top = screen.getByTestId('till-home-new-top');
+		await waitFor(() => expect(top).toBeDisabled());
+	});
+
+	it('🔴 w64-w6b · D-W64-6G: a block the pending list alone names (the bundle not read as blocked), and a check that failed WITH a block — no notice either; with the check failed «Νέα απόδειξη» stays off as before', async () => {
+		for (const server of [
+			{ ...NORMAL_DAY, provider: BLOCK },
+			{ ...NORMAL_DAY, blockers: ['ESP_UNVERIFIED'], blocked: true, provider: BLOCK }
+		]) {
+			cleanup();
+			draw(server);
+			await screen.findByTestId('till-home-attention-provider');
+			await screen.findByTestId('till-home-takings');
+			expect(screen.queryByTestId('till-home-provider')).toBeNull();
+		}
+		await waitFor(() => expect(screen.getByTestId('till-home-new-top')).toBeDisabled());
+	});
+
+	it('🔴 w64-w6b · D-W64-6G (negative): a check that failed WITHOUT a block (`ESP_UNVERIFIED`) keeps the notice of state 5 as it was — and no provider’s card', async () => {
+		draw({ ...NORMAL_DAY, blockers: ['ESP_UNVERIFIED'] });
+		const note = await screen.findByTestId('till-home-provider');
+		expect(note).toHaveTextContent('Η σύνδεση με τον πάροχο θέλει έλεγχο');
+		expect(screen.queryByTestId('till-home-attention-provider')).toBeNull();
+		await waitFor(() => expect(screen.getByTestId('till-home-new-top')).toBeDisabled());
+	});
+});
+
+describe('🔴 w64-w6c · D-W64-6H · 96: why «Νέα απόδειξη» is off (wave 6.4, screen 135’s finding)', () => {
+	const BLOCK = { blocked: true, reason: 'NO_CREDITS', since: '2026-11-12T10:10:00.000Z' };
+
+	it('🔴 w64-w6c · D-W64-6H (U-309): the bundle’s blocked account (with or without the failed check) is «Ο πάροχος δεν δέχεται αποδείξεις», never «θέλει έλεγχο»', async () => {
+		for (const server of [
+			{ ...NORMAL_DAY, blocked: true },
+			{ ...NORMAL_DAY, blockers: ['ESP_UNVERIFIED'], blocked: true, provider: BLOCK }
+		]) {
+			cleanup();
+			draw(server);
+			await screen.findByTestId('till-home-takings');
+			const top = screen.getByTestId('till-home-new-top');
+			await waitFor(() => expect(top).toBeDisabled());
+			await waitFor(() =>
+				expect(
+					document.getElementById(top.getAttribute('aria-describedby') ?? '')
+				).toHaveTextContent('Ο πάροχος δεν δέχεται αποδείξεις')
+			);
+			const why = document.getElementById(top.getAttribute('aria-describedby') ?? '');
+			expect(why).not.toHaveTextContent('θέλει έλεγχο');
+		}
+	});
+
+	it('🔴 w64-w6c · D-W64-6H (negative): `ESP_UNVERIFIED` without a block keeps «Η σύνδεση με τον πάροχο θέλει έλεγχο»', async () => {
+		draw({ ...NORMAL_DAY, blockers: ['ESP_UNVERIFIED'] });
+		await screen.findByTestId('till-home-provider');
+		const top = screen.getByTestId('till-home-new-top');
+		await waitFor(() => expect(top).toBeDisabled());
+		expect(document.getElementById(top.getAttribute('aria-describedby') ?? '')).toHaveTextContent(
+			'Η σύνδεση με τον πάροχο θέλει έλεγχο'
+		);
+	});
+});
+
+describe('🔴 w64-w6d · D-W64-6I · 96: the card’s title by its attempt’s kind, the same as on 135', () => {
+	const words = (node: Element | null) => (node?.textContent ?? '').replace(/\s+/gu, ' ').trim();
+	const UNKNOWN_REFUND = {
+		...doc(70, { status: 'PAYMENT_UNCERTAIN', totalAmountInCents: 6000 }),
+		category: 'uncertain',
+		nextAction: 'REVIEW',
+		lastError: null,
+		attempt: { id: id(0xa2), status: 'UNCERTAIN', kind: 'REFUND' },
+		device: { name: 'Τερματικό ρεσεψιόν' }
+	};
+
+	// Rewritten by w64-w6e (D-W64-6J; before: 135's card on 96, «… · 60,00 €» and «Τερματικό ρεσεψιόν · … Δηλώστε…»).
+	it('🔴 w64-w6d · D-W64-6I (U-309): Γ’s refund nobody knows the end of — «Δεν ξέρουμε αν έγινε η επιστροφή» on 96 too, never «πέρασε η κάρτα»', async () => {
+		draw({ ...NORMAL_DAY, pending: [UNKNOWN_REFUND], counters: { total: 1 } });
+		const card = await screen.findByTestId('till-home-attention-card');
+		const [title, line] = [...card.querySelectorAll('p')].map((node) => words(node));
+		expect(title).toBe('Δεν ξέρουμε αν έγινε η επιστροφή');
+		expect(line).toBe('60,00 € · 12:20');
+		expect(card).not.toHaveTextContent('πέρασε η κάρτα');
+	});
+
+	it('🔴 w64-w6d · D-W64-6I (negative): a sale that runs keeps 96’s card — «Πληρωμή με κάρτα σε εξέλιξη», «40,00 € · 12:31»', async () => {
+		draw({ ...NORMAL_DAY, pending: [PENDING[1]], counters: { total: 1 } });
+		const card = await screen.findByTestId('till-home-attention-card');
+		const [title, line] = [...card.querySelectorAll('p')].map((node) => words(node));
+		expect(title).toBe('Πληρωμή με κάρτα σε εξέλιξη');
+		expect(line).toBe('40,00 € · 12:31');
+	});
+});
+
+describe('🔴 w64-w6e · D-W64-6J · 96: every card payment in D-W61-B6’s form (`135-attention/shots/m-96.png`)', () => {
+	const words = (node: Element | null) => (node?.textContent ?? '').replace(/\s+/gu, ' ').trim();
+	const card = (n: number, category: string, kind: 'SALE' | 'REFUND', total: number) => ({
+		...doc(n, { status: 'PAYMENT_UNCERTAIN', totalAmountInCents: total }),
+		category,
+		nextAction: 'REVIEW',
+		lastError: null,
+		attempt: { id: id(0xa0 + n), status: 'UNCERTAIN', kind },
+		device: { name: 'Τερματικό ρεσεψιόν' }
+	});
+
+	// Rewritten by w64-w7d (D-W64-7D): a refund to review by hand is support's — «Η επιστροφή πέρασε στην υποστήριξη» (before:
+	// «Δεν ξέρουμε αν έγινε η επιστροφή»), with «Το παραστατικό».
+	it('🔴 w64-w6e · D-W64-6J (U-309) · 🔴 w64-w7d · D-W64-7D: «δεν ξέρουμε» of a sale and a refund with support — the name without the amount, then «ποσό · ώρα»; never 135’s line', async () => {
+		draw({
+			...NORMAL_DAY,
+			pending: [card(71, 'uncertain', 'SALE', 3000), card(72, 'manualReview', 'REFUND', 6000)],
+			counters: { total: 2 }
+		});
+		await screen.findByTestId('till-home-attention');
+		const cards = within(screen.getByTestId('till-home-attention'))
+			.getAllByRole('listitem')
+			.map((item) => [...item.querySelectorAll('p')].map((node) => words(node)));
+		expect(cards).toEqual([
+			['Δεν ξέρουμε αν πέρασε η κάρτα', '30,00 € · 12:20'],
+			['Η επιστροφή πέρασε στην υποστήριξη', '60,00 € · 12:20']
+		]);
+		const support = within(screen.getByTestId('till-home-attention')).getAllByRole('listitem')[1];
+		expect(within(support).getByTestId('till-home-attention-card-document')).toHaveTextContent(
+			'Το παραστατικό'
+		);
+		expect(screen.getByTestId('till-home-attention')).not.toHaveTextContent('Δηλώστε');
+	});
+});
+
+/*
+ * 🔴 w64-w7c · D-W64-7C (`97` §4.7, found in 136's live check): on 96 too, a card payment with no receipt of its own (a
+ * payment of the history, `cartId: null`) is «Το παραστατικό» — its document's 131 — never «Δήλωση». Rewritten by w64-w7d
+ * (D-W64-7D): the payment nobody knows the end of (before `MANUAL_REVIEW`, now support's «Το παραστατικό» with nothing read).
+ */
+describe('🔴 w64-w7c · D-W64-7C · 96: a card payment with no receipt of its own opens its document', () => {
+	it('🔴 w64-w7c · D-W64-7C (U-309): «Το παραστατικό» ⇒ 131 one step on (`tillDocument`), no «Δήλωση»', async () => {
+		const { calls } = draw({
+			...NORMAL_DAY,
+			pending: [
+				{
+					...doc(61, { status: 'PAYMENT_UNCERTAIN' }),
+					category: 'uncertain',
+					nextAction: 'REVIEW',
+					lastError: null,
+					attempt: { id: ATTEMPT, status: 'UNCERTAIN', kind: 'SALE' },
+					device: { name: 'Τερματικό ρεσεψιόν' }
+				}
+			],
+			counters: { total: 1 },
+			attempt: {
+				...RUN,
+				phase: 'UNCERTAIN',
+				outcome: 'UNCERTAIN',
+				cartId: null,
+				kind: 'SALE',
+				erpFinancialDocumentId: id(61)
+			}
+		});
+		const section = await screen.findByTestId('till-home-attention');
+		const button = await within(section).findByTestId('till-home-attention-card-document');
+		expect(button).toHaveTextContent('Το παραστατικό');
+		expect(within(section).queryByTestId('till-home-attention-card-declare')).toBeNull();
+		vi.mocked(goto).mockClear();
+		await fireEvent.click(button);
+		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/doctor/till-documents/${id(61)}`, {
+			state: { tillDocument: { depth: 1 } }
+		});
+		expect(calls.filter((call) => call.method !== 'GET')).toEqual([]);
+	});
+});
+
+describe('🔴 D-W64-86 · D-W64-88 · the ways to «Αναφορές» (wave 6.4, card w64-w8, screen 137)', () => {
+	afterEach(() => {
+		(page as { url: URL }).url = new URL('http://localhost/');
+	});
+
+	it('🔴 D-W64-86 (`till.js` `summary` `.more`, `137-reports/shots/w-1440-96.png`): «Αναφορές» under «Εισπράξεις σήμερα» opens 137 one step on (its «‹» comes back here); a press with a modifier keeps the link', async () => {
+		draw(NORMAL_DAY);
+		const takings = await screen.findByTestId('till-home-takings');
+		await waitFor(() =>
+			expect(within(takings).getByTestId('till-home-reports')).toBeInTheDocument()
+		);
+		const link = within(takings).getByTestId('till-home-reports');
+		expect(link).toHaveTextContent('Αναφορές');
+		expect(link).toHaveAttribute('href', '/doctor/till-reports');
+		await fireEvent.click(link, { ctrlKey: true });
+		expect(goto).not.toHaveBeenCalled();
+		await fireEvent.click(link);
+		expect(goto).toHaveBeenCalledWith('/doctor/till-reports', {
+			state: { tillReports: { depth: 1 } }
+		});
+	});
+
+	it('🔴 D-W64-86 (judgment): with no receipt today «Αναφορές» stays — the month may have some', async () => {
+		draw(
+			{ offices: [{ officeId: A, branchExists: true, activeSeriesCount: 6 }], items: 3 },
+			{ kind: 'payments' }
+		);
+		await waitFor(() =>
+			expect(screen.getByTestId('till-home-takings')).toHaveAttribute('data-none', 'true')
+		);
+		expect(
+			within(screen.getByTestId('till-home-takings')).getByTestId('till-home-reports')
+		).toHaveAttribute('href', '/doctor/till-reports');
+	});
+
+	it('🔴 D-W64-86 · D-W64-89 (`till.js` `tab` `expired`): an ended licence (Δ) — «Αναφορές» under «Όλα τα παραστατικά», no takings', async () => {
+		draw(
+			{
+				offices: [{ officeId: A, branchExists: true, activeSeriesCount: 6 }],
+				receipts: [doc(112, { issueDate: '2026-10-31T09:00:00.000Z', paymentMethod: 'pos' })]
+			},
+			{ kind: 'payments', till: 'EXPIRED' }
+		);
+		const latest = await screen.findByTestId('till-home-latest');
+		const reports = await screen.findByTestId('till-home-reports');
+		expect(reports).toHaveTextContent('Αναφορές');
+		expect(latest.compareDocumentPosition(reports) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(screen.queryByTestId('till-home-takings')).toBeNull();
+		await fireEvent.click(reports);
+		expect(goto).toHaveBeenCalledWith('/doctor/till-reports', {
+			state: { tillReports: { depth: 1 } }
+		});
+	});
+
+	// Rewritten by w64-w8d Ε6: the landing waits for the navigation's end (`afterNavigate`), after SvelteKit's own scroll.
+	it('🔴 D-W64-88: 137’s «Ραντεβού χωρίς απόδειξη: {ν}» lands on its section of 96, once the section shows', async () => {
+		const scroll = vi.fn();
+		const before = Element.prototype.scrollIntoView;
+		Element.prototype.scrollIntoView = scroll;
+		(page as { url: URL }).url = new URL('http://localhost/doctor/till#till-home-unbilled-title');
+		draw(NORMAL_DAY);
+		await screen.findByTestId('till-home-unbilled');
+		navigationEnds();
+		await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1));
+		expect(scroll.mock.contexts[0]).toBe(document.getElementById('till-home-unbilled-title'));
+		Element.prototype.scrollIntoView = before;
+	});
+
+	it('🔴 w64-w8e Ε7 (live 16/12, `w8-g-137-unbilled-96-1440.png`, `w8-g-130-137-unbilled-96-402.png`): the title the way lands on stops UNDER the held pills — its own stop below 744 and, from 744, with the top bar; the bar it clears is the one held there', async () => {
+		(page as { url: URL }).url = new URL('http://localhost/doctor/till#till-home-unbilled-title');
+		draw(NORMAL_DAY);
+		await screen.findByTestId('till-home-unbilled');
+		const title = document.getElementById('till-home-unbilled-title');
+		expect(title?.tagName).toBe('H2');
+		expect(title).toHaveClass('scroll-mt-till-top', 'tablet:scroll-mt-till-top-bar');
+		expect(screen.getByTestId('till-home-top')).toHaveClass(
+			'sticky',
+			'top-0',
+			'pt-2',
+			'pb-2.5',
+			'tablet:top-bar-top'
+		);
+	});
+
+	it('🔴 D-W64-88 · w64-w8d Ε6 (live 16/12, `w8-g-137-unbilled-96-1440.png`): the section’s data first (137 left it in the cache), the rest of 96 AFTER the navigation, SvelteKit’s reset to the top in between — it still lands on the section, once, after the reset', async () => {
+		const moves: string[] = [];
+		const before = Element.prototype.scrollIntoView;
+		Element.prototype.scrollIntoView = function (this: Element) {
+			moves.push(`into:${this.id}`);
+		};
+		const top = vi.spyOn(window, 'scrollTo').mockImplementation(() => moves.push('top'));
+		(page as { url: URL }).url = new URL('http://localhost/doctor/till#till-home-unbilled-title');
+		// What 137 leaves: 96's own read of today's appointments without a receipt, for this office.
+		const client = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
+		serve(NORMAL_DAY);
+		await client.fetchQuery(tillUnbilledQuery(A, '2026-11-14'));
+		let release = () => {};
+		const until = new Promise<void>((resolve) => (release = resolve));
+		draw(NORMAL_DAY, { client, hold: { paths: ['/erp-item/items'], until } });
+		await screen.findByTestId('till-home-loading');
+		// SvelteKit ends the navigation: no section yet, so its own scroll goes to the top, then `afterNavigate`.
+		window.scrollTo(0, 0);
+		navigationEnds();
+		expect(moves).toEqual(['top']);
+		release();
+		await screen.findByTestId('till-home-unbilled');
+		await waitFor(() => expect(moves).toEqual(['top', 'into:till-home-unbilled-title']));
+		top.mockRestore();
+		Element.prototype.scrollIntoView = before;
+	});
+
+	it('🔴 D-W64-88 · w64-w8d Ε6: the section there BEFORE the navigation ends — no move until SvelteKit’s own scroll is done, then one, to the section', async () => {
+		const scroll = vi.fn();
+		const before = Element.prototype.scrollIntoView;
+		Element.prototype.scrollIntoView = scroll;
+		(page as { url: URL }).url = new URL('http://localhost/doctor/till#till-home-unbilled-title');
+		draw(NORMAL_DAY);
+		await screen.findByTestId('till-home-unbilled');
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(scroll).not.toHaveBeenCalled();
+		navigationEnds();
+		await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1));
+		expect(scroll.mock.contexts[0]).toBe(document.getElementById('till-home-unbilled-title'));
+		navigationEnds();
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(scroll).toHaveBeenCalledTimes(1);
+		Element.prototype.scrollIntoView = before;
+	});
+
+	it('🔴 w64-w8f Ε8 (live 16/12, 1440 × 3): the section’s data first, the reads that draw ABOVE it (takings, «Θέλουν προσοχή», the open receipt, the account) after it — no move while they are on their way, then one, to the section, with all of them in the page', async () => {
+		const moves: { id: string; above: boolean }[] = [];
+		const before = Element.prototype.scrollIntoView;
+		Element.prototype.scrollIntoView = function (this: Element) {
+			moves.push({
+				id: this.id,
+				above: ['till-home-takings', 'till-home-attention', 'till-home-open'].every(
+					(testId) => screen.queryByTestId(testId) !== null
+				)
+			});
+		};
+		(page as { url: URL }).url = new URL('http://localhost/doctor/till#till-home-unbilled-title');
+		const client = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
+		serve(NORMAL_DAY);
+		await client.fetchQuery(tillUnbilledQuery(A, '2026-11-14'));
+		let release = () => {};
+		const until = new Promise<void>((resolve) => (release = resolve));
+		draw(NORMAL_DAY, { client, hold: { paths: ABOVE_UNBILLED, until } });
+		await screen.findByTestId('till-home-unbilled');
+		navigationEnds();
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(moves).toEqual([]);
+		expect(screen.queryByTestId('till-home-open')).toBeNull();
+		release();
+		await screen.findByTestId('till-home-open');
+		await waitFor(() => expect(moves).toEqual([{ id: 'till-home-unbilled-title', above: true }]));
+		Element.prototype.scrollIntoView = before;
+	});
+
+	it('🔴 w64-w8f Ε8 (negative): the person moves first (a wheel, a touch, a key, a press) while the reads above are on their way — the page never moves under them', async () => {
+		const scroll = vi.fn();
+		const before = Element.prototype.scrollIntoView;
+		Element.prototype.scrollIntoView = scroll;
+		(page as { url: URL }).url = new URL('http://localhost/doctor/till#till-home-unbilled-title');
+		for (const move of [
+			() => fireEvent.wheel(window),
+			() => fireEvent.touchStart(window),
+			() => fireEvent.keyDown(window, { key: 'ArrowDown' }),
+			() => fireEvent.pointerDown(window)
+		]) {
+			const client = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
+			serve(NORMAL_DAY);
+			await client.fetchQuery(tillUnbilledQuery(A, '2026-11-14'));
+			let release = () => {};
+			const until = new Promise<void>((resolve) => (release = resolve));
+			draw(NORMAL_DAY, { client, hold: { paths: ABOVE_UNBILLED, until } });
+			await screen.findByTestId('till-home-unbilled');
+			navigationEnds();
+			move();
+			release();
+			await screen.findByTestId('till-home-open');
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			expect(scroll).not.toHaveBeenCalled();
+			cleanup();
+			vi.mocked(afterNavigate).mockClear();
+		}
+		Element.prototype.scrollIntoView = before;
+	});
+
+	it('🔴 w64-w8d Ε6 (negative): 137 opened from 130’s band leaves the list `back` — «Ραντεβού χωρίς απόδειξη» still opens «Ταμείο» and its section, never «Παραστατικά»', async () => {
+		const scroll = vi.fn();
+		const before = Element.prototype.scrollIntoView;
+		Element.prototype.scrollIntoView = scroll;
+		(page as { url: URL }).url = new URL('http://localhost/doctor/till#till-home-unbilled-title');
+		const client = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
+		returnToTillDocuments(client);
+		draw(NORMAL_DAY, { client });
+		expect(screen.getByTestId('till-home-pill-till')).toHaveAttribute('aria-selected', 'true');
+		await screen.findByTestId('till-home-unbilled');
+		navigationEnds();
+		await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1));
+		Element.prototype.scrollIntoView = before;
+		cleanup();
+		// Without the section's address, the list's «back» still opens «Παραστατικά» (D-W64-2E).
+		(page as { url: URL }).url = new URL('http://localhost/doctor/till');
+		const again = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
+		returnToTillDocuments(again);
+		draw(NORMAL_DAY, { client: again });
+		expect(screen.getByTestId('till-home-pill-docs')).toHaveAttribute('aria-selected', 'true');
 	});
 });

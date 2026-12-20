@@ -540,6 +540,112 @@ export function readTillSaleAgainFailure(error: unknown): TillSaleAgainFailure {
 	return EMAIL_WORDS.test(error.message) ? 'email' : 'unknown';
 }
 
+/**
+ * 🔴 D-W64-3A (`w64-b3` §8, screen 132 «Έκδοση πιστωτικού»): why a credit note was refused, a closed list — the session
+ * ended, the document is not there for the doctor or the licence ended (`gone`, 404 / 403), too many writes, the series
+ * held by a card refund that did not end (`busy`, 409 `SERIES_BUSY`), the office has no credit series of the kind
+ * (`no-series`, 422 `NO_CREDIT_SERIES`), the document took a credit note meanwhile or no longer takes one (`changed`: any
+ * other 409, a 422 of the document's own rule), the server's reason of the delivery's closed list, a mobile or an email
+ * typed that the server refuses, or anything else (no network, an answer of nobody's). The server's words are never shown.
+ */
+export type TillCreditFailure =
+	| 'session'
+	| 'gone'
+	| 'rate-limited'
+	| 'busy'
+	| 'no-series'
+	| 'changed'
+	| 'mobile'
+	| 'email'
+	| 'unknown'
+	| TillSaleDeliveryRefusal;
+
+/** 🔴 D-W64-3A: a refused credit note by its status, then by the code the server names in its words (never its text). */
+export function readTillCreditFailure(error: unknown): TillCreditFailure {
+	if (!(error instanceof ApiError)) return 'unknown';
+	if (error.status === 401) return 'session';
+	if (error.status === 403 || error.status === 404) return 'gone';
+	if (error.status === 429) return 'rate-limited';
+	if (error.status === 409) return names(error.message, 'SERIES_BUSY') ? 'busy' : 'changed';
+	if (error.status !== 422) return 'unknown';
+	if (names(error.message, 'NO_CREDIT_SERIES')) return 'no-series';
+	const refusal = DELIVERY_REFUSALS.find((code) => names(error.message, code));
+	if (refusal) return refusal;
+	if (names(error.message, MOBILE_CODE)) return 'mobile';
+	return EMAIL_WORDS.test(error.message) ? 'email' : 'changed';
+}
+
+/**
+ * 🔴 D-W64-44 (`w64-b4` §8, screen 133 «Μετρητά αντί για κάρτα»): why the credit note in cash was refused, a closed list —
+ * the session ended, the payment is not there for the doctor, is no refund or the licence ended (`gone`: 404 / 403, 409
+ * `CASH_INSTEAD_NOT_A_REFUND`), too many writes, the device opened the refund meanwhile (`opened`, 409
+ * `CASH_INSTEAD_REFUND_OPENED`), the refund was done meanwhile (`done`, 409 `CASH_INSTEAD_REFUND_DONE`), any other 409 / 422
+ * (`changed`), or anything else (no network, an answer of nobody's). The server's words are never shown.
+ */
+export type TillRefundCashFailure =
+	| 'session'
+	| 'gone'
+	| 'rate-limited'
+	| 'opened'
+	| 'done'
+	| 'changed'
+	| 'unknown';
+
+/** 🔴 D-W64-44: a refused «Μετρητά αντί για κάρτα» by its status, then by the code the server names in its words. */
+export function readTillRefundCashFailure(error: unknown): TillRefundCashFailure {
+	if (!(error instanceof ApiError)) return 'unknown';
+	if (error.status === 401) return 'session';
+	if (error.status === 403 || error.status === 404) return 'gone';
+	if (error.status === 429) return 'rate-limited';
+	if (error.status === 409) {
+		if (names(error.message, 'CASH_INSTEAD_NOT_A_REFUND')) return 'gone';
+		if (names(error.message, 'CASH_INSTEAD_REFUND_OPENED')) return 'opened';
+		if (names(error.message, 'CASH_INSTEAD_REFUND_DONE')) return 'done';
+		return 'changed';
+	}
+	return error.status === 422 ? 'changed' : 'unknown';
+}
+
+/**
+ * 🔴 D-W64-51 … 55 (`w64-b5` §8, screen 134 «Διόρθωση»): why a correction or a cancel was refused, a closed list — the
+ * session ended, the document is not there for the doctor or the licence ended (`gone`, 404 / 403), too many writes,
+ * another change got there first or the number is held by another document (`changed`, 409), what was sent is no longer
+ * taken (`refused`, 422: a day ahead, a document whose corrections changed, a customer over the limits), or anything else
+ * (no network, an answer of nobody's). The server's words are never shown.
+ */
+export type TillFixFailure =
+	| 'session'
+	| 'gone'
+	| 'rate-limited'
+	| 'changed'
+	| 'refused'
+	| 'unknown';
+
+/** 🔴 D-W64-51 … 55: a refused correction by its status alone. */
+export function readTillFixFailure(error: unknown): TillFixFailure {
+	if (!(error instanceof ApiError)) return 'unknown';
+	if (error.status === 401) return 'session';
+	if (error.status === 403 || error.status === 404) return 'gone';
+	if (error.status === 429) return 'rate-limited';
+	if (error.status === 409) return 'changed';
+	return error.status === 422 ? 'refused' : 'unknown';
+}
+
+/**
+ * 🔴 D-W64-65 (`w64-b6` §8, screen 135 «Αποστολή τώρα»): why a send now was refused, a closed list — the session ended,
+ * the document is not there for the doctor or the licence does not allow it (`gone`, 404 / 403), the hour's live calls to
+ * the provider are spent (`rate-limited`, 429 `erp-live-check`), or anything else. The server's words are never shown.
+ */
+export type TillSendFailure = 'session' | 'gone' | 'rate-limited' | 'unknown';
+
+/** 🔴 D-W64-65: a refused send now by its status alone. */
+export function readTillSendFailure(error: unknown): TillSendFailure {
+	if (!(error instanceof ApiError)) return 'unknown';
+	if (error.status === 401) return 'session';
+	if (error.status === 403 || error.status === 404) return 'gone';
+	return error.status === 429 ? 'rate-limited' : 'unknown';
+}
+
 // D-W62-G4 · GC (`w62-b16` §2): the appointment no longer takes a receipt here — not «ήρθε» / «ολοκληρώθηκε» any more, of
 // another office, or not the doctor's (Ζ-16, the same refusal for an unknown one).
 const APPOINTMENT_REFUSALS = [

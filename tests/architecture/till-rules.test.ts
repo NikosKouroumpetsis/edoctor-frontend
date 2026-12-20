@@ -17,6 +17,8 @@ import {
 	TILL_CUSTOMERS_ARCHIVED_ROWS,
 	TILL_CUSTOMERS_PAGE_ROWS,
 	TILL_CUSTOMERS_SEARCH_MAX_LENGTH,
+	TILL_DOCUMENTS_PAGE_ROWS,
+	TILL_DOCUMENTS_SEARCH_MAX_LENGTH,
 	TILL_HOME_LATEST_ROWS,
 	TILL_HOME_UNBILLED_STATUSES,
 	TILL_BUSINESS_NAME_MAX_LENGTH,
@@ -36,6 +38,7 @@ import {
 	TILL_SALE_AMOUNT_DECIMALS,
 	TILL_SALE_AMOUNT_DIGITS,
 	TILL_SALE_NOTE_MAX_LENGTH,
+	TILL_SALE_PAY_CASH_GIVEN_MAX_CENTS,
 	TILL_SALE_PAY_EMAIL_MAX_LENGTH,
 	TILL_SALE_PAY_MOBILE_MAX_LENGTH,
 	TILL_SALE_PAY_REFERENCE_MAX_LENGTH,
@@ -50,12 +53,31 @@ import {
 	TILL_WEBECR_CODE_MAX_LENGTH,
 	TILL_WEBECR_NAME_MAX_LENGTH,
 	TILL_WEBECR_TID_MAX_LENGTH,
-	TILL_WEBECR_TID_MIN_LENGTH
+	TILL_WEBECR_TID_MIN_LENGTH,
+	TILL_ATTENTION_ROWS
 } from '$modules/till/config';
+import { mapTillAttention, TILL_TRANSMISSION_DOCUMENTS_PATH } from '$modules/till/api/documents';
+import { mapTillReport, TILL_REPORT_SUMMARY_PATH } from '$modules/till/api/reports';
+import {
+	TILL_EXPORT_AUTO_PATH,
+	TILL_EXPORT_EMAIL_PATH,
+	TILL_EXPORT_PDF_PATH,
+	TILL_EXPORT_PREVIEW_PATH,
+	TILL_EXPORT_SENDS_PATH,
+	TILL_EXPORT_SETTINGS_PATH
+} from '$modules/till/api/accountant-export';
 import { TILL_ITEM_CATALOGUE_CODES } from '$modules/till/api/items';
+import { mapTillCreditPreview } from '$modules/till/api/credit';
+import { mapTillRefundRun, readTillSaleRunKind } from '$modules/till/api/attempts';
+import {
+	mapTillSaleIssued,
+	TILL_DOCUMENT_PATH,
+	TILL_DOCUMENT_PDF_PATH
+} from '$modules/till/api/issued';
 import { tillSaleLineStep } from '$modules/till/lib/sale-line';
 import { tillPhoneTyped } from '$modules/till/lib/business';
 import { TILL_EU_COUNTRIES } from '$modules/till/lib/customers';
+import { TILL_DOCUMENTS_PAYS, TILL_DOCUMENTS_STATES } from '$modules/till/lib/documents';
 import { TILL_PAY_METHOD_KINDS } from '$modules/till/lib/pay-methods';
 import { TILL_SETUP_CONTINUED_KINDS } from '$modules/till/lib/setup';
 import { tillWebEcrAcquirerName, tillWorldlineTyped } from '$modules/till/lib/terminals';
@@ -983,6 +1005,104 @@ describe('🔴 D-W62-48 · D-W62-49 · «Πελατολόγιο» keeps the cont
 });
 
 /**
+ * 🔴 D-W64-12 … 15 (wave 6.4, screen 130 «Παραστατικά», card w64-w1; `w64-b1` §1): what the list asks is the contract's
+ * own, read where it lives — the search at most the server's 100, the kinds, states and ways the filters offer each a word
+ * of its closed lists (every kind and state of it offered; 🔴 D-W64-1H «Πληρωμή» is the prototype's four rows, so each way
+ * they ask for is the contract's and no other is offered), the read by the cursor (`pageByCursor`, `cursor`), a page within
+ * the backend's `ERP_FINANCIAL_DOCUMENT_LIST_MAX_LIMIT`. A contract that says it otherwise fails here (S-22: ask), never
+ * the page: a read past it is a 422.
+ */
+type DocumentsParameter = {
+	name: string;
+	schema?: Bound & { anyOf?: { items?: { enum?: string[] } }[] };
+};
+const documentsParameters = (): DocumentsParameter[] =>
+	(
+		contract().paths['/erp-financial-document/documents']?.get as unknown as
+			| { parameters?: DocumentsParameter[] }
+			| undefined
+	)?.parameters ?? [];
+const DOCUMENT_KINDS = ['RECEIPT', 'INVOICE', 'CREDIT'];
+
+/** Every difference between the list's parameters in the contract / the backend and the page's reads, one line each. */
+function documentsDrift(parameters: DocumentsParameter[], constants: string): string[] {
+	const found: string[] = [];
+	const of = (name: string) => parameters.find((parameter) => parameter.name === name)?.schema;
+	const words = (name: string) =>
+		of(name)?.anyOf?.find((form) => form.items?.enum)?.items?.enum ?? [];
+	const search = of('search');
+	if (search?.maxLength !== TILL_DOCUMENTS_SEARCH_MAX_LENGTH) {
+		found.push(`search maxLength ${search?.maxLength} ≠ ${TILL_DOCUMENTS_SEARCH_MAX_LENGTH}`);
+	}
+	// Rewritten by D-W64-1H (97 §4.1): «Πληρωμή» offers the prototype's four rows, no longer every way of the contract's.
+	for (const [name, page, whole] of [
+		['kinds', DOCUMENT_KINDS, true],
+		['states', TILL_DOCUMENTS_STATES, true],
+		['paymentMethods', TILL_DOCUMENTS_PAYS.flatMap((pay) => pay.methods), false]
+	] as const) {
+		const server = words(name);
+		for (const word of page) if (!server.includes(word)) found.push(`${name} refuses ${word}`);
+		for (const word of whole ? server : []) {
+			if (!(page as readonly string[]).includes(word)) found.push(`${name} ${word}: not offered`);
+		}
+	}
+	for (const name of ['pageByCursor', 'cursor']) if (!of(name)) found.push(`${name}: not offered`);
+	const limit = /export const ERP_FINANCIAL_DOCUMENT_LIST_MAX_LIMIT = (\d+);/u.exec(constants)?.[1];
+	if (limit === undefined) found.push('list limit not read');
+	if (limit !== undefined && TILL_DOCUMENTS_PAGE_ROWS > Number(limit)) {
+		found.push(`a page of ${TILL_DOCUMENTS_PAGE_ROWS} > ${limit}`);
+	}
+	return found;
+}
+
+describe('🔴 D-W64-12 … 15 · «Παραστατικά» asks what the contract names (wave 6.4, card w64-w1)', () => {
+	it('🔴 D-W64-12 · D-W64-13 · D-W64-15 · D-W64-1H: the search at most 100, the three kinds, five states and the ways of the four rows of «Πληρωμή» all the contract’s, the read by the cursor, a page within the backend’s 200', () => {
+		expect(documentsDrift(documentsParameters(), documentsConstants())).toEqual([]);
+	});
+
+	it('🔴 D-W64-12 (negative, planted): a contract whose bound or word moved, or a backend whose limit fell, is reported — each on its own line', () => {
+		const moved = documentsParameters()
+			.filter((parameter) => parameter.name !== 'cursor')
+			.map((parameter) =>
+				parameter.name === 'search'
+					? { ...parameter, schema: { ...parameter.schema, maxLength: 200 } }
+					: parameter.name === 'states'
+						? { ...parameter, schema: { anyOf: [{ items: { enum: ['REJECTED', 'VOIDED'] } }] } }
+						: parameter.name === 'paymentMethods'
+							? {
+									...parameter,
+									schema: {
+										anyOf: [{ items: { enum: ['cash', 'pos', 'iris', 'deposit', 'check'] } }]
+									}
+								}
+							: parameter
+			);
+		expect(
+			documentsDrift(
+				moved,
+				documentsConstants().replace(
+					'ERP_FINANCIAL_DOCUMENT_LIST_MAX_LIMIT = 200',
+					'ERP_FINANCIAL_DOCUMENT_LIST_MAX_LIMIT = 20'
+				)
+			)
+		).toEqual([
+			'search maxLength 200 ≠ 100',
+			'states refuses AWAITING_TRANSMISSION',
+			'states refuses CARD_IN_PROGRESS',
+			'states refuses CANCELED_BY_CREDIT',
+			'states refuses NOT_ISSUED',
+			'states VOIDED: not offered',
+			// 🔴 D-W64-1H: a contract that dropped IRIS from afar; a way beyond the four rows is no drift.
+			'paymentMethods refuses iris-remote',
+			'cursor: not offered',
+			'a page of 25 > 20'
+		]);
+		// Rewritten by D-W64-1H: the page asks for 5 ways (cash, pos, iris, iris-remote, deposit), no longer 9.
+		expect(documentsDrift([], '')).toHaveLength(17);
+	});
+});
+
+/**
  * 🔴 D-W62-48 (wave 6.2, screen 118, card w62-w4; the application's `trader-countries`): «ΑΦΜ ΕΕ» and a country's name are
  * for the 27 states of the backend's `EuMemberState` — read where it lives. A server that says it otherwise fails here.
  */
@@ -1857,6 +1977,447 @@ function browserPrintDrift(api: BrowserPrintContract): string[] {
 	return found;
 }
 
+/** 🔴 D-W64-21 … 2C (screen 131): what the page of any document reads beside 115's, and the way the PDF is read. */
+const PAGE_FIELDS = [
+	'pageActions',
+	'creditedBy',
+	'creditOf',
+	'cardInProgress',
+	'issuedFrom',
+	'deliveries',
+	'history',
+	'customer',
+	'appointment'
+];
+const PDF_READ = `${TILL_DOCUMENT_PDF_PATH}/{documentId}/receipt`;
+const CHECKOUT = '/erp-cart/carts/{cartId}/checkout';
+
+type PageSchema = {
+	properties?: Record<string, PageSchema>;
+	enum?: string[];
+	maximum?: number;
+};
+type PageContract = {
+	components?: { schemas?: Record<string, PageSchema> };
+	paths?: Record<
+		string,
+		Record<
+			string,
+			| {
+					parameters?: { name: string; schema?: PageSchema }[];
+					requestBody?: { content?: Record<string, { schema?: PageSchema }> };
+			  }
+			| undefined
+		>
+	>;
+};
+
+/** A word of the contract the page's ONE mapper reads (`api/issued`): `field` with `value` kept, else not. */
+function pageReads(field: 'pageActions' | 'history', value: string): boolean {
+	const facts = mapTillSaleIssued({
+		id: '0199a0d0-0000-7000-8000-0000000000dd',
+		officeId: '0199a0d0-0000-7000-8000-0000000000b1',
+		amountInCents: 100,
+		series: { name: null, abbreviation: 'ΑΠΥ-Α', number: 1 },
+		transmission: { state: 'TRANSMITTED' },
+		[field]: field === 'history' ? [{ kind: value, at: '2026-12-06T13:08:00.000Z' }] : [value]
+	} as never)?.document;
+	return (field === 'history' ? facts?.history.length : facts?.actions.length) === 1;
+}
+
+/**
+ * 🔴 D-W64-21 … 2C: what 131 reads and sends and the contract does not name (or names otherwise), one line each — the
+ * page's fields, an action or a kind of «Ιστορικό» the mapper does not know, the three kinds of customer, the PDF's read
+ * (its office, `format=pdf` alone) and «Δόθηκαν» of the checkout within the server's bound.
+ */
+function documentPageDrift(api: PageContract): string[] {
+	const found: string[] = [];
+	const schemas = api.components?.schemas ?? {};
+	const view = schemas.ErpFinancialDocumentPageView?.properties ?? {};
+	for (const field of PAGE_FIELDS)
+		if (!(field in view)) found.push(`read ${field}: not in the view`);
+	for (const action of schemas.ErpFinancialDocumentPageAction?.enum ?? ['none']) {
+		if (!pageReads('pageActions', action)) found.push(`pageAction ${action}: not read`);
+	}
+	for (const kind of schemas.ErpFinancialDocumentHistoryKind?.enum ?? ['none']) {
+		if (!pageReads('history', kind)) found.push(`history ${kind}: not read`);
+	}
+	const kinds = JSON.stringify(schemas.ErpFinancialDocumentCustomerKind?.enum ?? []);
+	if (kinds !== JSON.stringify(['PATIENT', 'TRADER', 'PRIVATE'])) found.push(`customer ${kinds}`);
+	const pdf = api.paths?.[PDF_READ]?.get;
+	if (!pdf) found.push(`GET ${PDF_READ}: not in the contract`);
+	else {
+		const param = (name: string) => pdf.parameters?.find((entry) => entry.name === name);
+		if (!param('officeId')) found.push('pdf officeId: not a parameter');
+		const format = JSON.stringify(param('format')?.schema?.enum ?? []);
+		if (format !== JSON.stringify(['pdf'])) found.push(`pdf format ${format}`);
+	}
+	const payment =
+		api.paths?.[CHECKOUT]?.post?.requestBody?.content?.['application/json']?.schema?.properties
+			?.payment?.properties ?? {};
+	const given = payment.cashGivenInCents?.maximum;
+	if (given !== TILL_SALE_PAY_CASH_GIVEN_MAX_CENTS)
+		found.push(`checkout cashGivenInCents ≤ ${given}`);
+	return found;
+}
+
+describe('🔴 D-W64-21 … 2C · «Το παραστατικό» reads and sends what the contract names (wave 6.4, card w64-w2)', () => {
+	it('🔴 D-W64-21 … 2C: the page’s nine fields, every action and kind of «Ιστορικό» read by the ONE mapper, three customers, the PDF of an office (`format=pdf`), «Δόθηκαν» ≤ 1 000 000', () => {
+		expect(documentPageDrift(contract() as unknown as PageContract)).toEqual([]);
+		expect(TILL_SALE_PAY_CASH_GIVEN_MAX_CENTS).toBe(1_000_000);
+	});
+
+	it('🔴 D-W64-21 (negative, planted): a contract with a field less, an action or a kind the web does not read, another format, another bound — each on its own line', () => {
+		expect(
+			documentPageDrift({
+				components: {
+					schemas: {
+						ErpFinancialDocumentPageView: { properties: { pageActions: {}, history: {} } },
+						ErpFinancialDocumentPageAction: { enum: ['SEND_AGAIN', 'REFUND_NOW'] },
+						ErpFinancialDocumentHistoryKind: { enum: ['ISSUED', 'ARCHIVED'] },
+						ErpFinancialDocumentCustomerKind: { enum: ['PATIENT', 'TRADER'] }
+					}
+				},
+				paths: {
+					[PDF_READ]: {
+						get: { parameters: [{ name: 'format', schema: { enum: ['pdf', 'png'] } }] }
+					},
+					[CHECKOUT]: {
+						post: {
+							requestBody: {
+								content: {
+									'application/json': {
+										schema: {
+											properties: {
+												payment: { properties: { cashGivenInCents: { maximum: 99_999_999 } } }
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			})
+		).toEqual([
+			...PAGE_FIELDS.filter((field) => !['pageActions', 'history'].includes(field)).map(
+				(field) => `read ${field}: not in the view`
+			),
+			'pageAction REFUND_NOW: not read',
+			'history ARCHIVED: not read',
+			'customer ["PATIENT","TRADER"]',
+			'pdf officeId: not a parameter',
+			'pdf format ["pdf","png"]',
+			'checkout cashGivenInCents ≤ 99999999'
+		]);
+	});
+});
+
+/** 🔴 D-W64-33 … 3A (screen 132 «Πιστωτικό»): the preview the page reads and the refund it sends. */
+const PREVIEW_READ = `${TILL_DOCUMENT_PATH}/{documentId}/refund-preview`;
+const REFUND = `${TILL_DOCUMENT_PATH}/{documentId}/actions/refund`;
+const PREVIEW_FIELDS = [
+	'allowed',
+	'reason',
+	'kind',
+	'series',
+	'refundMethods',
+	'delivery',
+	'notices'
+];
+
+type CreditSchema = {
+	properties?: Record<string, CreditSchema>;
+	required?: string[];
+	enum?: string[];
+};
+type CreditContract = {
+	components?: { schemas?: Record<string, CreditSchema> };
+	paths?: Record<
+		string,
+		Record<
+			string,
+			{ requestBody?: { content?: Record<string, { schema?: CreditSchema }> } } | undefined
+		>
+	>;
+};
+
+/** One preview of the contract's words through the page's ONE mapper (`api/credit`). */
+const previewOf = (change: Record<string, unknown>) =>
+	mapTillCreditPreview({
+		allowed: false,
+		series: { abbreviation: 'ΠΣΛ-Α', nextNumber: 4 },
+		...change
+	} as never);
+
+/**
+ * 🔴 D-W64-33 … 3A: what 132 reads and sends and the contract does not name (or names otherwise), one line each — the
+ * preview's read and its fields, every refusal, kind, way back and reason of a way the mapper does not know, the refund's
+ * series that must stay the server's (D-W64-32), cash among its ways, this browser's station and the recipient typed.
+ */
+function creditDrift(api: CreditContract): string[] {
+	const found: string[] = [];
+	const schemas = api.components?.schemas ?? {};
+	if (!api.paths?.[PREVIEW_READ]?.get) found.push(`GET ${PREVIEW_READ}: not in the contract`);
+	const view = schemas.ErpFinancialDocumentRefundPreviewView?.properties ?? {};
+	for (const field of PREVIEW_FIELDS)
+		if (!(field in view)) found.push(`preview ${field}: not in the view`);
+	for (const reason of schemas.ErpFinancialDocumentCreditRefusal?.enum ?? ['none']) {
+		if (previewOf({ reason })?.reason === null) found.push(`refusal ${reason}: not read`);
+	}
+	for (const kind of schemas.ErpFinancialDocumentCreditKind?.enum ?? ['none']) {
+		if (previewOf({ kind })?.kind === null) found.push(`kind ${kind}: not read`);
+	}
+	for (const method of schemas.ErpFinancialDocumentRefundMethod?.enum ?? ['none']) {
+		if (previewOf({ refundMethods: [{ method }] })?.ways.length !== 1) {
+			found.push(`way ${method}: not read`);
+		}
+	}
+	for (const reason of schemas.ErpFinancialDocumentRefundUnavailableReason?.enum ?? ['none']) {
+		const way = previewOf({
+			refundMethods: [{ method: 'pos', available: false, unavailableReason: reason }]
+		})?.ways[0];
+		if (!way?.unavailable) found.push(`unavailable ${reason}: not read`);
+	}
+	const body = api.paths?.[REFUND]?.post?.requestBody?.content?.['application/json']?.schema;
+	if (!body) return [...found, `POST ${REFUND}: not in the contract`];
+	if (body.required?.includes('documentSeries')) found.push('refund documentSeries: required');
+	if (!body.properties?.payment?.properties?.method?.enum?.includes('cash')) {
+		found.push('refund payment cash: not a way');
+	}
+	if (!body.properties?.print?.properties?.stationId) found.push('refund print.stationId: none');
+	for (const field of ['phone', 'email']) {
+		if (!body.properties?.delivery?.properties?.[field])
+			found.push(`refund delivery.${field}: none`);
+	}
+	return found;
+}
+
+describe('🔴 D-W64-33 … 3A · «Πιστωτικό» reads and sends what the contract names (wave 6.4, card w64-w3)', () => {
+	it('🔴 D-W64-33 · D-W64-32 · D-W64-3A: the preview’s seven fields, every refusal, kind, way back and reason read by the ONE mapper; the refund without a series of the page, in cash, with this browser’s station and a recipient typed', () => {
+		expect(creditDrift(contract() as unknown as CreditContract)).toEqual([]);
+	});
+
+	it('🔴 D-W64-33 (negative, planted): a contract with a field less, a word the web does not read, a series made required, no cash, no station — each on its own line', () => {
+		expect(
+			creditDrift({
+				components: {
+					schemas: {
+						ErpFinancialDocumentRefundPreviewView: { properties: { allowed: {}, reason: {} } },
+						ErpFinancialDocumentCreditRefusal: { enum: ['NOT_COMPLETED', 'TOO_OLD'] },
+						ErpFinancialDocumentCreditKind: { enum: ['RETAIL_CREDIT', 'GOODS_CREDIT'] },
+						ErpFinancialDocumentRefundMethod: { enum: ['cash', 'cheque'] },
+						ErpFinancialDocumentRefundUnavailableReason: {
+							enum: ['REFUND_IRIS_VIVA_ONLY', 'REFUND_LATER']
+						}
+					}
+				},
+				paths: {
+					[REFUND]: {
+						post: {
+							requestBody: {
+								content: {
+									'application/json': {
+										schema: {
+											required: ['documentSeries', 'delivery'],
+											properties: {
+												payment: { properties: { method: { enum: ['pos'] } } },
+												delivery: { properties: { phone: {} } }
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			})
+		).toEqual([
+			`GET ${PREVIEW_READ}: not in the contract`,
+			...PREVIEW_FIELDS.filter((field) => !['allowed', 'reason'].includes(field)).map(
+				(field) => `preview ${field}: not in the view`
+			),
+			'refusal TOO_OLD: not read',
+			'kind GOODS_CREDIT: not read',
+			'way cheque: not read',
+			'unavailable REFUND_LATER: not read',
+			'refund documentSeries: required',
+			'refund payment cash: not a way',
+			'refund print.stationId: none',
+			'refund delivery.email: none'
+		]);
+	});
+});
+
+/** 🔴 D-W64-41 … 4E (screen 133 «Επιστροφή σε εξέλιξη»): «Μετρητά αντί για κάρτα» and the refund it starts to the card. */
+const CASH_INSTEAD = `${RUN_READ}/cash-instead`;
+
+/** One refund of the contract's words through the page's ONE mapper (`api/attempts`). */
+const refundOf = (kind: string) =>
+	mapTillRefundRun(
+		{
+			id: '0199a0d0-0000-7000-8000-0000000000a4',
+			kind,
+			phase: 'STARTED',
+			place: { kind: 'TARGET_DEVICE', id: null, name: 'x', provider: 'viva' },
+			method: 'pos',
+			amountInCents: 1,
+			series: { name: null, abbreviation: 'ΠΣΛ-Α', number: 1 },
+			outcome: null,
+			refund: {
+				creditNote: {
+					id: '0199a0d0-0000-7000-8000-0000000000c4',
+					abbreviation: 'ΠΣΛ-Α',
+					number: 1
+				},
+				original: null
+			}
+		} as never,
+		0
+	);
+
+/**
+ * 🔴 D-W64-41 · 42 · 44 · 4D: what 133 reads and sends and the contract does not name (or names otherwise), one line each —
+ * the page's `kind` and `refund` (its credit note and original by id, code and number), REFUND among the attempt's kinds,
+ * «Μετρητά αντί για κάρτα» with this browser's station, the refund to the card with `targetStationId` and its provider.
+ */
+function refundDrift(api: CreditContract): string[] {
+	const found: string[] = [];
+	const schemas = api.components?.schemas ?? {};
+	const view = schemas.ErpFinancialDocumentPaymentAttemptPageView?.properties ?? {};
+	for (const field of ['kind', 'refund'])
+		if (!(field in view)) found.push(`read ${field}: not in the view`);
+	const kinds = schemas.ErpFinancialDocumentPaymentAttemptKind?.enum ?? [];
+	if (!kinds.includes('REFUND') || refundOf('REFUND') === null) found.push('kind REFUND: not read');
+	if (readTillSaleRunKind({ kind: 'SALE' }) !== 'sale' || !kinds.includes('SALE'))
+		found.push('kind SALE: not read');
+	const reference = schemas.ErpFinancialDocumentPaymentRefundView?.properties ?? {};
+	for (const field of ['creditNote', 'original'])
+		if (!(field in reference)) found.push(`refund ${field}: not in the view`);
+	const document = schemas.ErpFinancialDocumentPaymentDocumentRefView?.properties ?? {};
+	for (const field of ['id', 'abbreviation', 'number'])
+		if (!(field in document)) found.push(`refund document ${field}: not in the view`);
+	const cash = api.paths?.[CASH_INSTEAD]?.post;
+	if (!cash) found.push(`POST ${CASH_INSTEAD}: not in the contract`);
+	else if (
+		!cash.requestBody?.content?.['application/json']?.schema?.properties?.print?.properties
+			?.stationId
+	) {
+		found.push('cash-instead print.stationId: none');
+	}
+	const body = api.paths?.[REFUND]?.post?.requestBody?.content?.['application/json']?.schema;
+	const payment = body?.properties?.payment?.properties ?? {};
+	if (!payment.targetStationId) found.push('refund payment.targetStationId: none');
+	if (!payment.provider) found.push('refund payment.provider: none');
+	for (const method of ['pos', 'iris'])
+		if (!payment.method?.enum?.includes(method)) found.push(`refund payment ${method}: not a way`);
+	return found;
+}
+
+describe('🔴 D-W64-41 … 4E · «Επιστροφή σε εξέλιξη» reads and sends what the contract names (wave 6.4, card w64-w4)', () => {
+	it('🔴 D-W64-42 · D-W64-44 · D-W64-41: the page’s kind and refund, REFUND read by the ONE mapper, «Μετρητά αντί για κάρτα» with the browser’s station, the refund to the card with its device and provider', () => {
+		expect(refundDrift(contract() as unknown as CreditContract)).toEqual([]);
+	});
+
+	it('🔴 D-W64-42 (negative, planted): a contract without them is named, each on its own line', () => {
+		expect(
+			refundDrift({
+				components: {
+					schemas: {
+						ErpFinancialDocumentPaymentAttemptPageView: { properties: { phase: {} } },
+						ErpFinancialDocumentPaymentAttemptKind: { enum: ['SALE'] },
+						ErpFinancialDocumentPaymentRefundView: { properties: { creditNote: {} } },
+						ErpFinancialDocumentPaymentDocumentRefView: { properties: { id: {} } }
+					}
+				},
+				paths: {
+					[REFUND]: {
+						post: {
+							requestBody: {
+								content: {
+									'application/json': {
+										schema: {
+											properties: { payment: { properties: { method: { enum: ['cash', 'pos'] } } } }
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			})
+		).toEqual([
+			'read kind: not in the view',
+			'read refund: not in the view',
+			'kind REFUND: not read',
+			'refund original: not in the view',
+			'refund document abbreviation: not in the view',
+			'refund document number: not in the view',
+			`POST ${CASH_INSTEAD}: not in the contract`,
+			'refund payment.targetStationId: none',
+			'refund payment.provider: none',
+			'refund payment iris: not a way'
+		]);
+	});
+
+	/**
+	 * 🔴 D-W64-4D (`w64-b4` §8: `paymentAttempt.kind` is the attempt's kind now, SALE / REFUND; the instruction's kind lives in
+	 * `instruction.kind`): the web reads the attempt's kind in ONE place — the attempts' mapper, from its closed list — and no
+	 * file reads `paymentAttempt.kind` or an instruction's kind (`instructionKind`) as what a payment is.
+	 */
+	it('🔴 D-W64-4D: the attempt’s kind is read in ONE place (`api/attempts/map.ts`, its closed list); no file reads `paymentAttempt.kind` or the instruction’s kind', () => {
+		const files = readSourceFiles().filter(
+			(file) =>
+				file.path.startsWith('src/') &&
+				!file.path.startsWith('src/generated/') &&
+				!/\.test\.ts$|\.sample\.ts$/u.test(file.path)
+		);
+		const readers = files.filter((file) =>
+			/readTillSaleRunKind|\bKINDS: Record<string, TillSaleRunKind>/u.test(file.text)
+		);
+		expect(readers.map((file) => file.path).filter((path) => !path.endsWith('/index.ts'))).toEqual([
+			'src/modules/till/api/attempts/map.ts'
+		]);
+		expect(
+			files
+				.filter((file) =>
+					/paymentAttempt\??\.kind\b|\binstructionKind\b|instruction\??\.kind\b/u.test(file.text)
+				)
+				.map((file) => file.path)
+		).toEqual([]);
+	});
+});
+
+describe('🔴 w64-w4c D-W64-4F · the words of a card that runs live in ONE place (wave 6.4, card w64-w4c)', () => {
+	it('🔴 w64-w4c D-W64-4F: «Πληρωμή / Επιστροφή με κάρτα σε εξέλιξη» of 130’s row and 131’s note come from ONE map, `tillCardStateName` (w64-w7d / w64-w7e) — no other file of the till writes those two words', () => {
+		const files = readSourceFiles().filter(
+			(file) =>
+				file.path.startsWith('src/modules/till/') && !/\.test\.ts$|\.sample\.ts$/u.test(file.path)
+		);
+		const writers = (key: string) =>
+			files.filter((file) => file.text.includes(`m.${key}(`)).map((file) => file.path);
+		expect(writers('till_document_refund_card')).toEqual([
+			'src/modules/till/lib/documents/index.ts'
+		]);
+		expect(writers('till_documents_card')).toEqual(['src/modules/till/lib/documents/index.ts']);
+		// Rewritten by w64-w7d (🔴 D-W64-7D) and w64-w7e (🔴 D-W64-7E): the ONE place is the map «κατάσταση ⇒ όνομα»
+		// `tillCardStateName` of 131’s note, 135 / 96’s card and 130’s row (before: `tillDocumentsCardText` for 130 / 131,
+		// `tillDocumentsRunText` for 135 / 96 — both gone).
+		const users = (name: string) =>
+			files
+				.filter((file) => new RegExp(`\\b${name}\\(`, 'u').test(file.text))
+				.map((file) => file.path)
+				.sort();
+		expect(users('tillDocumentsCardText')).toEqual([]);
+		expect(users('tillDocumentsRunText')).toEqual([]);
+		expect(users('tillCardStateName')).toEqual([
+			'src/modules/till/lib/attention/index.ts',
+			'src/modules/till/lib/document/index.ts',
+			'src/modules/till/lib/documents/index.ts'
+		]);
+	});
+});
+
 describe('🔴 D-W63-6S · the browser’s print is recorded as the contract names it (wave 6.3, card w63-w6c)', () => {
 	it('D-W63-6S: `delivery.printKind` DEVICE / BROWSER, the job’s `isCopy` and `createdAt`, the ack with its office and PRINTED', () => {
 		expect(browserPrintDrift(contract() as unknown as BrowserPrintContract)).toEqual([]);
@@ -2038,6 +2599,13 @@ function printDrift(api: PrintContract): string[] {
 }
 
 const PRINT_DONE_HOOK = 'src/modules/till/ui/done/hooks/use-done.svelte.ts';
+/**
+ * Widened by D-W64-88 (card w64-w8, screen 137 — «Κάτω: «Εκτύπωση» μόνο στο web (εκτύπωση του browser με στυλ εκτύπωσης)»): the
+ * reports' ONE `window.print()`, in their hook; their paper is a print sheet of their own (`ui/reports/components/print`),
+ * the receipt's way (`[data-print-sheet]`). Every other print stays a finding.
+ */
+const PRINT_REPORTS_HOOK = 'src/modules/till/ui/reports/hooks/use-reports.svelte.ts';
+const PRINT_HOOKS = [PRINT_DONE_HOOK, PRINT_REPORTS_HOOK];
 // Widened by D-W63-40 / D-W63-41 (card w63-w4, screen 127): the paper moved to its own slice (`ui/receipt`, 115's print and
 // 127's A4 preview); the files of the print are the same.
 const PRINT_FILES =
@@ -2059,7 +2627,7 @@ function printFindings(files: { path: string; text: string }[]): string[] {
 		if (/\bTILL_SALE_BROWSER_PRINT_OPEN\b|\bprintOpen\b/u.test(file.text)) {
 			found.push(`${file.path}: the print's gate`);
 		}
-		if (/\bwindow\.print\s*\(/u.test(file.text) && file.path !== PRINT_DONE_HOOK) {
+		if (/\bwindow\.print\s*\(/u.test(file.text) && !PRINT_HOOKS.includes(file.path)) {
 			found.push(`${file.path}: window.print()`);
 		}
 		if (PRINT_FILES.test(file.path) && PRINT_WAYS_OUT.test(file.text)) {
@@ -2108,6 +2676,15 @@ describe('🔴 D-W62-E9 · the browser’s print of «Εκτύπωση» (wave 6
 		const hook = files.find((file) => file.path === PRINT_DONE_HOOK)?.text ?? '';
 		expect(hook.match(/\bwindow\.print\s*\(/gu)).toHaveLength(1);
 		expect(hook).toMatch(/addEventListener\('afterprint'/u);
+		// Widened by D-W64-88 (card w64-w8): the reports' ONE print, their sheet in the body the receipt's way.
+		const reports = files.find((file) => file.path === PRINT_REPORTS_HOOK)?.text ?? '';
+		expect(reports.match(/\bwindow\.print\s*\(/gu)).toHaveLength(1);
+		const sheet = files.find(
+			(file) => file.path === 'src/modules/till/ui/reports/components/print.svelte'
+		)?.text;
+		expect(sheet).toMatch(/use:portal\s+data-print-sheet=""/u);
+		expect(sheet).toMatch(/class="hidden text-foreground print:block"/u);
+		expect(sheet).not.toMatch(PRINT_WAYS_OUT);
 		const query = files.find(
 			(file) => file.path === 'src/modules/till/api/receipt-print/queries.ts'
 		)?.text;
@@ -2634,5 +3211,743 @@ describe('🔴 D-W63-50 … 56 · «Αποστολή με email και SMS» and
 		expect(deliveryFindings([{ path: DELIVERY_MAIL, text: '<img src={mail.url} />' }])).toEqual([
 			`${DELIVERY_MAIL}: a picture other than the logo`
 		]);
+	});
+});
+
+/** 🔴 D-W64-51 … 56 (screen 134 «Διόρθωση απορριφθέντος»): the five writes on a refused document and the series' number. */
+const FIX_WRITES: [string, string][] = [
+	[`${TILL_DOCUMENT_PATH}/{documentId}/actions/restore-transmission`, 'post'],
+	[`${TILL_DOCUMENT_PATH}/{documentId}/issue-date`, 'patch'],
+	[`${TILL_DOCUMENT_PATH}/{documentId}/counterpart`, 'patch'],
+	[`${TILL_DOCUMENT_PATH}/{documentId}/series-number`, 'patch'],
+	[`${TILL_DOCUMENT_PATH}/{documentId}/actions/cancel`, 'post']
+];
+const FIX_NEXT = `${TILL_DOCUMENT_PATH}/{documentId}/next-series-number`;
+// The five categories the page's ONE mapper (`api/issued`) reads, in the contract's words.
+const FIX_CATEGORIES = [
+	'CARD_PAYMENT_NOT_FOUND',
+	'NUMBER_TAKEN',
+	'CUSTOMER_DETAILS',
+	'ISSUE_DATE',
+	'PROVIDER_MAY_HOLD'
+];
+
+type FixSchema = {
+	properties?: Record<string, FixSchema>;
+	required?: string[];
+	enum?: string[];
+	format?: string;
+	allOf?: { if?: { required?: string[] }; else?: { required?: string[] } }[];
+};
+type FixContract = {
+	components?: { schemas?: Record<string, FixSchema> };
+	paths?: Record<
+		string,
+		Record<
+			string,
+			{ requestBody?: { content?: Record<string, { schema?: FixSchema }> } } | undefined
+		>
+	>;
+};
+
+/** One refusal of the contract's words through the page's ONE mapper. */
+const categoryOf = (reason: string) =>
+	mapTillSaleIssued({
+		id: '0199a0d0-0000-7000-8000-000000000125',
+		officeId: '0199a0d0-0000-7000-8000-0000000000b1',
+		amountInCents: 1,
+		series: { abbreviation: 'ΑΠΥ-Α', number: 1 },
+		transmission: { state: 'REJECTED' },
+		rejection: { reason, suggestedAction: null, actions: [], cancel: null }
+	} as never)?.document.rejection?.reason ?? null;
+
+/**
+ * 🔴 D-W64-51 · 52 · 53 · 55 · 58: what 134, 131 and 130 read and send and the contract does not name (or names otherwise),
+ * one line each — `rejection` on the page, the list and `pending`, `corrections` on the page, the five categories read,
+ * each write with its required `reason`, the date an instant, a stored customer by its id alone, the number, the series'
+ * next number.
+ */
+function fixDrift(api: FixContract): string[] {
+	const found: string[] = [];
+	const schemas = api.components?.schemas ?? {};
+	for (const view of [
+		'ErpFinancialDocumentPageView',
+		'ErpFinancialDocumentListItemView',
+		'ErpFinancialDocumentPendingItemView'
+	]) {
+		if (!('rejection' in (schemas[view]?.properties ?? {})))
+			found.push(`${view} rejection: not in the view`);
+	}
+	if (!('corrections' in (schemas.ErpFinancialDocumentPageView?.properties ?? {})))
+		found.push('page corrections: not in the view');
+	const page = schemas.ErpFinancialDocumentRejectionPageView?.properties ?? {};
+	for (const field of ['reason', 'suggestedAction', 'actions', 'cancel'])
+		if (!(field in page)) found.push(`rejection ${field}: not in the view`);
+	const categories = schemas.ErpFinancialDocumentRejectionCategory?.enum ?? [];
+	for (const category of FIX_CATEGORIES)
+		if (!categories.includes(category) || categoryOf(category) === null)
+			found.push(`category ${category}: not read`);
+	for (const category of categories)
+		if (!FIX_CATEGORIES.includes(category)) found.push(`category ${category}: not known`);
+	for (const [path, method] of FIX_WRITES) {
+		const body = api.paths?.[path]?.[method]?.requestBody?.content?.['application/json']?.schema;
+		if (!body) found.push(`${method.toUpperCase()} ${path}: not in the contract`);
+		else if (!body.required?.includes('reason')) found.push(`${path} reason: not required`);
+	}
+	const date =
+		api.paths?.[FIX_WRITES[1][0]]?.patch?.requestBody?.content?.['application/json']?.schema
+			?.properties?.issueDate;
+	if (date?.format !== 'date-time') found.push('issueDate: not an instant');
+	const counterpart =
+		api.paths?.[FIX_WRITES[2][0]]?.patch?.requestBody?.content?.['application/json']?.schema
+			?.properties?.counterpart;
+	if (!counterpart?.properties?.id) found.push('counterpart id: none');
+	if (
+		counterpart?.required?.length ||
+		!counterpart?.allOf?.some((rule) => rule.if?.required?.includes('id'))
+	)
+		found.push('counterpart id: not enough alone');
+	const number =
+		api.paths?.[FIX_WRITES[3][0]]?.patch?.requestBody?.content?.['application/json']?.schema
+			?.properties?.number;
+	if (!number) found.push('series-number number: none');
+	if (!api.paths?.[FIX_NEXT]) found.push(`GET ${FIX_NEXT}: not in the contract`);
+	return found;
+}
+
+describe('🔴 D-W64-51 … 58 · «Διόρθωση απορριφθέντος» reads and sends what the contract names (wave 6.4, card w64-w5)', () => {
+	it('🔴 D-W64-51 · D-W64-52 · D-W64-58: the refusal on the page, the list and «Θέλουν προσοχή», the five categories by the ONE mapper, the five writes each with its reason, the date an instant, a stored customer by its id alone', () => {
+		expect(fixDrift(contract() as unknown as FixContract)).toEqual([]);
+	});
+
+	it('🔴 D-W64-51 (negative, planted): a contract without them is named, each on its own line', () => {
+		expect(
+			fixDrift({
+				components: {
+					schemas: {
+						ErpFinancialDocumentPageView: { properties: { rejection: {} } },
+						ErpFinancialDocumentListItemView: { properties: {} },
+						ErpFinancialDocumentPendingItemView: { properties: { rejection: {} } },
+						ErpFinancialDocumentRejectionPageView: { properties: { reason: {}, actions: {} } },
+						ErpFinancialDocumentRejectionCategory: {
+							enum: [
+								'CARD_PAYMENT_NOT_FOUND',
+								'NUMBER_TAKEN',
+								'CUSTOMER_DETAILS',
+								'ISSUE_DATE',
+								'TOTALS'
+							]
+						}
+					}
+				},
+				paths: {
+					[FIX_WRITES[1][0]]: {
+						patch: {
+							requestBody: {
+								content: {
+									'application/json': {
+										schema: { required: ['issueDate'], properties: { issueDate: {} } }
+									}
+								}
+							}
+						}
+					},
+					[FIX_WRITES[2][0]]: {
+						patch: {
+							requestBody: {
+								content: {
+									'application/json': {
+										schema: {
+											required: ['reason'],
+											properties: {
+												counterpart: { required: ['taxNumber'], properties: { id: {} } }
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			})
+		).toEqual([
+			'ErpFinancialDocumentListItemView rejection: not in the view',
+			'page corrections: not in the view',
+			'rejection suggestedAction: not in the view',
+			'rejection cancel: not in the view',
+			'category PROVIDER_MAY_HOLD: not read',
+			'category TOTALS: not known',
+			`POST ${FIX_WRITES[0][0]}: not in the contract`,
+			`${FIX_WRITES[1][0]} reason: not required`,
+			`PATCH ${FIX_WRITES[3][0]}: not in the contract`,
+			`POST ${FIX_WRITES[4][0]}: not in the contract`,
+			'issueDate: not an instant',
+			'counterpart id: not enough alone',
+			'series-number number: none',
+			`GET ${FIX_NEXT}: not in the contract`
+		]);
+	});
+
+	/**
+	 * 🔴 D-W64-53 · U-65.6: the reason of a correction is written in ONE place (`lib/fix`, `tillFixReason`) and only the cancel's
+	 * is typed; no file of 134 draws raw HTML or a frame.
+	 */
+	it('🔴 D-W64-53 · U-65.6: the corrections’ reasons come from `tillFixReason` alone; 134 draws no raw HTML', () => {
+		const files = readSourceFiles().filter((file) =>
+			/src\/modules\/till\/(?:ui|lib)\/fix\//u.test(file.path)
+		);
+		expect(files.length).toBeGreaterThan(6);
+		const hook = files.find((file) => file.path.endsWith('use-fix.svelte.ts'))?.text ?? '';
+		expect(hook.match(/tillFixReason\(/gu)?.length ?? 0).toBeGreaterThanOrEqual(5);
+		expect(hook).not.toMatch(/reason: ['"`]/u);
+		expect(
+			files.filter((file) => /\{@html|innerHTML|<iframe/u.test(file.text)).map((file) => file.path)
+		).toEqual([]);
+	});
+});
+
+type AttentionSchema = { properties?: Record<string, unknown>; enum?: string[] };
+type AttentionContract = {
+	components?: { schemas?: Record<string, AttentionSchema> };
+	paths?: Record<string, Record<string, unknown> | undefined>;
+};
+const ATTENTION_ITEM_FIELDS = [
+	'category',
+	'nextAction',
+	'rejection',
+	'office',
+	'customer',
+	'attempt',
+	'deferredSince',
+	'overdue',
+	'device'
+];
+const ATTENTION_TRANSMIT =
+	'/erp-transmission-financial-documents/documents/{documentId}/actions/transmit';
+
+/** One pending row of the contract's `category` through the page's ONE mapper: its kind, else none. */
+const attentionKindOf = (category: string) =>
+	mapTillAttention({
+		items: [
+			{
+				id: '0199a0d0-0000-7000-8000-000000000135',
+				category,
+				totalAmountInCents: 1,
+				documentSeries: { abbreviation: 'ΑΠΥ-Α', number: 1 }
+			}
+		]
+	} as never).rows[0]?.kind ?? null;
+const blockOf = (reason: string) =>
+	mapTillAttention({ items: [], provider: { blocked: true, reason, since: null } } as never)
+		.provider?.reason ?? null;
+
+/**
+ * 🔴 D-W64-61 … 66: what 96 and 135 read of the pending list and send for «Αποστολή τώρα» and the contract does not name
+ * (or names otherwise), one line each — the provider's block and the count beside the rows, the row's fields, every
+ * category and every reason of the block read by the ONE mapper, the attempt's two kinds, the send now, a page within the
+ * backend's largest.
+ */
+function attentionDrift(api: AttentionContract, constants: string): string[] {
+	const found: string[] = [];
+	const schemas = api.components?.schemas ?? {};
+	for (const field of ['provider', 'counters', 'items'])
+		if (!(field in (schemas.ErpFinancialDocumentPendingView?.properties ?? {})))
+			found.push(`pending ${field}: not in the view`);
+	if (!('total' in (schemas.ErpFinancialDocumentPendingCounters?.properties ?? {})))
+		found.push('counters total: not in the view');
+	for (const field of ATTENTION_ITEM_FIELDS)
+		if (!(field in (schemas.ErpFinancialDocumentPendingItemView?.properties ?? {})))
+			found.push(`item ${field}: not in the view`);
+	for (const category of schemas.ErpFinancialDocumentPendingCategory?.enum ?? ['none'])
+		if (attentionKindOf(category) === null) found.push(`category ${category}: not read`);
+	const reasons = schemas.ErpTransmissionAccountBlockReason?.enum ?? [];
+	if (reasons.length === 0) found.push('block reasons: none');
+	for (const reason of reasons)
+		if (reason !== 'OTHER' && blockOf(reason) === 'other') found.push(`block ${reason}: not read`);
+	const kinds = schemas.ErpFinancialDocumentPaymentAttemptKind?.enum ?? [];
+	for (const kind of ['SALE', 'REFUND'])
+		if (!kinds.includes(kind)) found.push(`attempt kind ${kind}: not in the contract`);
+	if (!api.paths?.[ATTENTION_TRANSMIT]?.post)
+		found.push(`POST ${ATTENTION_TRANSMIT}: not in the contract`);
+	const limit = /export const ERP_FINANCIAL_DOCUMENT_LIST_MAX_LIMIT = (\d+);/u.exec(constants)?.[1];
+	if (limit === undefined) found.push('list limit not read');
+	else if (TILL_ATTENTION_ROWS > Number(limit))
+		found.push(`attention ${TILL_ATTENTION_ROWS} > ${limit}`);
+	return found;
+}
+
+describe('🔴 D-W64-61 … 66 · «Θέλουν προσοχή» reads and sends what the contract names (wave 6.4, card w64-w6)', () => {
+	it('🔴 D-W64-61 · D-W64-63 · D-W64-64 · D-W64-65: the block and the count, the row’s fields, every category and reason by the ONE mapper, SALE / REFUND, the send now, a page within the backend’s 200', () => {
+		expect(
+			attentionDrift(contract() as unknown as AttentionContract, documentsConstants())
+		).toEqual([]);
+		expect(TILL_TRANSMISSION_DOCUMENTS_PATH).toBe(
+			'/erp-transmission-financial-documents/documents'
+		);
+	});
+
+	it('🔴 D-W64-61 (negative, planted): a contract or a backend that says it otherwise is named, each on its own line', () => {
+		expect(
+			attentionDrift(
+				{
+					components: {
+						schemas: {
+							ErpFinancialDocumentPendingView: { properties: { counters: {}, items: {} } },
+							ErpFinancialDocumentPendingCounters: { properties: { rejected: {} } },
+							ErpFinancialDocumentPendingItemView: {
+								properties: { category: {}, nextAction: {}, rejection: {}, office: {} }
+							},
+							ErpFinancialDocumentPendingCategory: { enum: ['rejected', 'stuckInLimbo'] },
+							ErpTransmissionAccountBlockReason: { enum: ['CREDENTIALS', 'NO_SIGNAL'] },
+							ErpFinancialDocumentPaymentAttemptKind: { enum: ['SALE', 'VOID'] }
+						}
+					},
+					paths: {}
+				},
+				documentsConstants().replace(
+					'ERP_FINANCIAL_DOCUMENT_LIST_MAX_LIMIT = 200',
+					'ERP_FINANCIAL_DOCUMENT_LIST_MAX_LIMIT = 50'
+				)
+			)
+		).toEqual([
+			'pending provider: not in the view',
+			'counters total: not in the view',
+			'item customer: not in the view',
+			'item attempt: not in the view',
+			'item deferredSince: not in the view',
+			'item overdue: not in the view',
+			'item device: not in the view',
+			'category stuckInLimbo: not read',
+			'block NO_SIGNAL: not read',
+			'attempt kind REFUND: not in the contract',
+			`POST ${ATTENTION_TRANSMIT}: not in the contract`,
+			'attention 200 > 50'
+		]);
+	});
+
+	/**
+	 * 🔴 D-W64-65 · D-W64-63 · U-65.6: «Αποστολή τώρα» is sent from ONE place (`ui/attention` `use-actions`); the provider's
+	 * block is worded in `lib/attention` alone; no file of «Θέλουν προσοχή» draws raw HTML.
+	 */
+	it('🔴 D-W64-65 · D-W64-63 · U-65.6: the send now from ONE hook, the block’s words from `lib/attention` alone, no raw HTML', () => {
+		const files = readSourceFiles().filter(
+			(file) =>
+				file.path.startsWith('src/') &&
+				!file.path.startsWith('src/generated/') &&
+				!/\.test\.ts$/u.test(file.path)
+		);
+		expect(
+			files
+				.filter((file) => /(?<!function )\btransmitTillDocument\(/u.test(file.text))
+				.map((file) => file.path)
+		).toEqual(['src/modules/till/ui/attention/hooks/use-actions.svelte.ts']);
+		expect(
+			files
+				.filter((file) =>
+					/m\.till_attention_provider_(?:credentials|credits|locked|other)\(/u.test(file.text)
+				)
+				.map((file) => file.path)
+		).toEqual(['src/modules/till/lib/attention/index.ts']);
+		const attention = files.filter((file) =>
+			/src\/modules\/till\/(?:ui|lib)\/attention\//u.test(file.path)
+		);
+		expect(attention.length).toBeGreaterThan(5);
+		expect(
+			attention
+				.filter((file) => /\{@html|innerHTML|<iframe/u.test(file.text))
+				.map((file) => file.path)
+		).toEqual([]);
+	});
+
+	/**
+	 * 🔴 w64-w6c (D-W64-6H, `w64-b6` §13): a blocked account is read by ONE reader (the pending list's `provider` and the
+	 * bundle's `account` alike) and worded in `lib/attention` alone — 107, 112 and 101 take its notice from there.
+	 */
+	it('🔴 w64-w6c · D-W64-6H (U-309): ONE reader of a block, ONE place of its words; 107, 112 and 101 take the notice from `lib/attention`', () => {
+		const files = readSourceFiles().filter(
+			(file) =>
+				file.path.startsWith('src/') &&
+				!file.path.startsWith('src/generated/') &&
+				!/\.test\.ts$/u.test(file.path)
+		);
+		const using = (pattern: RegExp) =>
+			files.filter((file) => pattern.test(file.text)).map((file) => file.path);
+		expect(using(/(?<!function )\bmapTillProviderBlock\(/u)).toEqual([
+			'src/modules/till/api/documents/map.ts',
+			'src/modules/till/api/provider/map.ts'
+		]);
+		expect(
+			using(
+				/m\.till_attention_provider_(?:credentials|credits|locked|other|other_open|sale_tail|issue_tail)\(/u
+			)
+		).toEqual(['src/modules/till/lib/attention/index.ts']);
+		expect(using(/(?<!function )\btillProviderBlockNotice\(/u)).toEqual([
+			'src/modules/till/ui/provider/hooks/use-provider.svelte.ts',
+			'src/modules/till/ui/sale/components/pay.svelte',
+			'src/modules/till/ui/sale/page/index.svelte'
+		]);
+	});
+});
+
+type ReportSchema = { properties?: Record<string, unknown>; enum?: string[] };
+type ReportParameter = { name?: string; required?: boolean; schema?: { enum?: string[] } };
+type ReportContract = {
+	components?: { schemas?: Record<string, ReportSchema> };
+	paths?: Record<string, { get?: { parameters?: ReportParameter[] } } | undefined>;
+};
+const REPORT_PARAMETERS = ['from', 'to', 'groupBy', 'officeId', 'compareFrom', 'compareTo'];
+const REPORT_FIELDS: Record<string, string[]> = {
+	ErpFinancialDocumentReportSummaryView: [
+		'from',
+		'to',
+		'groupBy',
+		'sales',
+		'credits',
+		'series',
+		'paymentMethods',
+		'vat',
+		'items',
+		'offices',
+		'appointments',
+		'comparison'
+	],
+	ErpFinancialDocumentReportSummarySalesView: [
+		'documents',
+		'receipts',
+		'invoices',
+		'totalAmountInCents'
+	],
+	ErpFinancialDocumentReportSummaryUnitView: [
+		'unit',
+		'documents',
+		'salesAmountInCents',
+		'creditsAmountInCents'
+	],
+	ErpFinancialDocumentReportSummaryVatView: [
+		'vatRate',
+		'vatExemption',
+		'exemptionLabel',
+		'netAmountInCents',
+		'vatAmountInCents',
+		'totalAmountInCents',
+		'itemDescriptions'
+	],
+	ErpFinancialDocumentReportSummaryItemView: [
+		'sourceErpItemId',
+		'description',
+		'quantity',
+		'totalAmountInCents'
+	],
+	ErpFinancialDocumentReportSummaryAppointmentsView: ['withAppointment', 'withoutAppointment'],
+	ErpFinancialDocumentReportSummaryComparisonView: ['from', 'to', 'salesAmountInCents']
+};
+
+/** One way of the contract's through the page's ONE mapper: kept, else dropped. */
+const reportWayRead = (paymentMethod: string) =>
+	mapTillReport({
+		from: '2026-11-01',
+		to: '2026-11-30',
+		groupBy: 'day',
+		sales: { documents: 0, receipts: 0, invoices: 0, totalAmountInCents: 0 },
+		credits: { documents: 0, totalAmountInCents: 0 },
+		paymentMethods: [{ paymentMethod, documents: 1, totalAmountInCents: 1 }]
+	} as never).ways.length === 1;
+
+/**
+ * 🔴 D-W64-81 · D-W64-82: what 137 asks and reads of the summary and the contract does not name (or names otherwise), one line
+ * each — the read, its parameters (`groupBy` day / month), the answer's fields, every way of payment read by the ONE mapper.
+ */
+function reportDrift(api: ReportContract): string[] {
+	const found: string[] = [];
+	const read = api.paths?.[TILL_REPORT_SUMMARY_PATH]?.get;
+	if (!read) return [`GET ${TILL_REPORT_SUMMARY_PATH}: not in the contract`];
+	const parameters = read.parameters ?? [];
+	for (const name of REPORT_PARAMETERS)
+		if (!parameters.some((parameter) => parameter.name === name))
+			found.push(`parameter ${name}: not in the contract`);
+	const unit = parameters.find((parameter) => parameter.name === 'groupBy')?.schema?.enum ?? [];
+	if (JSON.stringify(unit) !== JSON.stringify(['day', 'month']))
+		found.push(`groupBy ${JSON.stringify(unit)}`);
+	const schemas = api.components?.schemas ?? {};
+	for (const [view, fields] of Object.entries(REPORT_FIELDS))
+		for (const field of fields)
+			if (!(field in (schemas[view]?.properties ?? {})))
+				found.push(`${view} ${field}: not in the view`);
+	for (const method of schemas.ErpFinancialDocumentPaymentMethod?.enum ?? ['none'])
+		if (!reportWayRead(method)) found.push(`way ${method}: not read`);
+	return found;
+}
+
+describe('🔴 D-W64-81 · D-W64-82 · «Αναφορές» reads what the contract names (wave 6.4, card w64-w8)', () => {
+	it('🔴 D-W64-81 · D-W64-82: the summary’s read with its six parameters (`groupBy` day / month), every field the page reads, every way of payment by the ONE mapper', () => {
+		expect(reportDrift(contract() as unknown as ReportContract)).toEqual([]);
+		expect(TILL_REPORT_SUMMARY_PATH).toBe('/erp-financial-document/reports/summary');
+	});
+
+	it('🔴 D-W64-81 (negative, planted): a contract without them is named, each on its own line', () => {
+		expect(reportDrift({ paths: {} })).toEqual([
+			`GET ${TILL_REPORT_SUMMARY_PATH}: not in the contract`
+		]);
+		const fields = Object.entries(REPORT_FIELDS).flatMap(([view, names]) =>
+			names.map((field) => `${view} ${field}: not in the view`)
+		);
+		expect(
+			reportDrift({
+				paths: {
+					[TILL_REPORT_SUMMARY_PATH]: {
+						get: {
+							parameters: [
+								{ name: 'from' },
+								{ name: 'to' },
+								{ name: 'groupBy', schema: { enum: ['day', 'week'] } }
+							]
+						}
+					}
+				},
+				components: { schemas: { ErpFinancialDocumentPaymentMethod: { enum: ['cash', 'crypto'] } } }
+			})
+		).toEqual([
+			'parameter officeId: not in the contract',
+			'parameter compareFrom: not in the contract',
+			'parameter compareTo: not in the contract',
+			'groupBy ["day","week"]',
+			...fields,
+			'way crypto: not read'
+		]);
+	});
+
+	it('🔴 w64-w8e Ε7 (screen 96): a way to a section of 96 stops with its title under the held pills — the stop is the sum of the held bar’s own parts (8 over, the 48 pill, 10 under, + 16), with the top bar from 744; every section title of 96 takes it', () => {
+		const files = readSourceFiles();
+		const text = (path: string) => files.find((file) => file.path === path)?.text ?? '';
+		const css = text('src/routes/layout.css');
+		const below = css.match(
+			/@utility scroll-mt-till-top \{\s*scroll-margin-top: calc\(([^;]+)\);/u
+		)?.[1];
+		const wide = css.match(
+			/@utility scroll-mt-till-top-bar \{\s*scroll-margin-top: calc\(([^;]+)\);/u
+		)?.[1];
+		const parts = (formula: string | undefined) => (formula ?? '').replace(/\s+/gu, ' ').trim();
+		expect(parts(below)).toBe(
+			'--spacing(2) + var(--spacing-touch) + --spacing(2.5) + --spacing(4)'
+		);
+		expect(parts(wide)).toBe(
+			'var(--spacing-bar-top) + --spacing(2) + var(--spacing-touch) + --spacing(2.5) + --spacing(4)'
+		);
+		// The held bar those numbers measure: 8 over, 10 under, held under the top bar from 744; its pills 48 high.
+		const page = text('src/modules/till/ui/home/page/index.svelte');
+		const bar =
+			page.match(/data-testid="till-home-top"\s+class="([^"]+)"/u)?.[1].split(/\s+/u) ?? [];
+		expect(bar).toEqual(
+			expect.arrayContaining(['sticky', 'top-0', 'pt-2', 'pb-2.5', 'tablet:top-bar-top'])
+		);
+		expect(text('src/shared/ui/molecules/pill-tabs/pill-tabs.svelte')).toMatch(
+			/const pillClasses =\s*'flex min-h-touch /u
+		);
+		expect(text('src/modules/till/ui/home/components/section.svelte')).toMatch(
+			/<h2\s+id=\{headingId\}\s+class="[^"]*\bscroll-mt-till-top\b[^"]*\btablet:scroll-mt-till-top-bar\b/u
+		);
+	});
+
+	it('🔴 D-W64-8C · Ε4 (w64-w8c): ONE sign rule for the till’s money — euros are written in `lib/items` alone (and the chart’s whole-euro figure of a bar, sales never below 0); a sign built in place goes through `tillSignedAmountText`, never `tillAmountText`', () => {
+		const files = readSourceFiles().filter(
+			(file) => file.path.startsWith('src/modules/till/') && !/\.(test|stories)\./u.test(file.path)
+		);
+		const currency = files
+			.filter((file) => /style:\s*'currency'/u.test(file.text))
+			.map((file) => file.path);
+		expect(currency.sort()).toEqual([
+			'src/modules/till/lib/items/index.ts',
+			'src/modules/till/lib/reports/index.ts'
+		]);
+		const reports = files.find((file) => file.path === 'src/modules/till/lib/reports/index.ts');
+		expect(reports?.text.match(/style:\s*'currency'/gu)).toHaveLength(1);
+		const signedInPlace = files.filter((file) =>
+			/tillAmountText\(\s*(?:-|[^,()]*\?\s*-)/u.test(file.text)
+		);
+		expect(signedInPlace.map((file) => file.path)).toEqual([]);
+		const items = files.find((file) => file.path === 'src/modules/till/lib/items/index.ts');
+		expect(items?.text).toMatch(/const MINUS = '\\u2212';/u);
+		expect(items?.text).toMatch(/cents < 0 \? tillSignedAmountText\(cents, locale\)/u);
+	});
+
+	it('🔴 D-W64-8C (w64-w8b Ε2): the same band, the same button — every page that draws the list of 130 beside it (131, 132, 133, 134) hands it 137’s address of a period, and so does 96’s pill', () => {
+		const files = readSourceFiles();
+		const pages = [
+			'src/modules/till/ui/document/page/index.svelte',
+			'src/modules/till/ui/credit/page/index.svelte',
+			'src/modules/till/ui/refund/page/index.svelte',
+			'src/modules/till/ui/fix/page/index.svelte'
+		];
+		const drawing = files.filter(
+			(file) =>
+				file.path.startsWith('src/modules/till/ui/') &&
+				!file.path.endsWith('.test.ts') &&
+				/<(?:TillDocumentList|List)\b[^>]*\bselected=\{documentId\}/u.test(file.text)
+		);
+		expect(drawing.map((file) => file.path).sort()).toEqual([...pages].sort());
+		for (const file of drawing)
+			expect(file.text, file.path).toMatch(/reportsHref=\{links\.reportsOf\}/u);
+		const list = files.find(
+			(file) => file.path === 'src/modules/till/ui/document/components/list.svelte'
+		);
+		expect(list?.text).toMatch(/\{reportsHref\}\s+\{onReports\}/u);
+		const home = files.find((file) => file.path === 'src/modules/till/ui/home/page/index.svelte');
+		expect(home?.text).toMatch(/reportsHref=\{links\.reportsOf\}/u);
+	});
+
+	it('🔴 D-W64-81 · D-W64-88 · U-65.6: ONE reader of the summary (`api/reports`), the page draws no raw HTML, the chart no library', () => {
+		const files = readSourceFiles();
+		const readers = files.filter(
+			(file) =>
+				file.path.startsWith('src/') &&
+				!file.path.endsWith('.test.ts') &&
+				file.text.includes('reports/summary')
+		);
+		expect(readers.map((file) => file.path)).toEqual(['src/modules/till/api/reports/endpoints.ts']);
+		for (const file of files.filter((entry) =>
+			entry.path.startsWith('src/modules/till/ui/reports/')
+		))
+			expect(file.text, file.path).not.toMatch(
+				/\{@html\b|\binnerHTML\b|from '(?:chart|d3|echarts|layercake)/u
+			);
+	});
+});
+
+/**
+ * 🔴 D-W64-91 … 95 (card w64-w9, screen 138 «Εξαγωγή για τον λογιστή»): what the page asks of the contract — each route
+ * with its method, its query words or its body's fields, every field of the answers the page reads; the PDF a file.
+ */
+type ExportSchema = {
+	properties?: Record<string, unknown>;
+	$ref?: string;
+};
+type ExportOperation = {
+	parameters?: { name: string }[];
+	requestBody?: { content?: Record<string, { schema?: ExportSchema }> };
+	responses?: Record<string, { content?: Record<string, unknown> }>;
+};
+type ExportContract = {
+	components?: { schemas?: Record<string, ExportSchema> };
+	paths?: Record<string, Record<string, ExportOperation> | undefined>;
+};
+const EXPORT_READS: [string, string, string[]][] = [
+	[TILL_EXPORT_PREVIEW_PATH, 'get', ['from', 'to', 'officeId']],
+	[TILL_EXPORT_PDF_PATH, 'get', ['from', 'to', 'officeId']],
+	[TILL_EXPORT_SETTINGS_PATH, 'get', []],
+	[TILL_EXPORT_SENDS_PATH, 'get', []]
+];
+const EXPORT_WRITES: [string, string, string[]][] = [
+	[TILL_EXPORT_EMAIL_PATH, 'put', ['email']],
+	[TILL_EXPORT_AUTO_PATH, 'put', ['autoMonthly']],
+	[TILL_EXPORT_SENDS_PATH, 'post', ['from', 'to', 'officeId', 'note']]
+];
+const EXPORT_FIELDS: Record<string, string[]> = {
+	ErpAccountantExportPreviewView: [
+		'from',
+		'to',
+		'officeId',
+		'receipts',
+		'invoices',
+		'credits',
+		'takingsInCents',
+		'pending',
+		'sentAt'
+	],
+	ErpAccountantExportPendingView: ['rejected', 'awaitingTransmission'],
+	ErpAccountantExportSettingsView: ['emailMasked', 'autoMonthly'],
+	ErpAccountantExportSendView: [
+		'id',
+		'from',
+		'to',
+		'officeId',
+		'trigger',
+		'status',
+		'recipientMasked',
+		'documents',
+		'sentAt',
+		'settledAt'
+	],
+	ErpAccountantExportSendsView: ['items']
+};
+
+function exportDrift(api: ExportContract): string[] {
+	const found: string[] = [];
+	for (const [path, method, names] of EXPORT_READS) {
+		const read = api.paths?.[path]?.[method];
+		if (!read) {
+			found.push(`${method.toUpperCase()} ${path}: not in the contract`);
+			continue;
+		}
+		for (const name of names)
+			if (!(read.parameters ?? []).some((parameter) => parameter.name === name))
+				found.push(`${path} parameter ${name}: not in the contract`);
+	}
+	for (const [path, method, names] of EXPORT_WRITES) {
+		const write = api.paths?.[path]?.[method];
+		if (!write) {
+			found.push(`${method.toUpperCase()} ${path}: not in the contract`);
+			continue;
+		}
+		const body = write.requestBody?.content?.['application/json']?.schema?.properties ?? {};
+		for (const name of names)
+			if (!(name in body)) found.push(`${path} body ${name}: not in the contract`);
+	}
+	const pdf = api.paths?.[TILL_EXPORT_PDF_PATH]?.get?.responses?.['200']?.content ?? {};
+	if (!('application/pdf' in pdf)) found.push(`${TILL_EXPORT_PDF_PATH}: not a PDF`);
+	const schemas = api.components?.schemas ?? {};
+	for (const [view, fields] of Object.entries(EXPORT_FIELDS))
+		for (const field of fields)
+			if (!(field in (schemas[view]?.properties ?? {})))
+				found.push(`${view} ${field}: not in the view`);
+	return found;
+}
+
+describe('🔴 D-W64-91 … 95 · «Εξαγωγή για τον λογιστή» reads and writes what the contract names (wave 6.4, card w64-w9)', () => {
+	it('🔴 D-W64-91 … 95: the preview, the PDF (a file), the accountant, the switch, the sends and their history — each route, its words and every field the page reads', () => {
+		expect(exportDrift(contract() as unknown as ExportContract)).toEqual([]);
+		expect(TILL_EXPORT_SENDS_PATH).toBe('/erp-financial-document/accountant-export/sends');
+	});
+
+	it('🔴 D-W64-91 (negative, planted): a contract without them is named, each on its own line', () => {
+		const fields = Object.entries(EXPORT_FIELDS).flatMap(([view, names]) =>
+			names.map((field) => `${view} ${field}: not in the view`)
+		);
+		expect(exportDrift({ paths: {} })).toEqual([
+			...EXPORT_READS.map(
+				([path, method]) => `${method.toUpperCase()} ${path}: not in the contract`
+			),
+			...EXPORT_WRITES.map(
+				([path, method]) => `${method.toUpperCase()} ${path}: not in the contract`
+			),
+			`${TILL_EXPORT_PDF_PATH}: not a PDF`,
+			...fields
+		]);
+	});
+
+	it('🔴 D-W64-91 … 95 · U-65.6 · U-169: ONE reader of the export (`api/accountant-export`), the page draws no raw HTML, the PDF goes by the shared `saveFile` alone, the accountant’s address only as the server masked it', () => {
+		const files = readSourceFiles();
+		const readers = files.filter(
+			(file) =>
+				file.path.startsWith('src/') &&
+				!file.path.endsWith('.test.ts') &&
+				file.text.includes('erp-financial-document/accountant-export')
+		);
+		expect(readers.map((file) => file.path)).toEqual([
+			'src/modules/till/api/accountant-export/endpoints.ts'
+		]);
+		const page = files.filter((entry) => entry.path.startsWith('src/modules/till/ui/export/'));
+		for (const file of page)
+			expect(file.text, file.path).not.toMatch(
+				/\{@html\b|\binnerHTML\b|\bwindow\.open\s*\(|<iframe\b/u
+			);
+		const hook = page.find((file) => file.path.endsWith('hooks/use-export.svelte.ts'))?.text ?? '';
+		expect(hook).toMatch(
+			/saveFile\(file\.blob, file\.fileName \?\? tillExportPdfName\(asking, options\.locale\(\)\)\)/u
+		);
+		expect(hook).not.toMatch(/createObjectURL/u);
+		const map = files.find(
+			(file) => file.path === 'src/modules/till/api/accountant-export/map.ts'
+		)?.text;
+		expect(map).toMatch(/\/\[\*•\]\/u\.test\(read\)/u);
 	});
 });

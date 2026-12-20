@@ -41,7 +41,7 @@
  * 🔴 D-W62-C7 · C8 (screen 113 «Κάρτα σε εξέλιξη»): ONE running payment of the sale (`saleRun`, `GET …/payment-attempts/{id}`)
  * under the sale's root, beside its receipt.
  * 🔴 D-W62-E4 … E8 (screen 115 «Εκδόθηκε»): the issued receipt (`saleDone`, `GET …/documents/{id}`) with what may be sent
- * again under it (`saleDoneFollowUp`), and «Δόθηκαν» as 112 leaves it for 115 in the page's memory alone (`saleGiven`).
+ * again under it (`saleDoneFollowUp`); rewritten by D-W64-2J: «Δόθηκαν» is the payment's own now, no key of the page's memory.
  * 🔴 D-W63-11 (wave 6.3, screen 124 «Συσκευές και εκτυπωτές»): ONE office's devices with their printers summed up
  * (`devicesOf`, `GET /erp-print-station/office/stations`) under `devices()`, so what changes a device (125, 126) makes every
  * office's list old at once; 🔴 D-W63-26 (screen 125) ONE device's printers (`devicePrinters`, `GET …/{id}/printers`) under it
@@ -124,24 +124,64 @@ export const tillQueryKeys = {
 	readinessOffices: () => [...tillQueryKeys.readiness(), 'offices'] as const,
 	itemsCount: () => [...tillQueryKeys.items(), 'count'] as const,
 	accountBlocked: (officeId: string) => [...tillQueryKeys.provider(), 'account', officeId] as const,
+	// 🔴 w64-w6c (D-W64-6H): the block with its reason — of one office, or the doctor's (`null`) — under the provider's root.
+	accountBlock: (officeId: string | null) =>
+		[...tillQueryKeys.provider(), 'account-block', officeId ?? 'doctor'] as const,
 	day: () => [...tillQueryKeys.all, 'day'] as const,
 	dayTakings: (officeId: string, day: string) =>
 		[...tillQueryKeys.day(), 'takings', officeId, day] as const,
-	dayAttention: (officeId: string) => [...tillQueryKeys.day(), 'attention', officeId] as const,
+	// 🔴 D-W64-62: «Θέλουν προσοχή» of every office, under the day's root (one invalidation reads it again with the day).
+	dayAttention: () => [...tillQueryKeys.day(), 'attention'] as const,
 	dayCart: (officeId: string) => [...tillQueryKeys.day(), 'cart', officeId] as const,
 	dayReceipts: (officeId: string, day: string | null) =>
 		[...tillQueryKeys.day(), 'receipts', officeId, day ?? 'any'] as const,
 	dayUnbilled: (officeId: string, day: string) =>
 		[...tillQueryKeys.day(), 'unbilled', officeId, day] as const,
+	// 🔴 D-W64-14 · D-W64-15 (screen 130 «Παραστατικά»): the documents of one filter page by page, and the count of the
+	// filters' choices before they apply — under `documents()`, keyed by the filter's own words (`tillDocumentsKey`).
+	documents: () => [...tillQueryKeys.all, 'documents'] as const,
+	documentsList: (filter: string) => [...tillQueryKeys.documents(), 'list', filter] as const,
+	documentsCount: (filter: string) => [...tillQueryKeys.documents(), 'count', filter] as const,
+	// 🔴 D-W64-A6 · D-W64-A8 (screen 139): the documents of ONE person (73's key or 119's id) — the card's first rows (`limit`)
+	// and the list for one page by page — under `documents()`, so whatever makes the lists old reads them again.
+	documentsPerson: (person: string, limit: number | 'pages') =>
+		[...tillQueryKeys.documents(), 'person', person, limit] as const,
+	// 🔴 D-W64-33 (screen 132 «Πιστωτικό»): what a credit note of ONE document would be now — under `documents()`, so the
+	// issue of any document (and of the credit note itself) makes it old with the lists.
+	documentsCredit: (documentId: string) =>
+		[...tillQueryKeys.documents(), 'credit', documentId] as const,
+	// 🔴 D-W64-42 (screen 133 «Επιστροφή σε εξέλιξη»): ONE card refund that runs — under `documents()` too, so what makes
+	// the lists old reads it again.
+	documentsRefund: (attemptId: string) =>
+		[...tillQueryKeys.documents(), 'refund', attemptId] as const,
+	// 🔴 D-W64-51 (screen 134 «Διόρθωση»): the next free number of ONE refused document's series — under `documents()`, so
+	// the issue of any document makes it old with the lists.
+	documentsNextNumber: (documentId: string) =>
+		[...tillQueryKeys.documents(), 'next-number', documentId] as const,
+	// 🔴 D-W64-81 (screen 137 «Αναφορές»): ONE period's summary — under `documents()`, so the issue of any document makes
+	// every report old with the lists; keyed by the period's own words (`tillReportKey`).
+	documentsReport: (period: string) => [...tillQueryKeys.documents(), 'report', period] as const,
+	// 🔴 D-W64-95 (screen 138 «Εξαγωγή για τον λογιστή»): «Τι θα πάρει» of ONE period and office — under `documents()`, so
+	// the issue of any document makes it old with the lists and the reports; keyed by the period's own words.
+	documentsExport: (period: string) => [...tillQueryKeys.documents(), 'export', period] as const,
+	// 🔴 D-W64-92 · D-W64-93 (screen 138): the accountant (masked) and «Κάθε μήνα αυτόματα», and the history of the sends —
+	// under ONE root of their own, so a write of the accountant or a send makes both old at once.
+	exportAccountant: () => [...tillQueryKeys.all, 'export-accountant'] as const,
+	exportSettings: () => [...tillQueryKeys.exportAccountant(), 'settings'] as const,
+	exportSends: () => [...tillQueryKeys.exportAccountant(), 'sends'] as const,
+	// 🔴 D-W64-2E (screen 131): the list's words, period and filters between 96's pill and the list beside a document — the
+	// page's memory alone, a key of its own (never under `documents()`: no read of the server).
+	documentsMemory: () => [...tillQueryKeys.all, 'documents-memory'] as const,
 	sale: () => [...tillQueryKeys.all, 'sale'] as const,
 	saleCart: (cartId: string) => [...tillQueryKeys.sale(), 'cart', cartId] as const,
 	saleRun: (attemptId: string) => [...tillQueryKeys.sale(), 'run', attemptId] as const,
 	// 🔴 D-W62-ED (screen 96): the newest payment of one document, read on «Δείτε την πληρωμή» alone.
 	saleRunOf: (documentId: string) => [...tillQueryKeys.sale(), 'run-of', documentId] as const,
+	// 🔴 D-W64-7C (screen 136, w64-w7c): where one payment's own page is (113 / 114, 133 or its document's 131).
+	salePlace: (attemptId: string) => [...tillQueryKeys.sale(), 'place', attemptId] as const,
 	saleDone: (documentId: string) => [...tillQueryKeys.sale(), 'done', documentId] as const,
 	saleDoneFollowUp: (documentId: string) =>
 		[...tillQueryKeys.saleDone(documentId), 'follow-up'] as const,
-	saleGiven: (documentId: string) => [...tillQueryKeys.sale(), 'given', documentId] as const,
 	// 🔴 D-W62-E9: ONE press of «Εκτύπωση» — each press its own read, never kept past its print.
 	salePrint: (documentId: string, press: number) =>
 		[...tillQueryKeys.sale(), 'print', documentId, press] as const

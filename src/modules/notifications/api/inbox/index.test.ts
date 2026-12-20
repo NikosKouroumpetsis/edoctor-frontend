@@ -21,8 +21,10 @@ import {
 } from '.';
 import {
 	DOCTOR_SAMPLE_IDS,
+	DOCTOR_TILL_SAMPLE_IDS,
 	SAMPLE_IDS,
 	sampleDoctorInboxItems,
+	sampleDoctorTillInboxItems,
 	sampleInboxItem,
 	sampleInboxItems,
 	sampleInboxPage
@@ -160,6 +162,72 @@ describe('modules/notifications/api/inbox · the answer as facts (W-4, U-65.6)',
 			doctor
 		]);
 		expect(Object.keys(page.items[0] ?? {})).not.toContain('kind');
+	});
+
+	it('🔴 D-W64-74 (screen 136, `w64-b7` «Για τους clients»): the till’s words of the contract are kept — the cash register (`TILL`) of every line of the till and of its licence; what each is about, with the server’s id', () => {
+		const ids = DOCTOR_TILL_SAMPLE_IDS;
+		const page = mapNotificationInboxPage(sampleInboxPage(sampleDoctorTillInboxItems()));
+		expect(page.items.map((entry) => entry.icon)).toEqual(Array(8).fill('TILL'));
+		expect(page.items.map((entry) => entry.target)).toEqual([
+			{ kind: 'TILL_PROVIDER', id: DOCTOR_SAMPLE_IDS.doctor },
+			{ kind: 'TILL_DOCUMENT', id: ids.document },
+			{ kind: 'TILL_ATTENTION', id: DOCTOR_SAMPLE_IDS.doctor },
+			{ kind: 'TILL_CARD_PAYMENT', id: ids.cardAttempt },
+			{ kind: 'TILL_REFUND', id: ids.refundAttempt },
+			{ kind: 'TILL_ATTENTION', id: ids.overdueDocument },
+			{ kind: 'TILL_EXPORT', id: ids.export },
+			{ kind: 'DOCTOR', id: DOCTOR_SAMPLE_IDS.doctor }
+		]);
+		// «λόγος · ποσό · ποιος» is the server's second line, as it came (D-W64-74).
+		expect(page.items[1]?.body).toBe('Δεν βρήκε την πληρωμή με κάρτα · 40,00 € · Ελένη Σταύρου');
+		expect(page.unreadCount).toBe(5);
+	});
+
+	it('🔴 D-W64-94 (card w64-w9): the export held back (`TILL_EXPORT_HELD`) says so (`held`); a sent or failed one does not; (negative) the topic is never taken from another target', () => {
+		const [, rejected] = sampleDoctorTillInboxItems();
+		const line = (kind: string, target: { kind: string; id: string }) => ({
+			...rejected,
+			id: '018f3c1e-0000-7000-8000-000000000e09',
+			kind,
+			target
+		});
+		const page = mapNotificationInboxPage(
+			sampleInboxPage([
+				line('TILL_EXPORT_HELD', { kind: 'TILL_EXPORT', id: DOCTOR_SAMPLE_IDS.doctor }),
+				{
+					...line('TILL_EXPORT_SENT', { kind: 'TILL_EXPORT', id: DOCTOR_TILL_SAMPLE_IDS.export }),
+					id: '018f3c1e-0000-7000-8000-000000000e0a'
+				},
+				{
+					...line('TILL_EXPORT_HELD', { kind: 'TILL_ATTENTION', id: DOCTOR_SAMPLE_IDS.doctor }),
+					id: '018f3c1e-0000-7000-8000-000000000e0b'
+				}
+			])
+		);
+		expect(page.items.map((entry) => entry.target)).toEqual([
+			{ kind: 'TILL_EXPORT', id: DOCTOR_SAMPLE_IDS.doctor, topic: 'held' },
+			{ kind: 'TILL_EXPORT', id: DOCTOR_TILL_SAMPLE_IDS.export },
+			{ kind: 'TILL_ATTENTION', id: DOCTOR_SAMPLE_IDS.doctor }
+		]);
+	});
+
+	it('🔴 D-W64-74 · U-65.6 (negative): a till target whose id is not the server’s shape, or a till word in another case, is none — the line stays, opening nothing', () => {
+		const [blocked, rejected, , card] = sampleDoctorTillInboxItems();
+		const page = mapNotificationInboxPage(
+			sampleInboxPage([
+				{ ...rejected, target: { kind: 'TILL_DOCUMENT', id: '../../till-documents' } },
+				{ ...card, target: { kind: 'TILL_CARD_PAYMENT', id: '<script>' } },
+				{ ...blocked, target: { kind: 'till_provider', id: DOCTOR_SAMPLE_IDS.doctor } },
+				{ ...blocked, id: '018f3c1e-0000-7000-8000-000000000e09', icon: 'till' }
+			])
+		);
+		expect(page.items.map((entry) => entry.target)).toEqual([
+			null,
+			null,
+			null,
+			{ kind: 'TILL_PROVIDER', id: DOCTOR_SAMPLE_IDS.doctor }
+		]);
+		expect(page.items.at(-1)?.icon).toBeNull();
 	});
 
 	it('🔴 `w45-b4`: a line’s second line MAY be empty (the two of the questions today) — it stays empty, never a made-up word', () => {

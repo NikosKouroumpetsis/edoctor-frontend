@@ -4,13 +4,13 @@ import type { TillOfficePlace } from '$modules/till/lib/offices';
 
 /**
  * The addresses «Αποστολή με email και SMS» leads to, already resolved in the page's language by the screen (a module knows
- * no route): «Ρυθμίσεις ταμείου» («‹» below 950), «Ειδοποιήσεις και SMS» (93) — 🔴 D-W63-57 `null` when 93 is not the
- * doctor's (the till's licence alone: the row without «›») — and «Email επικοινωνίας» of «Λογαριασμός γιατρού» (D-W63-55: an
- * account without an email).
+ * no route): «Ρυθμίσεις ταμείου» («‹» below 950), «Ειδοποιήσεις και SMS» (93) — 🔴 D-W63-57 gave the till's licence alone
+ * none; rewritten by D-W64-7B (screen 136): 93 is his too, his rows alone — and «Email επικοινωνίας» of «Λογαριασμός
+ * γιατρού» (D-W63-55: an account without an email).
  */
 export type TillDeliveryLinks = {
 	settings: string;
-	notifications: string | null;
+	notifications: string;
 	accountEmail: string;
 };
 
@@ -31,4 +31,6 @@ export type TillDeliveryProps = {
 	readOnly: boolean;
 	links: TillDeliveryLinks;
 	note?: Snippet;
+	/** 🔴 D-W64-7B: the till's licence alone (Β, Δ) — the row of 93 is his «Ειδοποιήσεις». */
+	tillOnly?: boolean;
 };

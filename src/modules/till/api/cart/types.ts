@@ -222,6 +222,8 @@ export type TillSaleCheckoutPlan = {
 	terminalId?: string;
 	targetStationId?: string;
 	reference?: string;
+	/** 🔴 D-W64-2C: «Δόθηκαν» of a payment in cash, in whole cents (the server keeps it on the payment). */
+	cashGivenInCents?: number;
 	delivery: TillSaleDelivery;
 	smsRecipient?: string;
 	email?: string;

@@ -20,7 +20,9 @@ const ICONS = {
 	SYNC: true,
 	BADGE: true,
 	// The contract of screen 85 (wave 5.2, card w52-b9a) names the article's glyph; its screen comes with its own card.
-	DOCUMENT: true
+	DOCUMENT: true,
+	// 🔴 D-W64-74 (screen 136, `w64-b7`): the cash register — every line of the till and the till's licence.
+	TILL: true
 } as const satisfies Record<NotificationInboxIcon, true>;
 const TARGETS = {
 	APPOINTMENT: true,
@@ -30,7 +32,15 @@ const TARGETS = {
 	DOCTOR: true,
 	RATING: true,
 	// Screen 85's word (card w52-b9a): kept, but no line about an article opens anything until its screen does.
-	ARTICLE: true
+	ARTICLE: true,
+	// 🔴 D-W64-74 (screen 136): where a line of the till is fixed — the refused receipt (134), «Θέλουν προσοχή» (135), a
+	// card or a refund nobody declared (114 / 133, by the payment's id), the provider (101), the export (138).
+	TILL_DOCUMENT: true,
+	TILL_ATTENTION: true,
+	TILL_CARD_PAYMENT: true,
+	TILL_REFUND: true,
+	TILL_PROVIDER: true,
+	TILL_EXPORT: true
 } as const satisfies Record<NotificationInboxTargetKind, true>;
 
 /**
@@ -60,8 +70,12 @@ function mapTarget(view: unknown, lineKind: unknown): NotificationInboxTargetFac
 	const entry = recordOf(view);
 	const kind = wordOf(TARGETS, entry.kind);
 	if (!kind || typeof entry.id !== 'string' || !isUuid(entry.id)) return null;
-	return kind === 'DOCTOR' && typeof lineKind === 'string' && INSURANCE_KINDS.has(lineKind)
-		? { kind, id: entry.id, topic: 'insurance' }
+	if (kind === 'DOCTOR' && typeof lineKind === 'string' && INSURANCE_KINDS.has(lineKind)) {
+		return { kind, id: entry.id, topic: 'insurance' };
+	}
+	// 🔴 D-W64-94 (`w64-b9` §1): the monthly export held back names the doctor, not a send — its month is the line's own.
+	return kind === 'TILL_EXPORT' && lineKind === 'TILL_EXPORT_HELD'
+		? { kind, id: entry.id, topic: 'held' }
 		: { kind, id: entry.id };
 }
 

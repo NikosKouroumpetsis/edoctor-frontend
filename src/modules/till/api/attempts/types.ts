@@ -118,3 +118,43 @@ export type TillSaleRun = {
 	providerSays: TillSaleRunProviderSays | null;
 	providerCheckedAt: number | null;
 };
+
+/** 🔴 D-W64-42 · D-W64-4D: what a payment is, the attempt's own kind (`kind`) — never the kind of its instruction. */
+export type TillSaleRunKind = 'sale' | 'refund';
+
+/**
+ * 🔴 D-W64-64 (screen 135 «Θέλουν προσοχή»): the latest payment of a card document the pending list names — its server id
+ * and whether it is a refund (133) rather than a sale (113 / 114), by the attempt's own kind.
+ */
+export type TillAttemptRef = { id: string; refund: boolean };
+
+/**
+ * 🔴 w64-w7d · D-W64-7D (screen 136): where a card payment that has not closed stands — on the terminal or its device
+ * (`running`), nobody knows the end of it and the doctor declares it (`uncertain`), or with support, who alone closes it
+ * (`review`, the server's `MANUAL_REVIEW`). ONE state for 131 (by the document's status) and 135 / 96 (by the category).
+ */
+export type TillCardState = 'running' | 'uncertain' | 'review';
+
+/**
+ * 🔴 D-W64-7C (screen 136, w64-w7c): where ONE payment's own page is, by its id alone — a refund (133, by the original it
+ * cancels, else its credit note) or a sale: its receipt (`cartId`, 113 / 114) and the document it is of (131). Nothing else
+ * of the payment is kept.
+ */
+export type TillPaymentPlace = {
+	refund: boolean;
+	cartId: string | null;
+	documentId: string | null;
+	originalId: string | null;
+};
+
+/** 🔴 D-W64-42: a document a card refund names — its server id, its series' code and its number. */
+export type TillRefundDocument = { id: string; code: string; number: number };
+
+/**
+ * 🔴 D-W64-42 (screen 133 «Επιστροφή σε εξέλιξη»): ONE card refund as FACTS — 113's facts of the attempt (the credit note
+ * it waits for is its document: its series, number, amount and way) with the credit note and the original it cancels
+ * (`null` once that original is gone).
+ */
+export type TillRefundRun = TillSaleRun & {
+	refund: { creditNote: TillRefundDocument; original: TillRefundDocument | null };
+};

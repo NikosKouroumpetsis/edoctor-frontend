@@ -18,14 +18,7 @@
 	 * D-W63-6S this browser's own station is the samples' `DONE_BROWSER_STATION`.
 	 */
 	const pageOf = (sample: DoneSample, locale: 'el' | 'en' = 'el') =>
-		tillSaleDonePage(
-			DONE_SAMPLES[sample].issued,
-			{
-				givenInCents: DONE_SAMPLES[sample].givenInCents,
-				ownStationId: DONE_BROWSER_STATION
-			},
-			locale
-		);
+		tillSaleDonePage(DONE_SAMPLES[sample].issued, { ownStationId: DONE_BROWSER_STATION }, locale);
 	/** «Στείλτε ξανά» open on a state of `q15` (`again`, `againnew`). */
 	const againOf = (sample: 'again' | 'againnew') =>
 		tillSaleDoneAgain(
@@ -36,7 +29,7 @@
 		);
 	const older = tillSaleDonePage(
 		sampleIssued({ issuedAt: Date.parse('2026-11-16T13:08:00.000Z') }),
-		{ givenInCents: null },
+		{},
 		'el'
 	);
 

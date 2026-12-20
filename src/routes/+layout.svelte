@@ -21,12 +21,14 @@
 
 <QueryProvider>
 	<AuthHost onSignInAbandoned={forgetPendingFavorite}>
-		<MessagesUnreadHost>
-			<!-- 🔴 D-W45-17 (wave 4.5, screen 63): the ONE read of «a notification is new», beside the messages' own. -->
-			<NotificationsUnreadHost>
-				<!-- 🔴 D-W51-10 (wave 5.1, screen 64): the ONE read of the account's doctor standing and the switch of mode,
-				     beside the dots' reads, above both frames. -->
-				<DoctorStandingHost>
+		<!-- 🔴 D-W45-17 (wave 4.5, screen 63): the ONE read of «a notification is new», beside the messages' own. -->
+		<NotificationsUnreadHost>
+			<!-- 🔴 D-W51-10 (wave 5.1, screen 64): the ONE read of the account's doctor standing and the switch of mode,
+			     beside the dots' reads, above both frames. -->
+			<DoctorStandingHost>
+				<!-- 🔴 D-W64-K1 (U-324): the messages' badge under the standing — its doctor's side is asked only of an account
+				     the server gave the marketplace (the till's licence alone asks nothing). -->
+				<MessagesUnreadHost>
 					<!-- 🔴 U-112.2: the booking's and the sign-up's drafts above every page, inside the session (a sign-out
 					     empties them). -->
 					<BookingDraftHost>
@@ -39,8 +41,8 @@
 							</SiteFrame>
 						</OnboardingDraftHost>
 					</BookingDraftHost>
-				</DoctorStandingHost>
-			</NotificationsUnreadHost>
-		</MessagesUnreadHost>
+				</MessagesUnreadHost>
+			</DoctorStandingHost>
+		</NotificationsUnreadHost>
 	</AuthHost>
 </QueryProvider>

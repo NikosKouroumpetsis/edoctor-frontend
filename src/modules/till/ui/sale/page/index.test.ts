@@ -103,6 +103,8 @@ type Server = {
 	cart?: Cart;
 	read?: Reply;
 	readiness?: { blockers?: string[]; offices?: string[] };
+	/** 🔴 w64-w6c (D-W64-6H): the bundle's `account` (its block with the reason); none ⇒ the bundle is not served. */
+	account?: { blocked: boolean; reason: string | null; since: string | null };
 	writes?: Reply[];
 	elsewhere?: (cart: Cart) => void;
 };
@@ -141,6 +143,9 @@ function serve(server: Server = {}) {
 						}
 					}
 				});
+			}
+			if (path === '/erp-financial-settings/bundle' && server.account) {
+				reply = ok({ doctor: {}, office: null, health: null, account: server.account });
 			}
 			const cartPath = `/erp-cart/carts/${CART}`;
 			if (path === cartPath && method === 'GET') {
@@ -471,6 +476,7 @@ describe('🔴 screen 107 «Νέα απόδειξη» — what it shows (wave 6.
 		);
 	});
 
+	// Rewritten by w64-w6c (D-W64-6H): the notice of a blocked account has its own words (the describe of D-W64-6H below).
 	it('D-W62-68: a blocked account of the provider says the same notice; one office keeps the day alone; none of them otherwise', async () => {
 		open({
 			server: {
@@ -915,5 +921,57 @@ describe('🔴 screen 107 «Νέα απόδειξη» — a receipt that is not 
 			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
 		);
 		expect(calls.some((call) => call.path.startsWith('/erp-cart'))).toBe(false);
+	});
+});
+
+describe('🔴 w64-w6c · D-W64-6H · 107’s notice of a blocked account (wave 6.4, screen 135’s finding)', () => {
+	const BLOCKED = receipt({
+		readiness: { account: { blocked: true }, checkoutBlockers: ['ACCOUNT_BLOCKED'] }
+	});
+
+	it('🔴 w64-w6c · D-W64-6H (U-309): `NO_CREDITS` — «Ο πάροχος δεν δέχεται αποδείξεις», «Τελείωσαν οι μονάδες…, από σήμερα 10:05…» and «… πληρώνεται μόλις λυθεί.»; never «στοιχεία σύνδεσης»', async () => {
+		const { calls } = open({
+			server: {
+				cart: BLOCKED,
+				account: { blocked: true, reason: 'NO_CREDITS', since: '2026-11-14T08:05:00.000Z' }
+			}
+		});
+		await ready();
+		const notice = screen.getByTestId('till-sale-provider');
+		await waitFor(() => expect(notice).toHaveTextContent('Τελείωσαν οι μονάδες'));
+		expect(notice).toHaveTextContent('Ο πάροχος δεν δέχεται αποδείξεις');
+		expect(notice).toHaveTextContent(
+			'Τελείωσαν οι μονάδες στον πάροχο, από σήμερα 10:05. Μέχρι να ανανεωθούν, δεν εκδίδεται καμία απόδειξη. Η απόδειξη μένει ανοιχτή και πληρώνεται μόλις λυθεί.'
+		);
+		expect(notice).not.toHaveTextContent('στοιχεία σύνδεσης');
+		expect(notice).not.toHaveTextContent('θέλει έλεγχο');
+		expect(screen.getByTestId('till-sale-provider-connect')).toHaveAttribute(
+			'href',
+			'/doctor/till-settings/provider'
+		);
+		const bundle = calls.filter((call) => call.path === '/erp-financial-settings/bundle');
+		expect(bundle.map((call) => call.method)).toEqual(['GET']);
+	});
+
+	it('🔴 w64-w6c · D-W64-6H (U-309): a block whose reason is not read yet is «anything else» — never the words of a check of the connection', async () => {
+		open({ server: { cart: BLOCKED } });
+		await ready();
+		const notice = screen.getByTestId('till-sale-provider');
+		expect(notice).toHaveTextContent('Ο πάροχος δεν δέχεται αποδείξεις');
+		expect(notice).toHaveTextContent(
+			'Μέχρι να λυθεί, δεν εκδίδεται καμία απόδειξη. Η απόδειξη μένει ανοιχτή και πληρώνεται μόλις λυθεί.'
+		);
+		expect(notice).not.toHaveTextContent('στοιχεία σύνδεσης');
+	});
+
+	it('🔴 w64-w6c · D-W64-6H (negative): `ESP_UNVERIFIED` without a block keeps 96’s words as they were — and the bundle is never read', async () => {
+		const { calls } = open({ server: { readiness: { blockers: ['ESP_UNVERIFIED'] } } });
+		await ready();
+		const notice = screen.getByTestId('till-sale-provider');
+		expect(notice).toHaveTextContent('Η σύνδεση με τον πάροχο θέλει έλεγχο');
+		expect(notice).toHaveTextContent(
+			'Ο πάροχος δεν δέχεται τα στοιχεία σύνδεσης. Η απόδειξη μένει ανοιχτή και πληρώνεται μόλις διορθωθούν.'
+		);
+		expect(calls.some((call) => call.path === '/erp-financial-settings/bundle')).toBe(false);
 	});
 });

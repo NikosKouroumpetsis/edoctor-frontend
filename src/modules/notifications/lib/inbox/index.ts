@@ -142,6 +142,12 @@ export function notificationWhen(
 	return formatCalendarDay(day, locale, { day: 'numeric', month: 'long' }) ?? '';
 }
 
+/** The Greek month (`YYYY-MM`) before the one an instant falls in (D-118). */
+function monthBefore(instant: number): string {
+	const [year, month] = zonedDay(instant, PLATFORM_TIME_ZONE).split('-').map(Number);
+	return month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, '0')}`;
+}
+
 /**
  * 🔴 D-W45-45 / D-W45-59: what a press opens. `APPOINTMENT` the appointment's screen (51; the doctor's 68, D-W51-90),
  * `RATING_INVITATION` the visit's review (54), 🔴 D-W52-88 / 91 `RATING` the doctor's review in «Κριτικές» (84: «Νέα
@@ -150,10 +156,16 @@ export function notificationWhen(
  * συγχρονισμός σταμάτησε»; never the connection's id), 🔴 D-W53-108.8 `DOCTOR` the doctor's «Λογαριασμός γιατρού» (94:
  * the licence's «λήγει / έληξε»), or its «Ασφάλιση αστικής ευθύνης» for a line about the insurance (its two reminders;
  * never the doctor's id). `QUESTION` — no «οι ερωτήσεις μου» exists on the site — and a kind the page does not know open
- * NOTHING: the press only reads the line.
+ * NOTHING: the press only reads the line. 🔴 D-W64-74 (screen 136): a line of the till opens where it is fixed —
+ * `TILL_DOCUMENT` the refused receipt's «Διόρθωση» (134), `TILL_CARD_PAYMENT` / `TILL_REFUND` the payment nobody declared
+ * (114 / 133, by its id), `TILL_ATTENTION` «Θέλουν προσοχή» (135: several refused, 36 hours), `TILL_PROVIDER` the
+ * provider (101), `TILL_EXPORT` the export (138) — the last four with no id of theirs. 🔴 D-W64-93 · D-W64-94 (card w64-w9):
+ * the export on its period — a send by its id, a month held back (`held`) by the month before the line's Greek day (the
+ * monthly send of the 2nd tells of the month that ended).
  */
 export function notificationTargetOf(
-	target: NotificationInboxTargetFacts | null
+	target: NotificationInboxTargetFacts | null,
+	occurredAt: number | null = null
 ): NotificationTarget | null {
 	if (target?.kind === 'APPOINTMENT') return { kind: 'appointment', id: target.id };
 	if (target?.kind === 'RATING_INVITATION') return { kind: 'rating', id: target.id };
@@ -162,6 +174,15 @@ export function notificationTargetOf(
 	if (target?.kind === 'CALENDAR_CONNECTION') return { kind: 'calendar-sync' };
 	if (target?.kind === 'DOCTOR') {
 		return target.topic === 'insurance' ? { kind: 'doctor-insurance' } : { kind: 'doctor-account' };
+	}
+	if (target?.kind === 'TILL_DOCUMENT') return { kind: 'till-document', id: target.id };
+	if (target?.kind === 'TILL_CARD_PAYMENT') return { kind: 'till-card', id: target.id };
+	if (target?.kind === 'TILL_REFUND') return { kind: 'till-refund', id: target.id };
+	if (target?.kind === 'TILL_ATTENTION') return { kind: 'till-attention' };
+	if (target?.kind === 'TILL_PROVIDER') return { kind: 'till-provider' };
+	if (target?.kind === 'TILL_EXPORT') {
+		const held = target.topic === 'held' && occurredAt !== null && Number.isFinite(occurredAt);
+		return { kind: 'till-export', id: target.id, month: held ? monthBefore(occurredAt) : null };
 	}
 	return null;
 }
@@ -210,7 +231,7 @@ export function buildNotificationRows(
 			when,
 			at: when && item.occurredAt !== null ? new Date(item.occurredAt).toISOString() : null,
 			fresh: !item.read,
-			target: notificationTargetOf(item.target)
+			target: notificationTargetOf(item.target, item.occurredAt)
 		};
 	});
 }

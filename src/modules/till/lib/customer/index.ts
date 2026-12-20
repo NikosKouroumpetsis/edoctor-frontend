@@ -5,7 +5,6 @@ import { formatClock, readZonedParts, zonedDay } from '$shared/lib/format';
 import { Validators } from '$shared/lib/form';
 import { officePhoneLine, type PhoneLine } from '$shared/lib/office';
 import { clampTextLength } from '$shared/lib/text';
-import type { StatusPillValue } from '$shared/ui/molecules/status-pill';
 import type {
 	TillCustomerCard,
 	TillCustomerDocument,
@@ -29,7 +28,13 @@ import {
 } from '$modules/till/config';
 import { isTillTaxNumberValid } from '$modules/till/lib/business';
 import { tillCustomerTaxText } from '$modules/till/lib/customers';
-import { tillAmountText } from '$modules/till/lib/items';
+import {
+	tillPersonDocumentDay,
+	tillPersonDocumentOfCard,
+	tillPersonDocumentRow,
+	tillPersonTotalsText,
+	type TillPersonDocumentRow
+} from '$modules/till/lib/person';
 
 /*
  * Wave 6.2 · screen 119 «Ο πελάτης» (U-288; D-W62-55 … 5F; `review/wave6/sale.js` `cuCard`, `cuSub`, `cuSheet`, `cuNew`):
@@ -80,39 +85,30 @@ function fullDay(instant: string, locale: Locale): string | null {
 
 /**
  * 🔴 D-W62-55 (`sale.js` `cuCard` `row`): a document's day as the card writes it — «Δευτέρα 2 Νοεμβρίου», with its year when
- * it is not this year's; `null` an instant the calendar does not have.
+ * it is not this year's; `null` an instant the calendar does not have. 🔴 D-W64-A7: the ONE rule of 73's and 119's rows.
  */
 export function tillCustomerDocumentDay(
 	instant: string,
 	now: number,
 	locale: Locale
 ): string | null {
-	const at = Date.parse(instant);
-	if (!Number.isFinite(at) || !Number.isFinite(now)) return null;
-	const sameYear =
-		readZonedParts(at, PLATFORM_TIME_ZONE).year === readZonedParts(now, PLATFORM_TIME_ZONE).year;
-	return formatCalendarDay(
-		zonedDay(at, PLATFORM_TIME_ZONE),
-		locale,
-		sameYear
-			? { weekday: 'long', day: 'numeric', month: 'long' }
-			: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
-	);
+	return tillPersonDocumentDay(instant, now, locale);
 }
 
 /**
- * 🔴 D-W62-55 (`sale.js` `cuCard` `stats`): the line under the name — «3 τιμολόγια · 360,00 € · πρώτο 2 Μαρτίου 2026» (one:
- * «1 τιμολόγιο · …»; the amount less the credit notes), or «Κανένα τιμολόγιο ακόμη».
+ * 🔴 D-W62-55 (`sale.js` `cuCard` `stats`): the line under the name — «3 τιμολόγια · 360,00 € · πρώτο 2 Μαρτίου 2026», or
+ * «Κανένα τιμολόγιο ακόμη». Rewritten by D-W64-A7 (screen 139; before, the card's own count and its amount less the credit
+ * notes): the money is the business's list's own `summary` in the ONE words of 73's card and the list's head —
+ * «{ν} τιμολόγια · {ποσό}[ · {κ} πιστωτικό {ποσό}]» — and «πρώτο {ημέρα}» its first sale.
  */
 export function tillCustomerStats(card: TillCustomerCard, locale: Locale): string {
 	const options = { locale };
-	const { count, totalCents, firstAt } = card.invoices;
-	const date = firstAt ? fullDay(firstAt, locale) : null;
-	if (count === 0 || !date) return m.till_setup_customer_stats_none({}, options);
-	const values = { count, total: tillAmountText(totalCents, locale), date };
-	return count === 1
-		? m.till_setup_customer_stats_one(values, options)
-		: m.till_setup_customer_stats_other(values, options);
+	const totals = tillPersonTotalsText(card.invoices.summary, 'business', locale);
+	const date = card.invoices.firstAt ? fullDay(card.invoices.firstAt, locale) : null;
+	if (!totals || !date || (card.invoices.summary?.salesCount ?? 0) === 0) {
+		return m.till_setup_customer_stats_none({}, options);
+	}
+	return m.till_setup_customer_stats_first({ totals, date }, options);
 }
 
 /** 🔴 D-W62-55: the tags under the stats — where it was checked, and «Και ασθενής σας» for one linked to a patient. */
@@ -194,44 +190,20 @@ export function tillCustomerPhoneLine(card: Pick<TillCustomerCard, 'phone'>): Ph
 	return officePhoneLine(card.phone);
 }
 
-/** The pill of each state of a document (`sale.js` `cuCard` `st`): issued green, the other two neutral. */
-const DOCUMENT_PILLS = {
-	issued: { tone: 'success', word: m.till_setup_customer_invoices_issued },
-	cancelled: { tone: 'muted', word: m.till_setup_customer_invoices_cancelled },
-	credit: { tone: 'muted', word: m.till_setup_customer_invoices_credit }
-} as const;
-
-/** 🔴 D-W62-55 · D-W62-5A: one document of the card, in words. */
-export type TillCustomerDocumentRow = {
-	id: string;
-	title: string;
-	subtitle: string;
-	pill: StatusPillValue;
-};
+/** 🔴 D-W62-55 · D-W62-5A: one document of the card, in words (🔴 D-W64-A7: 73's row). */
+export type TillCustomerDocumentRow = TillPersonDocumentRow;
 
 /**
- * 🔴 D-W62-55 · D-W62-5A (`sale.js` `cuCard` `row`): one document — «ΤΠΥ-Α 39 · Δευτέρα 2 Νοεμβρίου», its amount («360,00 €»;
- * a credit note «Πιστωτικό του ΤΠΥ-Α 35 · −60,00 €»), and its state. Never a link (its page is 6.4's).
+ * 🔴 D-W62-55 · D-W62-5A (`sale.js` `cuCard` `row`): one document — «ΤΠΥ-Α 39 · Δευτέρα 2 Νοεμβρίου», its amount and its
+ * state. Rewritten by D-W64-A7 (screen 139; before, «Πιστωτικό του ΤΠΥ-Α 35 · −60,00 €» and never a link): the SAME row as
+ * 73's «Αποδείξεις» — «{ποσό} · {τρόπος}» and the state's pill — and it opens its document (131).
  */
 export function tillCustomerDocumentRow(
 	document: TillCustomerDocument,
 	now: number,
 	locale: Locale
 ): TillCustomerDocumentRow {
-	const options = { locale };
-	const day = tillCustomerDocumentDay(document.issuedAt, now, locale);
-	const credit = document.state === 'credit';
-	const amount = tillAmountText(credit ? -document.amountCents : document.amountCents, locale);
-	const pill = DOCUMENT_PILLS[document.state];
-	return {
-		id: document.id,
-		title: day ? `${document.label} · ${day}` : document.label,
-		subtitle:
-			credit && document.creditOf
-				? `${m.till_setup_customer_invoices_credit_of({ number: document.creditOf }, options)} · ${amount}`
-				: amount,
-		pill: { label: pill.word({}, options), tone: pill.tone }
-	};
+	return tillPersonDocumentRow(tillPersonDocumentOfCard(document), now, locale);
 }
 
 /** 🔴 D-W62-52: the name of each registry detail as the card and the registry's window write it. */

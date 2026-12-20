@@ -37,8 +37,16 @@ describe('the doctor mode of the till’s licence alone (wave 6.1, screen 95, U-
 		expect(DOCTOR_TILL_ONLY_PAGES).not.toContain('/doctor/till-settings/items/from-services');
 		expect(DOCTOR_TILL_ONLY_PAGES).toEqual([
 			'/doctor/till',
+			// Widened by D-W64-6C (card w64-w6, screen 135): «Θέλουν προσοχή», beside his home.
+			'/doctor/till-attention',
+			// Widened by D-W64-89 (card w64-w8, screen 137): «Αναφορές», beside it.
+			'/doctor/till-reports',
+			// Widened by D-W64-97 (card w64-w9, screen 138): «Εξαγωγή για τον λογιστή» (Β = Γ), beside it.
+			'/doctor/till-export',
 			'/doctor/menu',
 			'/doctor/notifications',
+			// Widened by D-W64-77 (card w64-w7 §3, screen 136): 93's address, the gear of his 75 (his rows alone, no SMS).
+			'/doctor/practice-settings/notifications',
 			ACCOUNT,
 			`${ACCOUNT}/licences`,
 			`${ACCOUNT}/email`,
@@ -120,6 +128,48 @@ describe('the doctor mode of the till’s licence alone (wave 6.1, screen 95, U-
 		['/doctor/till-sale/done/x', false],
 		[`/doctor/till-sale/done/${ID}/x`, false],
 		[`/doctor/till-salex/${ID}`, false],
+		// D-W64-2E (card w64-w2, screen 131): «Το παραστατικό», one document of the till — his; its look-alikes never.
+		[`/doctor/till-documents/${ID}`, true],
+		['/doctor/till-documents', false],
+		['/doctor/till-documents/x', false],
+		[`/doctor/till-documents/${ID}/x`, false],
+		[`/doctor/till-document/${ID}`, false],
+		// D-W64-38 (card w64-w3, screen 132): «Πιστωτικό» of one document — his; its look-alikes never.
+		[`/doctor/till-documents/${ID}/credit`, true],
+		[`/doctor/till-documents/${ID}/credits`, false],
+		[`/doctor/till-documents/${ID}/credit/x`, false],
+		['/doctor/till-documents/x/credit', false],
+		// 🔴 D-W64-4C (card w64-w4, screen 133): «Επιστροφή σε εξέλιξη» of a document.
+		[`/doctor/till-documents/${ID}/refund/${ID}`, true],
+		[`/doctor/till-documents/${ID}/refund/x`, false],
+		[`/doctor/till-documents/${ID}/refund/${ID}/x`, false],
+		// 🔴 D-W64-5A (card w64-w5, screen 134): «Διόρθωση» of a document and its pages; their look-alikes never.
+		[`/doctor/till-documents/${ID}/fix`, true],
+		[`/doctor/till-documents/${ID}/fix/customer`, true],
+		[`/doctor/till-documents/${ID}/fix/customer/new`, true],
+		[`/doctor/till-documents/${ID}/fix/x`, false],
+		[`/doctor/till-documents/${ID}/fixes`, false],
+		// 🔴 D-W64-A9 (card w64-w10, screen 139): the list of ONE business and its documents — his (119 is his); a patient's
+		// never (D-W62-45: the till's licence alone reads no patient); their look-alikes never.
+		[`/doctor/till-documents/for/business/${ID}`, true],
+		[`/doctor/till-documents/for/business/${ID}/${ID}`, true],
+		[`/doctor/till-documents/for/account/${ID}`, false],
+		[`/doctor/till-documents/for/relative/${ID}/${ID}`, false],
+		[`/doctor/till-documents/for/record/${ID}`, false],
+		[`/doctor/till-documents/for/business/x`, false],
+		[`/doctor/till-documents/for/business/${ID}/x`, false],
+		// 🔴 D-W64-6C (card w64-w6, screen 135): «Θέλουν προσοχή» — his; its look-alikes never.
+		['/doctor/till-attention', true],
+		['/doctor/till-attention/x', false],
+		['/doctor/till-attentions', false],
+		// 🔴 D-W64-89 (card w64-w8, screen 137): «Αναφορές» — his (without «Από ραντεβού»); its look-alikes never.
+		['/doctor/till-reports', true],
+		['/doctor/till-reports/x', false],
+		['/doctor/till-report', false],
+		// 🔴 D-W64-97 (card w64-w9, screen 138): «Εξαγωγή για τον λογιστή» — his (Β = Γ); its look-alikes never.
+		['/doctor/till-export', true],
+		['/doctor/till-export/x', false],
+		['/doctor/till-exports', false],
 		['/doctor/menu', true],
 		['/doctor/notifications', true],
 		[ACCOUNT, true],
@@ -219,7 +269,11 @@ describe('the doctor mode of the till’s licence alone (wave 6.1, screen 95, U-
 		['/doctor/till-settings/delivery/', false],
 		[`/doctor/till-settings/delivery/${ID}`, false],
 		['/doctor/practice-settings/delivery', false],
-		['/doctor/practice-settings/notifications', false],
+		// Rewritten by D-W64-77 (card w64-w7 §3, screen 136): 93's address is his now (his rows alone, no SMS); D-W63-57's
+		// row of 128 still leads nowhere — its «Ιστορικό SMS» and look-alikes never.
+		['/doctor/practice-settings/notifications', true],
+		['/doctor/practice-settings/notificationsx', false],
+		['/doctor/practice-settings/notifications/', false],
 		// Widened by D-W61-A6 (card w61-w10): «Οδηγός πρώτης ρύθμισης», one address; its look-alikes and anything under it never.
 		['/doctor/till-setup', true],
 		['/doctor/till-setupx', false],
@@ -261,8 +315,8 @@ describe('the doctor mode of the till’s licence alone (wave 6.1, screen 95, U-
 		['/doctor/practice-settings/booking', false],
 		['/doctor/practice-settings/calendar-sync', false],
 		['/doctor/practice-settings/insurers', false],
-		['/doctor/practice-settings/notifications', false],
 		['/doctor/practice-settings/notifications/history', false],
+		['/doctor/practice-settings/notifications/ledger', false],
 		[`${ACCOUNT}/licences/x`, false],
 		[`${ACCOUNT}/other`, false],
 		[`${ACCOUNT}x`, false],

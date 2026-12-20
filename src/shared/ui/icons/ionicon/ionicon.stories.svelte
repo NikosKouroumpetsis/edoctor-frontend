@@ -30,6 +30,18 @@
 	{/snippet}
 </Story>
 
+<!-- 🔴 D-W64-03 (U-323): the till's cash register — at rest and selected (the tab «Ταμείο»), and the row «Ρυθμίσεις ταμείου». -->
+<Story name="Till register">
+	{#snippet template()}
+		<div class="flex items-end gap-4 text-foreground">
+			<Ionicon name="till-register-outline" class="icon-lg" />
+			<Ionicon name="till-register" class="icon-lg" />
+			<Ionicon name="till-register-outline" class="icon-md" />
+			<Ionicon name="till-register-outline" class="icon-sm" />
+		</div>
+	{/snippet}
+</Story>
+
 <Story name="Sizes">
 	{#snippet template()}
 		<div class="flex items-end gap-3 text-foreground">

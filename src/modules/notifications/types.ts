@@ -72,11 +72,34 @@ export type NotificationFilterChoice = {
  * review (54); 🔴 D-W52-91: a review the doctor received (`review`, screen 84); 🔴 D-W52-102: an article of the doctor
  * (`article`, screen 85); 🔴 D-W53-100.8: the doctor's calendar connection (`calendar-sync`, the hub of screen 92 — no
  * id: the server's id of a connection never reaches a page). A line about a question, or about a kind the page does not
- * know, opens nothing (no such screen yet).
+ * know, opens nothing (no such screen yet). 🔴 D-W64-74 (screen 136): where a line of the till is fixed — the refused
+ * receipt's «Διόρθωση» (`till-document`, 134, by the document), a card or a refund nobody declared (`till-card` /
+ * `till-refund`, 114 / 133, by the payment), «Θέλουν προσοχή» (`till-attention`, 135), the provider (`till-provider`, 101)
+ * and the export (`till-export`, 138) — the doctor's id and a waiting receipt's of 135 never reach a page. 🔴 D-W64-93 ·
+ * D-W64-94 (card w64-w9): the export opens 138 on its period — a send by its id (`id`, read from the history on the press),
+ * a month held back for corrections by its month (`month`, `YYYY-MM`; `null` for a send).
  */
 export type NotificationTarget =
-	| { kind: 'appointment' | 'rating' | 'review' | 'article'; id: string }
-	| { kind: 'calendar-sync' | 'doctor-account' | 'doctor-insurance' };
+	| {
+			kind:
+				| 'appointment'
+				| 'rating'
+				| 'review'
+				| 'article'
+				| 'till-document'
+				| 'till-card'
+				| 'till-refund';
+			id: string;
+	  }
+	| {
+			kind:
+				| 'calendar-sync'
+				| 'doctor-account'
+				| 'doctor-insurance'
+				| 'till-attention'
+				| 'till-provider';
+	  }
+	| { kind: 'till-export'; id: string; month: string | null };
 
 /** One line as its row draws it: the server's words (cut to a line's most), when it came, and whether it is new. */
 export type NotificationRow = {

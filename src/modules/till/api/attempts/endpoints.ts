@@ -1,6 +1,8 @@
 import { httpSessionGet, httpSessionPost } from '$shared/lib/http';
-import { mapTillSaleRun, mapTillSaleRunIdOf } from './map';
+import { mapTillPaymentPlace, mapTillRefundRun, mapTillSaleRun, mapTillSaleRunIdOf } from './map';
 import type {
+	TillPaymentPlace,
+	TillRefundRun,
 	TillSaleRun,
 	TillSaleRunAnswerView,
 	TillSaleRunCancelBody,
@@ -28,6 +30,31 @@ export async function getTillSaleRun(
 ): Promise<TillSaleRun | null> {
 	const view = await httpSessionGet<TillSaleRunView>(attemptPath(attemptId), { signal });
 	return mapTillSaleRun(view, performance.now());
+}
+
+/**
+ * 🔴 D-W64-42 (screen 133 «Επιστροφή σε εξέλιξη»): ONE card refund of the session's doctor, with the cookies — the same read
+ * as 113 (`…/payment-attempts/{id}`), its facts and the credit note with the original it cancels, stamped with the page's
+ * monotonic clock; `null` for an answer that is no refund of this page (a sale, a void). A read only.
+ */
+export async function getTillRefundRun(
+	attemptId: string,
+	signal?: AbortSignal
+): Promise<TillRefundRun | null> {
+	const view = await httpSessionGet<TillSaleRunView>(attemptPath(attemptId), { signal });
+	return mapTillRefundRun(view, performance.now());
+}
+
+/**
+ * 🔴 D-W64-7C (screen 136, w64-w7c): where ONE payment's own page is (`…/payment-attempts/{id}`, the same read as 113), with
+ * the cookies; `null` for an answer that is no payment. A read only.
+ */
+export async function getTillPaymentPlace(
+	attemptId: string,
+	signal?: AbortSignal
+): Promise<TillPaymentPlace | null> {
+	const view = await httpSessionGet<TillSaleRunView>(attemptPath(attemptId), { signal });
+	return mapTillPaymentPlace(view);
 }
 
 /**

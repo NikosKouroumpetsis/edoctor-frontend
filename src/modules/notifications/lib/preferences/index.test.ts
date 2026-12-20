@@ -5,6 +5,7 @@ import {
 } from '$modules/notifications/api/preferences';
 import {
 	sampleDoctorCentreView,
+	sampleDoctorTillCentreView,
 	samplePreferencesView
 } from '$modules/notifications/api/preferences/preferences.sample';
 import {
@@ -440,6 +441,8 @@ describe('modules/notifications/lib/preferences · «Οι ειδοποιήσει
 	const doctorFacts = (set?: Record<string, boolean>) =>
 		mapNotificationPreferences(sampleDoctorCentreView(set));
 
+	// Widened by D-W64-73 (card w64-w7 §3, screen 136): the closed list takes the till's three before «Λογαριασμός και
+	// άδεια»; a doctor of the marketplace alone (Α) reads the same six rows as before — the server lists no till kind to him.
 	it('🔴 D-W53-104.2 (`sw.js:828-835` `NTC`, `93-sms/shots/w-hub-1440.png`): the six kinds in the page’s order, each with its title and «Ενεργό: …» / «Πάντα: …»; «Αλλαγή» only where a switch is', () => {
 		const rows = buildDoctorNotificationRows(doctorFacts(), el);
 		expect(doctorNotificationCategories).toEqual([
@@ -447,6 +450,9 @@ describe('modules/notifications/lib/preferences · «Οι ειδοποιήσει
 			'DOCTOR_PATIENT_CHANGES',
 			'DOCTOR_RATINGS',
 			'DOCTOR_MESSAGES',
+			'DOCTOR_TILL_ACTION',
+			'DOCTOR_TILL_EXPORT',
+			'DOCTOR_TILL_WEEKLY',
 			'DOCTOR_ACCOUNT',
 			'DOCTOR_OPERATIONS'
 		]);
@@ -548,5 +554,157 @@ describe('modules/notifications/lib/preferences · «Οι ειδοποιήσει
 		expect(buildDoctorNotificationRows(mapNotificationPreferences(null), el)).toEqual([]);
 		// The patient's groups of the same answer stay the patient's (D-W45-22).
 		expect(JSON.stringify(buildNotificationGroups(doctorFacts(), el))).not.toMatch(/DOCTOR_/u);
+	});
+});
+
+/* Wave 6.4 · screen 136 «Ειδοποιήσεις ταμείου» (D-W64-73 · D-W64-77; card w64-w7 §3 / §4): the till's three rows of 93. */
+describe('modules/notifications/lib/preferences · the till’s rows of «Οι ειδοποιήσεις σας» (screen 136)', () => {
+	const tillFacts = (kind: 'both' | 'till', set?: Record<string, boolean>) =>
+		mapNotificationPreferences(sampleDoctorTillCentreView(kind, set));
+	const table = (rows: ReturnType<typeof buildDoctorNotificationRows>) =>
+		rows.map((row) => [row.category, row.title, row.summary, row.canChange]);
+
+	it('🔴 D-W64-73 (`docs.js` `ntcHook`, `136-notify/shots/w-1440-settings.png`): Γ — the till’s three right before «Λογαριασμός και άδεια», the prototype’s titles and lines; «Αλλαγή» on each (a switch each)', () => {
+		const rows = buildDoctorNotificationRows(tillFacts('both'), el);
+		expect(table(rows)).toEqual([
+			[
+				'DOCTOR_NEW_APPOINTMENTS',
+				'Νέα ραντεβού και αιτήματα',
+				'Ενεργό: Email, Ειδοποιήσεις εφαρμογής',
+				true
+			],
+			[
+				'DOCTOR_PATIENT_CHANGES',
+				'Αλλαγές από ασθενείς',
+				'Ενεργό: Email, Ειδοποιήσεις εφαρμογής',
+				true
+			],
+			['DOCTOR_RATINGS', 'Κριτικές', 'Ενεργό: Email, Ειδοποιήσεις εφαρμογής', true],
+			['DOCTOR_MESSAGES', 'Μηνύματα από ασθενείς', 'Ενεργό: Email, Ειδοποιήσεις εφαρμογής', true],
+			[
+				'DOCTOR_TILL_ACTION',
+				'Ταμείο: χρειάζεται κίνηση',
+				'Ενεργό: Email, Ειδοποιήσεις εφαρμογής',
+				true
+			],
+			['DOCTOR_TILL_EXPORT', 'Εξαγωγή για τον λογιστή', 'Ενεργό: Email', true],
+			['DOCTOR_TILL_WEEKLY', 'Σύνοψη εβδομάδας του ταμείου', 'Ανενεργό', true],
+			['DOCTOR_ACCOUNT', 'Λογαριασμός και άδεια', 'Πάντα: Email, Ειδοποιήσεις εφαρμογής', false],
+			['DOCTOR_OPERATIONS', 'Ημερολόγιο και αιτήματα που λήγουν', 'Πάντα: Email', false]
+		]);
+		const line = (category: string) => rows.find((row) => row.category === category)?.line;
+		expect(line('DOCTOR_TILL_ACTION')).toBe(
+			'Ο πάροχος σταμάτησε, η ΑΑΔΕ δεν δέχτηκε απόδειξη, κάρτα ή επιστροφή που δεν ξέρουμε αν πέρασε, διαβίβαση που αργεί πάνω από 36 ώρες.'
+		);
+		expect(line('DOCTOR_TILL_EXPORT')).toBe(
+			'Όταν φεύγει η εξαγωγή στον λογιστή σας, ή αν δεν φτάσει.'
+		);
+		expect(line('DOCTOR_TILL_WEEKLY')).toBe(
+			'Κάθε Δευτέρα στις 08:00: εισπράξεις, αποδείξεις, ό,τι εκκρεμεί.'
+		);
+		expect(line('DOCTOR_ACCOUNT')).toBe(
+			'Η άδειά σας και η άδεια ταμείου, τα άρθρα σας, αλλαγές στον λογαριασμό.'
+		);
+	});
+
+	it('🔴 D-W64-73 (`m-sheet.png`, `w-1440-sheet.png`): «Ταμείο: χρειάζεται κίνηση» — the email LOCKED on with the project’s word «Πάντα» (no switch), the push a switch, on; the export’s push off; the week’s email off', () => {
+		const rows = buildDoctorNotificationRows(tillFacts('both'), el);
+		const cells = (category: string) =>
+			rows
+				.find((row) => row.category === category)
+				?.cells.map((cell) => [cell.label, cell.control, cell.on, cell.fixed]);
+		expect(cells('DOCTOR_TILL_ACTION')).toEqual([
+			['Email', 'always', true, 'Πάντα'],
+			['Ειδοποιήσεις εφαρμογής', 'switch', true, null]
+		]);
+		expect(cells('DOCTOR_TILL_EXPORT')).toEqual([
+			['Email', 'switch', true, null],
+			['Ειδοποιήσεις εφαρμογής', 'switch', false, null]
+		]);
+		expect(cells('DOCTOR_TILL_WEEKLY')).toEqual([['Email', 'switch', false, null]]);
+		// A press in flight moves the till's push as any switch (D-W45-24); the locked email never moves.
+		const moved = applyNotificationChanges(tillFacts('both'), [
+			{ category: 'DOCTOR_TILL_ACTION', channel: 'PUSH', enabled: false },
+			{ category: 'DOCTOR_TILL_ACTION', channel: 'EMAIL', enabled: false }
+		]);
+		expect(
+			buildDoctorNotificationRows(moved, el).find((row) => row.category === 'DOCTOR_TILL_ACTION')
+				?.summary
+		).toBe('Ενεργό: Email');
+	});
+
+	it('🔴 D-W64-77 · D-W64-K2 (`k2-settings.png`, `sw.js:600-602`): Β and Δ — the till’s three and «Λογαριασμός και άδεια» alone, its line «Η άδεια ταμείου και αλλαγές στον λογαριασμό σας.»; no kind of the marketplace', () => {
+		const rows = buildDoctorNotificationRows(tillFacts('till'), el);
+		expect(table(rows)).toEqual([
+			[
+				'DOCTOR_TILL_ACTION',
+				'Ταμείο: χρειάζεται κίνηση',
+				'Ενεργό: Email, Ειδοποιήσεις εφαρμογής',
+				true
+			],
+			['DOCTOR_TILL_EXPORT', 'Εξαγωγή για τον λογιστή', 'Ενεργό: Email', true],
+			['DOCTOR_TILL_WEEKLY', 'Σύνοψη εβδομάδας του ταμείου', 'Ανενεργό', true],
+			['DOCTOR_ACCOUNT', 'Λογαριασμός και άδεια', 'Πάντα: Email, Ειδοποιήσεις εφαρμογής', false]
+		]);
+		expect(rows.at(-1)?.line).toBe('Η άδεια ταμείου και αλλαγές στον λογαριασμό σας.');
+	});
+
+	it('🔴 D-W64-77 (negative): Α — the marketplace alone keeps «Λογαριασμός και άδεια» as it was, with no line of the till, and no till row', () => {
+		const rows = buildDoctorNotificationRows(
+			mapNotificationPreferences(sampleDoctorCentreView()),
+			el
+		);
+		expect(rows.map((row) => row.category)).not.toContain('DOCTOR_TILL_ACTION');
+		expect(rows.find((row) => row.category === 'DOCTOR_ACCOUNT')?.line).toBeNull();
+		expect(JSON.stringify(rows)).not.toMatch(/ταμείου|Ταμείο/u);
+	});
+
+	it('D-W64-73 · U-140: the English words', () => {
+		const both = buildDoctorNotificationRows(tillFacts('both'), en);
+		const titleOf = (category: string) => both.find((row) => row.category === category)?.title;
+		expect(['DOCTOR_TILL_ACTION', 'DOCTOR_TILL_EXPORT', 'DOCTOR_TILL_WEEKLY'].map(titleOf)).toEqual(
+			['Till: needs action', 'Export for the accountant', 'Weekly till summary']
+		);
+		expect(both.find((row) => row.category === 'DOCTOR_ACCOUNT')?.line).toBe(
+			'Your licence and your till licence, your articles, changes to your account.'
+		);
+		expect(buildDoctorNotificationRows(tillFacts('till'), en).at(-1)?.line).toBe(
+			'Your till licence and changes to your account.'
+		);
+	});
+
+	it('🔴 D-W64-73 · U-65.6 (negative): a till kind with no channel, or sent twice, is no row / one row; a till kind on the patient’s side is no row of the doctor’s, and never of the patient’s groups', () => {
+		const hostile = mapNotificationPreferences({
+			sections: [
+				{
+					side: 'PATIENT',
+					categories: [
+						{
+							category: 'DOCTOR_TILL_ACTION',
+							cells: [{ channel: 'EMAIL', mode: 'TOGGLE', enabled: true, scope: null }]
+						}
+					]
+				},
+				{
+					side: 'DOCTOR',
+					categories: [
+						{ category: 'DOCTOR_TILL_EXPORT', cells: [] },
+						{
+							category: 'DOCTOR_TILL_WEEKLY',
+							cells: [{ channel: 'EMAIL', mode: 'TOGGLE', enabled: true, scope: null }]
+						},
+						{
+							category: 'DOCTOR_TILL_WEEKLY',
+							cells: [{ channel: 'EMAIL', mode: 'TOGGLE', enabled: false, scope: null }]
+						}
+					]
+				}
+			]
+		});
+		const rows = buildDoctorNotificationRows(hostile, el);
+		expect(rows.map((row) => [row.category, row.summary])).toEqual([
+			['DOCTOR_TILL_WEEKLY', 'Ενεργό: Email']
+		]);
+		expect(JSON.stringify(buildNotificationGroups(hostile, el))).not.toMatch(/DOCTOR_TILL/u);
 	});
 });

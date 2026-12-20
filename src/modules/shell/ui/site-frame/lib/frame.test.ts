@@ -352,6 +352,50 @@ describe('the frame’s rules per page', () => {
 			'/doctor/till-sale/dones/0193d000-0000-7000-8000-000000000100',
 			'/doctor/till-salex/0193d000-0000-7000-8000-000000000100',
 			'/doctor/till/0193d000-0000-7000-8000-000000000100',
+			// D-W64-2E (wave 6.4, card w64-w2, screen 131): `till-documents/<documentId>` is the doctor's frame now (below); the
+			// list without a document, a word in the id's place, a level more and a look-alike keep the site's.
+			'/doctor/till-documents',
+			'/doctor/till-documents/x',
+			'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/x',
+			'/doctor/till-document/0193d000-0000-7000-8000-000000000100',
+			// D-W64-38 (card w64-w3, screen 132): `…/<documentId>/credit` is the doctor's frame now (below); a word in the id's
+			// place, a look-alike and a level more keep the site's.
+			'/doctor/till-documents/x/credit',
+			'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/credits',
+			'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/credit/x',
+			// D-W64-4C (card w64-w4, screen 133): `…/<documentId>/refund/<attemptId>` is the doctor's frame now (below); a word
+			// in an id's place, a look-alike and a level more keep the site's.
+			'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/refund',
+			'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/refund/x',
+			'/doctor/till-documents/x/refund/0193d000-0000-7000-8000-000000000100',
+			'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/refunds/0193d000-0000-7000-8000-000000000100',
+			'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/refund/0193d000-0000-7000-8000-000000000100/x',
+			// D-W64-5A (card w64-w5, screen 134): `…/<documentId>/fix[/customer[/new]]` is the doctor's frame now (below); a
+			// word in the id's place, a look-alike and a level more keep the site's.
+			'/doctor/till-documents/x/fix',
+			'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/fixes',
+			'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/fix/date',
+			'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/fix/customer/new/x',
+			// D-W64-A8 (card w64-w10, screen 139): `…/for/<kind>/<id>[/<documentId>]` is the doctor's frame now (below); no
+			// kind, a name or a word in an id's place, a level more and a look-alike keep the site's.
+			'/doctor/till-documents/for',
+			'/doctor/till-documents/for/0193d000-0000-7000-8000-000000000100',
+			'/doctor/till-documents/for/patient/0193d000-0000-7000-8000-000000000100',
+			'/doctor/till-documents/for/account/x',
+			'/doctor/till-documents/for/business/0193d000-0000-7000-8000-000000000100/x',
+			'/doctor/till-documents/for/account/0193d000-0000-7000-8000-000000000100/0193d000-0000-7000-8000-000000000100/x',
+			// D-W64-6A (card w64-w6, screen 135): `/doctor/till-attention` is the doctor's frame now (below); a look-alike and a
+			// level more keep the site's.
+			'/doctor/till-attentions',
+			'/doctor/till-attention/x',
+			// D-W64-86 (card w64-w8, screen 137): `/doctor/till-reports` is the doctor's frame now (below); a look-alike and a
+			// level more keep the site's.
+			'/doctor/till-report',
+			'/doctor/till-reports/x',
+			// D-W64-96 (card w64-w9, screen 138): `/doctor/till-export` is the doctor's frame now (below); a look-alike and a
+			// level more keep the site's.
+			'/doctor/till-exports',
+			'/doctor/till-export/x',
 			// Widened by D-W53-82 (wave 5.3, screen 90): `/doctor/calendar` and what it opens are the doctor's frame now
 			// (above); a look-alike, a word in an id's place, a step it does not have and a slash more keep the site's.
 			'/doctor/calendarx',
@@ -1115,7 +1159,34 @@ describe('the frame’s rules per page', () => {
 				'/doctor/till-sale/0193d000-0000-7000-8000-000000000100/payments/0193d000-0000-7000-8000-000000000100/',
 				// D-W62-E4 (card w62-w14): «Εκδόθηκε», the issued receipt by its document (screen 115).
 				'/doctor/till-sale/done/0193d000-0000-7000-8000-000000000100',
-				'/doctor/till-sale/done/0193d000-0000-7000-8000-000000000100/'
+				'/doctor/till-sale/done/0193d000-0000-7000-8000-000000000100/',
+				// D-W64-2E (wave 6.4, card w64-w2): «Το παραστατικό», one document of the till (screen 131).
+				'/doctor/till-documents/0193d000-0000-7000-8000-000000000100',
+				'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/',
+				// D-W64-38 (card w64-w3): «Πιστωτικό» of one document (screen 132).
+				'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/credit',
+				'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/credit/',
+				// D-W64-4C (card w64-w4): «Επιστροφή σε εξέλιξη» of one document (screen 133).
+				'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/refund/0193d000-0000-7000-8000-000000000100',
+				'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/refund/0193d000-0000-7000-8000-000000000100/',
+				// D-W64-5A (card w64-w5): «Διόρθωση» of one document and its pages (screen 134).
+				'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/fix',
+				'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/fix/customer',
+				'/doctor/till-documents/0193d000-0000-7000-8000-000000000100/fix/customer/new',
+				// D-W64-A8 (card w64-w10): the list for one person and one of its documents (screen 139).
+				'/doctor/till-documents/for/account/0193d000-0000-7000-8000-000000000100',
+				'/doctor/till-documents/for/relative/0193d000-0000-7000-8000-000000000100/',
+				'/doctor/till-documents/for/record/0193d000-0000-7000-8000-000000000100/0193d000-0000-7000-8000-000000000100',
+				'/doctor/till-documents/for/business/0193d000-0000-7000-8000-000000000100/0193d000-0000-7000-8000-000000000100/',
+				// D-W64-6A (card w64-w6): «Θέλουν προσοχή» (screen 135).
+				'/doctor/till-attention',
+				'/doctor/till-attention/',
+				// D-W64-86 (card w64-w8): «Αναφορές» (screen 137).
+				'/doctor/till-reports',
+				'/doctor/till-reports/',
+				// D-W64-96 (card w64-w9): «Εξαγωγή για τον λογιστή» (screen 138).
+				'/doctor/till-export',
+				'/doctor/till-export/'
 			]) {
 				expect(frameHeaderOf(path), path).toBe('none');
 				expect(showsBottomNav(path), path).toBe(false);

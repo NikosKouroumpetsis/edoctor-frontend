@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { isTillSaleRunSettled, mapTillSaleRun } from './map';
+import {
+	isTillSaleRunSettled,
+	mapTillPaymentPlace,
+	mapTillRefundRun,
+	mapTillSaleRun,
+	readTillSaleRunKind
+} from './map';
 import type { TillSaleRunView } from './types';
 
 const ATTEMPT = '0199a0d0-0000-7000-8000-0000000000a1';
@@ -272,5 +278,121 @@ describe('🔴 D-W62-C0 · C7 · CB · mapTillSaleRun (screen 113, card w62-w12)
 				] as const
 			).every(isTillSaleRunSettled)
 		).toBe(true);
+	});
+});
+
+/**
+ * 🔴 D-W64-42 · D-W64-4D (card w64-w4, screen 133; `w64-b4` §1 / §8): the page's answer of a card refund — the attempt's own
+ * kind (`kind`, SALE / REFUND) and the credit note with the original it cancels (`refund`). `paymentAttempt.kind` once
+ * named the instruction's kind; the web never read it so — the instruction's kind (`instruction.kind`, `instructionKind`)
+ * never says what the attempt is. Synthetic ids.
+ */
+describe('🔴 D-W64-42 · D-W64-4D · mapTillRefundRun (screen 133, card w64-w4)', () => {
+	const CREDIT = '0199a0d0-0000-7000-8000-0000000000c4';
+	const REFUND = {
+		creditNote: { id: CREDIT, abbreviation: 'ΠΣΛ-Α', number: 4 },
+		original: { id: DOCUMENT, abbreviation: 'ΑΠΥ-Α', number: 128 }
+	};
+	const refund = (change: Record<string, unknown> = {}) =>
+		answer({ kind: 'REFUND', refund: REFUND, cartId: null, ...change });
+
+	it('D-W64-42: a REFUND — 113’s facts of the attempt with the credit note and the original it cancels', () => {
+		const sale = mapTillSaleRun(refund(), 7);
+		expect(mapTillRefundRun(refund(), 7)).toEqual({
+			...sale,
+			refund: {
+				creditNote: { id: CREDIT, code: 'ΠΣΛ-Α', number: 4 },
+				original: { id: DOCUMENT, code: 'ΑΠΥ-Α', number: 128 }
+			}
+		});
+		// The original gone: the refund stays a refund of the page.
+		expect(
+			mapTillRefundRun(refund({ refund: { ...REFUND, original: null } }), 7)?.refund.original
+		).toBeNull();
+	});
+
+	it('🔴 D-W64-4D: the attempt’s kind is its own `kind` alone — the instruction’s kind never makes it a refund or a sale', () => {
+		expect(readTillSaleRunKind(refund())).toBe('refund');
+		expect(readTillSaleRunKind(answer({ kind: 'SALE' }))).toBe('sale');
+		expect(
+			readTillSaleRunKind(
+				answer({
+					kind: 'SALE',
+					instructionKind: 'deeplink-callback',
+					instruction: { kind: 'REFUND' }
+				})
+			)
+		).toBe('sale');
+		// The old meaning of `kind` (the instruction's), a void, anything else: no kind of these pages.
+		for (const kind of ['deeplink-callback', 'VOID', 'refund', 'constructor', null, 4]) {
+			expect(readTillSaleRunKind(answer({ kind })), String(kind)).toBeNull();
+		}
+		expect(
+			mapTillRefundRun(answer({ kind: 'SALE', instructionKind: 'REFUND', refund: REFUND }), 0)
+		).toBeNull();
+	});
+
+	it('D-W64-42 · U-65.6 (negative): a sale, a void, a refund without its credit note or with one not of the server — no refund of the page; 113’s facts keep no refund field', () => {
+		expect(mapTillRefundRun(answer({ kind: 'SALE', refund: REFUND }), 0)).toBeNull();
+		expect(mapTillRefundRun(answer({ kind: 'VOID', refund: REFUND }), 0)).toBeNull();
+		expect(mapTillRefundRun(refund({ refund: null }), 0)).toBeNull();
+		for (const creditNote of [
+			{ id: 'x', abbreviation: 'ΠΣΛ-Α', number: 4 },
+			{ id: CREDIT, abbreviation: '', number: 4 },
+			{ id: CREDIT, abbreviation: 'ΠΣΛ-Α', number: 0 },
+			{ id: CREDIT, abbreviation: 'Π'.repeat(51), number: 4 }
+		]) {
+			expect(mapTillRefundRun(refund({ refund: { ...REFUND, creditNote } }), 0)).toBeNull();
+		}
+		expect(mapTillRefundRun(refund({ phase: 'NOPE' }), 0)).toBeNull();
+		expect(Object.keys(mapTillSaleRun(refund(), 0) ?? {})).not.toContain('refund');
+	});
+});
+
+/* 🔴 w64-w7c · D-W64-7C (screen 136): where ONE payment's own page is, from the same read as 113. */
+describe('🔴 w64-w7c · D-W64-7C · mapTillPaymentPlace', () => {
+	const ORIGINAL = '0199a0d0-0000-7000-8000-0000000000c5';
+	const NOTE = '0199a0d0-0000-7000-8000-0000000000c6';
+	const of = (change: Record<string, unknown>) =>
+		mapTillPaymentPlace(answer({ erpFinancialDocumentId: DOCUMENT, kind: 'SALE', ...change }));
+
+	it('🔴 D-W64-7C: a sale — its receipt and the document it is of; one of the history, no receipt (`cartId: null`); a refund — the original it cancels, else its credit note', () => {
+		expect(of({})).toEqual({ refund: false, cartId: CART, documentId: DOCUMENT, originalId: null });
+		expect(of({ cartId: null, phase: 'MANUAL_REVIEW', outcome: 'MANUAL_REVIEW' })).toEqual({
+			refund: false,
+			cartId: null,
+			documentId: DOCUMENT,
+			originalId: null
+		});
+		const note = { id: NOTE, abbreviation: 'ΠΣΛ-Α', number: 4 };
+		const original = { id: ORIGINAL, abbreviation: 'ΑΠΥ-Α', number: 128 };
+		expect(of({ kind: 'REFUND', cartId: null, refund: { creditNote: note, original } })).toEqual({
+			refund: true,
+			cartId: null,
+			documentId: DOCUMENT,
+			originalId: ORIGINAL
+		});
+		expect(
+			of({ kind: 'REFUND', cartId: null, refund: { creditNote: note, original: null } })?.originalId
+		).toBe(NOTE);
+	});
+
+	it('D-W64-7C · U-65.6 (negative): no id, a void or another kind is no place; an id that is no server id is none; nothing else of the answer is kept', () => {
+		expect(of({ id: null })).toBeNull();
+		expect(of({ kind: 'VOID' })).toBeNull();
+		expect(of({ kind: undefined })).toBeNull();
+		expect(mapTillPaymentPlace(null)).toBeNull();
+		expect(of({ cartId: '../carts', erpFinancialDocumentId: '<script>' })).toEqual({
+			refund: false,
+			cartId: null,
+			documentId: null,
+			originalId: null
+		});
+		expect(Object.keys(of({}) ?? {}).sort()).toEqual([
+			'cartId',
+			'documentId',
+			'originalId',
+			'refund'
+		]);
 	});
 });

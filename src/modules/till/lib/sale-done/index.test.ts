@@ -14,6 +14,7 @@ import {
 	sampleBrowserPrint,
 	sampleDevicePrint,
 	sampleFollowUp,
+	sampleDocument,
 	sampleIssued,
 	type DoneSample
 } from './done.sample';
@@ -27,11 +28,7 @@ import {
 } from './index';
 
 const pageOf = (sample: DoneSample, locale: 'el' | 'en' = 'el') =>
-	tillSaleDonePage(
-		DONE_SAMPLES[sample].issued,
-		{ givenInCents: DONE_SAMPLES[sample].givenInCents },
-		locale
-	);
+	tillSaleDonePage(DONE_SAMPLES[sample].issued, {}, locale);
 // An amount as the locale writes it: the space before «€» is a no-break one.
 const eur = (words: string) => words.replace(/ €/gu, ' €');
 const rowsOf = (sample: DoneSample) =>
@@ -76,20 +73,23 @@ describe('🔴 screen 115 «Εκδόθηκε» in words (wave 6.2, card w62-w14;
 		]);
 	});
 
-	it('🔴 D-W62-B9 · E5 (`q15=cashgiven`): «Δόθηκαν 100,00 € · Ρέστα 10,00 €» only for cash, only from the page’s memory, only when it covers the amount', () => {
+	// Rewritten by D-W64-2J (U-318 over D-W62-B9 / E5, card w64-w2): «only from the page’s memory» ⇒ only from the payment
+	// the server keeps (`document.cashGivenInCents`); the rest of the rule (cash only, covering the amount) stays.
+	it('🔴 D-W62-B9 · E5 · D-W64-2J (`q15=cashgiven`): «Δόθηκαν 100,00 € · Ρέστα 10,00 €» only for cash, only from the payment the server keeps, only when it covers the amount', () => {
 		expect(pageOf('cashgiven').change).toEqual({
 			given: eur('Δόθηκαν 100,00 €'),
 			change: eur('Ρέστα 10,00 €')
 		});
-		const issued = DONE_SAMPLES.cashgiven.issued;
-		expect(tillSaleDonePage(issued, { givenInCents: null }, 'el').change).toBeNull();
-		expect(tillSaleDonePage(issued, { givenInCents: 8999 }, 'el').change).toBeNull();
-		expect(tillSaleDonePage(issued, { givenInCents: 9000 }, 'el').change).toEqual({
+		const given = (cashGivenInCents: number | null, change = {}) =>
+			sampleIssued({ ...change, document: sampleDocument({ cashGivenInCents }) });
+		expect(tillSaleDonePage(given(null), {}, 'el').change).toBeNull();
+		expect(tillSaleDonePage(given(8999), {}, 'el').change).toBeNull();
+		expect(tillSaleDonePage(given(9000), {}, 'el').change).toEqual({
 			given: eur('Δόθηκαν 90,00 €'),
 			change: eur('Ρέστα 0,00 €')
 		});
-		const card = DONE_SAMPLES.card.issued;
-		expect(tillSaleDonePage(card, { givenInCents: 10000 }, 'el').change).toBeNull();
+		const card = given(10_000, { paidWith: DONE_SAMPLES.card.issued.paidWith });
+		expect(tillSaleDonePage(card, {}, 'el').change).toBeNull();
 	});
 
 	it('D-W62-E5 · E7 (`q15=card`): «Κάρτα · WebECR», the patient, «SMS στο {κρυμμένο}» «Στάλθηκε 15:08 · μένουν 239 SMS»', () => {
@@ -102,11 +102,7 @@ describe('🔴 screen 115 «Εκδόθηκε» in words (wave 6.2, card w62-w14;
 			action: null
 		});
 		// D-W62-BJ (precedent): «μένουν {ν} SMS» only for a count above 0.
-		const none = tillSaleDonePage(
-			{ ...DONE_SAMPLES.card.issued, smsUnits: 0 },
-			{ givenInCents: null },
-			'el'
-		);
+		const none = tillSaleDonePage({ ...DONE_SAMPLES.card.issued, smsUnits: 0 }, {}, 'el');
 		expect(none.rows.at(-1)?.line).toBe('Στάλθηκε 15:08');
 	});
 
@@ -137,7 +133,9 @@ describe('🔴 screen 115 «Εκδόθηκε» in words (wave 6.2, card w62-w14;
 		expect(pageOf('claimed').qr).toBeNull();
 	});
 
-	it('🔴 D-W62-E5 · U-65.6 (`q15=rejected`): «Η απόδειξη θέλει διόρθωση» with its sentence, our reason, NO «Στείλτε ξανά» and NO «Διόρθωση» (6.4 does not exist)', () => {
+	// Rewritten by w64-w5b (D-W64-5A, the end of D-W61-08 for 115): «Διόρθωση» exists with 134 — only with the server’s CORRECT
+	// (none in this sample; before: «6.4 does not exist»).
+	it('🔴 D-W62-E5 · D-W64-5A · U-65.6 (`q15=rejected`): «Η απόδειξη θέλει διόρθωση» with its sentence, our reason, NO «Στείλτε ξανά»; NO «Διόρθωση» without the server’s CORRECT', () => {
 		const page = pageOf('rejected');
 		expect(page).toMatchObject({
 			rejected: true,
@@ -159,11 +157,71 @@ describe('🔴 screen 115 «Εκδόθηκε» in words (wave 6.2, card w62-w14;
 				...DONE_SAMPLES.rejected.issued,
 				transmission: { state: 'rejected', mark: null, qrUrl: null, rejection: null }
 			},
-			{ givenInCents: null },
+			{},
 			'el'
 		);
 		expect(unknown.rows[0].line).toBeNull();
 		expect(JSON.stringify(page)).not.toContain('Διόρθωση');
+	});
+
+	it('🔴 w64-w5b · D-W64-5A (`sale.js:519` `fix`): refused with the server’s CORRECT — «Διόρθωση» (`fix`) under «ΑΑΔΕ»; never on a transmitted one, never on «Στον ασθενή»', () => {
+		const refused = DONE_SAMPLES.rejected.issued;
+		const page = tillSaleDonePage(
+			{ ...refused, document: { ...refused.document, actions: ['correct'] } },
+			{},
+			'el'
+		);
+		expect(page.rows.map((row) => [row.id, row.action])).toEqual([
+			['aade', 'fix'],
+			['patient', page.rows[1].action]
+		]);
+		expect(page.rows[1].action).not.toBe('fix');
+		const sent = tillSaleDonePage(
+			{
+				...refused,
+				transmission: { state: 'transmitted', mark: '1', qrUrl: null, rejection: null },
+				document: { ...refused.document, actions: ['correct'] }
+			},
+			{},
+			'el'
+		);
+		expect(sent.rows.some((row) => row.action === 'fix')).toBe(false);
+	});
+
+	it('🔴 w64-w5d · D-W64-5D: refused WITH a MARK — the lead’s second sentence is 131’s «… έχει ήδη MARK, … δεν διορθώνεται ούτε ξαναστέλνεται από εδώ.» (never «διορθώνεται χωρίς νέα πληρωμή»), an invoice’s own words; no «Διόρθωση»; without a MARK as before', () => {
+		const refused = DONE_SAMPLES.rejected.issued;
+		const marked = (kind: 'receipt' | 'invoice') =>
+			tillSaleDonePage(
+				{
+					...refused,
+					document: {
+						...refused.document,
+						kind,
+						actions: [],
+						rejection: {
+							reason: 'customer',
+							suggested: null,
+							corrections: [],
+							cancel: null,
+							mark: '400000000134505'
+						}
+					}
+				},
+				{},
+				'el'
+			);
+		expect(marked('receipt').lead).toBe(
+			"Η ΤΠΥ-Α 15 κόπηκε, αλλά ο πάροχος δεν τη δέχτηκε. Η απόδειξη έχει ήδη MARK, γι' αυτό δεν διορθώνεται ούτε ξαναστέλνεται από εδώ."
+		);
+		expect(marked('invoice').lead).toBe(
+			"Η ΤΠΥ-Α 15 κόπηκε, αλλά ο πάροχος δεν τη δέχτηκε. Το τιμολόγιο έχει ήδη MARK, γι' αυτό δεν διορθώνεται ούτε ξαναστέλνεται από εδώ."
+		);
+		expect(marked('receipt').lead).not.toContain('χωρίς νέα πληρωμή');
+		expect(marked('receipt').rows.some((row) => row.action === 'fix')).toBe(false);
+		expect(marked('receipt')).toMatchObject({ rejected: true, sendAgain: false });
+		expect(tillSaleDonePage(refused, {}, 'el').lead).toBe(
+			'Η ΤΠΥ-Α 15 κόπηκε, αλλά ο πάροχος δεν τη δέχτηκε. Μετρά στο ταμείο· διορθώνεται χωρίς νέα πληρωμή.'
+		);
 	});
 
 	it('D-W62-E7 (`q15=smsfail` · `sunmi` · `invoice` · `irisr`): «Ξανά» on a send that failed; a device by its name in «»; the email; «IRIS από απόσταση»', () => {
@@ -172,10 +230,12 @@ describe('🔴 screen 115 «Εκδόθηκε» in words (wave 6.2, card w62-w14;
 			line: 'Στείλτε το ξανά ή με άλλον τρόπο.',
 			action: 'again'
 		});
-		expect(pageOf('sunmi').lead).toBe('Σήμερα 15:08 · Κάρτα · Sunmi V3H ρεσεψιόν · Viva');
+		// Rewritten by w64-w2b F6 (`docs.js` `place` «Viva · Sunmi V3H»): the provider before the device, 115 as 131.
+		expect(pageOf('sunmi').lead).toBe('Σήμερα 15:08 · Κάρτα · Viva · Sunmi V3H ρεσεψιόν');
 		// Rewritten by D-W63-6A (card w63-w6, screen 129; D-W62-00 «αυτολεξεί»): «Τυπώθηκε στη {συσκευή}», as the page writes it.
+		// Rewritten by w64-w2b F1 (`docs.js` `del` «Τυπώθηκε στο Sunmi V3H»): «στο», 115 as 131.
 		expect(rowsOf('sunmi').patient).toMatchObject({
-			title: 'Τυπώθηκε στη Sunmi V3H ρεσεψιόν',
+			title: 'Τυπώθηκε στο Sunmi V3H ρεσεψιόν',
 			line: null,
 			action: null
 		});
@@ -186,7 +246,8 @@ describe('🔴 screen 115 «Εκδόθηκε» in words (wave 6.2, card w62-w14;
 		expect(pageOf('irisr').lead).toBe('Σήμερα 15:08 · IRIS από απόσταση');
 	});
 
-	// Rewritten by D-W63-6A (card w63-w6, screen 129): a print done names its DEVICE («Τυπώθηκε στη {συσκευή}»), the printer
+	// Rewritten by D-W63-6A (card w63-w6, screen 129): a print done names its DEVICE («Τυπώθηκε στη {συσκευή}», «στο» since
+	// w64-w2b F1), the printer
 	// only when no device is named; a print waiting without a device named stays «Τυπώνεται…»; one of nobody named is the
 	// browser's. The device's states are below.
 	it('D-W62-E7 · D-W63-6A: the device that printed, else the printer by its name in «», the deferred note under a print, «Τυπώνεται…»; a send waiting, retried', () => {
@@ -206,11 +267,17 @@ describe('🔴 screen 115 «Εκδόθηκε» in words (wave 6.2, card w62-w14;
 						...change
 					}
 				}),
-				{ givenInCents: null },
+				{},
 				'el'
 			).rows.at(-1);
+		// Rewritten by D-W64-2S (card w64-w2e; rewrites D-W63-6A «the device first»): the printer by its name when the job
+		// names one, else the device.
 		expect(print({ printerName: 'Θερμικός ρεσεψιόν', stationName: 'Ρεσεψιόν' })).toMatchObject({
-			title: 'Τυπώθηκε στη Ρεσεψιόν',
+			title: 'Τυπώθηκε στον εκτυπωτή «Θερμικός ρεσεψιόν»',
+			line: null
+		});
+		expect(print({ stationName: 'Ρεσεψιόν' })).toMatchObject({
+			title: 'Τυπώθηκε στο Ρεσεψιόν',
 			line: null
 		});
 		expect(print({ printerName: 'Θερμικός ρεσεψιόν' })).toMatchObject({
@@ -228,7 +295,7 @@ describe('🔴 screen 115 «Εκδόθηκε» in words (wave 6.2, card w62-w14;
 		const sms = (status: 'pending' | 'retrying') =>
 			tillSaleDonePage(
 				sampleIssued({ delivery: { ...DONE_SAMPLES.card.issued.delivery!, status } }),
-				{ givenInCents: null },
+				{},
 				'el'
 			).rows.at(-1)?.line;
 		expect(sms('pending')).toBe('Φεύγει σε λίγο.');
@@ -239,7 +306,7 @@ describe('🔴 screen 115 «Εκδόθηκε» in words (wave 6.2, card w62-w14;
 		for (const state of ['not-issued', 'not-transmitted'] as const) {
 			const page = tillSaleDonePage(
 				sampleIssued({ transmission: { state, mark: null, qrUrl: null, rejection: null } }),
-				{ givenInCents: null },
+				{},
 				'el'
 			);
 			expect(page.rows.map((row) => row.id)).toEqual(['patient']);
@@ -252,23 +319,23 @@ describe('🔴 screen 115 «Εκδόθηκε» in words (wave 6.2, card w62-w14;
 				rejection: null
 			}
 		});
-		expect(tillSaleDonePage(tooLong, { givenInCents: null }, 'el').qr).toBeNull();
+		expect(tillSaleDonePage(tooLong, {}, 'el').qr).toBeNull();
 	});
 
 	it('D-W62-E5: an earlier day says its date — «16 Νοε 15:08 · Μετρητά»; English the English words', () => {
 		const older = sampleIssued({ issuedAt: Date.parse('2026-11-16T13:08:00.000Z') });
-		expect(tillSaleDonePage(older, { givenInCents: null }, 'el').lead).toMatch(
-			/^16 Νοε 15:08 · Μετρητά$/u
-		);
+		expect(tillSaleDonePage(older, {}, 'el').lead).toMatch(/^16 Νοε 15:08 · Μετρητά$/u);
 		const english = pageOf('card', 'en');
 		expect(english).toMatchObject({ title: 'Issued', lead: 'Today 15:08 · Card · WebECR' });
 	});
 
-	it('🔴 D-W62-CF · E5: the way’s words — the application’s own device «Στην εφαρμογή · Viva», a nameless place its provider, a way with no place alone', () => {
+	// Rewritten by D-W64-2Q (card w64-w2c): the application’s own payment «Κάρτα · Viva · Στην εφαρμογή» — the provider
+	// once, before where (was «Κάρτα · Στην εφαρμογή · Viva»); the device that issued it is in the guard below.
+	it('🔴 D-W62-CF · E5 · D-W64-2Q: the way’s words — the application’s own payment «Κάρτα · Viva · Στην εφαρμογή», a nameless place its provider, a way with no place alone', () => {
 		const card = (place: object | null) =>
 			tillSaleDoneMethod({ method: 'pos', place: place as never }, 'el');
 		expect(card({ kind: 'this-device', name: null, provider: 'viva' })).toBe(
-			'Κάρτα · Στην εφαρμογή · Viva'
+			'Κάρτα · Viva · Στην εφαρμογή'
 		);
 		expect(card({ kind: 'target-device', name: null, provider: 'viva' })).toBe('Κάρτα · Viva');
 		expect(card(null)).toBe('Κάρτα');
@@ -276,6 +343,95 @@ describe('🔴 screen 115 «Εκδόθηκε» in words (wave 6.2, card w62-w14;
 			'Κατάθεση σε λογαριασμό'
 		);
 		expect(tillSaleDoneMethod(null, 'el')).toBeNull();
+	});
+});
+
+/*
+ * 🔴 D-W64-2Q (card w64-w2c, the orchestrator's 2nd live round of 131): a card paid in the application itself names the
+ * device that issued the receipt — «Κάρτα · Viva · Ταμείο ιατρείου» (ΑΠΥ 7 of `demo-doctor-active`), 115 and 131 alike.
+ */
+describe('🔴 w64-w2c D-W64-2Q · «{τρόπος} · {πάροχος} · {συσκευή}» (wave 6.4, screen 131 and 115)', () => {
+	const own = { kind: 'this-device' as const, name: null, provider: 'viva' as const };
+	const issuedOn = (stationName: string | null) =>
+		sampleIssued({
+			paidWith: { method: 'pos', place: own },
+			document: sampleDocument({ issuedFrom: stationName === null ? null : { stationName } })
+		});
+
+	it('🔴 w64-w2c D-W64-2Q: the application’s own card — the device that issued it, else «Στην εφαρμογή», the provider once; a named device stays its own; IRIS the same', () => {
+		expect(tillSaleDoneMethod({ method: 'pos', place: own }, 'el', 'Ταμείο ιατρείου')).toBe(
+			'Κάρτα · Viva · Ταμείο ιατρείου'
+		);
+		expect(tillSaleDoneMethod({ method: 'iris', place: own }, 'el', 'Ταμείο ιατρείου')).toBe(
+			'IRIS · Viva · Ταμείο ιατρείου'
+		);
+		expect(tillSaleDoneMethod({ method: 'pos', place: own }, 'el', null)).toBe(
+			'Κάρτα · Viva · Στην εφαρμογή'
+		);
+		expect(
+			tillSaleDoneMethod(
+				{ method: 'pos', place: { kind: 'target-device', name: 'Sunmi V3H', provider: 'viva' } },
+				'el',
+				'Ταμείο ιατρείου'
+			)
+		).toBe('Κάρτα · Viva · Sunmi V3H');
+		expect(tillSaleDoneMethod({ method: 'pos', place: own }, 'en', 'Ταμείο ιατρείου')).toBe(
+			'Card · Viva · Ταμείο ιατρείου'
+		);
+		expect(tillSaleDoneMethod({ method: 'pos', place: own }, 'en', null)).toBe(
+			'Card · Viva · In the app'
+		);
+	});
+
+	it('🔴 w64-w2c D-W64-2Q: 115’s lead reads the device that issued the receipt — «Σήμερα 15:08 · Κάρτα · Viva · Ταμείο ιατρείου»', () => {
+		expect(tillSaleDonePage(issuedOn('Ταμείο ιατρείου'), {}, 'el').lead).toBe(
+			'Σήμερα 15:08 · Κάρτα · Viva · Ταμείο ιατρείου'
+		);
+		expect(tillSaleDonePage(issuedOn(null), {}, 'el').lead).toBe(
+			'Σήμερα 15:08 · Κάρτα · Viva · Στην εφαρμογή'
+		);
+	});
+});
+
+/*
+ * 🔴 D-W64-2S (card w64-w2e; `sale.js:499`, `docs.js:245, 331`): ONE «Τυπώθηκε» for 115 and 131 — the printer by its
+ * name, else «από τον browser» on a web station, else «στο {συσκευή}», else «Τυπώθηκε». 115's waits («Τυπώνεται…») and
+ * «Ξανά …» stay.
+ */
+describe('🔴 w64-w2e D-W64-2S · «Τυπώθηκε» on the web’s 115 (wave 6.4)', () => {
+	const done = (
+		change: Parameters<typeof sampleDevicePrint>[1],
+		context: Parameters<typeof tillSaleDonePage>[1] = {}
+	) =>
+		tillSaleDonePage(
+			sampleDevicePrint(60_000, { status: 'done', doneAt: DONE_SERVER_AT, ...change }),
+			context,
+			'el'
+		).rows.at(-1)?.title;
+
+	it('🔴 w64-w2e D-W64-2S: a device’s job that names its printer says the printer — never the device first', () => {
+		expect(done({})).toBe('Τυπώθηκε στον εκτυπωτή «Ενσωματωμένος εκτυπωτής»');
+	});
+
+	it('🔴 w64-w2e D-W64-2S: a device’s job without a printer says the device — «Τυπώθηκε στο {συσκευή}»', () => {
+		expect(done({ printerName: null })).toBe('Τυπώθηκε στο Sunmi V3H ρεσεψιόν');
+	});
+
+	it('🔴 w64-w2e D-W64-2S: this browser’s print says the browser — «Τυπώθηκε από τον browser»; a wait still «Τυπώνεται στη …»', () => {
+		expect(
+			done(
+				{
+					printerName: null,
+					stationName: 'edoctor web',
+					printKind: 'browser',
+					stationId: DONE_BROWSER_STATION
+				},
+				{ ownStationId: DONE_BROWSER_STATION }
+			)
+		).toBe('Τυπώθηκε από τον browser');
+		expect(tillSaleDonePage(sampleDevicePrint(5_000), {}, 'el').rows.at(-1)?.title).toBe(
+			'Τυπώνεται στη Sunmi V3H ρεσεψιόν…'
+		);
 	});
 });
 
@@ -395,7 +551,7 @@ describe('🔴 «Στείλτε ξανά» in words (wave 6.2, cards w62-w14 / w
 
 describe('🔴 a device’s print on the web’s 115 (wave 6.3, card w63-w6, screen 129; D-W63-65 · D-W63-6A)', () => {
 	const patientOf = (issued: ReturnType<typeof sampleDevicePrint>, printedHereFor?: string) =>
-		tillSaleDonePage(issued, { givenInCents: null, printedHereFor }, 'el').rows.at(-1);
+		tillSaleDonePage(issued, { printedHereFor }, 'el').rows.at(-1);
 
 	it('D-W63-6A (`wwait`): «Τυπώνεται στη {συσκευή}…» while its device has not taken it for under 20″ — no button', () => {
 		expect(rowsOf('wwait').patient).toEqual({
@@ -430,11 +586,8 @@ describe('🔴 a device’s print on the web’s 115 (wave 6.3, card w63-w6, scr
 		// Rewritten by D-W63-6F (card w63-w6b): the 20″ count from the job's `createdAt`, not the offer's end less 10′.
 		// Without the server's now or the job's writing there is no clock to tell: printing there.
 		expect(
-			tillSaleDonePage(
-				{ ...sampleDevicePrint(60_000), serverAt: null },
-				{ givenInCents: null },
-				'el'
-			).rows.at(-1)?.title
+			tillSaleDonePage({ ...sampleDevicePrint(60_000), serverAt: null }, {}, 'el').rows.at(-1)
+				?.title
 		).toBe('Τυπώνεται στη Sunmi V3H ρεσεψιόν…');
 		expect(patientOf(sampleDevicePrint(60_000, { createdAt: null }))?.action).toBeNull();
 	});
@@ -470,9 +623,11 @@ describe('🔴 a device’s print on the web’s 115 (wave 6.3, card w63-w6, scr
 		expect(JSON.stringify(pageOf('wfail'))).not.toMatch(/αποτυχ|error|κόκκιν/iu);
 	});
 
-	it('D-W63-6A (`wdone`): «Τυπώθηκε στη {συσκευή}», no button — a reprint («Αντίγραφο») is the same words', () => {
+	// Rewritten by w64-w2b F1 (`docs.js` `del`): «Τυπώθηκε στο {συσκευή}» (was «στη»).
+	// Rewritten by D-W64-2S (card w64-w2e): the device's job names its printer — «Τυπώθηκε στον εκτυπωτή «…»» (was the device).
+	it('D-W63-6A · D-W64-2S (`wdone`): «Τυπώθηκε στον εκτυπωτή «{εκτυπωτής}»», no button — a reprint («Αντίγραφο») is the same words', () => {
 		expect(rowsOf('wdone').patient).toMatchObject({
-			title: 'Τυπώθηκε στη Sunmi V3H ρεσεψιόν',
+			title: 'Τυπώθηκε στον εκτυπωτή «Ενσωματωμένος εκτυπωτής»',
 			line: null,
 			action: null,
 			alternative: null
@@ -480,11 +635,11 @@ describe('🔴 a device’s print on the web’s 115 (wave 6.3, card w63-w6, scr
 		expect(
 			patientOf(sampleDevicePrint(60_000, { status: 'done', doneAt: DONE_SERVER_AT, copy: true }))
 				?.title
-		).toBe('Τυπώθηκε στη Sunmi V3H ρεσεψιόν');
+		).toBe('Τυπώθηκε στον εκτυπωτή «Ενσωματωμένος εκτυπωτής»');
 	});
 
 	it('🔴 D-W63-6F (card w63-w6b): this browser’s own station, by its id, is the browser’s to print — whatever its job names; a device’s station stays the device’s', () => {
-		const own = { givenInCents: null, ownStationId: DONE_BROWSER_STATION };
+		const own = { ownStationId: DONE_BROWSER_STATION };
 		for (const change of [{}, { status: 'failed', failure: 'expired' }] as const) {
 			const issued = sampleDevicePrint(60_000, {
 				stationId: DONE_BROWSER_STATION,
@@ -537,21 +692,24 @@ describe('🔴 a device’s print on the web’s 115 (wave 6.3, card w63-w6, scr
 		expect(
 			patientOf(sampleDevicePrint(60_000, { status: 'done', doneAt: DONE_SERVER_AT }), DONE_JOB)
 				?.title
-		).toBe('Τυπώθηκε στη Sunmi V3H ρεσεψιόν');
+		).toBe('Τυπώθηκε στον εκτυπωτή «Ενσωματωμένος εκτυπωτής»');
 	});
 
 	it('D-W63-6A · U-140: the English words of the device’s states', () => {
 		const english = (issued: ReturnType<typeof sampleDevicePrint>) =>
-			tillSaleDonePage(issued, { givenInCents: null }, 'en').rows.at(-1);
+			tillSaleDonePage(issued, {}, 'en').rows.at(-1);
 		expect(english(DONE_SAMPLES.wwait.issued)?.title).toBe('Printing on Sunmi V3H ρεσεψιόν…');
 		expect(english(DONE_SAMPLES.woff.issued)?.title).toBe('Sunmi V3H ρεσεψιόν is not answering');
 		expect(english(DONE_SAMPLES.wfail.issued)?.title).toBe('Sunmi V3H ρεσεψιόν did not print');
-		expect(english(DONE_SAMPLES.wdone.issued)?.title).toBe('Printed on Sunmi V3H ρεσεψιόν');
+		// Rewritten by D-W64-2S (card w64-w2e): the printer by its name.
+		expect(english(DONE_SAMPLES.wdone.issued)?.title).toBe(
+			'Printed on the printer “Ενσωματωμένος εκτυπωτής”'
+		);
 	});
 });
 
 describe('🔴 a browser’s print on the web’s 115 (wave 6.3, card w63-w6c, screen 129; D-W63-6S)', () => {
-	const own = { givenInCents: null, ownStationId: DONE_BROWSER_STATION };
+	const own = { ownStationId: DONE_BROWSER_STATION };
 	const patientOf = (
 		issued: ReturnType<typeof sampleBrowserPrint>,
 		context: Parameters<typeof tillSaleDonePage>[1] = own,
@@ -604,7 +762,7 @@ describe('🔴 a browser’s print on the web’s 115 (wave 6.3, card w63-w6c, s
 			});
 		}
 		// Where the page knows no station of its own, the server's station is another computer's.
-		expect(patientOf(sampleBrowserPrint(60_000), { givenInCents: null })?.title).toBe(
+		expect(patientOf(sampleBrowserPrint(60_000), {})?.title).toBe(
 			'Εκτύπωση από τον browser στη edoctor web'
 		);
 		expect(

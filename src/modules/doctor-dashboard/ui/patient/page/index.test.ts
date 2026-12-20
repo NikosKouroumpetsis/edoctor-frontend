@@ -139,12 +139,15 @@ const links = {
 function open(
 	patientKey: DoctorPatientAddressKey,
 	memory: DoctorPatientMemory | null = null,
-	withBusiness = false
+	withBusiness = false,
+	withReceipts = false
 ) {
 	const client = new QueryClient({
 		defaultOptions: { queries: { retry: false, gcTime: Infinity } }
 	});
-	return render(Harness, { props: { client, patientKey, links, memory, withBusiness } });
+	return render(Harness, {
+		props: { client, patientKey, links, memory, withBusiness, withReceipts }
+	});
 }
 
 const card = () => screen.getByTestId('doctor-patient');
@@ -219,6 +222,23 @@ describe('screen 73’s card (D-W51-75)', () => {
 		open({ kind: 'account', id: P });
 		await ready();
 		expect(screen.queryByTestId('business-slot')).toBeNull();
+	});
+
+	it('🔴 D-W64-A6 (card w64-w10, screen 139): the patient’s «Αποδείξεις» (the screen’s, the till’s) stand AFTER «Προηγούμενα ραντεβού», the card’s last section; none without them', async () => {
+		serve(ACCOUNT);
+		const view = open({ kind: 'account', id: P }, null, false, true);
+		await ready();
+		const slot = screen.getByTestId('receipts-slot');
+		expect(
+			screen.getByTestId('doctor-patient-past').compareDocumentPosition(slot) &
+				Node.DOCUMENT_POSITION_FOLLOWING
+		).toBeTruthy();
+		expect(card().lastElementChild).toBe(slot);
+		view.unmount();
+		serve(ACCOUNT);
+		open({ kind: 'account', id: P });
+		await ready();
+		expect(screen.queryByTestId('receipts-slot')).toBeNull();
 	});
 
 	it('🔴 U-182.7: the card shows ΑΜΚΑ, ΑΦΜ, the mobile and the email WHOLE — and «only the patient changes them»', async () => {

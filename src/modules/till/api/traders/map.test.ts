@@ -336,6 +336,50 @@ describe('🔴 D-W62-55 · D-W62-50 · one business’s card field by field (scr
 	});
 });
 
+describe('🔴 D-W64-A5 · D-W64-A7 · the card’s invoices are the business’s list (screen 139, card w64-w10)', () => {
+	it('🔴 D-W64-A5 (U-309): a refused one and a card that runs keep their state, each row its way of payment, and the list’s own `summary` rides with the card', () => {
+		const card = mapTillCustomerCard(
+			cardView({
+				invoices: {
+					...cardView().invoices,
+					recent: [
+						doc(9, { state: 'REJECTED', paymentMethod: 'pos' }),
+						doc(8, { state: 'IN_PROGRESS', paymentMethod: 'pos' }),
+						doc(7, { paymentMethod: 'deposit' }),
+						doc(6, { paymentMethod: 'not-a-way' }),
+						doc(5)
+					],
+					summary: {
+						count: 7,
+						takingsInCents: 36000,
+						creditsInCents: 6000,
+						netInCents: 30000,
+						salesCount: 6,
+						creditCount: 1
+					}
+				}
+			})
+		);
+		expect(card?.invoices.recent.map((entry) => [entry.label, entry.state, entry.method])).toEqual([
+			['ΤΠΥ 9', 'rejected', 'pos'],
+			['ΤΠΥ 8', 'progress', 'pos'],
+			['ΤΠΥ 7', 'issued', 'deposit'],
+			['ΤΠΥ 6', 'issued', null],
+			['ΤΠΥ 5', 'issued', null]
+		]);
+		expect(card?.invoices.summary).toEqual({
+			count: 7,
+			takingsInCents: 36000,
+			creditsInCents: 6000,
+			netInCents: 30000,
+			salesCount: 6,
+			creditCount: 1
+		});
+		// An answer without it: none (the head says «Κανένα τιμολόγιο ακόμη», never a count of the rows).
+		expect(mapTillCustomerCard(cardView())?.invoices.summary).toBeNull();
+	});
+});
+
 describe('🔴 D-W62-52 · the registry’s check (screen 119)', () => {
 	const check = (patch: Record<string, unknown> = {}) => ({
 		outcome: 'CHANGED',

@@ -120,7 +120,7 @@
 </script>
 
 {#snippet keepRow()}
-	{#if end}
+	{#if end && !end.keeps}
 		<div class="mt-4">
 			<CheckRows
 				label={m.payments_sale_customer_keep({}, options)}

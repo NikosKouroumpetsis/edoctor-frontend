@@ -31,8 +31,17 @@ export type TillSaleRunStep = {
 	aside: string | null;
 };
 
-/** What a button of the page does: cancel, cancel for another way, wait on, back to the till, back to the receipt. */
-export type TillSaleRunAction = 'cancel' | 'other' | 'keep-waiting' | 'to-till' | 'to-cart';
+/**
+ * What a button of the page does: cancel, cancel for another way, wait on, back to the till, back to the receipt; 🔴
+ * D-W64-44 (screen 133) «Μετρητά αντί για κάρτα · {ποσό}» of a card refund.
+ */
+export type TillSaleRunAction =
+	| 'cancel'
+	| 'other'
+	| 'keep-waiting'
+	| 'to-till'
+	| 'to-cart'
+	| 'cash';
 
 /** The page in words (D-W62-C6), every word from the table; nothing of the answer beyond the payment's facts. */
 export type TillSaleRunPage = {
@@ -46,6 +55,8 @@ export type TillSaleRunPage = {
 	summary: string;
 	line: 'running' | 'done' | 'still';
 	steps: TillSaleRunStep[];
+	/** 🔴 D-W64-48 (screen 133): the steps' name for a screen reader when they are no payment's («Βήματα της επιστροφής»). */
+	stepsLabel?: string;
 	stop: { title: string; after: string } | null;
 	delivery: string | null;
 	offline: string | null;
@@ -216,6 +227,8 @@ function wordsOf(run: TillSaleRun, state: TillSaleRunState, locale: Locale) {
 /**
  * 🔴 D-W62-C6 (`sale.js` `runView` `where`, the application's `readPlace`): «{τερματικό} · WebECR», «{συσκευή} · {πάροχος}»,
  * «Στην εφαρμογή · {πάροχος}» (D-W62-CF), with « · IRIS» for the QR; a terminal or a device without a name is its provider alone.
+ * 🔴 D-W64-4H (w64-w4d, D-W64-2Q): the application's own device by the name of its station when the server names it
+ * («Ταμείο ιατρείου · Viva»); «Στην εφαρμογή» only without one.
  */
 export function tillSaleRunWhere(run: TillSaleRun, locale: Locale): string {
 	const options = { locale };
@@ -225,13 +238,12 @@ export function tillSaleRunWhere(run: TillSaleRun, locale: Locale): string {
 	if (run.place.kind === 'webecr') {
 		return name ? m.payments_sale_pay_where_terminal({ terminal: name }, options) : provider;
 	}
-	if (run.place.kind === 'target-device') {
-		const device = name
-			? [m.payments_sale_pay_where_device({ device: name, provider }, options)]
-			: [provider];
-		return [...device, ...iris].join(' · ');
-	}
-	return [m.payments_sale_run_where_app({ provider }, options), ...iris].join(' · ');
+	const device = name
+		? m.payments_sale_pay_where_device({ device: name, provider }, options)
+		: run.place.kind === 'target-device'
+			? provider
+			: m.payments_sale_run_where_app({ provider }, options);
+	return [device, ...iris].join(' · ');
 }
 
 /** 🔴 D-W62-C6 · D5: the receipt's series by name and code («Απόδειξη παροχής υπηρεσιών · ΑΠΥ-Α»), else its code. */

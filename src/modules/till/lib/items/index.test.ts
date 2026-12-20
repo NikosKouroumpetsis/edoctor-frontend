@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { TillItemFacts } from '$modules/till/api/items';
 import {
 	tillAmountText,
+	tillSignedAmountText,
 	tillArchivedItemLine,
 	tillItemKind,
 	tillItemLine,
@@ -149,6 +150,30 @@ describe('the rules of «Είδη και τιμές» (wave 6.1 · screen 104, D
 		expect(words(tillAmountText(123456, 'el'))).toBe('1.234,56 €');
 		expect(tillItemPriceText(ITEMS[2], 'el')).toBe('Τιμή στην απόδειξη');
 		expect(tillItemPriceText(ITEMS[2], 'en')).toBe('Price on the receipt');
+	});
+
+	it('🔴 w64-w8b Ε4: ONE place writes a negative amount — the minus sign (U+2212) before its size, in both languages; zero and more as ever', () => {
+		expect(words(tillSignedAmountText(-6000, 'el'))).toBe('\u221260,00 €');
+		expect(words(tillSignedAmountText(-123456, 'el'))).toBe('\u22121.234,56 €');
+		expect(tillSignedAmountText(-1250, 'en')).toBe('\u2212€12.50');
+		expect(words(tillSignedAmountText(0, 'el'))).toBe('0,00 €');
+		expect(words(tillSignedAmountText(6000, 'el'))).toBe('60,00 €');
+		expect(tillSignedAmountText(-6000, 'el')).not.toContain('-');
+	});
+
+	it('🔴 D-W64-8C · Ε4 (w64-w8c): every amount of the till below 0 goes through the same rule — `tillAmountText` never writes `Intl`’s hyphen; zero is never signed', () => {
+		for (const [cents, locale] of [
+			[-6000, 'el'],
+			[-123456, 'el'],
+			[-1, 'el'],
+			[-1250, 'en']
+		] as const) {
+			expect(tillAmountText(cents, locale)).toBe(tillSignedAmountText(cents, locale));
+			expect(tillAmountText(cents, locale)).not.toMatch(/-/u);
+			expect(tillAmountText(cents, locale).startsWith('\u2212')).toBe(true);
+		}
+		expect(words(tillAmountText(-0, 'el'))).toBe('0,00 €');
+		expect(words(tillAmountText(6000, 'el'))).toBe('60,00 €');
 	});
 
 	it('🔴 D-W61-79: an archived item’s line — «Δεν μπαίνει πια σε απόδειξη · {ΦΠΑ} · {τιμή}»', () => {

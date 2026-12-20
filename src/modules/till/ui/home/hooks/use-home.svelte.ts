@@ -1,15 +1,8 @@
 import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 import { browser } from '$app/environment';
-import { goto } from '$app/navigation';
-import { m } from '$paraglide/messages.js';
-import { ApiError } from '$shared/lib/http';
 import { msUntilNextPlatformDay } from '$shared/lib/format-day-time';
 import { readServerNow } from '$shared/lib/server-clock';
-import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import { getDoctorStandingOptional } from '$shared/state/doctor-standing';
-import { getSessionOptional } from '$shared/state/session';
-import { getToastsOptional } from '$shared/ui/molecules/toast';
-import { tillSaleRunOfQuery, tillSaleRunQuery } from '$modules/till/api/attempts';
 import { tillOpenCartQuery } from '$modules/till/api/cart';
 import {
 	tillAttentionQuery,
@@ -29,16 +22,14 @@ import {
 	tillHomeOffices,
 	tillHomePayOffice,
 	tillHomeProviderNeedsCheck,
+	tillHomeProviderNotice,
 	tillHomeSetupRows,
 	type TillHomePage
 } from '$modules/till/lib/home';
 import type { TillOfficePlace } from '$modules/till/lib/offices';
-import type { TillHomeLinks } from '../types';
 
 /** What the tab draws: its wait, a read that got no answer, or one of its three pages (D-W61-B6 / B7 / B8). */
 export type TillHomeView = 'loading' | 'failed' | TillHomePage;
-
-type Press = 'done' | 'skipped' | 'refused';
 
 /**
  * Wave 6.1 · screen 96 «Ταμείο» (D-W61-B5 … B8): the module's ONE home of the tab's reads — READS ONLY, nothing is written
@@ -50,19 +41,15 @@ type Press = 'done' | 'skipped' | 'refused';
  *   readiness), its ways from THAT office's menu (screen 120's read, only then), its link to that office;
  * - the day: takings, «Θέλουν προσοχή», the open receipt, the latest receipts, the appointments without a receipt (both
  *   licences only) and whether the provider's account is blocked — each again every 60″ while the page shows;
- * - 🔴 D-W62-ED: «Δείτε την πληρωμή» of a card payment that has not closed — its newest payment and that payment's receipt
- *   read on the press alone, then its 113 / 114 (the page of the payment says which).
+ * - rewritten by D-W64-62 · D-W64-68 (screen 135): «Θέλουν προσοχή» of EVERY office (135's read, the same key), with an
+ *   ended licence too; its buttons are `ui/attention`'s (before: «Δείτε την πληρωμή» of the office of this device here).
  */
 export function useTillHome(options: {
 	places: () => readonly TillOfficePlace[] | null;
 	placesFailed: () => boolean;
 	office: () => string | null;
-	locale: () => SupportedLocale;
-	links: () => TillHomeLinks;
 }) {
 	const client = useQueryClient();
-	const session = getSessionOptional();
-	const toasts = getToastsOptional();
 	const standing = getDoctorStandingOptional();
 	const readOnly = $derived(standing?.tillReadOnly ?? false);
 	const bothLicences = $derived(!(standing?.tillOnly ?? false));
@@ -152,7 +139,11 @@ export function useTillHome(options: {
 		...tillDayTakingsQuery(officeId ?? '', day),
 		enabled: onDay
 	}));
-	const attention = createQuery(() => ({ ...tillAttentionQuery(officeId ?? ''), enabled: onDay }));
+	// 🔴 D-W64-62 · D-W64-68: every office's, on the day and with an ended licence (Δ sees the section now).
+	const attention = createQuery(() => ({
+		...tillAttentionQuery(),
+		enabled: browser && (view === 'day' || view === 'expired')
+	}));
 	const cart = createQuery(() => ({ ...tillOpenCartQuery(officeId ?? ''), enabled: onDay }));
 	const unbilled = createQuery(() => ({
 		...tillUnbilledQuery(officeId ?? '', day),
@@ -176,41 +167,14 @@ export function useTillHome(options: {
 		blocked: { data: blocked.data, isError: blocked.isError },
 		receipts: { data: receipts.data, isError: receipts.isError }
 	});
+	// 🔴 w64-w6b · w64-w6c (D-W64-6G / 6H): the provider blocks the account — the bundle says so, or the pending list does.
+	const accountBlocked = $derived(
+		dayReads.blocked.data === true || (dayReads.attention.data?.provider ?? null) !== null
+	);
 	// A read of the day that got no answer: the page says so once, with «Δοκιμάστε ξανά», and shows what it has.
 	const dayFailed = $derived(
 		Object.values(dayReads).some((read) => read.isError && read.data === undefined)
 	);
-
-	// 🔴 D-W62-ED: the document whose payment is being opened (its button busy, presses refused).
-	let opening = $state<string | null>(null);
-
-	/**
-	 * 🔴 D-W62-ED · DB (`till.js` «Δείτε την πληρωμή»): a card payment of «Θέλουν προσοχή» — its newest payment, then that
-	 * payment's page read (the cache the page reads at once), then its 113 / 114 by its receipt and its id. Nothing written;
-	 * a read that got no answer, or a payment of no receipt (no sale's: its page has no address), says so — the page stays.
-	 */
-	async function openPayment(documentId: string): Promise<Press> {
-		if (opening !== null || officeId === null) return 'skipped';
-		opening = documentId;
-		const unread = () => {
-			toasts?.show({ message: m.doctor_dashboard_load_error({}, { locale: options.locale() }) });
-			return 'refused' as const;
-		};
-		try {
-			const attemptId = await client.fetchQuery(tillSaleRunOfQuery(documentId, officeId));
-			const run = attemptId ? await client.fetchQuery(tillSaleRunQuery(attemptId)) : null;
-			if (!attemptId || !run?.cartId) return unread();
-			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(options.links().run(run.cartId, attemptId));
-			return 'done';
-		} catch (error) {
-			if (!(error instanceof ApiError && error.status === 401)) return unread();
-			session?.expire({});
-			return 'refused';
-		} finally {
-			opening = null;
-		}
-	}
 
 	return {
 		get view() {
@@ -247,11 +211,27 @@ export function useTillHome(options: {
 		get providerNeedsCheck() {
 			return tillHomeProviderNeedsCheck(blockers, dayReads.blocked.data === true);
 		},
+		/**
+		 * 🔴 w64-w6b · D-W64-6G: whether 96 draws the notice of state 5 — not when the account's block is its cause (the
+		 * provider's card of «Θέλουν προσοχή» tells it, with its reason); `ESP_UNVERIFIED` without a block keeps it.
+		 */
+		/** 🔴 w64-w6c (D-W64-6H): the account is blocked (the bundle's, or the pending list's `provider`). */
+		get accountBlocked() {
+			return accountBlocked;
+		},
+		get providerNotice() {
+			return tillHomeProviderNotice(blockers, accountBlocked);
+		},
 		get takings() {
 			return dayReads.takings.data ?? null;
 		},
+		/** 🔴 D-W64-68: «Θέλουν προσοχή» of every office (`null` not read). */
 		get attention() {
-			return dayReads.attention.data ?? [];
+			return dayReads.attention.data ?? null;
+		},
+		/** The server's «now» (D-118), drawn again at the platform's midnight. */
+		get now() {
+			return now;
 		},
 		get cart() {
 			return dayReads.cart.data ?? null;
@@ -265,11 +245,15 @@ export function useTillHome(options: {
 		get dayFailed() {
 			return dayFailed;
 		},
-		/** 🔴 D-W62-ED: the document whose payment is being opened (`null` none). */
-		get opening() {
-			return opening;
+		/**
+		 * 🔴 w64-w8f Ε8: every read that draws ABOVE «Ραντεβού χωρίς απόδειξη» has answered (its data, or a refusal) — the
+		 * takings, «Θέλουν προσοχή», the open receipt and the account's block — so the page no longer grows over it.
+		 */
+		get aboveUnbilledSettled() {
+			return [dayReads.takings, dayReads.attention, dayReads.cart, dayReads.blocked].every(
+				(read) => read.data !== undefined || read.isError
+			);
 		},
-		openPayment,
 		/** 🔴 D-W62-G8 (screen 117): the day read again — an appointment's receipt was issued or opened meanwhile. */
 		rereadDay() {
 			void client.invalidateQueries({ queryKey: tillQueryKeys.day() });

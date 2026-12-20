@@ -73,8 +73,8 @@
 		deviceStation?: string | null;
 		/** Screen 127 (card w63-w4): the office the address names (`?office=`), with the same offices as screen 124's. */
 		lookOffice?: string | null;
-		/** Screen 128 (card w63-w5): «Ειδοποιήσεις και SMS» (93), `null` when it is not the doctor's (D-W63-57). */
-		notifications?: string | null;
+		/** Screen 128 (card w63-w5): «Ειδοποιήσεις και SMS» (93), the doctor's in every kind (D-W64-7B). */
+		notifications?: string;
 		onWrite?: () => void;
 	} = $props();
 

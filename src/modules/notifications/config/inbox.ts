@@ -29,7 +29,9 @@ export const notificationInboxGlyphs: Record<NotificationInboxIcon, IoniconName>
 	SYNC: 'sync-outline',
 	BADGE: 'ribbon-outline',
 	// The contract of screen 85 (card w52-b9a): an article's line; the page's own glyph of a text.
-	DOCUMENT: 'document-text-outline'
+	DOCUMENT: 'document-text-outline',
+	// 🔴 D-W64-74 · D-W64-03 (U-323, screen 136): a line of the till — the tab «Ταμείο»'s own cash register, never the card.
+	TILL: 'till-register-outline'
 };
 
 /** A line whose glyph the server names with a word the page does not know (none of the contract's): the calendar. */

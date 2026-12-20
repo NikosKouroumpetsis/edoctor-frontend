@@ -30,6 +30,18 @@ const doc = (n: number, patch: Record<string, unknown> = {}) => ({
 	issuedAt: '2026-11-02T10:00:00.000Z',
 	totalAmountInCents: 6000,
 	creditOf: null,
+	// Widened by D-W64-A5 (card w64-w10): each row's way of payment, for «{ποσό} · {τρόπος}».
+	paymentMethod: 'pos',
+	...patch
+});
+// Widened by D-W64-A5 (card w64-w10): the business's list's own `summary` rides with the card (its head, D-W64-A7).
+const summary = (patch: Record<string, number> = {}) => ({
+	count: 3,
+	takingsInCents: 36000,
+	creditsInCents: 0,
+	netInCents: 36000,
+	salesCount: 3,
+	creditCount: 0,
 	...patch
 });
 
@@ -67,7 +79,8 @@ function business(n: number, name: string, extra: Record<string, unknown> = {}) 
 				doc(41, { issuedAt: '2026-11-13T10:00:00.000Z', totalAmountInCents: 12000 }),
 				doc(33, { issuedAt: '2026-10-09T10:00:00.000Z', totalAmountInCents: 9000 }),
 				doc(18, { issuedAt: '2026-03-02T10:00:00.000Z', totalAmountInCents: 15000 })
-			]
+			],
+			summary: summary()
 		},
 		...extra
 	};
@@ -96,7 +109,15 @@ const INSURER = business(2, 'Ασφαλιστική Ένωση Υγείας Α.�
 			doc(35, { state: 'CANCELLED_BY_CREDIT', issuedAt: '2026-10-20T10:00:00.000Z' }),
 			doc(29, { issuedAt: '2026-09-30T10:00:00.000Z' }),
 			doc(21, { issuedAt: '2026-08-04T10:00:00.000Z' })
-		]
+		],
+		summary: summary({
+			count: 7,
+			takingsInCents: 126000,
+			creditsInCents: 6000,
+			netInCents: 120000,
+			salesCount: 6,
+			creditCount: 1
+		})
 	}
 });
 const FREELANCER = business(3, 'Αθανάσιος Δήμου', {
@@ -136,7 +157,8 @@ const GYM = business(4, 'Γυμναστήριο Κίνηση Ο.Ε.', {
 		firstInvoiceAt: null,
 		lastInvoiceAt: null,
 		documentCount: 0,
-		recent: []
+		recent: [],
+		summary: summary({ count: 0, takingsInCents: 0, netInCents: 0, salesCount: 0 })
 	}
 });
 const DOMIKI = business(7, 'Δομική Κατασκευαστική Α.Ε.', {
@@ -403,7 +425,8 @@ describe('🔴 D-W62-55 · D-W62-59 · the card (`119-customer/shots/m-card.png`
 		);
 		// 🔴 D-W62-59: «Κλήση» with the phone (`tel:`), no «Email», no «Νέο τιμολόγιο».
 		expect(screen.getByTestId('till-customer-call')).toHaveAttribute('href', 'tel:2106901200');
-		expect(card()).not.toHaveTextContent(/Νέο τιμολόγιο|Όλα τα τιμολόγια/u);
+		// Rewritten by D-W64-A7 (card w64-w10, screen 139; before, no «Όλα τα τιμολόγια» up to five): «Νέο τιμολόγιο» still never.
+		expect(card()).not.toHaveTextContent(/Νέο τιμολόγιο/u);
 		expect(within(screen.getByTestId('till-customer-contact')).getAllByRole('link')).toHaveLength(
 			1
 		);
@@ -439,12 +462,24 @@ describe('🔴 D-W62-55 · D-W62-59 · the card (`119-customer/shots/m-card.png`
 			'Αν ο πελάτης είναι και ασθενής σας, π.χ. ελεύθερος επαγγελματίας, συνδέστε τους· θα τον βρίσκετε και από τις δύο πλευρές.'
 		);
 		expect(screen.getByTestId('till-customer-link')).toHaveTextContent('Σύνδεση με ασθενή');
+		// Rewritten by D-W64-A7 (card w64-w10, screen 139; before, D-W62-5A: no row a link, no «›»): each invoice ONE link to
+		// its 131 in the business's list for one, 73's rows' look («{ποσό} · {τρόπος}»), and «Όλα τα τιμολόγια (3)».
 		const invoices = screen.getByTestId('till-customer-invoices');
-		expect(within(invoices).getAllByRole('listitem')).toHaveLength(3);
-		expect(within(invoices).queryAllByRole('link')).toHaveLength(0);
-		expect(invoices.querySelector('[data-icon="chevron-forward"]')).toBeNull();
-		expect(words(within(invoices).getAllByRole('listitem')[0])).toBe(
-			'ΤΠΥ 41 · Παρασκευή 13 Νοεμβρίου 120,00 € Εκδόθηκε'
+		const rows = within(invoices)
+			.getAllByRole('link')
+			.filter((link) => link.getAttribute('data-slot') === 'status-row');
+		expect(rows).toHaveLength(3);
+		expect(words(rows[0])).toBe('ΤΠΥ 41 · Παρασκευή 13 Νοεμβρίου 120,00 € · Κάρτα Εκδόθηκε');
+		expect(rows[0]).toHaveAttribute(
+			'href',
+			`/doctor/till-documents/for/business/${PHARMA.id}/${id(241)}`
+		);
+		expect(screen.getByTestId('till-customer-invoices-all')).toHaveTextContent(
+			'Όλα τα τιμολόγια (3)'
+		);
+		expect(screen.getByTestId('till-customer-invoices-all')).toHaveAttribute(
+			'href',
+			`/doctor/till-documents/for/business/${PHARMA.id}`
 		);
 		const archive = screen.getByTestId('till-customer-archive');
 		expect(archive).toHaveTextContent('Αρχειοθέτηση πελάτη');
@@ -466,22 +501,47 @@ describe('🔴 D-W62-55 · D-W62-59 · the card (`119-customer/shots/m-card.png`
 		}
 	});
 
-	it('«Πολλά τιμολόγια»: the five latest with their state — issued, the credit note «Πιστωτικό του ΤΠΥ 35 · -60,00 €», the one it cancelled; the amount less the credit', async () => {
+	// Rewritten by D-W64-A7 (card w64-w10, screen 139; before, the card's own count, the amount less the credit notes and
+	// «Πιστωτικό του …» under a credit note): the head is the list's `summary` in 73's words, the rows 73's rows.
+	it('🔴 D-W64-A7 · «Πολλά τιμολόγια»: «6 τιμολόγια · 1.260,00 € · 1 πιστωτικό −60,00 € · πρώτο …» from the list’s summary; the five latest in 73’s rows; «Όλα τα τιμολόγια (7)», the list’s `total`', async () => {
 		show({ page: { kind: 'card', traderId: INSURER.id }, server: { cards: [fresh(INSURER)] } });
 		await ready();
 		expect(screen.getByTestId('till-customer-stats')).toHaveTextContent(
-			'6 τιμολόγια · 1.200,00 € · πρώτο 12 Ιανουαρίου 2026'
+			'6 τιμολόγια · 1.260,00 € · 1 πιστωτικό −60,00 € · πρώτο 12 Ιανουαρίου 2026'
 		);
-		const rows = within(screen.getByTestId('till-customer-invoices')).getAllByRole('listitem');
+		const rows = within(screen.getByTestId('till-customer-invoices')).getAllByRole('link');
+		// Rewritten by D-W64-8C · Ε4 (w64-w8c): one minus, U+2212, as the app and the prototype (before: `Intl`'s hyphen).
 		expect(rows.map((row) => words(row))).toEqual([
-			'ΤΠΥ 39 · Δευτέρα 2 Νοεμβρίου 360,00 € Εκδόθηκε',
-			'ΠΤΥ 2 · Πέμπτη 22 Οκτωβρίου Πιστωτικό του ΤΠΥ 35 · -60,00 € Πιστωτικό',
-			'ΤΠΥ 35 · Τρίτη 20 Οκτωβρίου 60,00 € Ακυρώθηκε με πιστωτικό',
-			'ΤΠΥ 29 · Τετάρτη 30 Σεπτεμβρίου 60,00 € Εκδόθηκε',
-			'ΤΠΥ 21 · Τρίτη 4 Αυγούστου 60,00 € Εκδόθηκε'
+			'ΤΠΥ 39 · Δευτέρα 2 Νοεμβρίου 360,00 € · Κάρτα Εκδόθηκε',
+			'ΠΤΥ 2 · Πέμπτη 22 Οκτωβρίου −60,00 € · Κάρτα Πιστωτικό',
+			'ΤΠΥ 35 · Τρίτη 20 Οκτωβρίου 60,00 € · Κάρτα Ακυρώθηκε με πιστωτικό',
+			'ΤΠΥ 29 · Τετάρτη 30 Σεπτεμβρίου 60,00 € · Κάρτα Εκδόθηκε',
+			'ΤΠΥ 21 · Τρίτη 4 Αυγούστου 60,00 € · Κάρτα Εκδόθηκε',
+			'Όλα τα τιμολόγια (7)'
 		]);
 		// No email ⇒ «Δεν έχει δοθεί», muted.
 		expect(screen.getByTestId('till-customer-row-email')).toHaveTextContent('Δεν έχει δοθεί');
+	});
+
+	it('🔴 D-W64-A7 · D-W64-A8 (U-309): an invoice opens its 131 in the business’s list for one, «Όλα τα τιμολόγια» that list — each one step on (`tillPerson` 1), so its «‹» comes back to this card', async () => {
+		show({ page: { kind: 'card', traderId: PHARMA.id }, server: { cards: [fresh(PHARMA)] } });
+		await ready();
+		vi.mocked(goto).mockClear();
+		const first = within(screen.getByTestId('till-customer-invoices')).getAllByRole('link')[0];
+		await fireEvent.click(first);
+		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(
+			`/doctor/till-documents/for/business/${PHARMA.id}/${id(241)}`,
+			{ state: { tillPerson: { depth: 1 } } }
+		);
+		await fireEvent.click(screen.getByTestId('till-customer-invoices-all'));
+		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(
+			`/doctor/till-documents/for/business/${PHARMA.id}`,
+			{ state: { tillPerson: { depth: 1 } } }
+		);
+		// The address names the business by its id alone — never its name (D-W64-A8).
+		for (const [href] of vi.mocked(goto).mock.calls) {
+			expect(String(href)).not.toMatch(/Φαρμακευτική|%CE/u);
+		}
 	});
 
 	it('«Κανένα ακόμη.» and «Κανένα τιμολόγιο ακόμη» for a business never invoiced', async () => {
@@ -489,6 +549,8 @@ describe('🔴 D-W62-55 · D-W62-59 · the card (`119-customer/shots/m-card.png`
 		await ready();
 		expect(screen.getByTestId('till-customer-stats')).toHaveTextContent('Κανένα τιμολόγιο ακόμη');
 		expect(screen.getByTestId('till-customer-invoices-none')).toHaveTextContent('Κανένα ακόμη.');
+		// 🔴 D-W64-A7: «Όλα τα τιμολόγια» only when the list has one.
+		expect(screen.queryByTestId('till-customer-invoices-all')).toBeNull();
 	});
 
 	it('«Γραμμένος με το χέρι»: «Χωρίς έλεγχο στο μητρώο», «Επεξεργασία» (its page) and «Έλεγχος στο μητρώο»; none of the registry’s update', async () => {

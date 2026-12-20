@@ -176,7 +176,8 @@ describe('🔴 wave 6.1 · screen 95 — the menu by the licence (U-247.1, D-W61
 });
 
 describe('🔴 wave 6.1 · screen 98 — «Ρυθμίσεις ταμείου» in the menu (D-W61-2H, D-W61-2B, D-W61-08)', () => {
-	it('🔴 D-W61-2H · D-W61-2B: both licences — «Ρυθμίσεις ταμείου» right after «Ρυθμίσεις ιατρείου», with the card glyph, in the ☰ and on the page', () => {
+	// Rewritten by D-W64-03 (U-323, card w64-w1): the row wears the till's cash register — the card glyph was its first.
+	it('🔴 D-W61-2H · D-W61-2B · D-W64-03: both licences — «Ρυθμίσεις ταμείου» right after «Ρυθμίσεις ιατρείου», with the cash register glyph, in the ☰ and on the page', () => {
 		for (const place of ['menu', 'page'] as const) {
 			const groups = buildDoctorMenuGroups('el', place, 'doctor', true);
 			const settings = groups.find((group) => group.some((row) => row.id === 'practice-settings'));
@@ -187,7 +188,7 @@ describe('🔴 wave 6.1 · screen 98 — «Ρυθμίσεις ταμείου» i
 			expect(settings?.[1], place).toEqual({
 				id: 'till-settings',
 				label: 'Ρυθμίσεις ταμείου',
-				icon: 'card-outline'
+				icon: 'till-register-outline'
 			});
 			// Nothing else of the menu moves.
 			expect(
