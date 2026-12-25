@@ -136,6 +136,12 @@ Same shape as the eDoctor application's hooks:
 
 - `.husky/pre-commit`: `bun scripts/check-secrets.mjs` (staged files, below), then `bun run verify:commit`
   (`bun run lint` + `bun run check`: Prettier, ESLint, svelte-check).
+- `bun run lint` keeps a cache in `node_modules/.cache` (Prettier and ESLint, by file content), so a commit checks again
+  only the files that changed. A new Node, ESLint, Prettier or lint config starts it over once.
+- **`bun run lint` never builds the TypeScript program** (`projectService`): with it one commit took more than 30 minutes.
+  The three rules that read types (`svelte/no-navigation-without-resolve`, `svelte/no-unused-props`,
+  `svelte/require-store-reactive-access`) live in `eslint.types.config.js` and run with `bun run lint:types`, once before
+  a wave is handed over; one part of it: `bun run lint:types src/modules/auth`. Guard: `tests/scripts/lint-commit-speed.test.ts`.
 - `.husky/pre-push`: `bun run verify:push` (`bun run test` + `bun run openapi:check`).
 - A red hook is fixed, never skipped: no `--no-verify`, no `HUSKY=0`.
 
