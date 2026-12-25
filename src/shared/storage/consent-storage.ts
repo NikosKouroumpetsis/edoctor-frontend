@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { consentRecordedStorageKey, consentStorageKey } from '$shared/config/env';
 
 /** The tracking decision this browser keeps (the application's `ConsentSnapshot`): no personal data, no date. */

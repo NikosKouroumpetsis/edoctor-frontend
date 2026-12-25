@@ -1,6 +1,6 @@
 import { onDestroy, untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { ApiError } from '$shared/lib/http';
 import { checkImageFile, readAsDataUri } from '$shared/lib/image';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';

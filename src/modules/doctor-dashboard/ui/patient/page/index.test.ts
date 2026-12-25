@@ -265,7 +265,8 @@ describe('screen 73’s card (D-W51-75)', () => {
 		await ready();
 		await userEvent.click(screen.getByTestId('doctor-patient-new'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(links.newAppointment, {
-			state: { doctorAppointment: { depth: 1 } }
+			state: { doctorAppointment: { depth: 1 } },
+			persistState: true
 		});
 	});
 
@@ -347,7 +348,8 @@ describe('screen 73’s card (D-W51-75)', () => {
 		expect(edit).toHaveAttribute('href', `/doctor/patients/record/${R}/edit`);
 		await userEvent.click(edit);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/patients/record/${R}/edit`, {
-			state: { doctorPatient: { depth: 1 } }
+			state: { doctorPatient: { depth: 1 } },
+			persistState: true
 		});
 	});
 
@@ -365,7 +367,8 @@ describe('screen 73’s card (D-W51-75)', () => {
 				.mock.calls.filter((call) => (call[1] as RequestInit | undefined)?.method === 'POST');
 		await userEvent.click(merge);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/patients/record/${R}/merge`, {
-			state: { doctorPatient: { depth: 1 } }
+			state: { doctorPatient: { depth: 1 } },
+			persistState: true
 		});
 		expect(writes()).toHaveLength(0);
 		expect(document.querySelector('[role="dialog"]')).toBeNull();
@@ -432,6 +435,6 @@ describe('🔴 D-W51-73 · πρότυπο pt-back: «‹» goes back where the c
 		expect(back.className).toContain('laptop:hidden');
 		await userEvent.click(back);
 		expect(go).not.toHaveBeenCalled();
-		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/patients', { replaceState: true });
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/patients', { replace: true });
 	});
 });

@@ -200,10 +200,11 @@ const ready = async () => {
 };
 const writes = () => calls.filter((call) => call.method !== 'GET');
 const searches = () => calls.filter((call) => call.path === '/location/address-search/suggestions');
-const opened = (path: string, depth: number, replaceState = false) =>
+const opened = (path: string, depth: number, replace = false) =>
 	expect(vi.mocked(goto)).toHaveBeenCalledWith(path, {
-		replaceState,
-		state: { onboarding: { depth } }
+		replace,
+		state: { onboarding: { depth } },
+		persistState: true
 	});
 /**
  * U-100 / D-W3-27: nothing of the sign-up's frame and rows takes a colour under the pointer. The site's round controls

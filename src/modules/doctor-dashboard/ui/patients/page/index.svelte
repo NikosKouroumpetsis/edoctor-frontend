@@ -57,13 +57,13 @@
 		const next = value === 'businesses' ? links.businesses : links.list;
 		// The screen's address, already resolved (a module knows no route).
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(next, { replaceState: true, noScroll: true, keepFocus: true });
+		void goto(next, { replace: true, reset: false });
 	}
 
 	// 🔴 D-W51-73 (67's way, D-W51-36): from 1128 the first patient opens beside the list, in place of the list's own
 	// address — never below 1128, where the list is the page.
 	const wide = new MediaQuery(`(min-width: ${breakpoints.laptop}px)`, false);
-	const OPEN_IN_PLACE = { replaceState: true, noScroll: true, keepFocus: true };
+	const OPEN_IN_PLACE = { replace: true, reset: false };
 	const openId = $derived(address.view === 'card' ? doctorPatientKeyOf(address.key) : null);
 	const openStep = $derived(address.view === 'card' ? address.step : null);
 	// 🔴 D-W62-58: a business's card, its pages and «Νέος πελάτης» open on the right as a patient's card does.
@@ -108,7 +108,7 @@
 			return;
 		}
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(href, { noScroll: true, keepFocus: true });
+		void goto(href, { reset: false });
 	}
 	// The empty list's «Νέο ραντεβού» (screen 72) one step on, so its «Άκυρο» comes back here.
 	const newSteps = useHistorySteps('doctorAppointment');

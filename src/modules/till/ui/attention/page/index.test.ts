@@ -437,7 +437,7 @@ describe('🔴 D-W64-61 · D-W64-6B · the page (wave 6.4, card w64-w6, screen 1
 		(page as { state: App.PageState }).state = {};
 		open();
 		await fireEvent.click(await screen.findByTestId('till-attention-back'));
-		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true });
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true });
 		go.mockRestore();
 	});
 
@@ -475,7 +475,8 @@ describe('🔴 D-W64-67 · the ONE button of each card (wave 6.4, card w64-w6, s
 		expect(fix).toHaveAttribute('href', `/doctor/till-documents/${id(125)}/fix`);
 		await fireEvent.click(fix);
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/doctor/till-documents/${id(125)}/fix`, {
-			state: { tillFix: { depth: 1 } }
+			state: { tillFix: { depth: 1 } },
+			persistState: true
 		});
 		// The other refused one has no CORRECT: «Το παραστατικό».
 		const document = within(card('rejected', 109)).getByTestId('till-attention-rejected-document');
@@ -483,7 +484,8 @@ describe('🔴 D-W64-67 · the ONE button of each card (wave 6.4, card w64-w6, s
 		expect(within(card('rejected', 109)).queryByText('Διόρθωση')).toBeNull();
 		await fireEvent.click(document);
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/doctor/till-documents/${id(109)}`, {
-			state: { tillDocument: { depth: 1 } }
+			state: { tillDocument: { depth: 1 } },
+			persistState: true
 		});
 		expect(screen.getByTestId('till-attention-printer-devices')).toHaveAttribute(
 			'href',
@@ -694,7 +696,8 @@ describe('🔴 w64-w7c · D-W64-7C: a card payment with no receipt of its own op
 		expect(button).toHaveAttribute('href', `/doctor/till-documents/${id(61)}`);
 		await fireEvent.click(button);
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/doctor/till-documents/${id(61)}`, {
-			state: { tillDocument: { depth: 1 } }
+			state: { tillDocument: { depth: 1 } },
+			persistState: true
 		});
 		expect(
 			calls.filter((call) => call.path === `/erp-financial-document/payment-attempts/${NOCART}`)
@@ -714,7 +717,8 @@ describe('🔴 w64-w7c · D-W64-7C: a card payment with no receipt of its own op
 		await userEvent.setup().click(declare);
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/doctor/till-documents/${id(61)}`, {
-				state: { tillDocument: { depth: 1 } }
+				state: { tillDocument: { depth: 1 } },
+				persistState: true
 			})
 		);
 		expect(messages()).toEqual([]);
@@ -787,7 +791,8 @@ describe('🔴 w64-w7d · D-W64-7D: a payment with support on 135', () => {
 		]);
 		await fireEvent.click(button);
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/doctor/till-documents/${id(8)}`, {
-			state: { tillDocument: { depth: 1 } }
+			state: { tillDocument: { depth: 1 } },
+			persistState: true
 		});
 		// The one that runs reads its own place; the one with support reads nothing.
 		expect(calls.filter((call) => call.path.endsWith(`/payment-attempts/${SUPPORT}`))).toEqual([]);

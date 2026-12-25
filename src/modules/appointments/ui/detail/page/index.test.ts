@@ -698,12 +698,14 @@ describe('screen 51 · «Το ραντεβού» (record §7.2, U-135)', () => {
 		const time = document.querySelector('[data-step="time"]') as HTMLElement;
 		await user().click(time);
 		expect(goto).toHaveBeenCalledWith(`/appointments/${ID}/time`, {
-			state: { appointment: { depth: 1 } }
+			state: { appointment: { depth: 1 } },
+			persistState: true
 		});
 		vi.mocked(goto).mockClear();
 		await user().click(screen.getByTestId('appointment-cancel'));
 		expect(goto).toHaveBeenCalledWith(`/appointments/${ID}/cancel`, {
-			state: { appointment: { depth: 1 } }
+			state: { appointment: { depth: 1 } },
+			persistState: true
 		});
 		vi.mocked(goto).mockClear();
 		const modified = new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true });

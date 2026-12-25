@@ -1,10 +1,10 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
-import { goto } from '$app/navigation';
+import { browser } from '$app/env';
 import { m } from '$paraglide/messages.js';
 import { ApiError } from '$shared/lib/http';
 import { checkImageFile, measureImageFile, readAsDataUri, type ImageSize } from '$shared/lib/image';
+import { gotoTop } from '$shared/lib/navigation';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import { getSessionOptional } from '$shared/state/session';
 import { readTillOffice } from '$shared/storage/till-office-storage';
@@ -399,8 +399,7 @@ export function useTillLook(options: {
 		pickOffice(id: string) {
 			problem = null;
 			// The section's address with the office, already resolved by the screen in the page's language.
-			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(options.links().office(id), { replaceState: true, keepFocus: true });
+			void gotoTop(options.links().office(id), { replace: true });
 		},
 		/** 🔴 D-W63-41: «57 mm» / «80 mm» / «A4». */
 		pickPaper(next: TillLookPaper) {

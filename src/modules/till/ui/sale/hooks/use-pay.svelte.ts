@@ -1,5 +1,5 @@
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { ApiError } from '$shared/lib/http';
 import { newUuid } from '$shared/lib/ids';
@@ -153,7 +153,7 @@ export function useTillSalePay(options: {
 		}
 		if (reason === 'gone') {
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(options.links().till, { replaceState: true });
+			void goto(options.links().till, { replace: true });
 			return;
 		}
 		toasts?.show({
@@ -178,7 +178,7 @@ export function useTillSalePay(options: {
 			href = links.done(checked.documentId);
 		}
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(href, { replaceState: true });
+		void goto(href, { replace: true });
 	}
 
 	/**

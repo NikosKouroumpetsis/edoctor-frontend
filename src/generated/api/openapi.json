@@ -63243,7 +63243,11 @@
             "type": "string"
           },
           "url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "🔴 Τ1: null for a private file: it is read by its key through the API, never at an address."
           },
           "mimeType": {
             "$ref": "#/components/schemas/SecureFileMimeType"

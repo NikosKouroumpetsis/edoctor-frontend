@@ -418,19 +418,13 @@ describe('«Νέο ιατρείο» of the doctor (wave 5.3 · screen 86)', () =
 	it('U-65.6 · D-W53-22 (negative): a step without the address it needs — a reload, a copied link — gives its place to the first step; nothing is written', async () => {
 		open('pin');
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(
-				NEW,
-				expect.objectContaining({ replaceState: true })
-			)
+			expect(vi.mocked(goto)).toHaveBeenCalledWith(NEW, expect.objectContaining({ replace: true }))
 		);
 		expect(screen.queryByTestId('doctor-new-office-pin')).toBeNull();
 		vi.mocked(goto).mockClear();
 		const view = open('confirm');
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(
-				NEW,
-				expect.objectContaining({ replaceState: true })
-			)
+			expect(vi.mocked(goto)).toHaveBeenCalledWith(NEW, expect.objectContaining({ replace: true }))
 		);
 		expect(view.container.querySelector('[data-testid="doctor-new-office-confirm"]')).toBeNull();
 		expect(writes()).toHaveLength(0);

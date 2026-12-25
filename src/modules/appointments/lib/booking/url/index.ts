@@ -1,3 +1,4 @@
+import type { ReadonlyURLSearchParams } from '$app/state';
 import type { BookingHints, BookingSlotChoice, BookingStep } from '../types';
 
 /**
@@ -42,7 +43,7 @@ function isCalendarDay(value: string): boolean {
 }
 
 /** The hints of a booking address: each present only when valid. */
-export function readBookingHints(params: URLSearchParams): BookingHints {
+export function readBookingHints(params: ReadonlyURLSearchParams): BookingHints {
 	const hints: BookingHints = {};
 	const office = params.get('office');
 	if (office && HINT_ID.test(office)) hints.office = office;
@@ -125,7 +126,7 @@ export function bookingSuccessPath(slug: string, appointmentId: string): string 
 }
 
 /** `?appointment=` of the last page: a plain id, else `null` (the route answers 404). */
-export function readAppointmentId(params: URLSearchParams): string | null {
+export function readAppointmentId(params: ReadonlyURLSearchParams): string | null {
 	const value = params.get('appointment');
 	return value && APPOINTMENT_ID.test(value) ? value : null;
 }

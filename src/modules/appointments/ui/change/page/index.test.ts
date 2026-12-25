@@ -524,7 +524,7 @@ describe('screen 52 · «Αλλαγή ώρας» (U-136.3, U-136.4)', () => {
 		expect(vi.mocked(goto)).not.toHaveBeenCalled();
 		await redraw(appointment({}, { canReschedule: false, rescheduleDenial: 'LIMIT_REACHED' }));
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/appointments/${ID}`, { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/appointments/${ID}`, { replace: true })
 		);
 	});
 
@@ -555,7 +555,7 @@ describe('screen 52 · «Αλλαγή ώρας» (U-136.3, U-136.4)', () => {
 	it('P-W4 §4.3 (negative): opened by its address once the hour may not move, it gives way to the appointment in place', async () => {
 		draw('time', { value: appointment({}, { canReschedule: false }), depth: 0 });
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/appointments/${ID}`, { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/appointments/${ID}`, { replace: true })
 		);
 		expect(writes()).toHaveLength(0);
 	});
@@ -661,7 +661,8 @@ describe('screen 52 · «Για ποιον είναι το ραντεβού;» (
 		draw('for-whom', { memory });
 		await user().click(await screen.findByTestId('appointment-for-whom-add-relative'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/appointments/${ID}/relative`, {
-			state: { appointment: { depth: 2 } }
+			state: { appointment: { depth: 2 } },
+			persistState: true
 		});
 		document.body.innerHTML = '';
 		memory.choose(ID, 'rel-2');
@@ -786,7 +787,7 @@ describe('screen 52 · «Προσθήκη συγγενή» (record §8.2, P-W4 �
 		await user().click(cancel());
 		expect(go).not.toHaveBeenCalled();
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/appointments/${ID}/for-whom`, {
-			replaceState: true
+			replace: true
 		});
 		expect(memory.chosenFor(ID)).toBeNull();
 		expect(writes()).toHaveLength(0);

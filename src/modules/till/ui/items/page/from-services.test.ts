@@ -622,7 +622,7 @@ describe('«Δημιουργία {ν} ειδών» (D-W61-90 · D-W61-95)', () =
 		expect(reads(calls, '/doctor/activation/readiness').length).toBeGreaterThan(before.readiness);
 		expect(onWrite).toHaveBeenCalled();
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/items', {
-			replaceState: true
+			replace: true
 		});
 		// What was sent stays on the page until it leaves (the reads after it hold no row any more).
 		expect(

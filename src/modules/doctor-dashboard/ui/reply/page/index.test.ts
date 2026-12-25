@@ -158,7 +158,7 @@ describe('the reply to one review (wave 5.2 · screen 84 · D-W52-92)', () => {
 		await user.click(send());
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/reviews?review=${sampleReviewId(2)}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 		expect(server.writes().map((call) => [call.method, call.body])).toEqual([

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isRedirect } from '@sveltejs/kit';
-import { env } from '$env/dynamic/public';
+import { env } from '$shared/config/public-env';
 import { handle } from './hooks.server';
 
 /** Runs the hook for an address; the `Location` of its redirect, or `null` when it lets the request through. */
@@ -112,5 +112,54 @@ describe('hooks.server · the API’s origin joins the page’s policy (🔴 U-2
 			new Response('page', { headers: { 'content-security-policy': POLICY } })
 		);
 		expect(policy).toBe(POLICY);
+	});
+});
+
+describe('hooks.server · the security headers (🔴 Τ12)', () => {
+	it('a page carries them; a test’s http site asks for no https', async () => {
+		const address = 'https://edoctor.invalid/';
+		const event = { url: new URL(address), request: new Request(address) };
+		const resolve = vi.fn(async () => new Response('page'));
+		const { headers } = await handle({ event, resolve } as unknown as Parameters<typeof handle>[0]);
+		expect(headers.get('x-content-type-options')).toBe('nosniff');
+		expect(headers.get('permissions-policy')).toContain('camera=()');
+		expect(headers.has('strict-transport-security')).toBe(false);
+	});
+});
+
+describe('hooks.server · a deployed site knows its API (🔴 Τ9 of the web)', () => {
+	/** The server's start with these settings: the error it stops with, or `null` when it starts. */
+	async function startWith(settings: Record<string, string>): Promise<string | null> {
+		vi.resetModules();
+		const { env: fresh } = await import('$shared/config/public-env');
+		Object.assign(fresh, settings);
+		const { init } = await import('./hooks.server');
+		try {
+			await init();
+			return null;
+		} catch (failure) {
+			return (failure as Error).message;
+		}
+	}
+	afterEach(() => vi.resetModules());
+
+	it('🔴 without the API’s https address it does not start, never a silent `localhost`', async () => {
+		expect(await startWith({ PUBLIC_APP_ENV: 'production' })).toContain('PUBLIC_API_BASE_URL');
+		expect(
+			await startWith({
+				PUBLIC_APP_ENV: 'preview',
+				PUBLIC_API_BASE_URL: 'http://api.edoctor.invalid/api/v1'
+			})
+		).toContain('PUBLIC_API_BASE_URL');
+	});
+
+	it('with it, or on a developer’s machine, it starts', async () => {
+		expect(
+			await startWith({
+				PUBLIC_APP_ENV: 'production',
+				PUBLIC_API_BASE_URL: 'https://api.edoctor.invalid/api/v1'
+			})
+		).toBeNull();
+		expect(await startWith({ PUBLIC_APP_ENV: 'development' })).toBeNull();
 	});
 });

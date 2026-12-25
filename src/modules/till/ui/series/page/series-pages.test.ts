@@ -405,7 +405,7 @@ describe('«Νέα σειρά» (wave 6.1 · screen 103, D-W61-6B)', () => {
 			}
 		]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-settings/series?office=${PIRAEUS}`, {
-			replaceState: true
+			replace: true
 		});
 		expect(onWrite).toHaveBeenCalled();
 	});
@@ -599,7 +599,7 @@ describe('one series (wave 6.1 · screen 103, D-W61-6C / 6D / 6F)', () => {
 			}
 		]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-settings/series?office=${PIRAEUS}`, {
-			replaceState: true
+			replace: true
 		});
 		expect(onWrite).toHaveBeenCalled();
 	});
@@ -696,7 +696,7 @@ describe('one series (wave 6.1 · screen 103, D-W61-6C / 6D / 6F)', () => {
 			{ method: 'POST', path: `${SERIES_PATH}/${APY}/archive`, search: {}, body: {} }
 		]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-settings/series?office=${PIRAEUS}`, {
-			replaceState: true
+			replace: true
 		});
 		// The series that went is never read again.
 		const after = calls.filter(
@@ -798,7 +798,7 @@ describe('one series (wave 6.1 · screen 103, D-W61-6C / 6D / 6F)', () => {
 		open({ page: pageOf('0199c000-0000-7000-8000-000000000999') });
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/series', {
-				replaceState: true
+				replace: true
 			})
 		);
 	});
@@ -885,7 +885,7 @@ describe('one tax of a series’ invoice (wave 6.1 · screen 103, D-W61-6E / 6F)
 			}
 		]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-settings/series/${TPY}`, {
-			replaceState: true
+			replace: true
 		});
 	});
 
@@ -1009,7 +1009,7 @@ describe('one tax of a series’ invoice (wave 6.1 · screen 103, D-W61-6E / 6F)
 		open({ page: pageOf(ALP, 'fee') });
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-settings/series/${ALP}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 		cleanup();

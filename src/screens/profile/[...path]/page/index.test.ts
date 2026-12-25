@@ -167,7 +167,7 @@ afterEach(() => {
 });
 
 function visit(path: string) {
-	(page as { url: URL }).url = new URL(path, 'http://localhost');
+	(page as { url: typeof page.url }).url = new URL(path, 'http://localhost');
 }
 
 function draw(data: ProfileScreenData, start: SessionStatus = 'member') {
@@ -376,7 +376,7 @@ describe('screens/profile/[...path] · 🔴 D-W4-78 (review w4-w9-r1 MAJOR-1, U-
 		expect(bodies[1]).toEqual(bodies[0]);
 		expect(bodies[1]).toMatchObject({ firstName: 'Μαρία', lastName: WORDS });
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replace: true })
 		);
 	});
 
@@ -420,7 +420,7 @@ describe('screens/profile/[...path] · 🔴 D-W4-78 (review w4-w9-r1 MAJOR-1, U-
 		await press().click(confirm);
 		await waitFor(() => expect(calls.filter((call) => call.method === 'DELETE')).toHaveLength(2));
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replace: true })
 		);
 	});
 
@@ -430,7 +430,7 @@ describe('screens/profile/[...path] · 🔴 D-W4-78 (review w4-w9-r1 MAJOR-1, U-
 			visit('/profile/relatives/new');
 			const handle = drawWithSession(data, 'guest');
 			await waitFor(() =>
-				expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replaceState: true })
+				expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replace: true })
 			);
 			expect(handle().session.expired).toBe(false);
 			expect(screen.getByTestId('relatives-guest')).toBeInTheDocument();
@@ -449,7 +449,7 @@ describe('screens/profile/[...path] · 🔴 D-W4-78 (review w4-w9-r1 MAJOR-1, U-
 		const asked = calls.length;
 		await handle().session.signOut();
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replace: true })
 		);
 		expect(screen.queryByTestId('relatives-form')).toBeNull();
 		expect(screen.getByTestId('relatives-guest')).toBeInTheDocument();
@@ -470,7 +470,7 @@ describe('screens/profile/[...path] · 🔴 D-W4-78 (review w4-w9-r1 MAJOR-1, U-
 		expect(screen.getByTestId('relatives-guest')).toBeInTheDocument();
 		nothingOfTheirs();
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replace: true })
 		);
 		expect(calls).toHaveLength(asked);
 	});
@@ -488,7 +488,7 @@ describe('screens/profile/[...path] · 🔴 D-W4-78 (review w4-w9-r1 MAJOR-1, U-
 			expect(calls.some((call) => call.url.includes('/patient/pat-2/relatives'))).toBe(true)
 		);
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replace: true })
 		);
 		expect(screen.queryByTestId('relatives-form')).toBeNull();
 		nothingOfTheirs();
@@ -506,7 +506,7 @@ describe('screens/profile/[...path] · 🔴 D-W4-78 (review w4-w9-r1 MAJOR-1, U-
 		expect(screen.queryByTestId('relatives-form')).toBeNull();
 		nothingOfTheirs();
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replace: true })
 		);
 		nothingOfTheirs();
 	});
@@ -686,7 +686,7 @@ describe('screens/profile/[...path] · 🔴 D-W4-78 (review w4-w9-r1 MAJOR-1, U-
 			await waitFor(() => expect(signIn()).not.toBeInTheDocument());
 			nothingOfTheirs();
 			await waitFor(() =>
-				expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replaceState: true })
+				expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replace: true })
 			);
 		});
 
@@ -765,8 +765,7 @@ describe('screens/profile/[...path] · wave 4.5, «Ρυθμίσεις λογαρ
 		await user.click(screen.getByTestId('settings-option-en'));
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith('/en/profile/account-settings/language', {
-				noScroll: true,
-				keepFocus: true
+				reset: false
 			})
 		);
 		expect(calls).toEqual([]);

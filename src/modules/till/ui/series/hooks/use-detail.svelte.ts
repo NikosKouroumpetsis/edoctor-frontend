@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { m } from '$paraglide/messages.js';
 import { ApiError } from '$shared/lib/http';
@@ -100,7 +100,7 @@ export function useTillSeriesDetail(options: {
 		leaving = true;
 		// The section's address, already resolved by the screen in the page's language.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		untrack(() => void goto(options.links().list, { replaceState: true }));
+		untrack(() => void goto(options.links().list, { replace: true }));
 	});
 
 	// One refusal ends the session once, however often the page draws itself again.
@@ -164,7 +164,7 @@ export function useTillSeriesDetail(options: {
 		const to = officeId ? options.links().office(officeId) : options.links().list;
 		// The office's list, already resolved by the screen in the page's language.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(to, { replaceState: true });
+		void goto(to, { replace: true });
 	}
 
 	/** A refusal of «Αποθήκευση»: the session, the name under its field, a lock read again; else the page's words. */

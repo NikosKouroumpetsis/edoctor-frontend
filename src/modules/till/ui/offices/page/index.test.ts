@@ -214,7 +214,7 @@ describe('«Έδρα και ιατρεία» with ONE office — its form at onc
 		open({ places: [KIFISIAS], server: { branches: [row(KIFISIAS.id, 0)] } });
 		const form = await page();
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(officePath(KIFISIAS.id), { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith(officePath(KIFISIAS.id), { replace: true })
 		);
 		expect(within(form).getByRole('heading', { level: 2 })).toHaveTextContent('Έδρα και ιατρεία');
 		expect(form).toHaveTextContent('Το ιατρείο σας είναι και η έδρα σας στην ΑΑΔΕ.');
@@ -477,7 +477,7 @@ describe('the page of one office (D-W61-39, 3B, 3C; U-255)', () => {
 			}
 		]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/offices', {
-			replaceState: true
+			replace: true
 		});
 	});
 
@@ -488,7 +488,7 @@ describe('the page of one office (D-W61-39, 3B, 3C; U-255)', () => {
 		await user.type(field('till-office-tax-office'), 'x');
 		await user.click(screen.getByTestId('till-office-cancel'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/offices', {
-			replaceState: true
+			replace: true
 		});
 		expect(writes(calls)).toEqual([]);
 	});
@@ -514,7 +514,7 @@ describe('the page of one office (D-W61-39, 3B, 3C; U-255)', () => {
 			{ method: 'PATCH', path: `/erp-issuer/branches/${PATISION.id}`, body: { isHq: true } }
 		]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/offices', {
-			replaceState: true
+			replace: true
 		});
 	});
 
@@ -535,7 +535,7 @@ describe('the page of one office (D-W61-39, 3B, 3C; U-255)', () => {
 			{ method: 'DELETE', path: `/erp-issuer/branches/${PATISION.id}`, body: {} }
 		]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/offices', {
-			replaceState: true
+			replace: true
 		});
 	});
 
@@ -628,7 +628,7 @@ describe('«Προσθήκη ταμείου» on an office without a till (D-W61
 			}
 		]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/offices', {
-			replaceState: true
+			replace: true
 		});
 	});
 
@@ -834,7 +834,7 @@ describe('addresses and the frame of the section (D-W61-39, D-W61-3E)', () => {
 		open({ officeId: GONE });
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/offices', {
-				replaceState: true
+				replace: true
 			})
 		);
 		expect(screen.queryByTestId('till-office')).toBeNull();

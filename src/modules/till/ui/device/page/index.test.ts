@@ -525,7 +525,7 @@ describe('«Η συσκευή» — «Ιατρείο» (D-W63-0A · D-W63-21 · 
 		);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(
 			`/doctor/till-settings/devices/${SAMSUNG}?office=${SECOND}`,
-			{ replaceState: true }
+			{ replace: true }
 		);
 	});
 
@@ -651,7 +651,7 @@ describe('«Η συσκευή» — «Αφαίρεση συσκευής» (U-255
 			expect.objectContaining({ method: 'DELETE', path: station(SUNMI), body: { officeId: SEAT } })
 		]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-settings/devices?office=${SEAT}`, {
-			replaceState: true
+			replace: true
 		});
 	});
 
@@ -775,7 +775,7 @@ describe('«Η συσκευή» — an ended licence, a device not there (D-W63-
 		open({ stationId: '0199c000-0000-7000-8000-0000000000ff' });
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-settings/devices?office=${SEAT}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 	});

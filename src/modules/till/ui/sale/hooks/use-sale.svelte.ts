@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { m } from '$paraglide/messages.js';
 import { msUntilNextPlatformDay } from '$shared/lib/format-day-time';
@@ -188,7 +188,7 @@ export function useTillSale(options: {
 		if (leaving) return;
 		leaving = true;
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(options.links().till, { replaceState: true });
+		void goto(options.links().till, { replace: true });
 	}
 	$effect(() => {
 		if (gone || readOnly) untrack(() => toTill());
@@ -281,7 +281,7 @@ export function useTillSale(options: {
 	function toCart() {
 		if (leaving) return;
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(options.links().cart, { replaceState: true });
+		void goto(options.links().cart, { replace: true });
 	}
 
 	/**

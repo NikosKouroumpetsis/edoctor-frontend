@@ -134,7 +134,7 @@
 		event.preventDefault();
 		// The screen's address, already resolved (a module knows no route).
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(href, { state: { appointment: { depth: 1 } } });
+		void goto(href, { state: { appointment: { depth: 1 } }, persistState: true });
 	}
 
 	function changeLabel(row: AppointmentRow): string {

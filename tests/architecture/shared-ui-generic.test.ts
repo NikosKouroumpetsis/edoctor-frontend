@@ -234,8 +234,7 @@ function isUserText(value: string): boolean {
 const IMPORT = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)(['"])([^'"]+)\1/g;
 const FEATURE_IMPORT =
 	/^(\$modules|\$screens|\$routes)(\/|$)|(^|\/)(src\/)?(routes|screens|modules)\//;
-const PRODUCT_CONTEXT =
-	/^\$app\/(?!environment$)|^\$paraglide\/runtime|^\$shared\/preferences\/i18n/;
+const PRODUCT_CONTEXT = /^\$app\/(?!env$)|^\$paraglide\/runtime|^\$shared\/preferences\/i18n/;
 const DOMAIN_WORD =
 	/edoctor|doctor|clinic|patient|appointment|booking|specialt|γιατρ|ιατρ|ραντεβ|ασθεν|κράτησ|κρατησ/giu;
 const BRAND_MARK = /(['"`>])\s*e\+\s*(['"`<])/g;
@@ -593,7 +592,7 @@ const fixture = (path: string, text: string): SourceFile => ({ path, text: strip
 const generic = fixture(
 	'src/shared/ui/primitives/widget/widget.svelte',
 	`<script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { m } from '$paraglide/messages.js';
 	import { Ionicon } from '$shared/ui/icons/ionicon';
 	let { label, closeLabel, type = 'button', size = 'default' }: { label: string; closeLabel: string; type?: string; size?: string } = $props();
@@ -889,7 +888,7 @@ describe('shared UI generic checker', () => {
 	it('U-02.1: rule 6 reports reading the product’s route or locale, never the technical browser flag', () => {
 		const file = fixture(
 			'src/shared/ui/organisms/bar/bar.svelte',
-			`<script lang="ts">\n\timport { browser } from '$app/environment';\n\timport { page } from '$app/state';\n\timport { resolve } from '$app/paths';\n\timport { localizeHref } from '$paraglide/runtime';\n\timport { getPageLocale } from '$shared/preferences/i18n/page-locale';\n</script>`
+			`<script lang="ts">\n\timport { browser } from '$app/env';\n\timport { page } from '$app/state';\n\timport { resolve } from '$app/paths';\n\timport { localizeHref } from '$paraglide/runtime';\n\timport { getPageLocale } from '$shared/preferences/i18n/page-locale';\n</script>`
 		);
 		expect(
 			findUiIssues(file)

@@ -26,7 +26,7 @@ const DOCUMENT = '0193d000-0000-7000-8000-000000000125';
 beforeEach(() => {
 	calls = [];
 	vi.useFakeTimers({ now: Date.parse('2026-11-14T10:40:00.000Z'), toFake: ['Date'] });
-	(page as { url: URL }).url = new URL('http://localhost/doctor/till-attention');
+	(page as { url: typeof page.url }).url = new URL('http://localhost/doctor/till-attention');
 	vi.stubGlobal(
 		'fetch',
 		vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
@@ -79,7 +79,7 @@ afterEach(() => {
 	cleanup();
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
-	(page as { url: URL }).url = new URL('http://localhost/');
+	(page as { url: typeof page.url }).url = new URL('http://localhost/');
 });
 
 function draw() {
@@ -110,7 +110,7 @@ describe('🔴 D-W64-6A · D-W64-62: the screen of «Θέλουν προσοχή
 	});
 
 	it('the addresses in the page’s language — «‹» to 96 and «Διόρθωση» to 134 under `/en`', async () => {
-		(page as { url: URL }).url = new URL('http://localhost/en/doctor/till-attention');
+		(page as { url: typeof page.url }).url = new URL('http://localhost/en/doctor/till-attention');
 		draw();
 		const fix = await screen.findByTestId('till-attention-rejected-fix');
 		expect(fix).toHaveAttribute('href', `/en/doctor/till-documents/${DOCUMENT}/fix`);

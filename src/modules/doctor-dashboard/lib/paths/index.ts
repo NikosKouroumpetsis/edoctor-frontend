@@ -1,3 +1,4 @@
+import type { ReadonlyURLSearchParams } from '$app/state';
 import { isUuid } from '$shared/lib/ids';
 import type {
 	DoctorCalendarReturnCode,
@@ -148,7 +149,9 @@ const PATIENT_KINDS: readonly DoctorNewAppointmentPatientKey['kind'][] = [
 ];
 
 /** `?kind=&id=` read against the closed words and a server id; anything else is no patient chosen. */
-function readNewAppointmentPatient(search: URLSearchParams): DoctorNewAppointmentPatientKey | null {
+function readNewAppointmentPatient(
+	search: ReadonlyURLSearchParams
+): DoctorNewAppointmentPatientKey | null {
 	const kind = PATIENT_KINDS.find((candidate) => candidate === search.get('kind'));
 	const id = search.get('id');
 	return kind && id && isUuid(id) ? { kind, id } : null;
@@ -164,7 +167,7 @@ function readNewAppointmentPatient(search: URLSearchParams): DoctorNewAppointmen
  */
 export function readDoctorAppointmentsAddress(
 	rest: string | undefined,
-	search: URLSearchParams
+	search: ReadonlyURLSearchParams
 ): DoctorAppointmentsAddress | undefined {
 	const tab = TABS.find((candidate) => candidate === search.get('tab')) ?? 'upcoming';
 	const office = search.get('office');
@@ -566,7 +569,7 @@ export type DoctorReviewsAddress =
  */
 export function readDoctorReviewsAddress(
 	rest: string | undefined,
-	search: URLSearchParams
+	search: ReadonlyURLSearchParams
 ): DoctorReviewsAddress | undefined {
 	if (!rest) {
 		const review = search.get('review');
@@ -826,7 +829,7 @@ export function doctorBookingRulePath(rule: DoctorBookingRule): string {
  * D-W53-85.9). U-65.6: any other `from` is none.
  */
 const BOOKING_RETURN = 'booking';
-export function readDoctorBookingReturn(search: URLSearchParams): boolean {
+export function readDoctorBookingReturn(search: ReadonlyURLSearchParams): boolean {
 	return search.get('from') === BOOKING_RETURN;
 }
 export const doctorBookingReturnSearch = `?from=${BOOKING_RETURN}`;
@@ -878,7 +881,7 @@ const CALENDAR_SYNC_RETURN_PROVIDERS: Record<string, DoctorCalendarSyncProvider>
  * page then takes the words out of the address.
  */
 export function readDoctorCalendarSyncReturn(
-	search: URLSearchParams
+	search: ReadonlyURLSearchParams
 ): { outcome: DoctorCalendarSyncOutcome | null } | null {
 	const codes = search.getAll('code');
 	const providers = search.getAll('provider');
@@ -1023,7 +1026,7 @@ export function doctorTillSeriesOfficeSearch(officeId: string): string {
  * 🔴 D-W61-59 · U-65.6: the office an address of «Σειρές παραστατικών» names — a server id only (one value, a uuid); none,
  * two, or anything else is `null` (the page then shows its first office).
  */
-export function readDoctorTillSeriesOffice(search: URLSearchParams): string | null {
+export function readDoctorTillSeriesOffice(search: ReadonlyURLSearchParams): string | null {
 	const values = search.getAll(DOCTOR_TILL_SERIES_OFFICE_PARAM);
 	return values.length === 1 && isUuid(values[0]) ? values[0] : null;
 }
@@ -1500,7 +1503,9 @@ export function doctorTillReportsSearch(search: Partial<DoctorTillReportsSearch>
  * 🔴 D-W64-86 · U-65.6: the search of 137 as the page may read it — each name once, a word of small letters, a day's shape, a
  * uuid; anything else (two values, a longer word, a name of another shape) is `null` (the page's own choice).
  */
-export function readDoctorTillReportsSearch(search: URLSearchParams): DoctorTillReportsSearch {
+export function readDoctorTillReportsSearch(
+	search: ReadonlyURLSearchParams
+): DoctorTillReportsSearch {
 	const one = (key: string, shape: (value: string) => boolean) => {
 		const values = search.getAll(key);
 		return values.length === 1 && shape(values[0]) ? values[0] : null;
@@ -2245,7 +2250,7 @@ export type DoctorCalendarAddress =
  * 🔴 U-65.6: the calendar's search read against closed lists — a view of the three (any other reads the month), a day the
  * calendar has (anything else reads today), an office that is a server id (anything else every office).
  */
-export function readDoctorCalendarState(search: URLSearchParams): DoctorCalendarState {
+export function readDoctorCalendarState(search: ReadonlyURLSearchParams): DoctorCalendarState {
 	const view = DOCTOR_CALENDAR_VIEWS.find((candidate) => candidate === search.get('view'));
 	const date = search.get('date');
 	const office = search.get('office');
@@ -2263,7 +2268,7 @@ export function readDoctorCalendarState(search: URLSearchParams): DoctorCalendar
  */
 export function readDoctorCalendarAddress(
 	rest: string | undefined,
-	search: URLSearchParams
+	search: ReadonlyURLSearchParams
 ): DoctorCalendarAddress | undefined {
 	const state = readDoctorCalendarState(search);
 	if (!rest) return { view: 'calendar', state };
@@ -2341,7 +2346,9 @@ export type DoctorCalendarReturn = DoctorCalendarState & { hub?: true };
  * (its «Αποθήκευση» / «Άκυρο» / «‹» lead to the hub, whose «‹» leads to the calendar); U-65.6: any other `back` is none.
  * `null` without `from=calendar` (the hours' own way).
  */
-export function readDoctorCalendarReturn(search: URLSearchParams): DoctorCalendarReturn | null {
+export function readDoctorCalendarReturn(
+	search: ReadonlyURLSearchParams
+): DoctorCalendarReturn | null {
 	if (search.get('from') !== 'calendar') return null;
 	const state = readDoctorCalendarState(search);
 	return search.get('back') === CALENDAR_HUB_WORD ? { ...state, hub: true } : state;

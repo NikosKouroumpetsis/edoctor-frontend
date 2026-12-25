@@ -772,14 +772,14 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 					'src/modules/doctor-onboarding/ui/steps/page/office.svelte',
 					'<script lang="ts">\n\tvoid client.fetchQuery({ queryKey: [], queryFn: read });\n</script>'
 				),
-				// … and what the rules allow: the hints' own writer, a `let` inside a function, a `goto` with `replaceState: true`.
+				// … and what the rules allow: the hints' own writer, a `let` inside a function, a `goto` with `replace: true`.
 				planted(
 					'src/modules/appointments/lib/booking/url/index.ts',
 					"export function hints() {\n\tconst search = new URLSearchParams();\n\tsearch.set('office', id);\n\tlet i = 0;\n\treturn `?appointment=${id}`;\n}"
 				),
 				planted(
 					'src/modules/appointments/ui/booking/hooks/use-navigation.svelte.ts',
-					'void goto(path, { replaceState: true, noScroll: true, keepFocus: true, state: page.state });'
+					'void goto(path, { replace: true, reset: false, state: page.state });'
 				)
 			])
 		).toEqual([
@@ -855,10 +855,10 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 						'src/modules/profile/lib/paths/index.ts',
 						'export const relativeDonePath = (name: string) => `/profile/relatives?done=del&name=${name}`;'
 					),
-					// … and what the rules allow there: an id in a path, a fixed word in the search, `replaceState: true`.
+					// … and what the rules allow there: an id in a path, a fixed word in the search, `replace: true`.
 					planted(
 						'src/screens/profile/[...path]/hooks/use-screen.svelte.ts',
-						'const editHref = (id: string) => href(`/profile/relatives/${id}`);\nvoid goto(list, { replaceState: true });'
+						'const editHref = (id: string) => href(`/profile/relatives/${id}`);\nvoid goto(list, { replace: true });'
 					),
 					planted(
 						'src/modules/appointments/lib/paths/index.ts',
@@ -971,7 +971,7 @@ describe('🔴 U-112.2: the drafts live in the root’s provider, and go nowhere
 					),
 					planted(
 						'src/modules/till/ui/provider/hooks/use-provider.svelte.ts',
-						'void goto(options.links().provider, { replaceState: true });'
+						'void goto(options.links().provider, { replace: true });'
 					)
 				])
 			)

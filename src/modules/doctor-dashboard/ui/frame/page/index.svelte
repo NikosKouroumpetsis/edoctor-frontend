@@ -148,10 +148,10 @@
 
 	let memberHere = false;
 	let askedSignIn = false;
-	const leave = () => void goto(href(doctorFramePaths.home), { replaceState: true });
+	const leave = () => void goto(href(doctorFramePaths.home), { replace: true });
 	// 🔴 D-W61-1A: the doctor's own home (his «Μενού» with the till's licence alone), in place of a page that is not his.
 	const toHome = () =>
-		void goto(href(doctorHomePath(standing?.kind ?? 'doctor')), { replaceState: true });
+		void goto(href(doctorHomePath(standing?.kind ?? 'doctor')), { replace: true });
 	$effect(() => {
 		const now = gate;
 		const flowOpen = session?.flowOpen ?? false;

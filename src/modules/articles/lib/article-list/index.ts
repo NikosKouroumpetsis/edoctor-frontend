@@ -1,3 +1,4 @@
+import type { ReadonlyURLSearchParams } from '$app/state';
 import { m } from '$paraglide/messages.js';
 import { PLATFORM_TIME_ZONE } from '$shared/config/time-zone';
 import { resolveMediaUrl } from '$shared/lib/http';
@@ -73,7 +74,7 @@ export function formatArticleDate(iso: string | null | undefined, locale: Suppor
 }
 
 /** The kind an address asks (`?type=`): the one reader for a doctor's articles page (S-07.3: a route reads no parameter). */
-export function readArticleType(params: URLSearchParams): ArticleTypeDto | null {
+export function readArticleType(params: ReadonlyURLSearchParams): ArticleTypeDto | null {
 	return articleTypeFromParam(params.get('type'));
 }
 

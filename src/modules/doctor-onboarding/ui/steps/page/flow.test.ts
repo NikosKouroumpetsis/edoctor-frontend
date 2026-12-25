@@ -82,7 +82,6 @@ beforeEach(() => {
 afterEach(() => {
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
-	history.replaceState(null, '');
 });
 
 function draw(
@@ -120,10 +119,11 @@ const user = () => userEvent.setup({ delay: null });
 const next = () => screen.getByTestId('doctor-onboarding-next');
 const field = (name: string) => screen.getByLabelText(name) as HTMLInputElement;
 const writes = () => calls.filter((call) => call.method !== 'GET');
-const opened = (path: string, depth: number, replaceState = false) =>
+const opened = (path: string, depth: number, replace = false) =>
 	expect(vi.mocked(goto)).toHaveBeenCalledWith(path, {
-		replaceState,
-		state: { onboarding: { depth } }
+		replace,
+		state: { onboarding: { depth } },
+		persistState: true
 	});
 /** The step's content is drawn: its frame is there and the server's progress has come. */
 const ready = async () => {
@@ -193,8 +193,8 @@ describe('the steps’ frame (record §6.3, D-W3-31, U-81.2)', () => {
 	});
 
 	it('🔴 review w3-w3 R1 MINOR-5 (U-112.2): after a reload the entry still knows the pages behind it — «Πίσω» goes BACK, never a second entry', async () => {
-		history.replaceState({ 'sveltekit:states': { onboarding: { depth: 2 } } }, '');
-		const { back } = draw('specialty');
+		// The router gives a reloaded entry its state back (`persistState`, guard `stored-page-state.test.ts`).
+		const { back } = draw('specialty', { depth: 2 });
 		await ready();
 		await user().click(screen.getByTestId('doctor-onboarding-back'));
 		expect(back).toHaveBeenCalledTimes(1);

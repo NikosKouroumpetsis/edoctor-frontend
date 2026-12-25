@@ -83,7 +83,7 @@
 	// comes back here); beside a document (from 1128) in place of the open one, the list keeping its scroll. A new tab, or
 	// a press with a modifier, keeps the link.
 	const steps = useHistorySteps('tillDocument');
-	const OPEN_IN_PLACE = { replaceState: true, noScroll: true, keepFocus: true };
+	const OPEN_IN_PLACE = { replace: true, reset: false };
 	function open(documentId: string, event: MouseEvent) {
 		if (!isPlainClick(event)) return;
 		event.preventDefault();

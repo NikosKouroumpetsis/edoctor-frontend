@@ -275,7 +275,7 @@ describe('🔴 screen 113 «Κάρτα σε εξέλιξη» (wave 6.2, card w62
 		await card();
 		expect(vi.mocked(goto)).not.toHaveBeenCalled();
 		await vi.advanceTimersByTimeAsync(2_000);
-		expect(vi.mocked(goto).mock.calls).toEqual([[DONE, { replaceState: true }]]);
+		expect(vi.mocked(goto).mock.calls).toEqual([[DONE, { replace: true }]]);
 	});
 
 	it('🔴 D-W62-EM: issued — before 2″ the page stays at 113 with «Πληρώθηκε · Εκδίδεται η απόδειξη…» (nothing written); at 2″ ⇒ 115 of the receipt, ONCE, in place of 113', async () => {
@@ -289,7 +289,7 @@ describe('🔴 screen 113 «Κάρτα σε εξέλιξη» (wave 6.2, card w62
 		);
 		expect(vi.mocked(goto)).not.toHaveBeenCalled();
 		await vi.advanceTimersByTimeAsync(500);
-		expect(vi.mocked(goto).mock.calls).toEqual([[DONE, { replaceState: true }]]);
+		expect(vi.mocked(goto).mock.calls).toEqual([[DONE, { replace: true }]]);
 		await vi.advanceTimersByTimeAsync(10_000);
 		expect(vi.mocked(goto)).toHaveBeenCalledTimes(1);
 		expect(writes()).toEqual([]);
@@ -304,7 +304,7 @@ describe('🔴 screen 113 «Κάρτα σε εξέλιξη» (wave 6.2, card w62
 		await vi.advanceTimersByTimeAsync(50);
 		expect(vi.mocked(goto)).not.toHaveBeenCalled();
 		await vi.advanceTimersByTimeAsync(900);
-		expect(vi.mocked(goto).mock.calls).toEqual([[DONE, { replaceState: true }]]);
+		expect(vi.mocked(goto).mock.calls).toEqual([[DONE, { replace: true }]]);
 		await vi.advanceTimersByTimeAsync(5_000);
 		expect(vi.mocked(goto)).toHaveBeenCalledTimes(1);
 	});
@@ -315,10 +315,10 @@ describe('🔴 screen 113 «Κάρτα σε εξέλιξη» (wave 6.2, card w62
 		await vi.advanceTimersByTimeAsync(500);
 		focusManager.setFocused(true);
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		await vi.advanceTimersByTimeAsync(5_000);
-		expect(vi.mocked(goto).mock.calls).toEqual([['/doctor/till', { replaceState: true }]]);
+		expect(vi.mocked(goto).mock.calls).toEqual([['/doctor/till', { replace: true }]]);
 		cleanup();
 		vi.mocked(goto).mockClear();
 		open({ attempt: issued() });
@@ -334,7 +334,7 @@ describe('🔴 screen 113 «Κάρτα σε εξέλιξη» (wave 6.2, card w62
 		const { messages } = open({ attempt: issued() }, { from: FROM });
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-sale/${FROM}/pay`, {
-				replaceState: true
+				replace: true
 			})
 		);
 		expect(Date.now() - NOW).toBeLessThan(2_000);
@@ -404,7 +404,7 @@ describe('🔴 screen 113 «Κάρτα σε εξέλιξη» (wave 6.2, card w62
 		await fireEvent.click(cancel);
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-sale/${CART}/pay`, {
-				replaceState: true
+				replace: true
 			})
 		);
 		expect(writes()).toHaveLength(1);
@@ -485,7 +485,7 @@ describe('🔴 screen 113 «Κάρτα σε εξέλιξη» (wave 6.2, card w62
 	it('🔴 D-W62-CE · D-W62-01 (negative): with an ended licence of the till — «Ταμείο» in place of 113, as 107 / 112 and the application; no cancel is sent', async () => {
 		const { writes } = open({ attempt: toSunmi(20_000) }, { till: 'EXPIRED' });
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(writes()).toEqual([]);
 	});
@@ -493,13 +493,13 @@ describe('🔴 screen 113 «Κάρτα σε εξέλιξη» (wave 6.2, card w62
 	it('🔴 D-W62-C3 · C5 (negative): a payment not there for the doctor (404), or of another receipt than the address’s — «Ταμείο» in place of 113', async () => {
 		open({ attempt: atTerminal(), reads: [404] });
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		cleanup();
 		vi.mocked(goto).mockClear();
 		open({ attempt: atTerminal({ cartId: id(0xd2) }) });
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 	});
 

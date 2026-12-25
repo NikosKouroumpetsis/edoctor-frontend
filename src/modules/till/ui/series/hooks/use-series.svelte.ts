@@ -1,9 +1,9 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
-import { goto } from '$app/navigation';
+import { browser } from '$app/env';
 import { m } from '$paraglide/messages.js';
 import { ApiError } from '$shared/lib/http';
+import { gotoTop } from '$shared/lib/navigation';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import { getSessionOptional } from '$shared/state/session';
 import { getToastsOptional } from '$shared/ui/molecules/toast';
@@ -197,8 +197,7 @@ export function useTillSeries(options: {
 		/** 🔴 D-W61-59: another office — its address (`?office=<id>`), in place of this one's in the history. */
 		pickOffice(officeId: string) {
 			// The section's address with the office, already resolved by the screen in the page's language.
-			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(options.links().office(officeId), { replaceState: true, keepFocus: true });
+			void gotoTop(options.links().office(officeId), { replace: true });
 		},
 		/** 🔴 D-W61-5E: «Αρχειοθετημένες (ν)» opens (reading them again, now) or closes. */
 		toggleArchived() {

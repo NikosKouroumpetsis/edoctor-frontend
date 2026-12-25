@@ -1,3 +1,4 @@
+import type { ReadonlyURLSearchParams } from '$app/state';
 import type {
 	MarketplaceGender,
 	MarketplacePaymentOption,
@@ -163,7 +164,9 @@ export function buildSearchDoctorsFilterParams(
  * The filters of a results address, read the way the criteria are (`readSearchDoctorsCriteria`): only these names,
  * the first value of each, everything else ignored.
  */
-export function readSearchDoctorsFilters(searchParams: URLSearchParams): SearchDoctorsFilters {
+export function readSearchDoctorsFilters(
+	searchParams: ReadonlyURLSearchParams
+): SearchDoctorsFilters {
 	const params: SearchDoctorsFilterParams = {};
 	for (const key of searchDoctorsFilterParamKeys) {
 		const value = searchParams.get(key);

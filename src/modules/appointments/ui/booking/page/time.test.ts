@@ -84,7 +84,7 @@ describe('«Διαθεσιμότητα» of the booking (record §3.3, U-102)', 
 		await user().click(save());
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(
 			`/doctors/${SLUG}/booking?office=off-b&date=2026-11-09&time=10%3A00&service=svc-simple`,
-			{ replaceState: true }
+			{ replace: true }
 		);
 	});
 
@@ -94,7 +94,7 @@ describe('«Διαθεσιμότητα» of the booking (record §3.3, U-102)', 
 		await user().click(screen.getByTestId('booking-cancel'));
 		expect(draft.slot).toEqual({ officeId: 'off-a', date: '2026-11-08', startMinute: 570 });
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctors/${SLUG}/booking?${HINTS}`, {
-			replaceState: true
+			replace: true
 		});
 	});
 
@@ -109,7 +109,7 @@ describe('«Διαθεσιμότητα» of the booking (record §3.3, U-102)', 
 		);
 		await user().click(screen.getByTestId('booking-cancel'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctors/${SLUG}?service=svc-simple`, {
-			replaceState: true
+			replace: true
 		});
 	});
 });

@@ -51,7 +51,9 @@ beforeEach(() => {
 	issuer = null;
 	branches = [];
 	seriesOf = {};
-	(page as { url: URL }).url = new URL('http://localhost/doctor/till-settings/business');
+	(page as { url: typeof page.url }).url = new URL(
+		'http://localhost/doctor/till-settings/business'
+	);
 	vi.stubGlobal(
 		'matchMedia',
 		vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
@@ -242,7 +244,7 @@ beforeEach(() => {
 
 afterEach(() => {
 	vi.unstubAllGlobals();
-	(page as { url: URL }).url = new URL('http://localhost/');
+	(page as { url: typeof page.url }).url = new URL('http://localhost/');
 });
 
 function draw(
@@ -351,7 +353,7 @@ describe('the screen of «Ρυθμίσεις ταμείου» (wave 6.1 · scree
 	});
 
 	it('🔴 D-W61-2H: the list’s addresses are the doctor’s — «‹» to «Μενού», the row to its section', async () => {
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till-settings');
+		(page as { url: typeof page.url }).url = new URL('http://localhost/doctor/till-settings');
 		draw('doctor', null);
 		expect(screen.getByTestId('till-settings-back')).toHaveAttribute('href', '/doctor/menu');
 		expect(screen.getByTestId('till-settings-business')).toHaveAttribute(
@@ -393,7 +395,9 @@ describe('the screen of «Έδρα και ιατρεία» (wave 6.1 · screen 1
 
 	it('🔴 D-W61-38 / 39: screen 86’s OWN card — its photo, its line, «Έδρα» in «Κύριο»’s place, the till’s line in the week’s (pink without a till), each to its page under the till’s address', async () => {
 		branches = [branchRow(SAMPLE_OFFICE_A, 0)];
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till-settings/offices');
+		(page as { url: typeof page.url }).url = new URL(
+			'http://localhost/doctor/till-settings/offices'
+		);
 		drawAt(OFFICES);
 		const seat = await screen.findByTestId(`till-offices-office-${SAMPLE_OFFICE_A}`);
 		const other = screen.getByTestId(`till-offices-office-${SAMPLE_OFFICE_B}`);
@@ -486,7 +490,9 @@ describe('the screen of «Έδρα και ιατρεία» (wave 6.1 · screen 1
 	});
 
 	it('🔴 D-W61-3E · U-248.3: the till’s licence alone — «Νέο ιατρείο» opens screen 86’s first step under the till’s address, «Άκυρο» back to «Έδρα και ιατρεία»', async () => {
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till-settings/offices/new');
+		(page as { url: typeof page.url }).url = new URL(
+			'http://localhost/doctor/till-settings/offices/new'
+		);
 		drawAt({ section: 'offices', officeId: null, step: 'find' }, 'payments');
 		const find = await screen.findByTestId('doctor-new-office-find');
 		expect(within(find).getByRole('link', { name: 'Πίσω' })).toHaveAttribute(
@@ -501,7 +507,7 @@ describe('the screen of «Έδρα και ιατρεία» (wave 6.1 · screen 1
 		drawAt({ section: 'offices', officeId: null, step: 'find' }, 'doctor');
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/offices', {
-				replaceState: true
+				replace: true
 			})
 		);
 		expect(screen.queryByTestId('doctor-new-office-find')).toBeNull();
@@ -515,7 +521,7 @@ describe('the screen of «Έδρα και ιατρεία» (wave 6.1 · screen 1
 		);
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/offices', {
-				replaceState: true
+				replace: true
 			})
 		);
 		expect(screen.queryByTestId('doctor-new-office-confirm')).toBeNull();
@@ -571,7 +577,7 @@ describe('the screen of «Σειρές παραστατικών» (wave 6.1 · s
 	});
 
 	it('🔴 D-W61-59: the office its search names is the one shown — the doctor’s offices (screen 86’s read, once) in the box; another is the section’s address with it, in place of this one', async () => {
-		(page as { url: URL }).url = new URL(
+		(page as { url: typeof page.url }).url = new URL(
 			`http://localhost/doctor/till-settings/series?office=${SAMPLE_OFFICE_B}`
 		);
 		drawAt({ section: 'series', page: null });
@@ -588,12 +594,12 @@ describe('the screen of «Σειρές παραστατικών» (wave 6.1 · s
 		await userEvent.setup({ delay: null }).click(within(dialog).getAllByRole('radio')[0]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(
 			`/doctor/till-settings/series?office=${SAMPLE_OFFICE_A}`,
-			{ replaceState: true, keepFocus: true }
+			{ replace: true, reset: false }
 		);
 	});
 
 	it('🔴 D-W61-69 · D-W61-6A: the rows open their page, «Νέα σειρά» for the office shown — each address the doctor’s paths make, the office in the search', async () => {
-		(page as { url: URL }).url = new URL(
+		(page as { url: typeof page.url }).url = new URL(
 			`http://localhost/doctor/till-settings/series?office=${SAMPLE_OFFICE_B}`
 		);
 		drawAt({ section: 'series', page: null });
@@ -610,7 +616,7 @@ describe('the screen of «Σειρές παραστατικών» (wave 6.1 · s
 	});
 
 	it('🔴 D-W61-69: «Νέα σειρά» for the office its search names; one series with its office’s street and its «‹» to that office’s list', async () => {
-		(page as { url: URL }).url = new URL(
+		(page as { url: typeof page.url }).url = new URL(
 			`http://localhost/doctor/till-settings/series/new?office=${SAMPLE_OFFICE_B}`
 		);
 		drawAt({ section: 'series', page: { kind: 'new' } });
@@ -623,7 +629,7 @@ describe('the screen of «Σειρές παραστατικών» (wave 6.1 · s
 			expect((screen.getByTestId('till-series-name') as HTMLInputElement).value).toBe('ΑΠΥ-Γ')
 		);
 		cleanup();
-		(page as { url: URL }).url = new URL(
+		(page as { url: typeof page.url }).url = new URL(
 			'http://localhost/doctor/till-settings/series/0199c000-0000-7000-8000-000000000501'
 		);
 		drawAt({
@@ -642,14 +648,14 @@ describe('the screen of «Σειρές παραστατικών» (wave 6.1 · s
 	});
 
 	it('🔴 D-W61-6H · D-W61-6A (negative): with an ended licence «Νέα σειρά»’s address goes back to the section, with the office it named', async () => {
-		(page as { url: URL }).url = new URL(
+		(page as { url: typeof page.url }).url = new URL(
 			`http://localhost/doctor/till-settings/series/new?office=${SAMPLE_OFFICE_B}`
 		);
 		drawAt({ section: 'series', page: { kind: 'new' } }, 'doctor', 'EXPIRED');
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(
 				`/doctor/till-settings/series?office=${SAMPLE_OFFICE_B}`,
-				{ replaceState: true }
+				{ replace: true }
 			)
 		);
 		expect(screen.queryByTestId('till-series-create')).toBeNull();
@@ -662,7 +668,9 @@ describe('the screen of «Σειρές παραστατικών» (wave 6.1 · s
 			'?office=%3Cscript%3E',
 			`?office=${SAMPLE_OFFICE_B}&office=${SAMPLE_OFFICE_B}`
 		]) {
-			(page as { url: URL }).url = new URL(`http://localhost/doctor/till-settings/series${search}`);
+			(page as { url: typeof page.url }).url = new URL(
+				`http://localhost/doctor/till-settings/series${search}`
+			);
 			drawAt({ section: 'series', page: null });
 			const section = await screen.findByTestId('till-series');
 			await waitFor(() => expect(section).toHaveAttribute('data-office', SAMPLE_OFFICE_A), {
@@ -692,7 +700,7 @@ describe('the screen of «Είδη και τιμές» (wave 6.1 · screen 104, 
 
 	// Widened by D-W61-87 (card w61-w8): the section's address names no page under it (`page: null`).
 	it('🔴 D-W61-78: «Είδη και τιμές» at its address — «‹» to the list, the doctor’s items read; the items are not an office’s, so nothing of his offices is read', async () => {
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till-settings/items');
+		(page as { url: typeof page.url }).url = new URL('http://localhost/doctor/till-settings/items');
 		drawAt({ section: 'items', page: null });
 		const section = await screen.findByTestId('till-items');
 		await waitFor(() => expect(section).toHaveAttribute('data-view', 'list'));
@@ -703,7 +711,7 @@ describe('the screen of «Είδη και τιμές» (wave 6.1 · screen 104, 
 	});
 
 	it('🔴 D-W61-7E: the till’s licence alone — the same address, nothing of the profile asked', async () => {
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till-settings/items');
+		(page as { url: typeof page.url }).url = new URL('http://localhost/doctor/till-settings/items');
 		drawAt({ section: 'items', page: null }, 'payments');
 		const section = await screen.findByTestId('till-items');
 		await waitFor(() => expect(section).toHaveAttribute('data-view', 'list'));
@@ -732,7 +740,7 @@ describe('the screen of «Το είδος» (wave 6.1 · screen 105, D-W61-87)',
 	});
 
 	it('🔴 D-W61-87 · D-W61-88: the rows of «Είδη και τιμές» and its «Νέο είδος» lead to the item’s pages, resolved in the page’s language', async () => {
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till-settings/items');
+		(page as { url: typeof page.url }).url = new URL('http://localhost/doctor/till-settings/items');
 		drawAt({ section: 'items', page: null });
 		const section = await screen.findByTestId('till-items');
 		await waitFor(() => expect(section).toHaveAttribute('data-view', 'list'));
@@ -747,7 +755,9 @@ describe('the screen of «Το είδος» (wave 6.1 · screen 105, D-W61-87)',
 	});
 
 	it('🔴 D-W61-87: `items/<id>` — the item’s page, its «‹» to the section; `items/new` — «Νέο είδος»; nothing of the offices read', async () => {
-		(page as { url: URL }).url = new URL(`http://localhost/doctor/till-settings/items/${ITEM}`);
+		(page as { url: typeof page.url }).url = new URL(
+			`http://localhost/doctor/till-settings/items/${ITEM}`
+		);
 		drawAt({ section: 'items', page: { kind: 'item', itemId: ITEM } });
 		await waitFor(() => expect(screen.getByTestId('till-item-fields')).toBeInTheDocument());
 		expect(screen.getByTestId('till-item-back')).toHaveAttribute(
@@ -760,7 +770,9 @@ describe('the screen of «Το είδος» (wave 6.1 · screen 105, D-W61-87)',
 		expect(calls.some((call) => call.path === `/erp-item/items/${ITEM}`)).toBe(true);
 		expect(officeReads()).toEqual([]);
 		cleanup();
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till-settings/items/new');
+		(page as { url: typeof page.url }).url = new URL(
+			'http://localhost/doctor/till-settings/items/new'
+		);
 		drawAt({ section: 'items', page: { kind: 'new' } });
 		await waitFor(() => expect(screen.getByTestId('till-item-fields')).toBeInTheDocument());
 		expect(
@@ -769,7 +781,7 @@ describe('the screen of «Το είδος» (wave 6.1 · screen 105, D-W61-87)',
 	});
 
 	it('🔴 D-W61-93: «Από τις υπηρεσίες μου» beside «Νέο είδος» leads to its page, and a profile without services to «Υπηρεσίες και τιμές» (screen 83) — resolved in the page’s language; nothing of the offices read', async () => {
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till-settings/items');
+		(page as { url: typeof page.url }).url = new URL('http://localhost/doctor/till-settings/items');
 		drawAt({ section: 'items', page: null });
 		const section = await screen.findByTestId('till-items');
 		await waitFor(() => expect(section).toHaveAttribute('data-view', 'list'));
@@ -778,7 +790,7 @@ describe('the screen of «Το είδος» (wave 6.1 · screen 105, D-W61-87)',
 			'/doctor/till-settings/items/from-services'
 		);
 		cleanup();
-		(page as { url: URL }).url = new URL(
+		(page as { url: typeof page.url }).url = new URL(
 			'http://localhost/en/doctor/till-settings/items/from-services'
 		);
 		drawAt({ section: 'items', page: { kind: 'from-services' } });
@@ -801,13 +813,13 @@ describe('the screen of «Το είδος» (wave 6.1 · screen 105, D-W61-87)',
 	] as const)(
 		'🔴 D-W61-93 (negative): for %s «Από τις υπηρεσίες μου»’s address goes back to the section, its page never drawn nor read',
 		async (_who, kind, till) => {
-			(page as { url: URL }).url = new URL(
+			(page as { url: typeof page.url }).url = new URL(
 				'http://localhost/doctor/till-settings/items/from-services'
 			);
 			drawAt({ section: 'items', page: { kind: 'from-services' } }, kind, till);
 			await waitFor(() =>
 				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/items', {
-					replaceState: true
+					replace: true
 				})
 			);
 			expect(screen.queryByTestId('till-from-services')).toBeNull();
@@ -816,11 +828,13 @@ describe('the screen of «Το είδος» (wave 6.1 · screen 105, D-W61-87)',
 	);
 
 	it('🔴 D-W61-8B · D-W61-88 (negative): with an ended licence «Νέο είδος»’s address goes back to the section', async () => {
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till-settings/items/new');
+		(page as { url: typeof page.url }).url = new URL(
+			'http://localhost/doctor/till-settings/items/new'
+		);
 		drawAt({ section: 'items', page: { kind: 'new' } }, 'doctor', 'EXPIRED');
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/items', {
-				replaceState: true
+				replace: true
 			})
 		);
 		expect(screen.queryByTestId('till-item')).toBeNull();
@@ -847,7 +861,7 @@ describe('the screen of «Τρόποι πληρωμής» (wave 6.2 · screen 12
 	});
 
 	it('🔴 D-W62-14: the office its search names is the one shown — the doctor’s offices (screen 86’s read, once) in the box, its menu from its bundle; another is the section’s address with it, in place of this one; «‹» to the list', async () => {
-		(page as { url: URL }).url = new URL(
+		(page as { url: typeof page.url }).url = new URL(
 			`http://localhost/doctor/till-settings/pay?office=${SAMPLE_OFFICE_B}`
 		);
 		drawAt({ section: 'pay' });
@@ -865,7 +879,7 @@ describe('the screen of «Τρόποι πληρωμής» (wave 6.2 · screen 12
 		await userEvent.setup({ delay: null }).click(within(dialog).getAllByRole('radio')[0]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(
 			`/doctor/till-settings/pay?office=${SAMPLE_OFFICE_A}`,
-			{ replaceState: true, keepFocus: true }
+			{ replace: true, reset: false }
 		);
 	});
 
@@ -876,7 +890,9 @@ describe('the screen of «Τρόποι πληρωμής» (wave 6.2 · screen 12
 			'?office=%3Cscript%3E',
 			`?office=${SAMPLE_OFFICE_B}&office=${SAMPLE_OFFICE_B}`
 		]) {
-			(page as { url: URL }).url = new URL(`http://localhost/doctor/till-settings/pay${search}`);
+			(page as { url: typeof page.url }).url = new URL(
+				`http://localhost/doctor/till-settings/pay${search}`
+			);
 			drawAt({ section: 'pay' });
 			const body = await screen.findByTestId('till-pay-methods-body', {}, { timeout: 2000 });
 			await waitFor(() => expect(body).toHaveAttribute('data-office', SAMPLE_OFFICE_A), {
@@ -887,7 +903,7 @@ describe('the screen of «Τρόποι πληρωμής» (wave 6.2 · screen 12
 	});
 
 	it('🔴 D-W62-14: the till’s licence alone — the same page, his offices read for the box, nothing of the profile', async () => {
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till-settings/pay');
+		(page as { url: typeof page.url }).url = new URL('http://localhost/doctor/till-settings/pay');
 		drawAt({ section: 'pay' }, 'payments');
 		const body = await screen.findByTestId('till-pay-methods-body');
 		await waitFor(() => expect(body).toHaveAttribute('data-office', SAMPLE_OFFICE_A));
@@ -917,7 +933,7 @@ describe('the screen of «Τερματικά καρτών» (wave 6.2 · screen 
 	});
 
 	it('🔴 D-W62-2D: the office its search names is the one shown — the doctor’s offices (screen 86’s read, once) in the box, its devices from 121’s read; another is the section’s address with it; «‹» to the list; «Τρόποι πληρωμής» with the same office', async () => {
-		(page as { url: URL }).url = new URL(
+		(page as { url: typeof page.url }).url = new URL(
 			`http://localhost/doctor/till-settings/terminals?office=${SAMPLE_OFFICE_B}`
 		);
 		// Widened by D-W62-38 (card w62-w3): 121's address names no WebECR page under it (`page: null`).
@@ -940,7 +956,7 @@ describe('the screen of «Τερματικά καρτών» (wave 6.2 · screen 
 		await userEvent.setup({ delay: null }).click(within(dialog).getAllByRole('radio')[0]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(
 			`/doctor/till-settings/terminals?office=${SAMPLE_OFFICE_A}`,
-			{ replaceState: true, keepFocus: true }
+			{ replace: true, reset: false }
 		);
 	});
 
@@ -951,7 +967,7 @@ describe('the screen of «Τερματικά καρτών» (wave 6.2 · screen 
 			'?office=%3Cscript%3E',
 			`?office=${SAMPLE_OFFICE_B}&office=${SAMPLE_OFFICE_B}`
 		]) {
-			(page as { url: URL }).url = new URL(
+			(page as { url: typeof page.url }).url = new URL(
 				`http://localhost/doctor/till-settings/terminals${search}`
 			);
 			drawAt({ section: 'terminals', page: null });
@@ -968,7 +984,7 @@ describe('the screen of «Τερματικό WebECR» (wave 6.2 · screen 122, D
 	const TERMINAL = '0199c000-0000-7000-8000-0000000000e3';
 
 	it('🔴 D-W62-38: the WebECR page the address names is the module’s — Step 1 for the office its search names (its «‹» to 121 of that office), a step of a terminal with its «‹» to the terminal’s page', async () => {
-		(page as { url: URL }).url = new URL(
+		(page as { url: typeof page.url }).url = new URL(
 			`http://localhost/doctor/till-settings/terminals/webecr/new?office=${SAMPLE_OFFICE_B}`
 		);
 		drawAt({ section: 'terminals', page: { kind: 'new' } });
@@ -977,7 +993,7 @@ describe('the screen of «Τερματικό WebECR» (wave 6.2 · screen 122, D
 			`/doctor/till-settings/terminals?office=${SAMPLE_OFFICE_B}`
 		);
 		cleanup();
-		(page as { url: URL }).url = new URL(
+		(page as { url: typeof page.url }).url = new URL(
 			`http://localhost/doctor/till-settings/terminals/webecr/${TERMINAL}/activate?office=${SAMPLE_OFFICE_B}`
 		);
 		drawAt({
@@ -991,21 +1007,21 @@ describe('the screen of «Τερματικό WebECR» (wave 6.2 · screen 122, D
 	});
 
 	it('🔴 D-W62-01 · D-W62-38 (negative): with an ended licence Step 1’s address goes back to 121, a step’s to its terminal’s page — each with the office it named', async () => {
-		(page as { url: URL }).url = new URL(
+		(page as { url: typeof page.url }).url = new URL(
 			`http://localhost/doctor/till-settings/terminals/webecr/new?office=${SAMPLE_OFFICE_B}`
 		);
 		drawAt({ section: 'terminals', page: { kind: 'new' } }, 'doctor', 'EXPIRED');
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(
 				`/doctor/till-settings/terminals?office=${SAMPLE_OFFICE_B}`,
-				{ replaceState: true }
+				{ replace: true }
 			)
 		);
 		expect(screen.queryByTestId('till-webecr-details')).toBeNull();
 		cleanup();
 		vi.mocked(goto).mockClear();
 		for (const step of ['activate', 'correct'] as const) {
-			(page as { url: URL }).url = new URL(
+			(page as { url: typeof page.url }).url = new URL(
 				`http://localhost/doctor/till-settings/terminals/webecr/${TERMINAL}/${step}?office=${SAMPLE_OFFICE_B}`
 			);
 			drawAt(
@@ -1016,7 +1032,7 @@ describe('the screen of «Τερματικό WebECR» (wave 6.2 · screen 122, D
 			await waitFor(() =>
 				expect(vi.mocked(goto), step).toHaveBeenCalledWith(
 					`/doctor/till-settings/terminals/webecr/${TERMINAL}?office=${SAMPLE_OFFICE_B}`,
-					{ replaceState: true }
+					{ replace: true }
 				)
 			);
 			expect(screen.queryByTestId('till-webecr-activate')).toBeNull();
@@ -1049,7 +1065,7 @@ describe('the screen of «Συσκευές και εκτυπωτές» (wave 6.3
 	});
 
 	it('🔴 D-W63-11: the office its search names is the one shown — the doctor’s offices (screen 86’s read, once) in the box, its devices from one read; another is the section’s address with it; «‹» to the list; nothing written on opening (D-W63-10)', async () => {
-		(page as { url: URL }).url = new URL(
+		(page as { url: typeof page.url }).url = new URL(
 			`http://localhost/doctor/till-settings/devices?office=${SAMPLE_OFFICE_B}`
 		);
 		drawAt({ section: 'devices', stationId: null });
@@ -1068,12 +1084,12 @@ describe('the screen of «Συσκευές και εκτυπωτές» (wave 6.3
 		await userEvent.setup({ delay: null }).click(within(dialog).getAllByRole('radio')[0]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(
 			`/doctor/till-settings/devices?office=${SAMPLE_OFFICE_A}`,
-			{ replaceState: true, keepFocus: true }
+			{ replace: true, reset: false }
 		);
 	});
 
 	it('🔴 D-W63-40 (card w63-w4, screen 127): «Εμφάνιση απόδειξης» — the office its search names is the one shown, the doctor’s offices (screen 86’s read, once) in the box; another is the section’s address with it; «‹» to the list; nothing written on opening', async () => {
-		(page as { url: URL }).url = new URL(
+		(page as { url: typeof page.url }).url = new URL(
 			`http://localhost/doctor/till-settings/look?office=${SAMPLE_OFFICE_B}`
 		);
 		drawAt({ section: 'look' });
@@ -1088,14 +1104,16 @@ describe('the screen of «Συσκευές και εκτυπωτές» (wave 6.3
 		await userEvent.setup({ delay: null }).click(within(dialog).getAllByRole('radio')[0]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(
 			`/doctor/till-settings/look?office=${SAMPLE_OFFICE_A}`,
-			{ replaceState: true, keepFocus: true }
+			{ replace: true, reset: false }
 		);
 	});
 
 	// Rewrites «… for the till’s licence alone the same row without one» by D-W64-7B (follow-up w64-w7b of screen 136): his
 	// row is «Ειδοποιήσεις», a link to his 93 (D-W64-77).
 	it('🔴 D-W63-58 · D-W63-57 · w64-w7b · D-W64-7B (card w63-w5, screen 128): «Αποστολή με email και SMS» — the doctor’s offices read once (the office of its preview), «‹» to the list, «Ειδοποιήσεις και SMS» a link to 93; for the till’s licence alone «Ειδοποιήσεις», a link to his 93; nothing written on opening', async () => {
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till-settings/delivery');
+		(page as { url: typeof page.url }).url = new URL(
+			'http://localhost/doctor/till-settings/delivery'
+		);
 		drawAt({ section: 'delivery' });
 		const body = await screen.findByTestId('till-delivery-body', {}, { timeout: 2000 });
 		await waitFor(() => expect(body).toHaveAttribute('data-office', SAMPLE_OFFICE_A));
@@ -1120,14 +1138,14 @@ describe('the screen of «Συσκευές και εκτυπωτές» (wave 6.3
 
 	it('🔴 D-W63-25 (card w63-w2): a device’s address (`devices/<id>`) draws its page (125) with the office of its search; a device the office does not have ⇒ 124 of that office, in its place', async () => {
 		const STATION = '0199c000-0000-7000-8000-0000000000a2';
-		(page as { url: URL }).url = new URL(
+		(page as { url: typeof page.url }).url = new URL(
 			`http://localhost/doctor/till-settings/devices/${STATION}?office=${SAMPLE_OFFICE_B}`
 		);
 		drawAt({ section: 'devices', stationId: STATION });
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(
 				`/doctor/till-settings/devices?office=${SAMPLE_OFFICE_B}`,
-				{ replaceState: true }
+				{ replace: true }
 			)
 		);
 		expect(deviceReads()).toHaveLength(1);
@@ -1142,7 +1160,7 @@ describe('the screen of «Συσκευές και εκτυπωτές» (wave 6.3
 			'?office=%3Cscript%3E',
 			`?office=${SAMPLE_OFFICE_B}&office=${SAMPLE_OFFICE_B}`
 		]) {
-			(page as { url: URL }).url = new URL(
+			(page as { url: typeof page.url }).url = new URL(
 				`http://localhost/doctor/till-settings/devices${search}`
 			);
 			drawAt({ section: 'devices', stationId: null });

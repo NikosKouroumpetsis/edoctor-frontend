@@ -398,7 +398,7 @@ describe('screen 54 · «Κριτική επίσκεψης» (record §10.2, U-1
 		await user().type(screen.getByTestId('appointment-rating-comment'), 'Πολύ προσεκτική');
 		await user().click(submit());
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/appointments/${ID}`, { replaceState: true })
+			expect(goto).toHaveBeenCalledWith(`/appointments/${ID}`, { replace: true })
 		);
 		// 🔴 D-W4-63 · D-W4-33: «Η κριτική υποβλήθηκε.» comes from the page's memory — no address the form asked for
 		// carries a `done`, a word of the review or anything after `?`.
@@ -447,7 +447,7 @@ describe('screen 54 · «Κριτική επίσκεψης» (record §10.2, U-1
 			const back = screen.getByTestId('booking-back');
 			expect(back).toHaveAttribute('href', '/appointments');
 			await user().click(back);
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/appointments', { replaceState: true });
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/appointments', { replace: true });
 			expect(go).not.toHaveBeenCalled();
 			cleanup();
 		}
@@ -501,7 +501,7 @@ describe('screen 54 · «Κριτική επίσκεψης» (record §10.2, U-1
 				})
 			)
 		});
-		expect(goto).toHaveBeenCalledWith(`/appointments/${ID}`, { replaceState: true });
+		expect(goto).toHaveBeenCalledWith(`/appointments/${ID}`, { replace: true });
 		expect(screen.queryByTestId('appointment-rating-blocker')).toBeNull();
 		expect(screen.getByTestId('appointment-rating-loading')).toBeInTheDocument();
 	});

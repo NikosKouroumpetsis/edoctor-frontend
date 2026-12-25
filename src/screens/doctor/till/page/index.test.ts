@@ -27,7 +27,7 @@ const ok = (data: unknown) =>
 beforeEach(() => {
 	calls = [];
 	vi.useFakeTimers({ now: Date.parse('2026-11-14T10:40:00.000Z'), toFake: ['Date'] });
-	(page as { url: URL }).url = new URL('http://localhost/doctor/till');
+	(page as { url: typeof page.url }).url = new URL('http://localhost/doctor/till');
 	vi.stubGlobal(
 		'fetch',
 		vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
@@ -77,7 +77,7 @@ afterEach(() => {
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
 	window.localStorage.clear();
-	(page as { url: URL }).url = new URL('http://localhost/');
+	(page as { url: typeof page.url }).url = new URL('http://localhost/');
 });
 
 function draw(status: 'ACTIVE' | 'EXPIRED' = 'ACTIVE') {
@@ -139,7 +139,7 @@ describe('🔴 U-251.3 (3) · D-W61-B5: the screen of «Ταμείο» (wave 6.1
 	});
 
 	it('the addresses in the page’s language — an ended licence’s «Λογαριασμός γιατρού» under `/en`', async () => {
-		(page as { url: URL }).url = new URL('http://localhost/en/doctor/till');
+		(page as { url: typeof page.url }).url = new URL('http://localhost/en/doctor/till');
 		draw('EXPIRED');
 		expect(await screen.findByTestId('till-home-expired-account')).toHaveAttribute(
 			'href',

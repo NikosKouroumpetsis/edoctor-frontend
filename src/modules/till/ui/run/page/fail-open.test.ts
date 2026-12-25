@@ -54,7 +54,7 @@ describe('🔴 D-W62-D6 · D9 · DB · EC · DE · 114’s presses (card w62-w13
 		void fireEvent.click(again);
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}/payments/${NEW_ATTEMPT}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 		expect(writes()).toHaveLength(1);
@@ -101,7 +101,7 @@ describe('🔴 D-W62-D6 · D9 · DB · EC · DE · 114’s presses (card w62-w13
 			await page();
 			await fireEvent.click(screen.getByTestId('till-sale-fail-again'));
 			await waitFor(() =>
-				expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}/pay`, { replaceState: true })
+				expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}/pay`, { replace: true })
 			);
 			expect(writes()).toEqual([]);
 		}
@@ -117,7 +117,7 @@ describe('🔴 D-W62-D6 · D9 · DB · EC · DE · 114’s presses (card w62-w13
 		await fireEvent.click(screen.getByTestId('till-sale-fail-again'));
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/done/${id(0xdd)}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 	});
@@ -142,7 +142,7 @@ describe('🔴 D-W62-D6 · D9 · DB · EC · DE · 114’s presses (card w62-w13
 			await page();
 			await fireEvent.click(screen.getByTestId('till-sale-fail-again'));
 			await waitFor(() =>
-				expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}/pay`, { replaceState: true })
+				expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}/pay`, { replace: true })
 			);
 			expect(writes()).toEqual([]);
 		}
@@ -167,7 +167,7 @@ describe('🔴 D-W62-D6 · D9 · DB · EC · DE · 114’s presses (card w62-w13
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(
 				`/doctor/till-sale/${HELD_CART}/payments/${HELD}?from=${CART}`,
-				{ replaceState: true }
+				{ replace: true }
 			)
 		);
 	});
@@ -188,7 +188,7 @@ describe('🔴 D-W62-D6 · D9 · DB · EC · DE · 114’s presses (card w62-w13
 		void fireEvent.click(resume);
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}/payments/${NEW_ATTEMPT}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 		const [first, second] = writes();
@@ -217,7 +217,7 @@ describe('🔴 D-W62-D6 · D9 · DB · EC · DE · 114’s presses (card w62-w13
 		await fireEvent.click(screen.getByTestId('till-sale-fail-declare'));
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/done/${id(0xdd)}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 	});

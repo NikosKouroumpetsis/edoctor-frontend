@@ -186,7 +186,7 @@ describe('screen 73 «Στοιχεία ασθενή» (D-W51-76)', () => {
 		await userEvent.click(screen.getByTestId('doctor-record-save'));
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/patients/record/${R}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 	});

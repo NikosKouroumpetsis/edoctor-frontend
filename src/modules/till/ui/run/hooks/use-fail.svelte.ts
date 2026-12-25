@@ -1,5 +1,5 @@
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { m } from '$paraglide/messages.js';
 import { ApiError } from '$shared/lib/http';
 import { isUuid, newUuid } from '$shared/lib/ids';

@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import { m } from '$paraglide/messages.js';
@@ -115,11 +115,15 @@ export function useDoctorOnboardingStep(
 				? doctorOnboardingEditPath(target)
 				: doctorOnboardingPath(target)
 		);
-	const navigate = (target: DoctorOnboardingScreen, deeper: number, replaceState = false) =>
+	const navigate = (target: DoctorOnboardingScreen, deeper: number, replace = false) =>
 		here
 			? // The sign-up's own address, resolved by the screen in the page's language.
 				// eslint-disable-next-line svelte/no-navigation-without-resolve
-				goto(hrefOf(target), { replaceState, state: { onboarding: { depth: deeper } } })
+				goto(hrefOf(target), {
+					replace,
+					state: { onboarding: { depth: deeper } },
+					persistState: true
+				})
 			: Promise.resolve();
 
 	// A guest, a sign-up not open, or a page ahead of the server's progress: the page that can be answered instead. Only a
@@ -336,7 +340,8 @@ export function useDoctorOnboardingStep(
 			// The sign-up's own address, resolved by the screen in the page's language.
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
 			void goto(context().href(doctorOnboardingEditPath(target)), {
-				state: { onboarding: { depth: depthHere() + 1 } }
+				state: { onboarding: { depth: depthHere() + 1 } },
+				persistState: true
 			});
 		},
 		get loadError() {

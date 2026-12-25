@@ -253,7 +253,8 @@ describe('🔴 screen 115 «Εκδόθηκε» (wave 6.2, card w62-w14; D-W62-E4
 		vi.mocked(goto).mockClear();
 		await fireEvent.click(fix);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-documents/${DOCUMENT}/fix`, {
-			state: { tillFix: { depth: 1 } }
+			state: { tillFix: { depth: 1 } },
+			persistState: true
 		});
 		expect(screen.queryByTestId('till-sale-done-again')).toBeNull();
 	});
@@ -278,11 +279,11 @@ describe('🔴 screen 115 «Εκδόθηκε» (wave 6.2, card w62-w14; D-W62-E4
 
 	it('🔴 D-W62-E4 · CE (negative): a receipt not the doctor’s (404) or an ended licence ⇒ «Ταμείο» in place of the page', async () => {
 		openDone({ reads: [null] });
-		await waitFor(() => expect(goto).toHaveBeenCalledWith('/doctor/till', { replaceState: true }));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith('/doctor/till', { replace: true }));
 		cleanup();
 		vi.mocked(goto).mockClear();
 		openDone({ reads: [issuedView()] }, { ended: true });
-		await waitFor(() => expect(goto).toHaveBeenCalledWith('/doctor/till', { replaceState: true }));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith('/doctor/till', { replace: true }));
 	});
 });
 
@@ -471,7 +472,7 @@ describe('🔴 «Νέα απόδειξη» of screen 115 (wave 6.2, cards w62-w1
 		await press('till-sale-done-new');
 		await press('till-sale-done-new');
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${NEW_CART}`, { replaceState: false })
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${NEW_CART}`, { replace: false })
 		);
 		expect(calls.some((call) => call.path === `${CARTS_PATH}/active`)).toBe(true);
 		const creates = writes().filter((call) => call.path === CARTS_PATH);
@@ -499,7 +500,7 @@ describe('🔴 «Νέα απόδειξη» of screen 115 (wave 6.2, cards w62-w1
 		expect(writes().filter((call) => call.path === CARTS_PATH)).toEqual([]);
 		await press('till-new-receipt-ask-keep');
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${OPEN}`, { replaceState: false })
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${OPEN}`, { replace: false })
 		);
 		expect(writes().filter((call) => call.path === CARTS_PATH)).toEqual([]);
 	});

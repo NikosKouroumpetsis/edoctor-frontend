@@ -64,7 +64,7 @@
 	let pane = $state<HTMLDivElement | null>(null);
 
 	// U-84 Π1: from 950 the newest conversation opens beside the list, in place of an empty side.
-	const OPEN_IN_PLACE = { replaceState: true, noScroll: true, keepFocus: true };
+	const OPEN_IN_PLACE = { replace: true, reset: false };
 	// eslint-disable-next-line svelte/no-navigation-without-resolve
 	const leaveToList = () => void goto(links.list);
 	const newest = $derived(list.rows[0]?.id);
@@ -80,7 +80,7 @@
 	// place of `/new` — a replace, never a step «‹» comes back to.
 	const startedIn = (id: string) =>
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(links.conversation(id), { replaceState: true, noScroll: true });
+		void goto(links.conversation(id), { replace: true, reset: false });
 	const known = $derived(fresh?.conversationId ?? null);
 	$effect(() => {
 		const id = known;

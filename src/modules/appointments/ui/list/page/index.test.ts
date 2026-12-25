@@ -473,9 +473,8 @@ describe('screen 50 · «Τα ραντεβού μου» (record §6.1, U-134)', 
 
 		draw({ list: listOf([visit(), visit({ id: A2 })]) });
 		expect(goto).toHaveBeenCalledWith(`/appointments/${A1}`, {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	});
 

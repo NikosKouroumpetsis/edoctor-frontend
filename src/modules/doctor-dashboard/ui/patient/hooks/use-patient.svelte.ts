@@ -1,5 +1,5 @@
 import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { ApiError } from '$shared/lib/http';
 import { readServerNow } from '$shared/lib/server-clock';
 import type { DoctorAppointmentFacts } from '$modules/doctor-dashboard/api/appointments';

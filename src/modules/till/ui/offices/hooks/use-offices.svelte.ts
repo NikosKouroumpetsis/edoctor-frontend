@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { m } from '$paraglide/messages.js';
 import { ApiError } from '$shared/lib/http';
@@ -111,9 +111,9 @@ export function useTillOffices(options: {
 			const links = options.links();
 			// The addresses are resolved by the screen in the page's language (a module knows no route).
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			if (id === null && only) void goto(links.office(only), { replaceState: true });
+			if (id === null && only) void goto(links.office(only), { replace: true });
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			else if (id !== null && !office) void goto(links.offices, { replaceState: true });
+			else if (id !== null && !office) void goto(links.offices, { replace: true });
 		});
 	});
 

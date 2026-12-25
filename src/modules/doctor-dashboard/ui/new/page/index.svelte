@@ -33,7 +33,7 @@
 	const done = (appointmentId: string) =>
 		// The screen's address, already resolved (a module knows no route).
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(links.appointment(appointmentId), { replaceState: true });
+		void goto(links.appointment(appointmentId), { replace: true });
 	const read = useDoctorNew({
 		locale: () => locale,
 		patient: () => patient,

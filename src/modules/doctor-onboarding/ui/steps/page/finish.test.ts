@@ -157,10 +157,11 @@ const ready = async () => {
 	await screen.findByTestId('doctor-onboarding-next');
 	await waitFor(() => expect(screen.queryByTestId('doctor-onboarding-loading')).toBeNull());
 };
-const opened = (path: string, depth: number, replaceState = false) =>
+const opened = (path: string, depth: number, replace = false) =>
 	expect(vi.mocked(goto)).toHaveBeenCalledWith(path, {
-		replaceState,
-		state: { onboarding: { depth } }
+		replace,
+		state: { onboarding: { depth } },
+		persistState: true
 	});
 /**
  * U-100 / D-W3-27: nothing of the sign-up's pages takes a colour under the pointer. The terms' link, a word of its

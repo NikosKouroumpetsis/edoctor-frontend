@@ -50,13 +50,13 @@ const paragraphs = () =>
 	);
 
 beforeEach(() => {
-	page.url.href = 'http://localhost/doctor/profile/about';
+	(page.url as URL).href = 'http://localhost/doctor/profile/about';
 	page.state = {};
 });
 afterEach(() => {
 	cleanup();
 	vi.unstubAllGlobals();
-	page.url.href = 'http://localhost/';
+	(page.url as URL).href = 'http://localhost/';
 });
 
 describe('the screen of «Όνομα και περιγραφή» (wave 5.2 · screen 79)', () => {

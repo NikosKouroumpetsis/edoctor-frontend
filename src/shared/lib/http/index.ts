@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { getLocale } from '$paraglide/runtime';
 import { getApiBaseUrl } from '$shared/config';
 import { getPathnameLocale } from '$shared/preferences/i18n/page-locale';

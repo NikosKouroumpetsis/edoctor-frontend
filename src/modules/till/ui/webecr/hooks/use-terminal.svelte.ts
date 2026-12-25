@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { m } from '$paraglide/messages.js';
 import { ApiError } from '$shared/lib/http';
@@ -90,7 +90,7 @@ export function useTillWebEcrTerminal(options: {
 		leaving = true;
 		// The section's address, already resolved by the screen in the page's language.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(options.links().terminals(back), { replaceState: true });
+		void goto(options.links().terminals(back), { replace: true });
 	}
 	// A terminal that is not there (another doctor's, removed meanwhile, a broken answer): 121, in its place.
 	$effect(() => {
@@ -324,7 +324,7 @@ export function useTillWebEcrTerminal(options: {
 			toasts?.show({ message: m.till_webecr_removed({ name }, { locale: options.locale() }) });
 			// The section's address, already resolved by the screen in the page's language.
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(options.links().terminals(back), { replaceState: true });
+			void goto(options.links().terminals(back), { replace: true });
 		}
 	};
 }

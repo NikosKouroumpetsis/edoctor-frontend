@@ -58,7 +58,7 @@ export function useTillRegistry(options: {
 	function toState() {
 		// The page's address, already resolved by the screen in the page's language.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(options.links().provider, { replaceState: true });
+		void goto(options.links().provider, { replace: true });
 	}
 
 	/** A refused write: the session ends; a row changed meanwhile is read again; the rest are words. */

@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { m } from '$paraglide/messages.js';
 import { ApiError } from '$shared/lib/http';
@@ -94,7 +94,7 @@ export function useTillSeriesTax(options: {
 		const to = gone ? options.links().list : options.links().series(options.seriesId());
 		// The section's or the series' address, already resolved by the screen in the page's language.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		untrack(() => void goto(to, { replaceState: true }));
+		untrack(() => void goto(to, { replace: true }));
 	});
 
 	// One refusal ends the session once, however often the page draws itself again.
@@ -141,7 +141,7 @@ export function useTillSeriesTax(options: {
 		leaving = true;
 		// The series' address, already resolved by the screen in the page's language.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(options.links().series(options.seriesId()), { replaceState: true });
+		void goto(options.links().series(options.seriesId()), { replace: true });
 	}
 
 	return {

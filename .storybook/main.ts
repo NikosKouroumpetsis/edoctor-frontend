@@ -15,14 +15,14 @@ const config: StorybookConfig = {
 	],
 	addons: ['@storybook/addon-svelte-csf', '@storybook/addon-a11y', '@storybook/addon-docs'],
 	// @storybook/sveltekit reuses our vite.config.ts and mocks `$app/*`. Storybook has no
-	// SvelteKit server to inject runtime env, so `$env/dynamic/public` points to the same
+	// SvelteKit server to inject runtime env, so `$app/env/public` points to the same
 	// empty stand-in the Vitest config uses and every `PUBLIC_*` setting keeps its default.
 	viteFinal: (viteConfig) =>
 		mergeConfig(viteConfig, {
 			resolve: {
 				alias: {
-					'$env/dynamic/public': fileURLToPath(
-						new URL('../vitest-mocks/env-dynamic-public.ts', import.meta.url)
+					'$app/env/public': fileURLToPath(
+						new URL('../vitest-mocks/app-env-public.ts', import.meta.url)
 					)
 				}
 			}

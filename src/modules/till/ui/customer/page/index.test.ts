@@ -531,12 +531,12 @@ describe('🔴 D-W62-55 · D-W62-59 · the card (`119-customer/shots/m-card.png`
 		await fireEvent.click(first);
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(
 			`/doctor/till-documents/for/business/${PHARMA.id}/${id(241)}`,
-			{ state: { tillPerson: { depth: 1 } } }
+			{ state: { tillPerson: { depth: 1 } }, persistState: true }
 		);
 		await fireEvent.click(screen.getByTestId('till-customer-invoices-all'));
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(
 			`/doctor/till-documents/for/business/${PHARMA.id}`,
-			{ state: { tillPerson: { depth: 1 } } }
+			{ state: { tillPerson: { depth: 1 } }, persistState: true }
 		);
 		// The address names the business by its id alone — never its name (D-W64-A8).
 		for (const [href] of vi.mocked(goto).mock.calls) {
@@ -944,9 +944,8 @@ describe('🔴 U-255 · D-W62-5B · «Αρχειοθέτηση πελάτη» (`
 			expect.objectContaining({ method: 'DELETE', path: `${TRADERS}/${pharma.id}`, body: {} })
 		]);
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith('/doctor/patients/businesses', {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	});
 
@@ -1005,7 +1004,7 @@ describe('🔴 U-102 · D-W62-5B · «Επικοινωνία» and «Στοιχ�
 		expect(writes(calls)[0].body).toEqual({ phoneNumber: '2106901300', email: 'new@example.test' });
 		await waitFor(() => expect(memory.savedOf(pharma.id)).toBe(true));
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/doctor/patients/businesses/${pharma.id}`, {
-			replaceState: true
+			replace: true
 		});
 	});
 
@@ -1059,7 +1058,7 @@ describe('🔴 U-102 · D-W62-5B · «Επικοινωνία» and «Στοιχ�
 		show({ page: { kind: 'edit', traderId: PHARMA.id }, server: { cards: [fresh(PHARMA)] } });
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/doctor/patients/businesses/${PHARMA.id}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 	});
@@ -1134,9 +1133,8 @@ describe('🔴 D-W62-54 · D-W62-5C · «Νέος πελάτης» (`m-new.png`,
 			]
 		]);
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/doctor/patients/businesses/${id(30)}`, {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	});
 
@@ -1169,9 +1167,8 @@ describe('🔴 D-W62-54 · D-W62-5C · «Νέος πελάτης» (`m-new.png`,
 		);
 		await fireEvent.click(screen.getByTestId('till-customer-new-open'));
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/doctor/patients/businesses/${PHARMA.id}`, {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	});
 
@@ -1435,7 +1432,7 @@ describe('🔴 D-W62-54 · D-W62-5C · «Νέος πελάτης» (`m-new.png`,
 		show({ page: { kind: 'new' }, till: 'EXPIRED' });
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenLastCalledWith('/doctor/patients/businesses', {
-				replaceState: true
+				replace: true
 			})
 		);
 	});

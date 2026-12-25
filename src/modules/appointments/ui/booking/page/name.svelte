@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { m } from '$paraglide/messages.js';
 	import { createForm, Validators } from '$shared/lib/form';
 	import { InlineNotice } from '$shared/ui/molecules/inline-notice';

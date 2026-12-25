@@ -56,7 +56,7 @@
 	// address — and of an address whose relative the person no longer keeps (deleted elsewhere, a stale link) — in the
 	// same paint as the rows; never below 950, where the list is the page.
 	const wide = new MediaQuery(`(min-width: ${breakpoints.split}px)`, false);
-	const OPEN_IN_PLACE = { replaceState: true, noScroll: true, keepFocus: true };
+	const OPEN_IN_PLACE = { replace: true, reset: false };
 	const named = $derived(
 		address.view === 'edit' && view === 'rows'
 			? (relatives.rows.find((relative) => relative.relativeId === address.relativeId) ?? null)
@@ -110,7 +110,7 @@
 		if (!listInstead) return;
 		// The screen's address, already resolved (a module knows no route).
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		untrack(() => void goto(links.list, { replaceState: true }));
+		untrack(() => void goto(links.list, { replace: true }));
 	});
 
 	// Beside the list «Άκυρο» and a save put the relative's form back as it is on file: a new one each time.

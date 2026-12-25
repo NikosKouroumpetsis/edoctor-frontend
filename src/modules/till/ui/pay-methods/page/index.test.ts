@@ -593,8 +593,8 @@ describe('«Τρόποι πληρωμής» — the page (wave 6.2 · screen 120
 		);
 		await user().click(within(dialog).getAllByRole('radio')[1]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-settings/pay?office=${SECOND}`, {
-			replaceState: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 		// What was changed in this office is dropped.
 		expect(screen.getByTestId('till-pay-methods-save')).toBeDisabled();
@@ -655,8 +655,8 @@ describe('«Τρόποι πληρωμής» — the page (wave 6.2 · screen 120
 		const dialog = await screen.findByTestId('till-pay-methods-offices');
 		await user().click(within(dialog).getAllByRole('radio')[0]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-settings/pay?office=${SEAT}`, {
-			replaceState: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 		await reopen(SEAT);
 		const body = await ready();

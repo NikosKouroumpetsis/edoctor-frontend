@@ -116,7 +116,10 @@ beforeEach(() => {
 		'matchMedia',
 		vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
 	);
-	(page as { url: URL }).url = new URL('/profile/account-settings/personal', 'http://localhost');
+	(page as { url: typeof page.url }).url = new URL(
+		'/profile/account-settings/personal',
+		'http://localhost'
+	);
 });
 
 afterEach(() => {
@@ -124,7 +127,7 @@ afterEach(() => {
 	vi.restoreAllMocks();
 	window.localStorage.clear();
 	window.sessionStorage.clear();
-	(page as { url: URL }).url = new URL('/', 'http://localhost');
+	(page as { url: typeof page.url }).url = new URL('/', 'http://localhost');
 	page.state = {};
 });
 
@@ -424,7 +427,7 @@ describe('screens/profile/[...path] · wave 4.5, screen 58 «Προσωπικά 
 		await user().type(await screen.findByTestId('personal-code-input'), '123456');
 		await user().click(screen.getByTestId('personal-code-verify'));
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith('/doctor/practice-settings/booking', { replaceState: true })
+			expect(goto).toHaveBeenCalledWith('/doctor/practice-settings/booking', { replace: true })
 		);
 	});
 

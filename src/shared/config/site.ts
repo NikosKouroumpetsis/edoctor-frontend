@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/public';
+import { env } from './public-env';
 
 const DEFAULT_SITE_ORIGIN = 'https://edoctor.gr';
 const BARE_ORIGIN = /^https?:\/\/[^/\s?#@]+$/iu;

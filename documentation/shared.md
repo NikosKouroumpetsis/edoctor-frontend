@@ -114,7 +114,7 @@ Wave 3 (the booking 30–31, the doctor's sign-up 33–42) adds, each generic an
   (one colour, `currentColor`); the Ionicons `swap-vertical-outline` and `bus-outline` (the office page's elevator and
   transport, extracted from the application's font by the task's tooling, as every glyph of `glyphs.ts`).
 - `lib/navigation`: `useSiteBack` (moved from the doctor module), `readHistoryDepth` / `HistoryDepthFlow` (how many steps
-  of a flow lie behind an entry of the history, also after a reload, from `history.state['sveltekit:states']`),
+  of a flow lie behind an entry of the history, also after a reload: every `goto` that counts steps asks for `persistState: true`; `gotoTop`: a move to the top with the focus kept),
   `isPlainClick` (a press the page may take over: the main button, no modifier, not already handled; moved from the
   booking's `use-navigation`, review w4-w4 R1 NIT-1 — a rule of the click, no word of a feature's).
 - `lib/location`'s `resolveDeviceLocation({ highAccuracy })`, `lib/http`'s `httpSessionPatch`.

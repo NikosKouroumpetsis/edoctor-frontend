@@ -220,7 +220,7 @@ const rows = () =>
 		.map((row) => (row.textContent ?? '').replace(/\s+/gu, ' ').trim());
 const fixedTo = (tillFixed: Record<string, unknown>) =>
 	expect(vi.mocked(goto)).toHaveBeenCalledWith(DOC_131, {
-		replaceState: true,
+		replace: true,
 		state: { tillFixed: { documentId: DOCUMENT, ...tillFixed } }
 	});
 
@@ -414,7 +414,8 @@ describe('🔴 screen 134 «Διόρθωση απορριφθέντος» (wave 
 		expect(text('till-fix-customer-confirm')).toBe('Επιλογή πελάτη');
 		await fireEvent.click(screen.getByTestId('till-fix-customer-confirm'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`${DOC_131}/fix/customer`, {
-			state: { tillFix: { depth: 2 } }
+			state: { tillFix: { depth: 2 } },
+			persistState: true
 		});
 		expect(writes(calls)).toEqual([]);
 	});
@@ -472,9 +473,7 @@ describe('🔴 screen 134 «Διόρθωση απορριφθέντος» (wave 
 
 	it('D-W64-51 (negative): «Άλλος πελάτης» of a document the server offers no «Αλλαγή πελάτη» for (a receipt) — back to its 131, nothing read of the businesses', async () => {
 		const { calls } = open({ step: 'customer' });
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(DOC_131, { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith(DOC_131, { replace: true }));
 		expect(calls.some((call) => call.path === TRADERS)).toBe(false);
 	});
 
@@ -493,9 +492,7 @@ describe('🔴 screen 134 «Διόρθωση απορριφθέντος» (wave 
 		const field = within(dialog).getByLabelText('Γιατί ακυρώνεται');
 		await fireEvent.input(field, { target: { value: '  Κόπηκε κατά λάθος ' } });
 		await fireEvent.click(screen.getByTestId('till-fix-cancel-confirm'));
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(DOC_131, { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith(DOC_131, { replace: true }));
 		expect(writes(calls)).toEqual([
 			{ method: 'POST', path: CANCEL_PATH, body: { reason: 'Κόπηκε κατά λάθος' } }
 		]);
@@ -558,16 +555,12 @@ describe('🔴 screen 134 «Διόρθωση απορριφθέντος» (wave 
 		expect(writes(till.calls)).toEqual([]);
 		cleanup();
 		const ended = open({ till: 'EXPIRED' });
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(DOC_131, { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith(DOC_131, { replace: true }));
 		expect(ended.calls).toEqual([]);
 		cleanup();
 		vi.mocked(goto).mockClear();
 		open({ document: ok(issuedView()) });
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(DOC_131, { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith(DOC_131, { replace: true }));
 	});
 
 	it('D-W64-51 · U-65.6 (negative): a category off the list and the provider’s text never show; a customer’s name with markup stays words', async () => {

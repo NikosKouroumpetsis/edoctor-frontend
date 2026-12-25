@@ -454,7 +454,7 @@ describe('Step 1 «Νέο τερματικό WebECR» (wave 6.2 · screen 122, D
 		await user().click(screen.getByTestId('till-webecr-details-save'));
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(terminalHref(NEW_ID, 'activate'), {
-				replaceState: true
+				replace: true
 			})
 		);
 		expect(writes(calls)).toEqual([
@@ -484,7 +484,7 @@ describe('Step 1 «Νέο τερματικό WebECR» (wave 6.2 · screen 122, D
 		await fields();
 		await user().click(screen.getByTestId('till-webecr-details-cancel'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-settings/terminals?office=${SEAT}`, {
-			replaceState: true
+			replace: true
 		});
 		expect(writes(calls)).toEqual([]);
 		vi.mocked(goto).mockClear();
@@ -624,7 +624,7 @@ describe('Step 2 «Ενεργοποίηση» (wave 6.2 · screen 122, D-W62-37,
 				body: { authCode: CODE }
 			}
 		]);
-		expect(vi.mocked(goto)).toHaveBeenCalledWith(terminalHref(WAITING_ID), { replaceState: true });
+		expect(vi.mocked(goto)).toHaveBeenCalledWith(terminalHref(WAITING_ID), { replace: true });
 		expect(onWrite).toHaveBeenCalled();
 		expect(
 			JSON.stringify(
@@ -735,14 +735,14 @@ describe('Step 2 «Ενεργοποίηση» (wave 6.2 · screen 122, D-W62-37,
 		await user().type(await field(), CODE);
 		await user().click(screen.getByTestId('till-webecr-activate-later'));
 		expect(toasts.current?.message).toBe('Το τερματικό περιμένει κωδικό ενεργοποίησης.');
-		expect(vi.mocked(goto)).toHaveBeenCalledWith(terminalHref(WAITING_ID), { replaceState: true });
+		expect(vi.mocked(goto)).toHaveBeenCalledWith(terminalHref(WAITING_ID), { replace: true });
 		expect(writes(calls)).toEqual([]);
 	});
 
 	it('an activated terminal has no Step 2 — its page in place of it; a gone one — 121', async () => {
 		let opened = open({ page: { kind: 'activate', terminalId: OFFICE_ID } });
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(terminalHref(OFFICE_ID), { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith(terminalHref(OFFICE_ID), { replace: true })
 		);
 		opened.view.unmount();
 		vi.unstubAllGlobals();
@@ -751,7 +751,7 @@ describe('Step 2 «Ενεργοποίηση» (wave 6.2 · screen 122, D-W62-37,
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(
 				`/doctor/till-settings/terminals?office=${SEAT}`,
-				{ replaceState: true }
+				{ replace: true }
 			)
 		);
 		expect(writes(opened.calls)).toEqual([]);
@@ -794,7 +794,7 @@ describe('«Διόρθωση στοιχείων» (wave 6.2 · screen 122, D-W62
 			}
 		]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(terminalHref(WAITING_ID, 'activate'), {
-			replaceState: true
+			replace: true
 		});
 	});
 
@@ -822,7 +822,7 @@ describe('«Διόρθωση στοιχείων» (wave 6.2 · screen 122, D-W62
 		await user().click(screen.getByTestId('till-webecr-details-save'));
 		await waitFor(() => expect(toasts.current?.message).toBe(GENERIC));
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(terminalHref(WAITING_ID), { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith(terminalHref(WAITING_ID), { replace: true })
 		);
 	});
 
@@ -831,7 +831,7 @@ describe('«Διόρθωση στοιχείων» (wave 6.2 · screen 122, D-W62
 		await fields();
 		await user().click(screen.getByTestId('till-webecr-details-cancel'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(terminalHref(WAITING_ID, 'activate'), {
-			replaceState: true
+			replace: true
 		});
 		expect(writes(calls)).toEqual([]);
 	});
@@ -1061,7 +1061,7 @@ describe('the terminal’s page (wave 6.2 · screen 122, D-W62-32 … 35, 38, U-
 			{ method: 'DELETE', path: `${BASE}/${OFFICE_ID}`, search: {}, body: {} }
 		]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-settings/terminals?office=${SEAT}`, {
-			replaceState: true
+			replace: true
 		});
 	});
 
@@ -1146,7 +1146,7 @@ describe('the terminal’s page (wave 6.2 · screen 122, D-W62-32 … 35, 38, U-
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(
 				`/doctor/till-settings/terminals?office=${SEAT}`,
 				{
-					replaceState: true
+					replace: true
 				}
 			)
 		);

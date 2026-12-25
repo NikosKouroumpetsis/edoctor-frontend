@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { deLocalizeHref } from '$paraglide/runtime';
 	import { modeSideOfPath } from '$shared/lib/mode-side';

@@ -686,7 +686,7 @@ describe('🔴 screen 108 · «Ποσό» (wave 6.2, card w62-w7; U-271, U-272, 
 		);
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-sale/${CART}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 		expect(messages()).toEqual(['Προστέθηκε: Ιατρική επίσκεψη · 80,00 €']);
@@ -783,7 +783,7 @@ describe('🔴 screen 108 · «Ποσό» (wave 6.2, card w62-w7; U-271, U-272, 
 		});
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-sale/${CART}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 	});
@@ -900,7 +900,7 @@ describe('🔴 screen 108 — the one writer and a receipt that is not there (wa
 		await user().type(screen.getByTestId('till-sale-add-price-field'), '35');
 		await user().click(screen.getByTestId('till-sale-add-price-go'));
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(messages()).toEqual([]);
 	});
@@ -919,7 +919,7 @@ describe('🔴 screen 108 — the one writer and a receipt that is not there (wa
 	it('🔴 D-W62-75 · D-W62-01 (negative): an ended licence of the till ⇒ «Ταμείο» — neither the receipt nor the items read, nothing written', async () => {
 		const { calls } = open({ till: 'EXPIRED' });
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(calls.filter((call) => call.path.startsWith('/erp-'))).toEqual([]);
 	});
@@ -929,9 +929,8 @@ describe('🔴 screen 108 — the one writer and a receipt that is not there (wa
 		await catalogue();
 		await user().click(screen.getByTestId('till-sale-add-tab-amount'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-sale/${CART}/add?tab=amount`, {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	});
 });

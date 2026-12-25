@@ -1,5 +1,5 @@
 import { createQuery } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { bookingPatientQuery } from '$modules/appointments/api/patient';
 import { relativesQuery } from '$modules/appointments/api/relatives';
 

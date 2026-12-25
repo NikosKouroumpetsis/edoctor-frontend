@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { m } from '$paraglide/messages.js';
 	import { getSessionOptional } from '$shared/state/session';
 	import { Ionicon } from '$shared/ui/icons/ionicon';

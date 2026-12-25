@@ -1,5 +1,5 @@
 import { createQueries } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { readQueryState } from '$shared/lib/query-state';
 import {
 	DOCTOR_AVAILABILITY_WINDOW_DAYS,

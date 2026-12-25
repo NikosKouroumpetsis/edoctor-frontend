@@ -297,7 +297,7 @@ describe('a write of the address leaves for the office, however its steps were o
 		await new Promise((done) => setTimeout(done, 60));
 		expect(view.asked()).toEqual([
 			[`${office(SAMPLE_OFFICE_A)}/address/pin`, undefined],
-			[office(SAMPLE_OFFICE_A), { replaceState: true }]
+			[office(SAMPLE_OFFICE_A), { replace: true }]
 		]);
 		expect(view.landed.at(-1)).toBe(office(SAMPLE_OFFICE_A));
 		expect(view.writes).toHaveLength(1);
@@ -327,7 +327,7 @@ describe('a write of the address leaves for the office, however its steps were o
 			expect(within(pane()).getByTestId('doctor-office')).toHaveAttribute('data-view', 'ready')
 		);
 		await new Promise((done) => setTimeout(done, 60));
-		expect(view.asked()).toEqual([[office(SAMPLE_OFFICE_A), { replaceState: true }]]);
+		expect(view.asked()).toEqual([[office(SAMPLE_OFFICE_A), { replace: true }]]);
 		expect(view.writes).toEqual([`PATCH ${officeApi(SAMPLE_OFFICE_A)}`]);
 	});
 
@@ -376,7 +376,7 @@ describe('a write of the address leaves for the office, however its steps were o
 		expect(view.asked()).toEqual([
 			[`${NEW}/confirm`, undefined],
 			[`${NEW}/pin`, undefined],
-			[office(SAMPLE_OFFICE_C), { replaceState: true }]
+			[office(SAMPLE_OFFICE_C), { replace: true }]
 		]);
 		expect(view.landed.at(-1)).toBe(office(SAMPLE_OFFICE_C));
 		expect(view.writes.filter((write) => write === 'POST /doctor/profile/offices')).toHaveLength(1);
@@ -494,7 +494,7 @@ describe('🔴 D-W53-84 · screen 90: the hours opened from «Ημερολόγι
 		);
 		await userEvent.setup().click(screen.getByTestId('doctor-hours-date-cancel'));
 		expect(goto).toHaveBeenLastCalledWith('/doctor/calendar?view=week&date=2026-11-16', {
-			replaceState: false
+			replace: false
 		});
 	});
 });
@@ -564,9 +564,7 @@ describe('🔴 D-W53-85.9 · screen 90: every page of the hours’ hub the calen
 		const steps = within(screen.getByTestId('doctor-hours-steps')).getAllByRole('radio');
 		await user().click(steps[3]);
 		await user().click(screen.getByTestId('doctor-hours-step-save'));
-		await waitFor(() =>
-			expect(goto).toHaveBeenLastCalledWith(`${HUB}${KEPT}`, { replaceState: true })
-		);
+		await waitFor(() => expect(goto).toHaveBeenLastCalledWith(`${HUB}${KEPT}`, { replace: true }));
 		expect(server.callsOf('PATCH')).toHaveLength(1);
 	});
 
@@ -575,7 +573,7 @@ describe('🔴 D-W53-85.9 · screen 90: every page of the hours’ hub the calen
 		hours({ view: 'day', weekday: 'wednesday' }, { ...CALENDAR, hub: true });
 		await screen.findByTestId('doctor-hours-day');
 		await user().click(screen.getByTestId('doctor-hours-day-cancel'));
-		expect(goto).toHaveBeenLastCalledWith(`${HUB}${KEPT}`, { replaceState: false });
+		expect(goto).toHaveBeenLastCalledWith(`${HUB}${KEPT}`, { replace: false });
 	});
 
 	it('D-W53-85.9 (negative): without `from=calendar` everything is as it was — the hub’s pages bare, «‹» to «Ρυθμίσεις ιατρείου», «Αποθήκευση» and «Άκυρο» to the bare hub', async () => {
@@ -597,12 +595,12 @@ describe('🔴 D-W53-85.9 · screen 90: every page of the hours’ hub the calen
 		expect(within(page).getByRole('link', { name: 'Πίσω' })).toHaveAttribute('href', HUB);
 		await user().click(within(screen.getByTestId('doctor-hours-steps')).getAllByRole('radio')[3]);
 		await user().click(screen.getByTestId('doctor-hours-step-save'));
-		await waitFor(() => expect(goto).toHaveBeenLastCalledWith(HUB, { replaceState: true }));
+		await waitFor(() => expect(goto).toHaveBeenLastCalledWith(HUB, { replace: true }));
 		cleanup();
 		hours({ view: 'day', weekday: 'wednesday' }, null);
 		await screen.findByTestId('doctor-hours-day');
 		await user().click(screen.getByTestId('doctor-hours-day-cancel'));
-		expect(goto).toHaveBeenLastCalledWith(HUB, { replaceState: false });
+		expect(goto).toHaveBeenLastCalledWith(HUB, { replace: false });
 	});
 });
 
@@ -669,12 +667,12 @@ describe('«Ρυθμίσεις κρατήσεων» in «Ρυθμίσεις ια
 		expect(within(page).getByRole('link', { name: 'Πίσω' })).toHaveAttribute('href', BOOKING);
 		await user().click(screen.getByRole('radio', { name: 'Έως 90 ημέρες μπροστά' }));
 		await user().click(screen.getByTestId('doctor-booking-horizon-save'));
-		await waitFor(() => expect(goto).toHaveBeenLastCalledWith(BOOKING, { replaceState: true }));
+		await waitFor(() => expect(goto).toHaveBeenLastCalledWith(BOOKING, { replace: true }));
 		cleanup();
 		booking({ section: 'booking', rule: 'notice' });
 		await screen.findByTestId('doctor-booking-notice');
 		await user().click(screen.getByTestId('doctor-booking-notice-cancel'));
-		expect(goto).toHaveBeenLastCalledWith(BOOKING, { replaceState: false });
+		expect(goto).toHaveBeenLastCalledWith(BOOKING, { replace: false });
 	});
 
 	it('🔴 D-W53-90: the hours opened from «Ρυθμίσεις κρατήσεων» — their «‹» below 950 leads back to it, and every page of their hub keeps the way; without it, as it was', async () => {
@@ -741,9 +739,9 @@ describe('«Σύνδεση ημερολογίου» in «Ρυθμίσεις ια
 		expect(goto).not.toHaveBeenCalled();
 	});
 
-	it('🔴 D-W53-100.3 · U-112.2: the return from the provider — its message over the cards, kept by the page, and its words leave the address at once (the hub’s own address in place of the entry, `replaceState: true`); words out of the lists show nothing and leave too', async () => {
+	it('🔴 D-W53-100.3 · U-112.2: the return from the provider — its message over the cards, kept by the page, and its words leave the address at once (the hub’s own address in place of the entry, `replace: true`); words out of the lists show nothing and leave too', async () => {
 		media(false);
-		const left = { replaceState: true, noScroll: true, keepFocus: true };
+		const left = { replace: true, reset: false };
 		calendarSync(
 			{ section: 'calendar-sync', choice: null },
 			{ calendarSyncReturn: { outcome: { code: 'CONSENT_DENIED', provider: 'google' } } }
@@ -787,12 +785,12 @@ describe('«Σύνδεση ημερολογίου» in «Ρυθμίσεις ια
 		expect(within(page).getByRole('link', { name: 'Πίσω' })).toHaveAttribute('href', HUB);
 		await user().click(screen.getByRole('radio', { name: 'Κλινική' }));
 		await user().click(screen.getByTestId('doctor-calendar-sync-google-write-save'));
-		await waitFor(() => expect(goto).toHaveBeenLastCalledWith(HUB, { replaceState: true }));
+		await waitFor(() => expect(goto).toHaveBeenLastCalledWith(HUB, { replace: true }));
 		cleanup();
 		calendarSync({ section: 'calendar-sync', choice: { provider: 'google', page: 'read' } });
 		await screen.findByTestId('doctor-calendar-sync-google-read');
 		await user().click(screen.getByTestId('doctor-calendar-sync-google-read-cancel'));
-		expect(goto).toHaveBeenLastCalledWith(HUB, { replaceState: false });
+		expect(goto).toHaveBeenLastCalledWith(HUB, { replace: false });
 	});
 });
 
@@ -907,7 +905,7 @@ describe('«Λογαριασμός γιατρού» in «Ρυθμίσεις ια
 		await screen.findByTestId('doctor-account-insurance');
 		expect(document.title).toBe('Ασφάλιση αστικής ευθύνης | eDoctor');
 		await user().click(screen.getByTestId('doctor-account-insurance-cancel'));
-		expect(goto).toHaveBeenLastCalledWith(HUB, { replaceState: false });
+		expect(goto).toHaveBeenLastCalledWith(HUB, { replace: false });
 		cleanup();
 		media(true);
 		account({ section: 'account', page: 'email' });
@@ -997,7 +995,7 @@ describe('🔴 wave 6.1 · screen 95 — «Λογαριασμός γιατρού
 		await userEvent
 			.setup({ delay: null })
 			.click(screen.getByTestId('doctor-account-insurance-cancel'));
-		expect(goto).toHaveBeenLastCalledWith(HUB, { replaceState: false });
+		expect(goto).toHaveBeenLastCalledWith(HUB, { replace: false });
 	});
 
 	it('(negative) two licences keep «Λογαριασμός γιατρού» inside «Ρυθμίσεις ιατρείου», beside its list, «‹» to it', async () => {

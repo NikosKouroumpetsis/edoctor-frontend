@@ -5,7 +5,7 @@ import QueryHarness from '$shared/query/query.harness.svelte';
 import SearchResults from './index.svelte';
 
 // The page as the SERVER draws it: `browser` off, so the read is off (the app's `enabled: browser`).
-vi.mock('$app/environment', () => ({
+vi.mock('$app/env', () => ({
 	browser: false,
 	dev: false,
 	building: false,
@@ -21,12 +21,12 @@ const CARDIOLOGY =
 
 afterEach(() => {
 	cleanup();
-	(page as { url: URL }).url = new URL('http://localhost/doctors');
+	(page as { url: typeof page.url }).url = new URL('http://localhost/doctors');
 });
 
 describe('search-doctors::ui::search-results (the server’s drawing)', () => {
 	it('§7.7 (NIT-9 of r1): without the server’s first page (its read failed) the server draws the skeletons — the browser asks at once', () => {
-		(page as { url: URL }).url = new URL(`http://localhost/doctors?${CARDIOLOGY}`);
+		(page as { url: typeof page.url }).url = new URL(`http://localhost/doctors?${CARDIOLOGY}`);
 		render(QueryHarness, {
 			props: { component: SearchResults, props: { data: { firstPage: null, serverNow: null } } }
 		});

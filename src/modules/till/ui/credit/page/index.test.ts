@@ -352,7 +352,7 @@ describe('🔴 screen 132 «Πιστωτικό» (wave 6.4, card w64-w3; D-W64-3
 		await fireEvent.click(screen.getByTestId('till-credit-bar-action'));
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(ISSUED_131, {
-				replaceState: true,
+				replace: true,
 				state: { tillCreditIssued: { documentId: CREDIT } }
 			})
 		);
@@ -407,7 +407,7 @@ describe('🔴 screen 132 «Πιστωτικό» (wave 6.4, card w64-w3; D-W64-3
 		// The fourth, with a key of its own, goes through: the credit note's 131.
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(ISSUED_131, {
-				replaceState: true,
+				replace: true,
 				state: { tillCreditIssued: { documentId: CREDIT } }
 			})
 		);
@@ -535,9 +535,7 @@ describe('🔴 screen 132 «Πιστωτικό» (wave 6.4, card w64-w3; D-W64-3
 		});
 		await ready();
 		await fireEvent.click(screen.getByTestId('till-credit-action'));
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(BACK_131, { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith(BACK_131, { replace: true }));
 		cleanup();
 		const ended = open({ refunds: [refused(401, 'Unauthorized')] });
 		await ready();
@@ -549,15 +547,13 @@ describe('🔴 screen 132 «Πιστωτικό» (wave 6.4, card w64-w3; D-W64-3
 		for (const reason of ['NOT_COMPLETED', 'CREDIT_NOTE', 'ALREADY_CREDITED']) {
 			open({ previews: [ok(previewView({ allowed: false, reason }))] });
 			await waitFor(() =>
-				expect(vi.mocked(goto), reason).toHaveBeenCalledWith(BACK_131, { replaceState: true })
+				expect(vi.mocked(goto), reason).toHaveBeenCalledWith(BACK_131, { replace: true })
 			);
 			cleanup();
 			vi.mocked(goto).mockClear();
 		}
 		open({ previews: [refused(404, 'Not found')] });
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(BACK_131, { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith(BACK_131, { replace: true }));
 		cleanup();
 		vi.mocked(goto).mockClear();
 		open({ previews: [refused(500, 'Server error')] });
@@ -620,7 +616,7 @@ describe('🔴 D-W64-36 · the kinds of doctor on 132 (table, wave 6.4, card w64
 		async (_name, kind, till) => {
 			const { calls } = open({ kind, till });
 			await waitFor(() =>
-				expect(vi.mocked(goto)).toHaveBeenCalledWith(BACK_131, { replaceState: true })
+				expect(vi.mocked(goto)).toHaveBeenCalledWith(BACK_131, { replace: true })
 			);
 			expect(calls).toEqual([]);
 		}
@@ -628,9 +624,7 @@ describe('🔴 D-W64-36 · the kinds of doctor on 132 (table, wave 6.4, card w64
 
 	it('🔴 D-W64-36 · U-245.7: the server’s LICENCE_NOT_ACTIVE (a licence that ended under the page) — 132 leaves for its 131', async () => {
 		open({ previews: [ok(previewView({ allowed: false, reason: 'LICENCE_NOT_ACTIVE' }))] });
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(BACK_131, { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith(BACK_131, { replace: true }));
 	});
 });
 
@@ -838,7 +832,7 @@ describe('🔴 D-W64-47 · 132 takes the card (card w64-w4)', () => {
 		expect(text('till-credit-bar')).toBe('90,00 € Στην κάρτα Επιστροφή');
 		await fireEvent.click(screen.getByTestId('till-credit-action'));
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`${BACK_131}/refund/${ATTEMPT}`, { replaceState: true })
+			expect(goto).toHaveBeenCalledWith(`${BACK_131}/refund/${ATTEMPT}`, { replace: true })
 		);
 		const sent = refunds(calls);
 		expect(sent).toHaveLength(1);
@@ -858,7 +852,7 @@ describe('🔴 D-W64-47 · 132 takes the card (card w64-w4)', () => {
 		await fireEvent.click(screen.getByTestId('till-credit-action'));
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(ISSUED_131, {
-				replaceState: true,
+				replace: true,
 				state: { tillCreditIssued: { documentId: CREDIT } }
 			})
 		);

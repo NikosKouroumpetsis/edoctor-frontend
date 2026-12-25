@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createQuery } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import type { Pathname, ResolvedPathname } from '$app/types';
 import { pushState, replaceState } from '$app/navigation';
 import { resolve } from '$app/paths';

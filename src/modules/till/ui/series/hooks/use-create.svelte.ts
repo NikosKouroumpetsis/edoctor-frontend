@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { m } from '$paraglide/messages.js';
 import { ApiError } from '$shared/lib/http';
@@ -208,7 +208,7 @@ export function useTillSeriesCreate(options: {
 			const to = office ? options.links().office(office.id) : options.links().list;
 			// The section's address, already resolved by the screen in the page's language.
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(to, { replaceState: true });
+			void goto(to, { replace: true });
 		},
 		/** 🔴 D-W61-60 «Δημιουργία σειράς»: nothing while a field is wrong; ⇒ the list of the office with its words. */
 		async create() {
@@ -241,7 +241,7 @@ export function useTillSeriesCreate(options: {
 			toasts?.show({ message: m.till_series_made({}, { locale: options.locale() }) });
 			// The office's list, already resolved by the screen in the page's language.
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(options.links().office(officeId), { replaceState: true });
+			void goto(options.links().office(officeId), { replace: true });
 		}
 	};
 }

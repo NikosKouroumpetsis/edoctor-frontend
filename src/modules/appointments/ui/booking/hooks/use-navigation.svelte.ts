@@ -14,7 +14,7 @@ export function useBookingNavigation() {
 		open(href: string, depth = 1) {
 			// The screen's address, already resolved by the screen (a module knows no route).
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(href, { state: { booking: { depth } } });
+			void goto(href, { state: { booking: { depth } }, persistState: true });
 		},
 		/** Goes back `steps` (1, or 2 from «Νέος συγγενής» / the code), else to `fallback` in place. */
 		leave(fallback: string, steps = 1) {
@@ -25,7 +25,7 @@ export function useBookingNavigation() {
 				return;
 			}
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(fallback, { replaceState: true });
+			void goto(fallback, { replace: true });
 		},
 		/** The steps behind this screen (0: opened directly). */
 		get depth() {

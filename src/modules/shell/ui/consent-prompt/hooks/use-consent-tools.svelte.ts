@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { createQuery } from '@tanstack/svelte-query';
 import { ConsentDecision, getConsentDecisionOptional } from '$shared/state/consent';
 import type { ConsentSnapshot } from '$shared/storage/consent-storage';

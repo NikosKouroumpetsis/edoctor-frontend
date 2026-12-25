@@ -321,7 +321,7 @@ describe('🔴 screen 133 «Επιστροφή σε εξέλιξη» (wave 6.4, 
 		await vi.advanceTimersByTimeAsync(2100);
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(CREDIT_131, {
-				replaceState: true,
+				replace: true,
 				state: { tillCreditIssued: { documentId: CREDIT } }
 			})
 		);
@@ -332,7 +332,7 @@ describe('🔴 screen 133 «Επιστροφή σε εξέλιξη» (wave 6.4, 
 		const { calls, messages } = open();
 		await ready();
 		await fireEvent.click(screen.getByTestId('till-sale-run-cancel'));
-		await waitFor(() => expect(goto).toHaveBeenCalledWith(ORIGINAL_132, { replaceState: true }));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith(ORIGINAL_132, { replace: true }));
 		const cancels = writes(calls).filter((call) => call.path === CANCEL_PATH);
 		expect(cancels).toHaveLength(1);
 		expect(cancels[0].body).toMatchObject({ reason: 'user_cancelled_before_launch' });
@@ -358,7 +358,7 @@ describe('🔴 screen 133 «Επιστροφή σε εξέλιξη» (wave 6.4, 
 		await fireEvent.click(button);
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(`/doctor/till-documents/${CASH_CREDIT}`, {
-				replaceState: true,
+				replace: true,
 				state: { tillCreditIssued: { documentId: CASH_CREDIT } }
 			})
 		);
@@ -415,7 +415,7 @@ describe('🔴 screen 133 «Επιστροφή σε εξέλιξη» (wave 6.4, 
 		await fireEvent.click(screen.getByTestId('till-sale-fail-again'));
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(`${ORIGINAL_131}/refund/${NEW_ATTEMPT}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 		const refund = writes(calls).filter((call) => call.path === REFUND_PATH);
@@ -448,7 +448,7 @@ describe('🔴 screen 133 «Επιστροφή σε εξέλιξη» (wave 6.4, 
 		});
 		await ready();
 		await fireEvent.click(screen.getByTestId('till-sale-fail-again'));
-		await waitFor(() => expect(goto).toHaveBeenCalledWith(ORIGINAL_132, { replaceState: true }));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith(ORIGINAL_132, { replace: true }));
 		expect(writes(calls).filter((call) => call.path === REFUND_PATH)).toEqual([]);
 	});
 
@@ -482,7 +482,7 @@ describe('🔴 screen 133 «Επιστροφή σε εξέλιξη» (wave 6.4, 
 		await fireEvent.click(screen.getByTestId('till-sale-fail-declare'));
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(CREDIT_131, {
-				replaceState: true,
+				replace: true,
 				state: { tillCreditIssued: { documentId: CREDIT } }
 			})
 		);
@@ -494,18 +494,18 @@ describe('🔴 screen 133 «Επιστροφή σε εξέλιξη» (wave 6.4, 
 	it('🔴 D-W64-4C: the address names the original the server names — another one moves the page to its own address, in place', async () => {
 		open({ documentId: OTHER });
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`${ORIGINAL_131}/refund/${ATTEMPT}`, { replaceState: true })
+			expect(goto).toHaveBeenCalledWith(`${ORIGINAL_131}/refund/${ATTEMPT}`, { replace: true })
 		);
 	});
 
 	it('D-W64-42 · D-W64-4D (negative): a sale at a refund’s address, a payment not there (404) — back to the document’s 131, nothing drawn of it', async () => {
 		open({ runs: [ok(runView({ kind: 'SALE', refund: null, cartId: id(0xd1) }))] });
-		await waitFor(() => expect(goto).toHaveBeenCalledWith(ORIGINAL_131, { replaceState: true }));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith(ORIGINAL_131, { replace: true }));
 		expect(screen.queryByTestId('till-sale-run-title')).toBeNull();
 		cleanup();
 		vi.mocked(goto).mockClear();
 		open({ runs: [refused(404, 'Not found')] });
-		await waitFor(() => expect(goto).toHaveBeenCalledWith(ORIGINAL_131, { replaceState: true }));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith(ORIGINAL_131, { replace: true }));
 	});
 
 	it('🔴 w64-w4d D-W64-4H (`w64-live/s4/after/w4-c-busy-open-402.png`): a refund the application runs on its named station — «Η επιστροφή περιμένει στη Viva», «Επιστροφή στην κάρτα · Ταμείο ιατρείου · Viva», never «Στην εφαρμογή»', async () => {

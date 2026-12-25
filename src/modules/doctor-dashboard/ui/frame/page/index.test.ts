@@ -17,7 +17,7 @@ import Harness from './frame.harness.svelte';
 const children = createRawSnippet(() => ({ render: () => '<main><h1>Σήμερα σελίδα</h1></main>' }));
 
 function visit(path: string) {
-	(page as { url: URL }).url = new URL(path, 'http://localhost');
+	(page as { url: typeof page.url }).url = new URL(path, 'http://localhost');
 }
 
 function sessionOf(status: SessionStatus) {
@@ -1032,9 +1032,7 @@ describe('the doctor’s frame (wave 5.1 · screen 65, D-W51-16)', () => {
 		'U-185.1 (negative): μη γιατρός / pending στο `/doctor` ⇒ `/` — %s',
 		async (kind) => {
 			drawFrame({ kind });
-			await waitFor(() =>
-				expect(vi.mocked(goto)).toHaveBeenCalledWith('/', { replaceState: true })
-			);
+			await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/', { replace: true }));
 			expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
 		}
 	);
@@ -1044,7 +1042,7 @@ describe('the doctor’s frame (wave 5.1 · screen 65, D-W51-16)', () => {
 		await waitFor(() => expect(session.flowOpen).toBe(true));
 		expect(vi.mocked(goto)).not.toHaveBeenCalled();
 		session.cancelSignIn();
-		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/', { replaceState: true }));
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/', { replace: true }));
 	});
 
 	it('a read that got no answer says so, with «Δοκιμάστε ξανά»', () => {
@@ -1148,9 +1146,7 @@ describe('🔴 wave 6.1 · screen 95 — the till’s licence alone in the docto
 			visit(path);
 			drawTillAlone();
 			const home = path.startsWith('/en/') ? '/en/doctor/till' : '/doctor/till';
-			await waitFor(() =>
-				expect(vi.mocked(goto)).toHaveBeenCalledWith(home, { replaceState: true })
-			);
+			await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith(home, { replace: true }));
 			expect(vi.mocked(goto)).toHaveBeenCalledTimes(1);
 			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 			expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
@@ -1379,9 +1375,7 @@ describe('🔴 wave 6.1 · screen 95 — the till’s licence alone in the docto
 				}
 			});
 			const home = path.startsWith('/en/') ? '/en/doctor' : '/doctor';
-			await waitFor(() =>
-				expect(vi.mocked(goto)).toHaveBeenCalledWith(home, { replaceState: true })
-			);
+			await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith(home, { replace: true }));
 			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 			expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
 			expect(screen.queryByTestId('doctor-nav-till')).toBeNull();
@@ -1451,9 +1445,7 @@ describe('🔴 wave 6.1 · screens 98 / 99 — «Ρυθμίσεις ταμείο
 			visit(path);
 			drawWith({ kind: 'doctor' });
 			const home = path.startsWith('/en/') ? '/en/doctor' : '/doctor';
-			await waitFor(() =>
-				expect(vi.mocked(goto)).toHaveBeenCalledWith(home, { replaceState: true })
-			);
+			await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith(home, { replace: true }));
 			expect(vi.mocked(goto)).toHaveBeenCalledTimes(1);
 			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 			expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
@@ -1674,9 +1666,7 @@ describe('🔴 wave 6.1 · screens 98 / 99 — «Ρυθμίσεις ταμείο
 	it('🔴 D-W61-01 · D-W61-A6 (negative): «Οδηγός πρώτης ρύθμισης» without a licence of the till ⇒ the doctor’s home, the page never drawn', async () => {
 		visit('/doctor/till-setup');
 		drawWith({ kind: 'doctor' });
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replace: true }));
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 		expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
 	});
@@ -1684,9 +1674,7 @@ describe('🔴 wave 6.1 · screens 98 / 99 — «Ρυθμίσεις ταμείο
 	it('🔴 D-W61-01 · D-W61-78 (negative): «Είδη και τιμές» without a licence of the till ⇒ the doctor’s home, the page never drawn', async () => {
 		visit(`${TILL}/items`);
 		drawWith({ kind: 'doctor' });
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replace: true }));
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});
 
@@ -1696,7 +1684,7 @@ describe('🔴 wave 6.1 · screens 98 / 99 — «Ρυθμίσεις ταμείο
 			visit(path);
 			drawWith({ kind: 'doctor' });
 			await waitFor(() =>
-				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replace: true })
 			);
 			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 		}
@@ -1707,7 +1695,7 @@ describe('🔴 wave 6.1 · screens 98 / 99 — «Ρυθμίσεις ταμείο
 		drawWith({ kind: 'payments', till: 'ACTIVE' });
 		// Rewrites «his home» `/doctor/menu` by D-W61-02 · D-W61-B5 (card w61-w11): the tab «Ταμείο».
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});
@@ -1796,9 +1784,7 @@ describe('🔴 wave 6.2 · screen 118 — «Πελατολόγιο» at «Επι
 			visit(path);
 			drawAs('doctor', null);
 			const home = path.startsWith('/en/') ? '/en/doctor' : '/doctor';
-			await waitFor(() =>
-				expect(vi.mocked(goto)).toHaveBeenCalledWith(home, { replaceState: true })
-			);
+			await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith(home, { replace: true }));
 			expect(vi.mocked(goto)).toHaveBeenCalledTimes(1);
 			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 			expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
@@ -1839,7 +1825,7 @@ describe('🔴 wave 6.2 · screen 118 — «Πελατολόγιο» at «Επι
 			visit(path);
 			const view = drawAs('doctor', null);
 			await waitFor(() =>
-				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
+				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replace: true })
 			);
 			expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 			view.unmount();
@@ -1855,7 +1841,7 @@ describe('🔴 wave 6.2 · screen 118 — «Πελατολόγιο» at «Επι
 			visit(path);
 			const view = drawAs('payments', 'ACTIVE');
 			await waitFor(() =>
-				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 			);
 			expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
 			view.unmount();
@@ -1928,9 +1914,7 @@ describe('🔴 wave 6.2 · screen 107 «Νέα απόδειξη» in the doctor�
 	it('D-W62-66 (negative): without a licence of the till the sale goes to the doctor’s home — the page never drawn', async () => {
 		visit(SALE);
 		drawAs('doctor', null);
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replace: true }));
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 		expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
 	});
@@ -1939,7 +1923,7 @@ describe('🔴 wave 6.2 · screen 107 «Νέα απόδειξη» in the doctor�
 		visit('/doctor/till-sale/x');
 		drawAs('payments', 'ACTIVE');
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});
@@ -1962,15 +1946,13 @@ describe('🔴 wave 6.2 · screen 107 «Νέα απόδειξη» in the doctor�
 	it('D-W62-75 (negative): `…/add` without a licence of the till goes to the doctor’s home; a page under it is no page of the till’s licence alone', async () => {
 		visit(`${SALE}/add`);
 		const view = drawAs('doctor', null);
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replace: true }));
 		view.unmount();
 		vi.mocked(goto).mockClear();
 		visit(`${SALE}/add/x`);
 		drawAs('payments', 'ACTIVE');
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 	});
 
@@ -1993,15 +1975,13 @@ describe('🔴 wave 6.2 · screen 107 «Νέα απόδειξη» in the doctor�
 	it('D-W62-84 (negative): `…/line/<n>` without a licence of the till goes to the doctor’s home; a look-alike of it is no page of the till’s licence alone', async () => {
 		visit(`${SALE}/line/1`);
 		const view = drawAs('doctor', null);
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replace: true }));
 		view.unmount();
 		vi.mocked(goto).mockClear();
 		visit(`${SALE}/line/0`);
 		drawAs('payments', 'ACTIVE');
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 	});
 });
@@ -2049,9 +2029,7 @@ describe('🔴 wave 6.4 · screen 131 «Το παραστατικό» in the doc
 	it('🔴 D-W64-2K · U-324 (negative): Α, the marketplace alone, never sees a document — the doctor’s home in its place', async () => {
 		visit(DOCUMENT);
 		drawAs('doctor', null);
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replace: true }));
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 		expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
 	});
@@ -2060,7 +2038,7 @@ describe('🔴 wave 6.4 · screen 131 «Το παραστατικό» in the doc
 		visit('/doctor/till-documents/x');
 		drawAs('payments', 'ACTIVE');
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});
@@ -2108,9 +2086,7 @@ describe('🔴 wave 6.4 · screen 132 «Πιστωτικό» in the doctor’s f
 	it('🔴 D-W64-36 · U-324 (negative): Α, the marketplace alone, never sees a credit note — the doctor’s home in its place', async () => {
 		visit(CREDIT);
 		drawAs('doctor', null);
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replace: true }));
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 		expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
 	});
@@ -2119,7 +2095,7 @@ describe('🔴 wave 6.4 · screen 132 «Πιστωτικό» in the doctor’s f
 		visit('/doctor/till-documents/x/credit');
 		drawAs('payments', 'ACTIVE');
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});
@@ -2168,9 +2144,7 @@ describe('🔴 wave 6.4 · screen 133 «Επιστροφή σε εξέλιξη»
 	it('🔴 D-W64-4A · U-324 (negative): Α, the marketplace alone, never sees a refund — the doctor’s home in its place', async () => {
 		visit(REFUND);
 		drawAs('doctor', null);
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replace: true }));
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 		expect(screen.queryByRole('heading', { name: 'Σήμερα σελίδα' })).toBeNull();
 	});
@@ -2179,7 +2153,7 @@ describe('🔴 wave 6.4 · screen 133 «Επιστροφή σε εξέλιξη»
 		visit('/doctor/till-documents/0199a0d0-0000-7000-8000-0000000000dd/refund/x');
 		drawAs('payments', 'ACTIVE');
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});
@@ -2228,9 +2202,7 @@ describe('🔴 wave 6.4 · screen 134 «Διόρθωση απορριφθέντ�
 	it('🔴 D-W64-5B · U-324 (negative): Α, the marketplace alone, never sees a correction — the doctor’s home in its place', async () => {
 		visit(FIX);
 		drawAs('doctor', null);
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replace: true }));
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});
 
@@ -2238,7 +2210,7 @@ describe('🔴 wave 6.4 · screen 134 «Διόρθωση απορριφθέντ�
 		visit(`${FIX}/date`);
 		drawAs('payments', 'ACTIVE');
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});
@@ -2285,9 +2257,7 @@ describe('🔴 wave 6.4 · screen 135 «Θέλουν προσοχή» in the doc
 	it('🔴 D-W64-6C · U-324 (negative): Α, the marketplace alone, never sees «Θέλουν προσοχή» — the doctor’s home in its place', async () => {
 		visit(ATTENTION);
 		drawAs('doctor', null);
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replace: true }));
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});
 
@@ -2295,7 +2265,7 @@ describe('🔴 wave 6.4 · screen 135 «Θέλουν προσοχή» in the doc
 		visit(`${ATTENTION}s`);
 		drawAs('payments', 'ACTIVE');
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});
@@ -2342,9 +2312,7 @@ describe('🔴 wave 6.4 · screen 137 «Αναφορές» in the doctor’s fra
 	it('🔴 D-W64-89 · U-324 (negative): Α, the marketplace alone, never sees «Αναφορές» — the doctor’s home in its place', async () => {
 		visit(REPORTS);
 		drawAs('doctor', null);
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replace: true }));
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});
 
@@ -2352,7 +2320,7 @@ describe('🔴 wave 6.4 · screen 137 «Αναφορές» in the doctor’s fra
 		visit(`${REPORTS}/x`);
 		drawAs('payments', 'ACTIVE');
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});
@@ -2399,9 +2367,7 @@ describe('🔴 wave 6.4 · screen 138 «Εξαγωγή για τον λογισ�
 	it('🔴 D-W64-97 · U-324 (negative): Α, the marketplace alone, never sees «Εξαγωγή για τον λογιστή» — the doctor’s home in its place', async () => {
 		visit(EXPORT);
 		drawAs('doctor', null);
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replace: true }));
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});
 
@@ -2409,7 +2375,7 @@ describe('🔴 wave 6.4 · screen 138 «Εξαγωγή για τον λογισ�
 		visit(`${EXPORT}/x`);
 		drawAs('payments', 'ACTIVE');
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});
@@ -2461,9 +2427,7 @@ describe('🔴 wave 6.4 · screen 139 «Παραστατικά στον ασθε
 	it('🔴 D-W64-A9 · U-324 (negative): Α, the marketplace alone, has no till — the doctor’s home in place of any list for one', async () => {
 		visit(PATIENT_LIST);
 		drawAs('doctor', null);
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replace: true }));
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});
 
@@ -2471,7 +2435,7 @@ describe('🔴 wave 6.4 · screen 139 «Παραστατικά στον ασθε
 		visit(PATIENT_LIST);
 		drawAs('payments', 'ACTIVE');
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(screen.getByTestId('doctor-frame')).toHaveAttribute('data-gate', 'away');
 	});

@@ -1,5 +1,5 @@
 import { createQuery } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { readServerNow } from '$shared/lib/server-clock';
 import { getDoctorStandingOptional } from '$shared/state/doctor-standing';
 import { tillAttentionQuery } from '$modules/till/api/documents';

@@ -250,7 +250,8 @@ describe('screen 53 · the form (record §9.2, U-137)', () => {
 		draw();
 		await user().click(screen.getByTestId('appointment-cancel-offer-time'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/appointments/${ID}/time`, {
-			state: { appointment: { depth: 2 } }
+			state: { appointment: { depth: 2 } },
+			persistState: true
 		});
 		document.body.innerHTML = '';
 		draw({ value: appointment({}, { canReschedule: false, rescheduleDenial: 'LIMIT_REACHED' }) });
@@ -355,7 +356,7 @@ describe('screen 53 · the hard moments (record §9.2)', () => {
 			depth: 0
 		});
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/appointments/${ID}`, { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/appointments/${ID}`, { replace: true })
 		);
 		expect(screen.queryByTestId('appointment-cancel-deadline')).toBeNull();
 	});

@@ -212,7 +212,7 @@ afterEach(() => {
 });
 
 function visit(path: string) {
-	(page as { url: URL }).url = new URL(path, 'http://localhost');
+	(page as { url: typeof page.url }).url = new URL(path, 'http://localhost');
 }
 
 function draw(
@@ -413,9 +413,8 @@ describe('screens/appointments/[...path] · screens 50 + 51 composed', () => {
 			screen.getByTestId('appointment-loading').closest('[data-slot="split-view-pane"]')
 		).toHaveClass('split:block');
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/appointments/${A1}`, {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	});
 
@@ -614,7 +613,7 @@ describe('screens/appointments/[...path] · screens 52 + 53 composed (U-136.2, U
 		visit(`/appointments/${A1}/time`);
 		draw(at('time'));
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/appointments/${A1}`, { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/appointments/${A1}`, { replace: true })
 		);
 		expect(slotCalls()).toHaveLength(0);
 	});
@@ -647,7 +646,7 @@ describe('screens/appointments/[...path] · screens 52 + 53 composed (U-136.2, U
 		};
 		await userEvent.setup({ delay: null }).click(screen.getByTestId('booking-save'));
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/appointments/${A1}`, { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/appointments/${A1}`, { replace: true })
 		);
 	});
 
@@ -1032,7 +1031,7 @@ describe('screens/appointments/[...path] · 🔴 D-W4-78 (review w4-w9-r1 MAJOR-
 		written = () => json({ ...view(A1, { patientNote: WORDS }) });
 		await press().click(screen.getByTestId('booking-save'));
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/appointments/${A1}`, { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/appointments/${A1}`, { replace: true })
 		);
 		expect(bodies).toEqual([{ patientNote: WORDS }, { patientNote: WORDS }]);
 	});

@@ -1,7 +1,7 @@
 import { untrack } from 'svelte';
 import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 import type { Pathname } from '$app/types';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { afterNavigate, goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { page } from '$app/state';
@@ -46,12 +46,12 @@ export function useDoctorTillSetupScreen() {
 	// 🔴 D-W61-A6: an ended licence reads, it never sets up — «Ρυθμίσεις ταμείου» in the wizard's place.
 	$effect(() => {
 		if (!readOnly || !standing?.known) return;
-		untrack(() => void goto(href(doctorTillSettingsPath), { replaceState: true }));
+		untrack(() => void goto(href(doctorTillSettingsPath), { replace: true }));
 	});
 
 	let cameFromSite = false;
-	afterNavigate(({ from }) => {
-		if (from) cameFromSite = true;
+	afterNavigate(({ from, shallow }) => {
+		if (from && !shallow) cameFromSite = true;
 	});
 
 	const issuer = createQuery(() => ({
@@ -131,7 +131,7 @@ export function useDoctorTillSetupScreen() {
 			}
 			// The address, already resolved above in the page's language.
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(links.till, { replaceState: true });
+			void goto(links.till, { replace: true });
 		},
 		/** A write of the till: the doctor's readiness (and a till added: the public page's reads) is read again. */
 		onWrite() {

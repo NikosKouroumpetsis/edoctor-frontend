@@ -113,7 +113,7 @@
 		];
 	});
 
-	const navigate = (href: ResolvedPathname) => goto(href, { keepFocus: true, noScroll: true });
+	const navigate = (href: ResolvedPathname) => goto(href, { reset: false });
 
 	/** Enter or the magnifier (U-57.5 Ε5): the results of the words, the kind and the service kept. */
 	function submit(words: string) {

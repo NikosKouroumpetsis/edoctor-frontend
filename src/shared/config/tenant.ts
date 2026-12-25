@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/public';
+import { env } from './public-env';
 
 const DEFAULT_TENANT_SLUG = 'edoctor-seed-main';
 

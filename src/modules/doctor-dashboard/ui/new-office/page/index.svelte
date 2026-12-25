@@ -49,9 +49,9 @@
 		if (leaving) return;
 		untrack(() => {
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			if (gone) void goto(links.offices, { replaceState: true });
+			if (gone) void goto(links.offices, { replace: true });
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			else if (!wait && !flow.ready(now)) void goto(links.step(first), { replaceState: true });
+			else if (!wait && !flow.ready(now)) void goto(links.step(first), { replace: true });
 		});
 	});
 </script>

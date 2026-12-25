@@ -1,3 +1,4 @@
+import type { ReadonlyURLSearchParams } from '$app/state';
 import { isUuid } from '$shared/lib/ids';
 import type { AppointmentsLinks } from '$modules/appointments/types';
 
@@ -68,7 +69,7 @@ export type AppointmentsAddress =
  */
 export function readAppointmentsAddress(
 	rest: string | undefined,
-	search: URLSearchParams
+	search: ReadonlyURLSearchParams
 ): AppointmentsAddress | undefined {
 	const value = rest ?? '';
 	if (!value)

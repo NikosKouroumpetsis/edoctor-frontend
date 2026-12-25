@@ -118,7 +118,7 @@ beforeEach(() => {
 afterEach(() => {
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
-	(page as { url: URL }).url = new URL('http://localhost/');
+	(page as { url: typeof page.url }).url = new URL('http://localhost/');
 	page.state = {};
 });
 
@@ -136,7 +136,10 @@ function draw(
 		prepare?: (draft: OnboardingDraft) => void;
 	} = {}
 ) {
-	(page as { url: URL }).url = new URL(address ?? '/doctor/onboarding', 'http://localhost');
+	(page as { url: typeof page.url }).url = new URL(
+		address ?? '/doctor/onboarding',
+		'http://localhost'
+	);
 	page.state = depth ? { onboarding: { depth } } : {};
 	const toasts = new ToastState();
 	const back = vi.spyOn(history, 'go').mockImplementation(() => {});
@@ -225,7 +228,8 @@ describe('the application’s page (U-183.5, D-W51-17)', () => {
 		draw('overview');
 		await user().click(await screen.findByTestId('doctor-onboarding-application-edit-price'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/onboarding/price?edit=1', {
-			state: { onboarding: { depth: 1 } }
+			state: { onboarding: { depth: 1 } },
+			persistState: true
 		});
 	});
 
@@ -294,8 +298,9 @@ describe('«Επεξεργασία» (U-183.5: μόνο σε COMPLETED χωρί�
 		draw('price', { address: '/doctor/onboarding/price?edit=1' });
 		await user().click(await screen.findByTestId('doctor-onboarding-cancel'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/onboarding', {
-			replaceState: true,
-			state: { onboarding: { depth: 0 } }
+			replace: true,
+			state: { onboarding: { depth: 0 } },
+			persistState: true
 		});
 	});
 
@@ -310,8 +315,9 @@ describe('«Επεξεργασία» (U-183.5: μόνο σε COMPLETED χωρί�
 		await user().click(screen.getByTestId('doctor-onboarding-next'));
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/onboarding/email/code?edit=1', {
-				replaceState: false,
-				state: { onboarding: { depth: 2 } }
+				replace: false,
+				state: { onboarding: { depth: 2 } },
+				persistState: true
 			})
 		);
 	});
@@ -373,8 +379,9 @@ describe('«Επεξεργασία» (U-183.5: μόνο σε COMPLETED χωρί�
 		expect(next).toHaveTextContent('Επόμενο');
 		await user().click(next);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/onboarding/location/confirm?edit=1', {
-			replaceState: false,
-			state: { onboarding: { depth: 2 } }
+			replace: false,
+			state: { onboarding: { depth: 2 } },
+			persistState: true
 		});
 	});
 
@@ -382,8 +389,9 @@ describe('«Επεξεργασία» (U-183.5: μόνο σε COMPLETED χωρί�
 		draw('price', { kind: 'doctor', address: '/doctor/onboarding/price?edit=1', depth: 1 });
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/onboarding', {
-				replaceState: true,
-				state: { onboarding: { depth: 0 } }
+				replace: true,
+				state: { onboarding: { depth: 0 } },
+				persistState: true
 			})
 		);
 		expect(writes()).toEqual([]);

@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/public';
+import { env } from './public-env';
 
 const DEFAULT_API_URL = 'http://localhost:8080/api/v1';
 
@@ -12,7 +12,7 @@ function stripTrailingSlash(value: string): string {
  *
  * Precedence:
  * 1. `PUBLIC_API_BASE_URL` when provided (deploy host, LAN IP, etc.), read at runtime
- *    through `$env/dynamic/public`. It is public by design: the same value is used
+ *    through `src/env.ts`. It is public by design: the same value is used
  *    server-side (SSR streaming load) and in the browser (TanStack Query
  *    refetch/filtering), so it must carry the `PUBLIC_` prefix.
  * 2. `http://localhost:8080/api/v1` for local development against the seed-mock server.

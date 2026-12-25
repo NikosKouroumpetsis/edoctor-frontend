@@ -186,17 +186,13 @@ describe('«Επιλέξτε υπηρεσία» (record §3.3, U-103.2)', () => 
 	});
 
 	it('🔴 review w3-w3 R1 MINOR-5 (U-112.2, D-W3-31): after a reload the entry still knows its step — «Αποθήκευση» goes BACK to screen 30, never a second entry the browser’s «back» would undo', async () => {
-		history.replaceState({ 'sveltekit:states': { booking: { depth: 1 } } }, '');
-		try {
-			const { draft, go } = draw('service', { depth: 0 });
-			await user().click(screen.getByRole('radio', { name: /Πλήρης έλεγχος/u }));
-			await user().click(save());
-			expect(draft.serviceId).toBe('svc-full');
-			expect(go).toHaveBeenCalledWith(-1);
-			expect(vi.mocked(goto)).not.toHaveBeenCalled();
-		} finally {
-			history.replaceState(null, '');
-		}
+		// The router gives a reloaded entry its state back (`persistState`, guard `stored-page-state.test.ts`).
+		const { draft, go } = draw('service', { depth: 1 });
+		await user().click(screen.getByRole('radio', { name: /Πλήρης έλεγχος/u }));
+		await user().click(save());
+		expect(draft.serviceId).toBe('svc-full');
+		expect(go).toHaveBeenCalledWith(-1);
+		expect(vi.mocked(goto)).not.toHaveBeenCalled();
 	});
 
 	it('«Άκυρο» writes nothing; opened from a link it gives its place to screen 30', async () => {
@@ -204,7 +200,7 @@ describe('«Επιλέξτε υπηρεσία» (record §3.3, U-103.2)', () => 
 		await user().click(screen.getByRole('radio', { name: /Πλήρης έλεγχος/u }));
 		await user().click(cancel());
 		expect(draft.serviceId).toBe('svc-simple');
-		expect(vi.mocked(goto)).toHaveBeenCalledWith(REVIEW, { replaceState: true });
+		expect(vi.mocked(goto)).toHaveBeenCalledWith(REVIEW, { replace: true });
 	});
 
 	it('U-34.4 (negative): a guest sees the services with the lock, never an amount', () => {
@@ -264,7 +260,8 @@ describe('«Για ποιον είναι το ραντεβού;» (record §3.3)
 		expect(add).toHaveAttribute('href', at('relative'));
 		await user().click(add);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(at('relative'), {
-			state: { booking: { depth: 2 } }
+			state: { booking: { depth: 2 } },
+			persistState: true
 		});
 	});
 
@@ -283,9 +280,7 @@ describe('«Για ποιον είναι το ραντεβού;» (record §3.3)
 
 	it('(negative) a guest has no one to choose: the screen gives its place to screen 30, whose button signs in', async () => {
 		draw('for-whom', { start: 'guest' });
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(REVIEW, { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith(REVIEW, { replace: true }));
 		expect(calls).toEqual([]);
 	});
 });
@@ -707,7 +702,8 @@ describe('«Το κινητό σας» and «Επιβεβαιώστε το κι�
 		await waitFor(() => expect(draft.phoneDestination).toBe('+30 69•• ••• 678'));
 		expect(JSON.stringify(draft)).not.toContain('6912345678');
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(at('details/code'), {
-			state: { booking: { depth: 2 } }
+			state: { booking: { depth: 2 } },
+			persistState: true
 		});
 	});
 
@@ -810,7 +806,7 @@ describe('«Το κινητό σας» and «Επιβεβαιώστε το κι�
 		afterFirst();
 		expect(vi.mocked(goto)).not.toHaveBeenCalled();
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(at('details/phone'), { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith(at('details/phone'), { replace: true })
 		);
 		afterFirst();
 		await Promise.resolve();
@@ -919,9 +915,7 @@ describe('«Το ονοματεπώνυμό σας» and «Ημερομηνία 
 
 	it('(negative) a visitor who came as a guest still gives the screen’s place to screen 30', async () => {
 		draw('details/name', { start: 'guest', depth: 1 });
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(REVIEW, { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith(REVIEW, { replace: true }));
 	});
 
 	it('a date travels as that day’s instant; the server’s refusal of it is said', async () => {

@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { knownAccountStorageKey, authReturnStorageKey } from '$shared/config/env';
 import type { SignInAction } from '$shared/state/session';
 import type { AuthChannel, AuthSignInMethod, KnownAccount } from '$modules/auth/types';

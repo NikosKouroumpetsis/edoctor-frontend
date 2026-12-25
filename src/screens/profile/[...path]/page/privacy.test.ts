@@ -109,7 +109,7 @@ afterEach(() => {
 });
 
 function visit(path: string) {
-	(page as { url: URL }).url = new URL(path, 'http://localhost');
+	(page as { url: typeof page.url }).url = new URL(path, 'http://localhost');
 }
 
 type Handle = {
@@ -369,7 +369,7 @@ describe('screens/profile/[...path] · 🔴 U-173: η διαγραφή λογα�
 		// The browser's «back»: step 1's address, with the session already closed.
 		visit('/profile/account-settings/deletion');
 		flushSync(() => handle().go(DELETION));
-		await waitFor(() => expect(gone()).toEqual([['/profile', { replaceState: true }]]));
+		await waitFor(() => expect(gone()).toEqual([['/profile', { replace: true }]]));
 		expect(screen.queryByTestId('deletion-done')).toBeNull();
 		expect(screen.queryByTestId('deletion-review')).toBeNull();
 		expect(screen.queryByTestId('deletion-code-step')).toBeNull();
@@ -377,7 +377,7 @@ describe('screens/profile/[...path] · 🔴 U-173: η διαγραφή λογα�
 		vi.mocked(goto).mockClear();
 		visit('/profile/account-settings/deletion/code');
 		flushSync(() => handle().go(CODE));
-		await waitFor(() => expect(gone()).toEqual([['/profile', { replaceState: true }]]));
+		await waitFor(() => expect(gone()).toEqual([['/profile', { replace: true }]]));
 		expect(screen.queryByTestId('deletion-done')).toBeNull();
 		expect(screen.queryByTestId('deletion-code-step')).toBeNull();
 	});
@@ -386,7 +386,7 @@ describe('screens/profile/[...path] · 🔴 U-173: η διαγραφή λογα�
 		visit('/profile/account-settings/deletion/code');
 		draw(CODE);
 		await waitFor(() =>
-			expect(gone()).toEqual([['/profile/account-settings/deletion', { replaceState: true }]])
+			expect(gone()).toEqual([['/profile/account-settings/deletion', { replace: true }]])
 		);
 		expect(to('/auth/account-deletion/me/start')).toEqual([]);
 		expect(to('/auth/account-deletion/me/confirm')).toEqual([]);
@@ -400,7 +400,7 @@ describe('screens/profile/[...path] · 🔴 U-173: η διαγραφή λογα�
 		async (path, data) => {
 			visit(path);
 			const handle = draw(data, 'guest');
-			await waitFor(() => expect(gone()).toEqual([['/profile', { replaceState: true }]]));
+			await waitFor(() => expect(gone()).toEqual([['/profile', { replace: true }]]));
 			for (const id of [
 				'deletion-review',
 				'deletion-code-step',
@@ -417,7 +417,7 @@ describe('screens/profile/[...path] · 🔴 U-173: η διαγραφή λογα�
 	it('D-W45-30 under `/en`: a guest is sent to `/en/profile`', async () => {
 		visit('/en/profile/account-settings/deletion');
 		draw(DELETION, 'guest');
-		await waitFor(() => expect(gone()).toEqual([['/en/profile', { replaceState: true }]]));
+		await waitFor(() => expect(gone()).toEqual([['/en/profile', { replace: true }]]));
 	});
 
 	it('U-80.1 Ε6: while the session is not known the address waits — nobody is sent anywhere, nothing is asked; a member’s answer then draws step 1', async () => {
@@ -443,7 +443,7 @@ describe('screens/profile/[...path] · 🔴 U-173: η διαγραφή λογα�
 			target: { value: '482913' }
 		});
 		await user().click(screen.getByTestId('deletion-confirm'));
-		await waitFor(() => expect(gone()).toEqual([['/profile', { replaceState: true }]]));
+		await waitFor(() => expect(gone()).toEqual([['/profile', { replace: true }]]));
 		expect(screen.queryByTestId('deletion-done')).toBeNull();
 		expect(handle().session.status).toBe('guest');
 	});

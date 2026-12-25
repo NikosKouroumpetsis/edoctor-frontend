@@ -38,7 +38,7 @@ beforeEach(() => {
 	modeAnswer = 200;
 	window.localStorage.clear();
 	delete document.documentElement.dataset.doctorMode;
-	(page as { url: URL }).url = new URL('http://localhost/profile');
+	(page as { url: typeof page.url }).url = new URL('http://localhost/profile');
 	vi.stubGlobal(
 		'fetch',
 		vi.fn(async (url: string, init: RequestInit = {}) => {
@@ -68,7 +68,7 @@ beforeEach(() => {
 afterEach(() => {
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
-	(page as { url: URL }).url = new URL('http://localhost/');
+	(page as { url: typeof page.url }).url = new URL('http://localhost/');
 });
 
 type Handle = {
@@ -166,10 +166,10 @@ describe('the doctor standing’s host (D-W51-10, D-W51-19)', () => {
 		// his home is the tab «Ταμείο» now.
 		it('64 «Η μνήμη» · D-W61-B5: on the home, one who left in the doctor’s mode opens his «Ταμείο» — once, in the page’s place', async () => {
 			dashboard = tillAlone('DOCTOR');
-			(page as { url: URL }).url = new URL('http://localhost/');
+			(page as { url: typeof page.url }).url = new URL('http://localhost/');
 			draw('member');
 			await waitFor(() =>
-				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 			);
 			expect(vi.mocked(goto)).toHaveBeenCalledTimes(1);
 		});
@@ -203,11 +203,9 @@ describe('the doctor standing’s host (D-W51-10, D-W51-19)', () => {
 
 	it('64 «Η μνήμη»: on the home a doctor who left in the doctor’s mode opens «Σήμερα» again — once, in the page’s place', async () => {
 		dashboard = view({ lastMode: 'DOCTOR' });
-		(page as { url: URL }).url = new URL('http://localhost/');
+		(page as { url: typeof page.url }).url = new URL('http://localhost/');
 		draw('member');
-		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replaceState: true })
-		);
+		await waitFor(() => expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor', { replace: true }));
 		expect(vi.mocked(goto)).toHaveBeenCalledTimes(1);
 	});
 
@@ -217,7 +215,7 @@ describe('the doctor standing’s host (D-W51-10, D-W51-19)', () => {
 		['the patient’s mode on the home', 'http://localhost/', 'PATIENT']
 	])('64 «Η μνήμη» (negative): %s stays the patient’s', async (_name, address, lastMode) => {
 		dashboard = view({ lastMode });
-		(page as { url: URL }).url = new URL(address);
+		(page as { url: typeof page.url }).url = new URL(address);
 		const handle = draw('member');
 		await waitFor(() => expect(handle().standing()?.known).toBe(true));
 		await new Promise((done) => setTimeout(done, 20));

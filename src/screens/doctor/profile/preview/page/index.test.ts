@@ -63,13 +63,13 @@ const settled = (view: string) =>
 	);
 
 beforeEach(() => {
-	page.url.href = 'http://localhost/doctor/profile/preview';
+	(page.url as URL).href = 'http://localhost/doctor/profile/preview';
 	page.state = {};
 });
 afterEach(() => {
 	cleanup();
 	vi.unstubAllGlobals();
-	page.url.href = 'http://localhost/';
+	(page.url as URL).href = 'http://localhost/';
 	document.head.innerHTML = '';
 });
 

@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 // The server's reading reaches the browser one render and one network trip late: a closer difference is noise.
 const SERVER_CLOCK_TOLERANCE_MS = 5_000;

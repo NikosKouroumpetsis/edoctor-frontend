@@ -1,5 +1,5 @@
 import { untrack } from 'svelte';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { isPlainClick } from '$shared/lib/navigation';
 import { getSessionOptional } from '$shared/state/session';
@@ -47,7 +47,7 @@ export function useBookingChange(props: () => BookingChangeProps, { member = fal
 			if ((status === 'guest' && !memberHere) || forgotten !== forgottenAtStart) {
 				// The page's own address, already resolved by the screen.
 				// eslint-disable-next-line svelte/no-navigation-without-resolve
-				void goto(fallbackHref(null), { replaceState: true });
+				void goto(fallbackHref(null), { replace: true });
 			}
 		});
 	});

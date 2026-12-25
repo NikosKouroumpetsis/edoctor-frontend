@@ -644,8 +644,8 @@ describe('«Εμφάνιση απόδειξης» — the page (wave 6.3, screen
 		await u.click(await screen.findByRole('radio', { name: /Πατησίων 45/u }));
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith('/doctor/till-settings/look?office=' + SECOND, {
-				replaceState: true,
-				keepFocus: true
+				replace: true,
+				reset: false
 			})
 		);
 	});

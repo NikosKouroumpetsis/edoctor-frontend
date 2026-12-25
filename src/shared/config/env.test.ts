@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
  */
 async function loadAppEnv(settings: Record<`PUBLIC_${string}`, string>) {
 	vi.resetModules();
-	const { env } = await import('$env/dynamic/public');
+	const { env } = await import('./public-env');
 	Object.assign(env, settings);
 	return import('./env');
 }

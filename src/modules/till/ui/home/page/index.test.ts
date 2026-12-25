@@ -1118,7 +1118,7 @@ describe('🔴 D-W62-ED · 6.2’s ways in on 96 (wave 6.2, card w62-w14b, round
 		const reads = calls.filter((call) => call.path === '/erp-cart/carts/active').length;
 		await userEvent.setup().click(top);
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${id(801)}`, { replaceState: false })
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${id(801)}`, { replace: false })
 		);
 		expect(calls.filter((call) => call.path === '/erp-cart/carts/active').length).toBeGreaterThan(
 			reads
@@ -1141,7 +1141,7 @@ describe('🔴 D-W62-ED · 6.2’s ways in on 96 (wave 6.2, card w62-w14b, round
 		expect(writes()).toEqual([]);
 		await userEvent.setup().click(screen.getByTestId('till-new-receipt-ask-keep'));
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${id(800)}`, { replaceState: false })
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${id(800)}`, { replace: false })
 		);
 		expect(writes()).toEqual([]);
 	});
@@ -1154,7 +1154,7 @@ describe('🔴 D-W62-ED · 6.2’s ways in on 96 (wave 6.2, card w62-w14b, round
 		void fireEvent.click(replace);
 		void fireEvent.click(replace);
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${id(801)}`, { replaceState: false })
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${id(801)}`, { replace: false })
 		);
 		expect(writes().map((call) => [call.path, call.search, call.body])).toEqual([
 			['/erp-cart/carts', { replace: 'true' }, { officeId: A }]
@@ -1166,7 +1166,7 @@ describe('🔴 D-W62-ED · 6.2’s ways in on 96 (wave 6.2, card w62-w14b, round
 		const first = draw({ ...DAY_NO_CART, creates: [409] });
 		await userEvent.setup().click(await screen.findByTestId('till-home-new-top'));
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${id(801)}`, { replaceState: false })
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${id(801)}`, { replace: false })
 		);
 		expect(first.writes().map((call) => call.search)).toEqual([{}, { replace: 'true' }]);
 		cleanup();
@@ -1253,7 +1253,8 @@ describe('🔴 D-W62-ED · 6.2’s ways in on 96 (wave 6.2, card w62-w14b, round
 		await userEvent.setup().click(await screen.findByTestId('till-home-attention-card-open'));
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(`/doctor/till-documents/${id(7)}`, {
-				state: { tillDocument: { depth: 1 } }
+				state: { tillDocument: { depth: 1 } },
+				persistState: true
 			})
 		);
 		expect(second.messages()).toEqual([]);
@@ -1324,7 +1325,7 @@ describe('🔴 D-W62-G7 · G8 · GC · «Ραντεβού χωρίς απόδε�
 		const arrived = (await screen.findAllByTestId('till-home-unbilled-card'))[1];
 		await userEvent.setup().click(within(arrived).getByTestId('till-home-unbilled-cut'));
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${id(801)}`, { replaceState: false })
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${id(801)}`, { replace: false })
 		);
 		expect(writes()).toEqual([
 			{
@@ -1367,7 +1368,7 @@ describe('🔴 D-W62-G7 · G8 · GC · «Ραντεβού χωρίς απόδε�
 		const ask = await screen.findByTestId('till-new-receipt-ask');
 		await user.click(within(ask).getByTestId('till-new-receipt-ask-replace'));
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${id(801)}`, { replaceState: false })
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${id(801)}`, { replace: false })
 		);
 		expect(writes().map((call) => [call.search, call.body])).toEqual([
 			[{}, { officeId: A, appointmentId: id(601) }],
@@ -1493,7 +1494,8 @@ describe('🔴 w64-w5b · «Θέλουν προσοχή» ⇒ 134 (wave 6.4, D-W
 		vi.mocked(goto).mockClear();
 		await fireEvent.click(fix);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-documents/${id(5)}/fix`, {
-			state: { tillFix: { depth: 1 } }
+			state: { tillFix: { depth: 1 } },
+			persistState: true
 		});
 		expect(
 			within(screen.getByTestId('till-home-attention-card')).queryByTestId(
@@ -1556,7 +1558,8 @@ describe('🔴 D-W64-61 … 6C · «Θέλουν προσοχή» on 96 (wave 6.
 		vi.mocked(goto).mockClear();
 		await fireEvent.click(all);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-attention', {
-			state: { tillAttention: { depth: 1 } }
+			state: { tillAttention: { depth: 1 } },
+			persistState: true
 		});
 	});
 
@@ -1852,7 +1855,8 @@ describe('🔴 w64-w7c · D-W64-7C · 96: a card payment with no receipt of its 
 		vi.mocked(goto).mockClear();
 		await fireEvent.click(button);
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/doctor/till-documents/${id(61)}`, {
-			state: { tillDocument: { depth: 1 } }
+			state: { tillDocument: { depth: 1 } },
+			persistState: true
 		});
 		expect(calls.filter((call) => call.method !== 'GET')).toEqual([]);
 	});
@@ -1860,7 +1864,7 @@ describe('🔴 w64-w7c · D-W64-7C · 96: a card payment with no receipt of its 
 
 describe('🔴 D-W64-86 · D-W64-88 · the ways to «Αναφορές» (wave 6.4, card w64-w8, screen 137)', () => {
 	afterEach(() => {
-		(page as { url: URL }).url = new URL('http://localhost/');
+		(page as { url: typeof page.url }).url = new URL('http://localhost/');
 	});
 
 	it('🔴 D-W64-86 (`till.js` `summary` `.more`, `137-reports/shots/w-1440-96.png`): «Αναφορές» under «Εισπράξεις σήμερα» opens 137 one step on (its «‹» comes back here); a press with a modifier keeps the link', async () => {
@@ -1876,7 +1880,8 @@ describe('🔴 D-W64-86 · D-W64-88 · the ways to «Αναφορές» (wave 6.
 		expect(goto).not.toHaveBeenCalled();
 		await fireEvent.click(link);
 		expect(goto).toHaveBeenCalledWith('/doctor/till-reports', {
-			state: { tillReports: { depth: 1 } }
+			state: { tillReports: { depth: 1 } },
+			persistState: true
 		});
 	});
 
@@ -1908,7 +1913,8 @@ describe('🔴 D-W64-86 · D-W64-88 · the ways to «Αναφορές» (wave 6.
 		expect(screen.queryByTestId('till-home-takings')).toBeNull();
 		await fireEvent.click(reports);
 		expect(goto).toHaveBeenCalledWith('/doctor/till-reports', {
-			state: { tillReports: { depth: 1 } }
+			state: { tillReports: { depth: 1 } },
+			persistState: true
 		});
 	});
 
@@ -1917,7 +1923,9 @@ describe('🔴 D-W64-86 · D-W64-88 · the ways to «Αναφορές» (wave 6.
 		const scroll = vi.fn();
 		const before = Element.prototype.scrollIntoView;
 		Element.prototype.scrollIntoView = scroll;
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till#till-home-unbilled-title');
+		(page as { url: typeof page.url }).url = new URL(
+			'http://localhost/doctor/till#till-home-unbilled-title'
+		);
 		draw(NORMAL_DAY);
 		await screen.findByTestId('till-home-unbilled');
 		navigationEnds();
@@ -1927,7 +1935,9 @@ describe('🔴 D-W64-86 · D-W64-88 · the ways to «Αναφορές» (wave 6.
 	});
 
 	it('🔴 w64-w8e Ε7 (live 16/12, `w8-g-137-unbilled-96-1440.png`, `w8-g-130-137-unbilled-96-402.png`): the title the way lands on stops UNDER the held pills — its own stop below 744 and, from 744, with the top bar; the bar it clears is the one held there', async () => {
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till#till-home-unbilled-title');
+		(page as { url: typeof page.url }).url = new URL(
+			'http://localhost/doctor/till#till-home-unbilled-title'
+		);
 		draw(NORMAL_DAY);
 		await screen.findByTestId('till-home-unbilled');
 		const title = document.getElementById('till-home-unbilled-title');
@@ -1949,7 +1959,9 @@ describe('🔴 D-W64-86 · D-W64-88 · the ways to «Αναφορές» (wave 6.
 			moves.push(`into:${this.id}`);
 		};
 		const top = vi.spyOn(window, 'scrollTo').mockImplementation(() => moves.push('top'));
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till#till-home-unbilled-title');
+		(page as { url: typeof page.url }).url = new URL(
+			'http://localhost/doctor/till#till-home-unbilled-title'
+		);
 		// What 137 leaves: 96's own read of today's appointments without a receipt, for this office.
 		const client = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
 		serve(NORMAL_DAY);
@@ -1973,7 +1985,9 @@ describe('🔴 D-W64-86 · D-W64-88 · the ways to «Αναφορές» (wave 6.
 		const scroll = vi.fn();
 		const before = Element.prototype.scrollIntoView;
 		Element.prototype.scrollIntoView = scroll;
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till#till-home-unbilled-title');
+		(page as { url: typeof page.url }).url = new URL(
+			'http://localhost/doctor/till#till-home-unbilled-title'
+		);
 		draw(NORMAL_DAY);
 		await screen.findByTestId('till-home-unbilled');
 		await new Promise((resolve) => setTimeout(resolve, 20));
@@ -1998,7 +2012,9 @@ describe('🔴 D-W64-86 · D-W64-88 · the ways to «Αναφορές» (wave 6.
 				)
 			});
 		};
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till#till-home-unbilled-title');
+		(page as { url: typeof page.url }).url = new URL(
+			'http://localhost/doctor/till#till-home-unbilled-title'
+		);
 		const client = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
 		serve(NORMAL_DAY);
 		await client.fetchQuery(tillUnbilledQuery(A, '2026-11-14'));
@@ -2020,7 +2036,9 @@ describe('🔴 D-W64-86 · D-W64-88 · the ways to «Αναφορές» (wave 6.
 		const scroll = vi.fn();
 		const before = Element.prototype.scrollIntoView;
 		Element.prototype.scrollIntoView = scroll;
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till#till-home-unbilled-title');
+		(page as { url: typeof page.url }).url = new URL(
+			'http://localhost/doctor/till#till-home-unbilled-title'
+		);
 		for (const move of [
 			() => fireEvent.wheel(window),
 			() => fireEvent.touchStart(window),
@@ -2050,7 +2068,9 @@ describe('🔴 D-W64-86 · D-W64-88 · the ways to «Αναφορές» (wave 6.
 		const scroll = vi.fn();
 		const before = Element.prototype.scrollIntoView;
 		Element.prototype.scrollIntoView = scroll;
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till#till-home-unbilled-title');
+		(page as { url: typeof page.url }).url = new URL(
+			'http://localhost/doctor/till#till-home-unbilled-title'
+		);
 		const client = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
 		returnToTillDocuments(client);
 		draw(NORMAL_DAY, { client });
@@ -2061,7 +2081,7 @@ describe('🔴 D-W64-86 · D-W64-88 · the ways to «Αναφορές» (wave 6.
 		Element.prototype.scrollIntoView = before;
 		cleanup();
 		// Without the section's address, the list's «back» still opens «Παραστατικά» (D-W64-2E).
-		(page as { url: URL }).url = new URL('http://localhost/doctor/till');
+		(page as { url: typeof page.url }).url = new URL('http://localhost/doctor/till');
 		const again = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
 		returnToTillDocuments(again);
 		draw(NORMAL_DAY, { client: again });

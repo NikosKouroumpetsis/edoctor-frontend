@@ -29,7 +29,7 @@ const ok = (data: unknown) =>
 beforeEach(() => {
 	calls = [];
 	window.scrollTo = vi.fn();
-	(page as { url: URL }).url = new URL('http://localhost/doctor/till-setup');
+	(page as { url: typeof page.url }).url = new URL('http://localhost/doctor/till-setup');
 	vi.stubGlobal(
 		'fetch',
 		vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
@@ -74,7 +74,7 @@ beforeEach(() => {
 afterEach(() => {
 	cleanup();
 	vi.unstubAllGlobals();
-	(page as { url: URL }).url = new URL('http://localhost/');
+	(page as { url: typeof page.url }).url = new URL('http://localhost/');
 });
 
 function draw(kind: DoctorStandingKind = 'doctor', tillStatus: 'ACTIVE' | 'EXPIRED' = 'ACTIVE') {
@@ -118,7 +118,7 @@ describe('🔴 D-W61-A6 · the screen of «Οδηγός πρώτης ρύθμι�
 	it('🔴 D-W61-A6 · U-245.7: an ended licence — «Ρυθμίσεις ταμείου» in the wizard’s place, nothing drawn, nothing of the till read', async () => {
 		draw('doctor', 'EXPIRED');
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings', { replace: true })
 		);
 		expect(screen.queryByTestId('till-setup')).toBeNull();
 		expect(calls.filter((call) => call.path.startsWith('/erp-'))).toEqual([]);
@@ -129,7 +129,7 @@ describe('🔴 D-W61-A6 · the screen of «Οδηγός πρώτης ρύθμι�
 		draw();
 		const exit = await screen.findByTestId('till-setup-back');
 		await user.click(exit);
-		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true });
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true });
 		cleanup();
 		const back = vi.spyOn(history, 'back').mockImplementation(() => {});
 		vi.mocked(afterNavigate).mockImplementationOnce((callback) =>

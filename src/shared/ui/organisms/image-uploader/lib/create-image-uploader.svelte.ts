@@ -6,12 +6,12 @@
  *
  * Boundaries (contract §State, §Security):
  *  - Browser-only APIs (`URL.createObjectURL`, image decode) run only in the
- *    browser, guarded by `$app/environment`'s `browser` flag and feature
+ *    browser, guarded by `$app/env`'s `browser` flag and feature
  *    detection, so the controller is safe to instantiate during SSR.
  *  - Every local object URL is revoked on remove / cancel / commit-to-remote /
  *    destroy, so previews never leak.
  */
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { move as moveItem, moveToFront as moveItemToFront } from './reorder';
 import { runImageValidators } from './validators';
 import type {

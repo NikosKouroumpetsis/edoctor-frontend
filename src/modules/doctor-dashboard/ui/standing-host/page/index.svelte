@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import type { Pathname } from '$app/types';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -59,7 +59,7 @@
 	// 🔴 D-W51-19: the device's memory, read in the browser once the page is up (never on the server: the first paint
 	// stays the server's, the CSS of `<html data-doctor-mode>` having decided the bar before it).
 	let hint = $state<DoctorStandingHint | null>(null);
-	$effect(() => {
+	onMount(() => {
 		hint = readDoctorModeHint();
 	});
 
@@ -103,7 +103,7 @@
 		if (known === undefined || !memoryDue || path === '/login') return;
 		memoryDue = false;
 		if (path === '/' && !search && hasDoctorMode(known.kind) && known.lastMode === 'DOCTOR') {
-			untrack(() => void goto(href(doctorHomePath(known.kind)), { replaceState: true }));
+			untrack(() => void goto(href(doctorHomePath(known.kind)), { replace: true }));
 		}
 	});
 

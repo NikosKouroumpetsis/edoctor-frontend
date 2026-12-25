@@ -1,5 +1,5 @@
 import { createInfiniteQuery } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { useDebouncedValue } from '$shared/lib/debounce';
 import { readServerNow } from '$shared/lib/server-clock';
@@ -146,7 +146,7 @@ export function useTillSaleCustomer(options: {
 			options.patients()?.search('');
 			const to = next === 'business' ? options.links().customerBusiness : options.links().customer;
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(to, { replaceState: true, noScroll: true, keepFocus: true });
+			void goto(to, { replace: true, reset: false });
 		},
 		searchBusinesses(typed: string) {
 			businessTyped = tillCustomersTyped(typed);

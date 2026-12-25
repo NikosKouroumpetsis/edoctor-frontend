@@ -85,7 +85,7 @@
 		}
 		// The screen's address, already resolved (a module knows no route).
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(href, { replaceState: true, noScroll: true, keepFocus: true, state: page.state });
+		void goto(href, { replace: true, reset: false, state: page.state, persistState: true });
 	}
 
 	// The open document's row in sight once the list shows it.

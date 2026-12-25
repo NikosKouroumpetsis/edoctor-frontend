@@ -118,7 +118,7 @@ export function useDoctorCalendarScreen(data: () => DoctorCalendarScreenData) {
 		choose(next: DoctorCalendarState) {
 			// The calendar's own address, already resolved in the page's language above.
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			return goto(calendar(next), { replaceState: true, noScroll: true, keepFocus: true });
+			return goto(calendar(next), { replace: true, reset: false });
 		}
 	};
 }

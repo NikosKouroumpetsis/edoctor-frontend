@@ -3,6 +3,7 @@ import { svelteTesting } from '@testing-library/svelte/vite';
 import Icons from 'unplugin-icons/vite';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
+import { svelteCompilerOptions } from './svelte.compiler.js';
 
 /**
  * Standalone Vitest config for unit/component tests.
@@ -15,15 +16,20 @@ import { defineConfig } from 'vitest/config';
 const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
 export default defineConfig({
-	plugins: [svelte(), svelteTesting(), Icons({ compiler: 'svelte' })],
+	plugins: [
+		svelte({ compilerOptions: svelteCompilerOptions }),
+		svelteTesting(),
+		Icons({ compiler: 'svelte' })
+	],
 	resolve: {
 		alias: {
 			// SvelteKit virtual modules used by shared components, mocked for jsdom.
-			'$app/environment': r('./vitest-mocks/app-environment.ts'),
+			'$app/env/private': r('./vitest-mocks/app-env-private.ts'),
+			'$app/env/public': r('./vitest-mocks/app-env-public.ts'),
+			'$app/env': r('./vitest-mocks/app-env.ts'),
 			'$app/navigation': r('./vitest-mocks/app-navigation.ts'),
 			'$app/state': r('./vitest-mocks/app-state.ts'),
 			'$app/paths': r('./vitest-mocks/app-paths.ts'),
-			'$env/dynamic/public': r('./vitest-mocks/env-dynamic-public.ts'),
 			$generated: r('./src/generated'),
 			$modules: r('./src/modules'),
 			$paraglide: r('./src/generated/paraglide'),

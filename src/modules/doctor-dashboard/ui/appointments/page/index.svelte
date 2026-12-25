@@ -67,9 +67,8 @@
 	const chooseOffice = (officeId: string | null) =>
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- the screen has resolved it
 		void goto(links.list(book.tab, officeId), {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	const answer = (id: string) => (next: DoctorCardAnswer) => book.answer(id, next);
 	const loadMore = () => book.loadMore();
@@ -77,7 +76,7 @@
 	// 🔴 D-W51-36 (screen 50's way, `appointments/ui/list/page/index.svelte:51-79`): from 1128 the first card of the pill
 	// opens beside the list, in place of the list's own address — never below 1128, where the list is the page.
 	const wide = new MediaQuery(`(min-width: ${breakpoints.laptop}px)`, false);
-	const OPEN_IN_PLACE = { replaceState: true, noScroll: true, keepFocus: true };
+	const OPEN_IN_PLACE = { replace: true, reset: false };
 	const openId = $derived(address.view === 'appointment' ? address.appointmentId : null);
 	// 🔴 D-W51-69: screen 72 («+») stands beside the list too, no card chosen.
 	const paneOpen = $derived(address.view !== 'list');

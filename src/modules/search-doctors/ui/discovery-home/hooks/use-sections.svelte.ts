@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { createQuery, useQueryClient, type Query, type QueryKey } from '@tanstack/svelte-query';
 
 import { searchDoctorsQueryKeys } from '$modules/search-doctors/api/home/query-keys';

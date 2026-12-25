@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { m } from '$paraglide/messages.js';
 import { ApiError } from '$shared/lib/http';
@@ -153,7 +153,7 @@ export function useTillSaleAdd(options: {
 	/** Back to the receipt (107), in place of this page in the history. */
 	function toCart() {
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(options.links().cart, { replaceState: true });
+		void goto(options.links().cart, { replace: true });
 	}
 
 	/** «Προστέθηκε: …» of a line — after the goods' series' name when the receipt moved to it in the same write. */
@@ -307,7 +307,7 @@ export function useTillSaleAdd(options: {
 			sheet = null;
 			const to = next === 'amount' ? options.links().amount : options.links().add;
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(to, { replaceState: true, noScroll: true, keepFocus: true });
+			void goto(to, { replace: true, reset: false });
 		},
 		/**
 		 * 🔴 D-W62-76 (`q-aplus`): «+» — a good on a receipt of services only asks first (D-W62-77), an item without a price

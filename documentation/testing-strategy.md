@@ -53,13 +53,13 @@ but verifying up front avoids building on a stale contract.
   `Element.animate`, pointer-capture). jest-dom matcher types are declared in
   `src/vitest.d.ts`.
 - **Svelte Testing Library** `^5` + `@testing-library/user-event`.
-- **SvelteKit virtual modules** (`$app/environment`, `$app/state`, `$app/paths`,
-  `$env/dynamic/public`) are mocked for jsdom under `vitest-mocks/` and aliased in
+- **SvelteKit virtual modules** (`$app/env`, `$app/state`, `$app/paths`,
+  `$app/env/public`) are mocked for jsdom under `vitest-mocks/` and aliased in
   the Vitest config. Tests set `page.url` to render a locale (`/en/...` for
   English) and set/delete `PUBLIC_*` keys on the mocked `env` object, resetting
   both in `afterEach`. Values computed once at import (`src/shared/config/env.ts`)
   are tested by setting the keys after `vi.resetModules()` and importing the
-  module again. Storybook aliases the same `$env/dynamic/public` stand-in
+  module again. Storybook aliases the same `$app/env/public` stand-in
   (`.storybook/main.ts`).
 - Playwright (browser flows) is still to be added.
 - **Storybook** `^10` (`@storybook/sveltekit`) is the component workshop. Stories
@@ -249,7 +249,7 @@ In place:
   4 Paraglide keys only `common_*` or the component's own name, 5 colours only
   from the palette (no `bg-red-500`, hex or `style` colour), 5a shadows only
   from elevation, 5b status read as text uses `*-text`, 6 no `$app/*` (except
-  `$app/environment`), Paraglide runtime or i18n preference: routes and locale
+  `$app/env`), Paraglide runtime or i18n preference: routes and locale
   come from the caller. Listed exceptions carry a reason and fail when stale.
   Since wave 0 dyad 2 (with the application's delta R1) it also reads: a net over
   every literal of code that reads as words (a constant, a ternary, a template,

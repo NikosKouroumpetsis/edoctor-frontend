@@ -122,13 +122,13 @@ describe('the doctor’s profile page', () => {
 		vi.useFakeTimers({ toFake: ['Date'], now: SAMPLE_NOW });
 		times.value = { 'off-1': { '2026-11-01': [600, 660] } };
 		modes.value = {};
-		page.url.href = 'http://localhost/doctors/dr-athena-papadopoulou';
+		(page.url as URL).href = 'http://localhost/doctors/dr-athena-papadopoulou';
 		page.state = {};
 	});
 	afterEach(() => {
 		cleanup();
 		vi.useRealTimers();
-		page.url.href = 'http://localhost/';
+		(page.url as URL).href = 'http://localhost/';
 		document.head.innerHTML = '';
 	});
 
@@ -260,7 +260,7 @@ describe('the doctor’s profile page', () => {
 	});
 
 	it('🔴 U-104.3 (Ε1 = Α, record §3.1): with an hour chosen, «Κράτηση» opens screen 30 for a guest and a member alike — no sign-in, marked as opened from this site; D-W3-31: the profile’s address is left as it is', async () => {
-		page.url.href =
+		(page.url as URL).href =
 			'http://localhost/doctors/dr-athena-papadopoulou?office=off-1&date=2026-11-01&time=10:00';
 		for (const signedIn of [false, true]) {
 			const view = render(Harness, { props: { ...props(sampleDoctorProfile()), signedIn } });
@@ -300,7 +300,8 @@ describe('the doctor’s profile page', () => {
 
 	it('P-W3 §3.2.1 γ (negative): an hour the window does not offer, or a forged time, is no choice — «Κράτηση» opens the window', async () => {
 		for (const time of ['11:30', '25:00', '<b>']) {
-			page.url.href = `http://localhost/doctors/dr-athena-papadopoulou?office=off-1&date=2026-11-01&time=${encodeURIComponent(time)}`;
+			(page.url as URL).href =
+				`http://localhost/doctors/dr-athena-papadopoulou?office=off-1&date=2026-11-01&time=${encodeURIComponent(time)}`;
 			const view = render(Harness, { props: props(sampleDoctorProfile()) });
 			await waitFor(() =>
 				expect(screen.getByTestId('doctor-detail-availability')).toBeInTheDocument()
@@ -619,7 +620,7 @@ describe('the doctor’s profile page', () => {
 
 	it('Π7 (app = web): «×» of a window the page was loaded with (its own address) turns the address into the profile’s, in place — never a step back out of the site', async () => {
 		const back = vi.spyOn(history, 'back').mockImplementation(() => undefined);
-		page.url.href = 'http://localhost/doctors/dr-athena-papadopoulou/details/services';
+		(page.url as URL).href = 'http://localhost/doctors/dr-athena-papadopoulou/details/services';
 		render(Harness, { props: props(sampleDoctorProfile(), { routeSection: 'services' }) });
 		await fireEvent.click(screen.getByTestId('doctor-detail-modal-close'));
 		expect(replaceState).toHaveBeenCalledWith('/doctors/dr-athena-papadopoulou', {
@@ -630,7 +631,8 @@ describe('the doctor’s profile page', () => {
 	});
 
 	it('U-14.6 (app = web): `details/photos?focus=1` opens the viewer on the second photo («2 / 3»); «›» and ← move it, the address following in place (`focus`, from 0)', async () => {
-		page.url.href = 'http://localhost/doctors/dr-athena-papadopoulou/details/photos?focus=1';
+		(page.url as URL).href =
+			'http://localhost/doctors/dr-athena-papadopoulou/details/photos?focus=1';
 		render(Harness, { props: props(sampleDoctorProfile(), { routeSection: 'photos' }) });
 		const viewer = screen.getByTestId('doctor-detail-photo-viewer');
 		expect(within(viewer).getByTestId('doctor-detail-photo-viewer-counter')).toHaveTextContent(
@@ -652,7 +654,8 @@ describe('the doctor’s profile page', () => {
 	});
 
 	it('U-14.6 (negative, app = web): `?focus=` that is no photo’s place opens the tour; one past the last opens the viewer on the last', () => {
-		page.url.href = 'http://localhost/doctors/dr-athena-papadopoulou/details/photos?focus=abc';
+		(page.url as URL).href =
+			'http://localhost/doctors/dr-athena-papadopoulou/details/photos?focus=abc';
 		const tour = render(Harness, {
 			props: props(sampleDoctorProfile(), { routeSection: 'photos' })
 		});
@@ -663,7 +666,8 @@ describe('the doctor’s profile page', () => {
 			'/doctors/dr-athena-papadopoulou/details/photos?focus=0'
 		);
 		tour.unmount();
-		page.url.href = 'http://localhost/doctors/dr-athena-papadopoulou/details/photos?focus=999';
+		(page.url as URL).href =
+			'http://localhost/doctors/dr-athena-papadopoulou/details/photos?focus=999';
 		render(Harness, { props: props(sampleDoctorProfile(), { routeSection: 'photos' }) });
 		expect(screen.getByTestId('doctor-detail-photo-viewer-counter')).toHaveTextContent('3 / 3');
 	});

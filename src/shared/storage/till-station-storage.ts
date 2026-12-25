@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { tillStationStorageKey } from '$shared/config/env';
 import { isUuid, newUuid } from '$shared/lib/ids';
 

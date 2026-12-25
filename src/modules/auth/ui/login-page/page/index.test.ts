@@ -61,9 +61,14 @@ describe('the `/login` page (Ε2)', () => {
 		render(Harness, {
 			props: { params: { ...params, next: '/doctors/a-pappas', action: 'book' } }
 		});
-		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith('/doctors/a-pappas', { replaceState: true })
-		);
+		await waitFor(() => expect(goto).toHaveBeenCalledWith('/doctors/a-pappas', { replace: true }));
+	});
+
+	it('🔴 a `next` that is no page of the site leads home: a member never stays on the sign-in (SvelteKit 3)', async () => {
+		signedIn = true;
+		vi.mocked(goto).mockRejectedValueOnce(new Error('no such route'));
+		render(Harness, { props: { params: { ...params, next: '/an-old-page' } } });
+		await waitFor(() => expect(goto).toHaveBeenLastCalledWith('/', { replace: true }));
 	});
 
 	it('🔴 D-W3-37 (security web MAJOR-1, negative): a member opening a link `/login?next=/doctor/onboarding&do=doctor` goes to `next` with NOTHING to go on — the sign-up never starts from an address', async () => {
@@ -75,9 +80,7 @@ describe('the `/login` page (Ε2)', () => {
 				onSession: (each: Session) => (session = each)
 			}
 		});
-		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith('/doctor/onboarding', { replaceState: true })
-		);
+		await waitFor(() => expect(goto).toHaveBeenCalledWith('/doctor/onboarding', { replace: true }));
 		expect(session!.resumedAction).toBeNull();
 		expect(session!.takeResumed('doctor')).toBe(false);
 	});
@@ -95,9 +98,7 @@ describe('the `/login` page (Ε2)', () => {
 				onSession: (each: Session) => (session = each)
 			}
 		});
-		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith('/doctor/onboarding', { replaceState: true })
-		);
+		await waitFor(() => expect(goto).toHaveBeenCalledWith('/doctor/onboarding', { replace: true }));
 		expect(session!.takeResumed('doctor')).toBe(true);
 		expect(session!.takeResumed('doctor')).toBe(false);
 	});
@@ -118,7 +119,7 @@ describe('the `/login` page (Ε2)', () => {
 	it('Π3: without a `next`, the home', async () => {
 		signedIn = true;
 		render(Harness, { props: { params } });
-		await waitFor(() => expect(goto).toHaveBeenCalledWith('/', { replaceState: true }));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith('/', { replace: true }));
 	});
 
 	it('Π4: a failed return comes back without the way back: it waited in the tab, and it is checked', async () => {
@@ -128,7 +129,7 @@ describe('the `/login` page (Ε2)', () => {
 		);
 		signedIn = true;
 		render(Harness, { props: { params: { ...params, error: 'google' } } });
-		await waitFor(() => expect(goto).toHaveBeenCalledWith('/doctors/x', { replaceState: true }));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith('/doctors/x', { replace: true }));
 		expect(window.sessionStorage.getItem(authReturnStorageKey)).toBeNull();
 	});
 
@@ -139,13 +140,13 @@ describe('the `/login` page (Ε2)', () => {
 		);
 		signedIn = true;
 		render(Harness, { props: { params } });
-		await waitFor(() => expect(goto).toHaveBeenCalledWith('/', { replaceState: true }));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith('/', { replace: true }));
 	});
 
 	it('«×» on the page: back to `next`, else the home (`use-modal-exit`)', async () => {
 		render(Harness, { props: { params: { ...params, next: '/help' } } });
 		screen.getByTestId('auth-close').click();
-		await waitFor(() => expect(goto).toHaveBeenCalledWith('/help', { replaceState: true }));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith('/help', { replace: true }));
 	});
 
 	it('`w2-b5` §2: a cancelled provider comes back to a bare `/login`: no line, and the way back waited in the tab', async () => {
@@ -158,7 +159,7 @@ describe('the `/login` page (Ε2)', () => {
 		await waitFor(() => expect(fetch).toHaveBeenCalled());
 		expect(screen.queryByTestId('auth-error')).not.toBeInTheDocument();
 		screen.getByTestId('auth-close').click();
-		await waitFor(() => expect(goto).toHaveBeenCalledWith('/doctors/x', { replaceState: true }));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith('/doctors/x', { replace: true }));
 	});
 
 	it('`w2-w3` §Ανοιχτά 2: «×» on the page says the sign-in was left, after a provider’s redirect too', async () => {
@@ -183,7 +184,7 @@ describe('the `/login` page (Ε2)', () => {
 		const member = render(Harness, {
 			props: { params: { ...params, next: '/help', action: 'fav' }, onSignInAbandoned: abandoned }
 		});
-		await waitFor(() => expect(goto).toHaveBeenCalledWith('/help', { replaceState: true }));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith('/help', { replace: true }));
 		member.unmount();
 		expect(abandoned).not.toHaveBeenCalled();
 	});
@@ -218,7 +219,7 @@ describe('«Καλωσορίσατε» after a provider (`w2-w1` §Ανοιχτ�
 			});
 			const stored = JSON.stringify([{ ...window.localStorage }, { ...window.sessionStorage }]);
 			expect(stored).not.toContain(ADDRESS);
-			await waitFor(() => expect(goto).toHaveBeenCalledWith('/help', { replaceState: true }));
+			await waitFor(() => expect(goto).toHaveBeenCalledWith('/help', { replace: true }));
 			expect(String(vi.mocked(goto).mock.calls.at(-1)?.[0])).not.toContain(ADDRESS);
 		}
 	);

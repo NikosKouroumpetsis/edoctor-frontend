@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createQuery } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { msUntilNextPlatformDay } from '$shared/lib/format-day-time';
 import { readServerNow } from '$shared/lib/server-clock';
 import { getDoctorStandingOptional } from '$shared/state/doctor-standing';

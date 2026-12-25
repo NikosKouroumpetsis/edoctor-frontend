@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { helpfulStorageKey } from '$shared/config/env';
 
 /** A device's answer on one article or question: «up», «down» with an optional reason, or none. */

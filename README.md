@@ -39,4 +39,4 @@ npm run build
 
 You can preview the production build with `npm run preview`.
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+The build is a standalone Node server (`build/`): `bun run start` runs it. Its settings: `documentation/development-workflow.md`.

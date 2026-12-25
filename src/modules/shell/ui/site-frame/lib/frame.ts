@@ -314,7 +314,13 @@ export function buildFooterColumns(
 	];
 }
 
-/** «Απόρρητο · Όροι · Cookies» after the rights line: the legal pages at the application's slugs (`legal/[slug]`). */
+/** Where our places come from: the licence (CC BY 4.0) asks for the name and a way to the source. */
+const PLACES_SOURCE_URL = 'https://www.geonames.org/';
+
+/**
+ * «Απόρρητο · Όροι · Cookies» after the rights line: the legal pages at the application's slugs (`legal/[slug]`), then the
+ * credit of the places (Γ-11), which the licence keeps on every page that shows them.
+ */
 export function buildLegalLinks(
 	messageOptions: FrameMessageOptions,
 	href: LocalizedHref
@@ -322,7 +328,8 @@ export function buildLegalLinks(
 	return [
 		{ label: m.footer_privacy({}, messageOptions), href: href(legalPath('privacy-policy')) },
 		{ label: m.footer_terms_short({}, messageOptions), href: href(legalPath('terms-of-use')) },
-		{ label: m.footer_cookies({}, messageOptions), href: href(legalPath('cookies-policy')) }
+		{ label: m.footer_cookies({}, messageOptions), href: href(legalPath('cookies-policy')) },
+		{ label: m.footer_places_credit({}, messageOptions), href: PLACES_SOURCE_URL }
 	];
 }
 

@@ -239,7 +239,7 @@ describe('screen 70 · «Υπηρεσίες και κόστος» (88 §70, `sw.
 		await fireEvent.input(price(), { target: { value: '70,5' } });
 		await user().click(submit());
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(hrefOf(ID), { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith(hrefOf(ID), { replace: true })
 		);
 		expect(puts()[0].body).toEqual({
 			services: [

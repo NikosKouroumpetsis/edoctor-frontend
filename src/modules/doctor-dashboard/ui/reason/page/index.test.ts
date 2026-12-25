@@ -267,7 +267,7 @@ describe('screen 69 · the refusal of a request (88 §69, `sw.js:446-480`)', () 
 		});
 		expect(invalidate).toHaveBeenCalledWith({ queryKey: doctorDashboardQueryKeys.appointments() });
 		// Opened from a card or a link (no step behind it): the 68 takes its place in the history.
-		expect(vi.mocked(goto)).toHaveBeenCalledWith(hrefOf(REQUEST), { replaceState: true });
+		expect(vi.mocked(goto)).toHaveBeenCalledWith(hrefOf(REQUEST), { replace: true });
 		// The screen stays as it was while it leaves (never «δεν γίνεται πια» for what it just did).
 		expect(form()).toBeInTheDocument();
 		expect(screen.queryByTestId('doctor-reason-closed')).toBeNull();
@@ -315,7 +315,7 @@ describe('screen 69 · the refusal of a request (88 §69, `sw.js:446-480`)', () 
 		expect(back).toHaveAttribute('href', hrefOf(REQUEST));
 		expect(back).toHaveAccessibleName('Πίσω');
 		await user().click(screen.getByTestId('doctor-reason-keep'));
-		expect(vi.mocked(goto)).toHaveBeenCalledWith(hrefOf(REQUEST), { replaceState: true });
+		expect(vi.mocked(goto)).toHaveBeenCalledWith(hrefOf(REQUEST), { replace: true });
 		expect(posts()).toHaveLength(0);
 	});
 
@@ -433,7 +433,7 @@ describe('screen 69 · the hard moments (D-W51-48)', () => {
 		const back = screen.getByTestId('doctor-reason-submit');
 		expect(back).toHaveTextContent('Πίσω στο ραντεβού');
 		await user().click(back);
-		expect(vi.mocked(goto)).toHaveBeenCalledWith(hrefOf(REQUEST), { replaceState: true });
+		expect(vi.mocked(goto)).toHaveBeenCalledWith(hrefOf(REQUEST), { replace: true });
 		expect(posts()).toHaveLength(1);
 	});
 
@@ -592,7 +592,8 @@ describe('screen 69 · «Θέλετε απλώς άλλη ώρα;» (step 6, D-W
 		);
 		await user().click(time);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(timeHrefOf(KEPT), {
-			state: { doctorAppointment: { depth: 2 } }
+			state: { doctorAppointment: { depth: 2 } },
+			persistState: true
 		});
 	});
 

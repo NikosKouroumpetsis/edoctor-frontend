@@ -1,14 +1,34 @@
-import type { Handle } from '@sveltejs/kit';
+import type { Handle, HandleFetch, ServerInit } from '@sveltejs/kit/hooks';
 import { redirect } from '@sveltejs/kit';
+import { building } from '$app/env';
 import { getTextDirection } from '$paraglide/runtime';
 import { paraglideMiddleware } from '$paraglide/server';
 import { getApiBaseUrl } from '$shared/config/api';
-import { doctorModeStorageKey, preferencesStorageKey } from '$shared/config/env';
+import { internalApiRequest } from '$shared/config/api-internal.server';
+import { appEnv, doctorModeStorageKey, preferencesStorageKey } from '$shared/config/env';
 import { policyOrigin, withPolicyOrigins } from '$shared/lib/csp';
+import { withSecurityHeaders } from '$shared/lib/security-headers';
 import { canonicalGreekPath } from '$shared/preferences/i18n';
 
 const POLICY_HEADER = 'content-security-policy';
 const API_DIRECTIVES = ['connect-src', 'img-src'] as const;
+/** A site people reach (`preview`, `production`), not a developer's machine or a test. */
+const deployed = appEnv === 'preview' || appEnv === 'production';
+
+/**
+ * A deployed site without its API's https address does not start: its default is the developer's `http://localhost:8080`,
+ * so every page would come out empty with no error at all. `PUBLIC_APP_ENV=development` runs a build on one's own machine.
+ */
+export const init: ServerInit = () => {
+	if (!deployed || building) return;
+	if (policyOrigin(getApiBaseUrl())?.startsWith('https://')) return;
+	throw new Error(
+		`PUBLIC_API_BASE_URL must be the API's https address when PUBLIC_APP_ENV is ${appEnv}.`
+	);
+};
+
+/** Τ18: the pages' own reads of the API stay inside the cluster. */
+export const handleFetch: HandleFetch = ({ request, fetch }) => fetch(internalApiRequest(request));
 
 /**
  * 🔴 U-243.2: a page's policy (`kit.csp`, fixed at build) also lets the browser reach the API this server is run with
@@ -26,18 +46,16 @@ function withApiOrigin(response: Response): Response {
 }
 
 const handleParaglide: Handle = ({ event, resolve }) =>
-	paraglideMiddleware(event.request, ({ request, locale }) => {
-		event.request = request;
-
-		return resolve(event, {
+	paraglideMiddleware(event.request, ({ locale }) =>
+		resolve(event, {
 			transformPageChunk: ({ html }) =>
 				html
 					.replace('%paraglide.lang%', locale)
 					.replace('%paraglide.dir%', getTextDirection(locale))
 					.replace('%edoctor.preferences.key%', preferencesStorageKey)
 					.replace('%edoctor.doctor-mode.key%', doctorModeStorageKey)
-		});
-	});
+		})
+	);
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const { pathname, search } = event.url;
@@ -46,5 +64,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const canonicalPath = canonicalGreekPath(pathname);
 	if (canonicalPath !== null) redirect(308, `${canonicalPath}${search}`);
 
-	return withApiOrigin(await handleParaglide({ event, resolve }));
+	return withSecurityHeaders(withApiOrigin(await handleParaglide({ event, resolve })), {
+		https: deployed
+	});
 };

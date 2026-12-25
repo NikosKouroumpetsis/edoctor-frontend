@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { getDoctorStandingOptional } from '$shared/state/doctor-standing';
 import { getSessionOptional } from '$shared/state/session';
 import { getToastsOptional } from '$shared/ui/molecules/toast';

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
-import { env } from '$env/dynamic/public';
+import { env } from '$shared/config/public-env';
 import { page } from '$app/state';
 import type { useDoctorDetailsScreen } from './use-screen.svelte';
 import Harness from './use-screen.harness.svelte';
@@ -14,7 +14,7 @@ vi.mock('$app/paths', () => ({
 }));
 
 function screenAt(href: string) {
-	page.url.href = href;
+	(page.url as URL).href = href;
 	let screen: ReturnType<typeof useDoctorDetailsScreen> | undefined;
 	render(Harness, { props: { slug: 'dr-athena', onScreen: (value) => (screen = value) } });
 	if (!screen) throw new Error('no screen');
@@ -24,7 +24,7 @@ function screenAt(href: string) {
 describe('screens/doctors/[slug]/details/[section] useDoctorDetailsScreen', () => {
 	afterEach(() => {
 		delete env.PUBLIC_SITE_ORIGIN;
-		page.url.href = 'http://localhost/';
+		(page.url as URL).href = 'http://localhost/';
 	});
 
 	it('MINOR-5 of r1: a window’s own address points at the PROFILE’s canonical address — absolute on the site’s public origin, never `..`', () => {

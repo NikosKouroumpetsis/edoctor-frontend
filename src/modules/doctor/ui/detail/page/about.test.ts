@@ -44,7 +44,7 @@ const credentials = ['a', 'b', 'c', 'd'].map((id, index) => ({
 describe('the doctor’s page (U-73, screen 16)', () => {
 	beforeEach(() => {
 		onOpenReview.mockClear();
-		page.url.href = 'http://localhost/doctors/dr/about';
+		(page.url as URL).href = 'http://localhost/doctors/dr/about';
 		page.state = {};
 	});
 	afterEach(() => {

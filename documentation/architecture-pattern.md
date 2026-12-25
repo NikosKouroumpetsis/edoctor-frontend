@@ -690,7 +690,7 @@ SSR safety rule:
   singleton.
 - If state must cross a tree during SSR, create it in a provider/context and scope it to that tree.
 
-Browser-only state must guard browser APIs with `$app/environment` `browser` or run inside
+Browser-only state must guard browser APIs with `$app/env` `browser` or run inside
 client-only lifecycle.
 
 ## i18n and URL Routing
@@ -1150,7 +1150,7 @@ payload,content,office,professions}`, `config/`, `types.ts` (the draft's fields;
   `account/ui/deletion-flow` (🔴 D-W45-30, U-173 Ε1 Α: the application's two steps on the server's existing
   `auth/account-deletion/me`, `/start`, `/confirm` — `api/deletion`, `lib/deletion-flow`, `useAccountDeletion`; the
   public page `account/ui/deletion` does not change). The screen keeps the flow's one state, sends a deletion address
-  without a session to the «Προφίλ» and the code step with no code out back to step 1 (both `replaceState`), and
+  without a session to the «Προφίλ» and the code step with no code out back to step 1 (both `replace`), and
   draws the end (`DeletionDone`) in the shell's place once the browser's session has closed
   (`session.accountDeleted()`). 🔴 U-65.6: the code is digits only, lives in the page's memory alone and travels only
   in the body of the confirm — never an address, a storage or a log. The frame (`SETTINGS_PAGES`) covers
@@ -1467,7 +1467,7 @@ no-store`, `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex, nofollow` (gu
   address on the web's origin, then the WHOLE page leaves (`window.location.assign`, only an `https` address of the
   provider's own consent host — `DOCTOR_CALENDAR_CONSENT_HOSTS`); the provider's `302` comes back to the hub with
   `?code=&provider=`, which the route reads against closed lists (`readDoctorCalendarSyncReturn`, the hub alone) and the
-  page keeps as its message while it takes the words out of the address (`goto` with `replaceState: true`); nothing is
+  page keeps as its message while it takes the words out of the address (`goto` with `replace: true`); nothing is
   turned on by the page (the server does it after the consent, D-W53-98.2 / 98.2α). Every write reads again the state,
   the calendars, 90's busy times (`calendarBusyAll()`), the readiness and the free hours of 70 / 72. The doctor's
   notification «Ο συγχρονισμός σταμάτησε» (`CALENDAR_CONNECTION`) opens the hub (`notifications` `NotificationTarget`
@@ -1611,7 +1611,7 @@ widths="menu" centred`, the first section beside the list from 950); an ended li
   `routes/doctor/(dashboard)/calendar/[...path]` mirrored by `screens/doctor/calendar/[...path]` — a closed list
   (`lib/paths` `readDoctorCalendarAddress`, in `DOCTOR_DASHBOARD_PAGES`): `/doctor/calendar` with its state in the search
   (`?view=week|day`, `?date=YYYY-MM-DD`, `?office=<id>`: `readDoctorCalendarState`, written in place by the screen,
-  `goto` with `replaceState`), and INSIDE the tab what it opens — 68 at `/<id>` (`DoctorAppointment` `solo`: «‹» at every
+  `goto` with `replace`), and INSIDE the tab what it opens — 68 at `/<id>` (`DoctorAppointment` `solo`: «‹» at every
   width), its steps 69 / 70 / 71 at `/<id>/<step>` and 72 at `/new` (`DoctorNew` `from="calendar"` with the day:
   `date`), each alone in the middle; the steps and 72 are pushed over the tabs below 744 (`isDoctorCalendarPushedPage`).
   The external link `/doctor/appointments/<id>` still opens 68 inside «Σήμερα» (D-W51-35). Slice `ui/calendar` (ONE hook
@@ -1709,7 +1709,7 @@ widths="menu" centred`, the first section beside the list from 950); an ended li
   `{ reads }` — the only two readers.
 - Screens 50 + 51 (wave 4.0, card W4-4): ONE page for `/appointments` and `/appointments/<id>` — `ui/list` (its page is
   the `SplitView`: the column with the title, the tabs as links that keep the tab in the address, the groups and the
-  cards, the states; from 950 the first appointment opens beside it with `replaceState`; 🔴 U-139.1: ONE column in the
+  cards, the states; from 950 the first appointment opens beside it with `replace`; 🔴 U-139.1: ONE column in the
   middle while nothing stands on the right; `useAppointmentsList` the infinite read), `ui/detail` (the 51: head,
   notices, «Πώς ήταν η επίσκεψη;», the card with its «Αλλαγή» links, the doctor's terms, the rows of actions, the cancel
   link, its own states; `useAppointmentDetail`, a `404` and a `403` alike; the place of «Η κριτική σας» is a snippet

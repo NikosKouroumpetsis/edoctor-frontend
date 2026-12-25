@@ -91,10 +91,10 @@
 		// The screen's address, already resolved (a module knows no route); the steps behind the form stay behind it.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		void goto(links.relative(kept.relativeId), {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true,
-			state: { relatives: { depth: steps.depth } }
+			replace: true,
+			reset: false,
+			state: { relatives: { depth: steps.depth } },
+			persistState: true
 		});
 	}
 
@@ -110,7 +110,7 @@
 		}
 		// The screen's address, already resolved (a module knows no route).
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(links.list, { replaceState: true, noScroll: true, keepFocus: true });
+		void goto(links.list, { replace: true, reset: false });
 	}
 
 	function gone() {

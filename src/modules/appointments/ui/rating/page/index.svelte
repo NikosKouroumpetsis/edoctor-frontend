@@ -104,7 +104,7 @@
 		untrack(() => {
 			// The screen's address, already resolved (a module knows no route).
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(props.links.appointment(view.appointmentId), { replaceState: true });
+			void goto(props.links.appointment(view.appointmentId), { replace: true });
 		});
 	});
 
@@ -226,7 +226,7 @@
 		if (phase !== 'refused') return leave();
 		// The screen's address, already resolved (a module knows no route).
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(props.links.list('upcoming'), { replaceState: true });
+		void goto(props.links.list('upcoming'), { replace: true });
 	}
 </script>
 

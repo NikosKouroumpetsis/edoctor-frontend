@@ -115,7 +115,7 @@ export function useProfileScreen(data: () => ProfileScreenData) {
 		},
 		/** 🔴 D-W53-92: a row of «Προσωπικά στοιχεία» kept — the mobile verified goes back where it was opened from. */
 		onPersonalDone(row: PersonalRowId) {
-			if (backHref && row === 'phone') void goto(href(doctorBookingPath), { replaceState: true });
+			if (backHref && row === 'phone') void goto(href(doctorBookingPath), { replace: true });
 		},
 		/** Screen 55's address, `null` on the «Προφίλ» tab. */
 		get relativesAddress() {
@@ -140,9 +140,9 @@ export function useProfileScreen(data: () => ProfileScreenData) {
 		/** A deletion code is out: its step (🔴 U-65.6: the path alone — nothing of the code or the person in it). */
 		openDeletionCode: () => goto(href(settingsPagePath('deletion-code'))),
 		/** The code step with no code out (a reload, a link): step 1 takes its place in the history. */
-		backToDeletion: () => goto(href(settingsPagePath('deletion')), { replaceState: true }),
+		backToDeletion: () => goto(href(settingsPagePath('deletion')), { replace: true }),
 		/** D-W45-30: a deletion address without a session — the «Προφίλ» takes its place in the history. */
-		leaveToProfile: () => goto(href(profilePath), { replaceState: true }),
+		leaveToProfile: () => goto(href(profilePath), { replace: true }),
 		/**
 		 * This same page in a language — its path alone, never a query or a fragment (U-65.6) — the way of the frame's
 		 * language switch (`samePageIn`): where a choice of language goes (screen 61).

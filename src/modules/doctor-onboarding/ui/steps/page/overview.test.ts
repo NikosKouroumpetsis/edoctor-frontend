@@ -113,10 +113,11 @@ const noHover = (root: Element) => {
 		expect([...node.classList].filter((name) => name.includes('hover:'))).toEqual([]);
 	}
 };
-const opened = (path: string, depth: number, replaceState = false) =>
+const opened = (path: string, depth: number, replace = false) =>
 	expect(vi.mocked(goto)).toHaveBeenCalledWith(path, {
-		replaceState,
-		state: { onboarding: { depth } }
+		replace,
+		state: { onboarding: { depth } },
+		persistState: true
 	});
 
 describe('33 · Επισκόπηση (record §6.4, U-103.4)', () => {

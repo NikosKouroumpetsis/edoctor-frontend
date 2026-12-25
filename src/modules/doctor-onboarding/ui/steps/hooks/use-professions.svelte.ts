@@ -1,5 +1,5 @@
 import { createQuery } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { doctorOnboardingProfessionsQuery } from '$modules/doctor-onboarding/api/professions';
 import {
 	buildDoctorProfessionOptions,

@@ -5,7 +5,7 @@ import { createRawSnippet } from 'svelte';
 import { render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { page } from '$app/state';
-import { env } from '$env/dynamic/public';
+import { env } from '$shared/config/public-env';
 import QueryHarness from '$shared/query/query.harness.svelte';
 import { Session } from '$shared/state/session';
 import { projectRoot } from '../../../../../../tests/architecture/source-scan';
@@ -24,7 +24,7 @@ vi.mock('$modules/shell/api/consent', () => ({
 const children = createRawSnippet(() => ({ render: () => '<main><h1>Σελίδα</h1></main>' }));
 
 function visit(path: string) {
-	(page as { url: URL }).url = new URL(path, 'http://localhost');
+	(page as { url: typeof page.url }).url = new URL(path, 'http://localhost');
 }
 
 const memberSession = () =>
@@ -621,7 +621,9 @@ describe('SiteFrame (eDoctor frame on the generic shell)', () => {
 		).toEqual([
 			['Απόρρητο', '/legal/privacy-policy'],
 			['Όροι', '/legal/terms-of-use'],
-			['Cookies', '/legal/cookies-policy']
+			['Cookies', '/legal/cookies-policy'],
+			// 🔴 Γ-11: the licence of the places' data (CC BY 4.0) asks for its name and a way to it.
+			['Τοποθεσίες: GeoNames (CC BY 4.0)', 'https://www.geonames.org/']
 		]);
 	});
 

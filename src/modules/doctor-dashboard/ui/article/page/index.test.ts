@@ -84,7 +84,9 @@ const tool = (id: string) => screen.getByTestId(`doctor-article-tool-${id}`);
 const sentBody = (server: ReturnType<typeof serve>) =>
 	server.writes().at(-1)?.body as Record<string, unknown> | undefined;
 
-beforeAll(() => {
+// The editor comes with an `import()`: loaded once here, so a busy machine never outlasts the second a `find…` waits.
+beforeAll(async () => {
+	await import('../components/editor.svelte');
 	// jsdom draws no layout: ProseMirror asks a range for its boxes when it scrolls the selection into view.
 	const empty = () => ({
 		x: 0,

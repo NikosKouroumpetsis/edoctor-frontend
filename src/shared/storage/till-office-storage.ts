@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { tillOfficeStorageKey } from '$shared/config/env';
 import { isUuid } from '$shared/lib/ids';
 import { forgetTillStations } from './till-station-storage';

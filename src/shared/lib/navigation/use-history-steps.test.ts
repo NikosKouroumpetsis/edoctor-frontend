@@ -13,13 +13,14 @@ describe('shared::lib::navigation::useHistorySteps (U-102 · D-W3-31; shared sin
 		const steps = useHistorySteps('doctorAppointment');
 		steps.open('/doctor/appointments/a/reject', 1);
 		expect(goto).toHaveBeenLastCalledWith('/doctor/appointments/a/reject', {
-			state: { doctorAppointment: { depth: 1 } }
+			state: { doctorAppointment: { depth: 1 } },
+			persistState: true
 		});
 		steps.open('/x', 2, true);
 		expect(goto).toHaveBeenLastCalledWith('/x', {
 			state: { doctorAppointment: { depth: 2 } },
-			noScroll: true,
-			keepFocus: true
+			persistState: true,
+			reset: false
 		});
 	});
 
@@ -41,7 +42,7 @@ describe('shared::lib::navigation::useHistorySteps (U-102 · D-W3-31; shared sin
 		useHistorySteps('doctorAppointment').leave('/doctor/appointments/a?tab=requests');
 		expect(go).not.toHaveBeenCalled();
 		expect(goto).toHaveBeenCalledWith('/doctor/appointments/a?tab=requests', {
-			replaceState: true
+			replace: true
 		});
 	});
 });

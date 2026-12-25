@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { env } from '$env/dynamic/public';
+import { env } from './public-env';
 import { getApiBaseUrl } from './api';
 
 afterEach(() => {

@@ -549,9 +549,8 @@ describe('the messages’ page (U-84, screens 18 + 21)', () => {
 		draw();
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(`/messages/${CONVERSATION}`, {
-				replaceState: true,
-				noScroll: true,
-				keepFocus: true
+				replace: true,
+				reset: false
 			})
 		);
 	});
@@ -681,12 +680,14 @@ describe('the messages’ page (U-84, screens 18 + 21)', () => {
 		vi.mocked(goto).mockClear();
 		await user().click(first);
 		expect(goto).toHaveBeenCalledWith(`/doctor/patients/account/${PATIENT_ID}`, {
-			state: { doctorPatient: { depth: 1 } }
+			state: { doctorPatient: { depth: 1 } },
+			persistState: true
 		});
 		vi.mocked(goto).mockClear();
 		await user().click(screen.getByTestId('messages-who'));
 		expect(goto).toHaveBeenCalledWith(`/doctor/patients/account/${PATIENT_ID}`, {
-			state: { doctorPatient: { depth: 1 } }
+			state: { doctorPatient: { depth: 1 } },
+			persistState: true
 		});
 	});
 
@@ -792,8 +793,8 @@ describe('the messages’ page (U-84, screens 18 + 21)', () => {
 			});
 			await waitFor(() =>
 				expect(goto).toHaveBeenCalledWith(`/messages/${STARTED}`, {
-					replaceState: true,
-					noScroll: true
+					replace: true,
+					reset: false
 				})
 			);
 			// 🔴 U-84: the words went in the request's body alone — never an address.
@@ -839,8 +840,8 @@ describe('the messages’ page (U-84, screens 18 + 21)', () => {
 			draw({ side: 'doctor', fresh: fresh({ conversationId: CONVERSATION }) });
 			await waitFor(() =>
 				expect(goto).toHaveBeenCalledWith(`/messages/${CONVERSATION}`, {
-					replaceState: true,
-					noScroll: true
+					replace: true,
+					reset: false
 				})
 			);
 			expect(posted()).toEqual([]);

@@ -1,6 +1,6 @@
 import { createInfiniteQuery, createQuery, useQueryClient } from '@tanstack/svelte-query';
 import { untrack } from 'svelte';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { readServerNow } from '$shared/lib/server-clock';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import {

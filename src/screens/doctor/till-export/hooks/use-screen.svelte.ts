@@ -1,7 +1,7 @@
 import { untrack } from 'svelte';
 import { createQuery } from '@tanstack/svelte-query';
 import type { Pathname } from '$app/types';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { resolve } from '$app/paths';
 import { page } from '$app/state';
 import { localizeHref } from '$paraglide/runtime';

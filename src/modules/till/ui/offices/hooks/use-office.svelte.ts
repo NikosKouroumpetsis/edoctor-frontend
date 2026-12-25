@@ -86,7 +86,7 @@ export function useTillOffice(options: {
 	function toList() {
 		// The section's address, already resolved by the screen in the page's language.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(options.links().offices, { replaceState: true });
+		void goto(options.links().offices, { replace: true });
 	}
 
 	/** A refused write: the session, the number under its field, «Στοιχεία επιχείρησης» first, else words. */

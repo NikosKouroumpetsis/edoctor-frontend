@@ -1,9 +1,9 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { baseLocale, extractLocaleFromUrl, getLocale, getLocaleForUrl } from '$paraglide/runtime';
 import type { SupportedLocale } from './locales';
 
-export function getPageLocale(url: URL): SupportedLocale {
-	return (browser ? getLocaleForUrl(url) : getLocale()) as SupportedLocale;
+export function getPageLocale(url: Pick<URL, 'href'>): SupportedLocale {
+	return (browser ? getLocaleForUrl(url.href) : getLocale()) as SupportedLocale;
 }
 
 /**

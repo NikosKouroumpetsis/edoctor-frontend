@@ -242,7 +242,8 @@ describe('screen 73 «Οι ασθενείς μου», the list (D-W51-74)', () =
 		expect(screen.queryByTestId('doctor-patients-search')).toBeNull();
 		await userEvent.click(screen.getByTestId('doctor-patients-empty-new'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/appointments/new', {
-			state: { doctorAppointment: { depth: 1 } }
+			state: { doctorAppointment: { depth: 1 } },
+			persistState: true
 		});
 	});
 
@@ -269,9 +270,8 @@ describe('🔴 D-W51-73 · split 1128 / 950 / 402', () => {
 		await settled('ready');
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/patients/relative/${id(11)}`, {
-				replaceState: true,
-				noScroll: true,
-				keepFocus: true
+				replace: true,
+				reset: false
 			})
 		);
 		expect(split()).not.toHaveAttribute('data-solo');
@@ -290,8 +290,7 @@ describe('🔴 D-W51-73 · split 1128 / 950 / 402', () => {
 		expect(vi.mocked(goto)).not.toHaveBeenCalled();
 		await userEvent.click(rowLinks()[0] as HTMLElement);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/patients/relative/${id(11)}`, {
-			noScroll: true,
-			keepFocus: true
+			reset: false
 		});
 	});
 
@@ -306,7 +305,8 @@ describe('🔴 D-W51-73 · split 1128 / 950 / 402', () => {
 		expect(back.className).toContain('tablet:hidden');
 		await userEvent.click(rowLinks()[1] as HTMLElement);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/patients/account/${id(2)}`, {
-			state: { doctorPatient: { depth: 1 } }
+			state: { doctorPatient: { depth: 1 } },
+			persistState: true
 		});
 	});
 
@@ -363,9 +363,8 @@ describe('🔴 wave 6.2 · screen 118 «Πελατολόγιο» (U-286, U-287; 
 		).toBeTruthy();
 		await userEvent.click(screen.getByTestId('doctor-patients-pill-businesses'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/patients/businesses', {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	});
 
@@ -398,9 +397,8 @@ describe('🔴 wave 6.2 · screen 118 «Πελατολόγιο» (U-286, U-287; 
 		expect(vi.mocked(goto)).not.toHaveBeenCalled();
 		await userEvent.click(screen.getByTestId('doctor-patients-pill-patients'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/patients', {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	});
 

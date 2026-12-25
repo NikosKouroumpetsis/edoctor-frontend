@@ -17,7 +17,7 @@ const HOME = '0199a0d0-0000-7000-8000-00000000a003';
 const SUPPLIES = '0199a0d0-0000-7000-8000-00000000a004';
 const NOW = new Date('2026-11-14T10:00:00.000Z');
 const CART_PATH = `/erp-cart/carts/${CART}`;
-const TO_CART = [`/doctor/till-sale/${CART}`, { replaceState: true }];
+const TO_CART = [`/doctor/till-sale/${CART}`, { replace: true }];
 
 type Item = Record<string, unknown> & {
 	id: string;
@@ -657,7 +657,7 @@ describe('🔴 screen 109 «Η γραμμή» — its writes (wave 6.2, card w62
 		await typePrice('50');
 		await user().click(screen.getByTestId('till-line-save'));
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(vi.mocked(goto)).toHaveBeenCalledTimes(1);
 		expect(messages()).toEqual([]);
@@ -672,7 +672,7 @@ describe('🔴 screen 109 «Η γραμμή» — its writes (wave 6.2, card w62
 		async (_, read) => {
 			const { writes } = open({ server: { read } });
 			await waitFor(() =>
-				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 			);
 			expect(screen.queryByTestId('till-line-form')).toBeNull();
 			expect(writes()).toEqual([]);
@@ -715,7 +715,7 @@ describe('🔴 screen 109 «Η γραμμή» — its writes (wave 6.2, card w62
 	it('🔴 D-W62-01 (negative): an ended licence of the till ⇒ «Ταμείο» — the receipt never read, nothing written', async () => {
 		const { calls } = open({ till: 'EXPIRED' });
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(calls.some((call) => call.path.startsWith('/erp-'))).toBe(false);
 	});

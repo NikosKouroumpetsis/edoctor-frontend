@@ -1,3 +1,4 @@
+import type { ReadonlyURLSearchParams } from '$app/state';
 import { isUuid } from '$shared/lib/ids';
 import { settingsPages, settingsSections } from '$modules/profile/config/settings';
 import type { SettingsPageId, SettingsSectionId } from '$modules/profile/types';
@@ -93,7 +94,7 @@ export function profileReturnSearch(back: ProfileReturn): string {
  */
 export function readProfileReturn(
 	address: ProfileAddress,
-	search: URLSearchParams
+	search: ReadonlyURLSearchParams
 ): ProfileReturn | null {
 	if (address.view !== 'settings' || address.section !== 'personal' || address.page) return null;
 	const back = search.get(RETURN_WORD);

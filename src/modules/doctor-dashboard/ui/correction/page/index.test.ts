@@ -258,7 +258,7 @@ describe('screen 71 · «Διόρθωση έκβασης» (88 §71, `sw.js:557-
 		await user().click(verdicts()[1]);
 		await user().click(submit());
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith(hrefOf(ID), { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith(hrefOf(ID), { replace: true })
 		);
 		expect(posts()).toHaveLength(1);
 		expect(posts()[0].url.pathname).toMatch(new RegExp(`/${ID}/outcome$`, 'u'));
@@ -323,7 +323,7 @@ describe('screen 71 · «Διόρθωση έκβασης» (88 §71, `sw.js:557-
 		expect(back).toHaveAttribute('href', hrefOf(ID));
 		expect(back).toHaveAccessibleName('Πίσω');
 		await user().click(screen.getByTestId('doctor-correction-cancel'));
-		expect(vi.mocked(goto)).toHaveBeenCalledWith(hrefOf(ID), { replaceState: true });
+		expect(vi.mocked(goto)).toHaveBeenCalledWith(hrefOf(ID), { replace: true });
 		expect(posts()).toHaveLength(0);
 		first.view.unmount();
 		appPage.state = { doctorAppointment: { depth: 1 } };

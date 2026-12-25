@@ -60,7 +60,9 @@ const documentView = {
 
 beforeEach(() => {
 	vi.useFakeTimers({ now: Date.parse('2026-11-14T10:40:00.000Z'), toFake: ['Date'] });
-	(page as { url: URL }).url = new URL(`http://localhost/doctor/till-documents/${DOCUMENT}`);
+	(page as { url: typeof page.url }).url = new URL(
+		`http://localhost/doctor/till-documents/${DOCUMENT}`
+	);
 	vi.stubGlobal(
 		'fetch',
 		vi.fn(async (input: string | URL | Request) => {
@@ -77,7 +79,7 @@ afterEach(() => {
 	cleanup();
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
-	(page as { url: URL }).url = new URL('http://localhost/');
+	(page as { url: typeof page.url }).url = new URL('http://localhost/');
 });
 
 function draw(kind: 'doctor' | 'payments') {

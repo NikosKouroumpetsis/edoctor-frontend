@@ -329,12 +329,14 @@ describe('🔴 D-W62-48 · «Επιχειρήσεις» — the list (`118-custo
 		await settled('list');
 		await fireEvent.click(screen.getByRole('link', { name: /Ασφαλιστική Ένωση Υγείας/u }));
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/doctor/patients/businesses/${INSURER.id}`, {
-			state: { doctorPatient: { depth: 1 } }
+			state: { doctorPatient: { depth: 1 } },
+			persistState: true
 		});
 		await fireEvent.click(screen.getByTestId('till-customers-new'));
 		expect(onNew).toHaveBeenCalledWith('');
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith('/doctor/patients/businesses/new', {
-			state: { doctorPatient: { depth: 1 } }
+			state: { doctorPatient: { depth: 1 } },
+			persistState: true
 		});
 	});
 
@@ -347,8 +349,7 @@ describe('🔴 D-W62-48 · «Επιχειρήσεις» — the list (`118-custo
 		await settled('list');
 		await fireEvent.click(screen.getByRole('link', { name: /Ασφαλιστική Ένωση Υγείας/u }));
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/doctor/patients/businesses/${INSURER.id}`, {
-			noScroll: true,
-			keepFocus: true
+			reset: false
 		});
 	});
 

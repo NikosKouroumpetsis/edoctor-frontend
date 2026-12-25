@@ -51,7 +51,7 @@
 	// P-W4 §3.2 (U-134.2, the inbox's way): from 950 the list's first appointment opens beside it, in place of the list's
 	// own address — never below 950, where the list is the page.
 	const wide = new MediaQuery(`(min-width: ${breakpoints.split}px)`, false);
-	const OPEN_IN_PLACE = { replaceState: true, noScroll: true, keepFocus: true };
+	const OPEN_IN_PLACE = { replace: true, reset: false };
 	const first = $derived(view === 'rows' ? list.rows[0]?.id : undefined);
 	// Something stands on the right: an appointment's address, or a page that always fills it (screen 54's form).
 	const paneOpen = $derived(paneOpenProp ?? Boolean(openId));

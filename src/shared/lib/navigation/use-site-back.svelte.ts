@@ -6,8 +6,9 @@ import { afterNavigate } from '$app/navigation';
  */
 export function useSiteBack(): (event: MouseEvent) => void {
 	let cameFromSite = false;
-	afterNavigate(({ from }) => {
-		if (from) cameFromSite = true;
+	// A window of this page reached again with «forward» (shallow) is no page before it.
+	afterNavigate(({ from, shallow }) => {
+		if (from && !shallow) cameFromSite = true;
 	});
 	return (event) => {
 		if (!cameFromSite) return;

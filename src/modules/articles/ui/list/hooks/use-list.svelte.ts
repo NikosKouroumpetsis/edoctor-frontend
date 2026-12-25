@@ -1,5 +1,5 @@
 import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { useDebouncedValue } from '$shared/lib/debounce';
 import { foldSearchText } from '$shared/lib/text';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';

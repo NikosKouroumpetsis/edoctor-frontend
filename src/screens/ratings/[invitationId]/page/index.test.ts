@@ -128,7 +128,7 @@ afterEach(() => {
 });
 
 function visit(path: string) {
-	(page as { url: URL }).url = new URL(path, 'http://localhost');
+	(page as { url: typeof page.url }).url = new URL(path, 'http://localhost');
 }
 
 function wideScreen(matches: boolean) {
@@ -269,7 +269,7 @@ describe('screens/ratings/[invitationId] · screen 54 composed (U-138.3)', () =>
 		visit(`/ratings/${INVITATION}`);
 		draw();
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/appointments/${H1}`, { replaceState: true })
+			expect(goto).toHaveBeenCalledWith(`/appointments/${H1}`, { replace: true })
 		);
 		expect(screen.queryByTestId('appointment-rating-blocker')).toBeNull();
 	});

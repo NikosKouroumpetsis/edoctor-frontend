@@ -36,7 +36,7 @@ beforeEach(() => {
 	arrive(entries[0]);
 	vi.mocked(goto).mockImplementation(async (url, options = {}) => {
 		const entry = { url: String(url), state: (options.state ?? {}) as App.PageState };
-		if (options.replaceState) entries[at] = entry;
+		if (options.replace) entries[at] = entry;
 		else {
 			entries = [...entries.slice(0, at + 1), entry];
 			at += 1;
@@ -44,8 +44,8 @@ beforeEach(() => {
 		arrive(entry);
 	});
 	// Shallow: the entry keeps its address (PAGE_URL_KEY), `page.url` stays the page that was drawn.
-	vi.mocked(pushState).mockImplementation(() => {});
-	vi.mocked(replaceState).mockImplementation(() => {});
+	vi.mocked(pushState).mockImplementation(async () => {});
+	vi.mocked(replaceState).mockImplementation(async () => {});
 	vi.spyOn(history, 'go').mockImplementation((steps = 0) => {
 		at += steps;
 		arrive(entries[at]);

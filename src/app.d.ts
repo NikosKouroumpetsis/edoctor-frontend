@@ -1,5 +1,5 @@
 import 'unplugin-icons/types/svelte';
-import type { Pathname, ResolvedPathname } from '$app/types';
+import type { ResolvedPathname } from '$app/types';
 
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
@@ -126,14 +126,16 @@ declare global {
 }
 
 /**
- * 🔴 Wave 4.5 · screen 63 (card w45-w7): `/notifications` is the site's 26th pathname, and TypeScript relates a value
- * typed as the WHOLE `Pathname` union to SvelteKit's `resolve` (one argument list per route) only up to 25 of them —
- * past that every `resolve(localizeHref(…) as Pathname)` of the site stops compiling, whatever the path. This overload
- * says what those calls always meant: a pathname as it stands, with no parameters. A call with a route id and its
- * parameters still goes through SvelteKit's own signature. Types only; nothing changes at runtime.
+ * An address of this site as it stands, from its first `/` (a localized path, with its search or anchor). SvelteKit 3 types a
+ * leading `/` as a route id with its parameters only; at run time a path without `[…]` comes out as it went in.
  */
+declare module '$app/types' {
+	export type Pathname = `/${string}`;
+}
+
+/** 🔴 Wave 4.5 · screen 63: `resolve` takes such an address too; a route id with parameters keeps SvelteKit's signature. */
 declare module '$app/paths' {
-	export function resolve(route: Pathname): ResolvedPathname;
+	export function resolve(route: `/${string}`): ResolvedPathname;
 }
 
 export {};

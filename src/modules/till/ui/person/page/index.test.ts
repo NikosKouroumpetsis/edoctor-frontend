@@ -281,11 +281,13 @@ describe('🔴 screen 139 · 73’s «Αποδείξεις» (wave 6.4, card w64
 		const first = within(screen.getByTestId('till-person-receipts')).getAllByRole('link')[0];
 		await fireEvent.click(first);
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`${LIST_HREF}/${DOCUMENT}`, {
-			state: { tillPerson: { depth: 1 } }
+			state: { tillPerson: { depth: 1 } },
+			persistState: true
 		});
 		await fireEvent.click(screen.getByTestId('till-person-receipts-all'));
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(LIST_HREF, {
-			state: { tillPerson: { depth: 1 } }
+			state: { tillPerson: { depth: 1 } },
+			persistState: true
 		});
 		for (const [href] of vi.mocked(goto).mock.calls) {
 			expect(String(href)).not.toMatch(/Ιωάννα|Καρρά|%CE/u);
@@ -391,11 +393,12 @@ describe('🔴 screen 139 · the list for one (wave 6.4, card w64-w10; D-W64-A8)
 		await listed();
 		await fireEvent.click(screen.getAllByTestId('till-documents-row')[1].querySelector('a')!);
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`${LIST_HREF}/${id(103)}`, {
-			state: { tillPerson: { depth: 1 } }
+			state: { tillPerson: { depth: 1 } },
+			persistState: true
 		});
 		await fireEvent.click(screen.getByTestId('till-person-back'));
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/doctor/patients/account/${PERSON}`, {
-			replaceState: true
+			replace: true
 		});
 	});
 
@@ -408,7 +411,7 @@ describe('🔴 screen 139 · the list for one (wave 6.4, card w64-w10; D-W64-A8)
 		expect(listCalls(calls)).toEqual([]);
 		expect(screen.queryByTestId('till-document-pills')).toBeNull();
 		await fireEvent.click(screen.getByTestId('till-document-back'));
-		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(LIST_HREF, { replaceState: true });
+		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(LIST_HREF, { replace: true });
 	});
 
 	it('🔴 D-W64-A8 (`w-1440-who-pt.png`): from 1128 the list at the left and the document at the right — the first one when the address names none, its row ringed; another row opens in place, the steps kept', async () => {
@@ -423,10 +426,10 @@ describe('🔴 screen 139 · the list for one (wave 6.4, card w64-w10; D-W64-A8)
 		expect(screen.getByTestId('till-document-pills')).toBeInTheDocument();
 		await fireEvent.click(rows[1].querySelector('a')!);
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`${LIST_HREF}/${id(103)}`, {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true,
-			state: {}
+			replace: true,
+			reset: false,
+			state: {},
+			persistState: true
 		});
 	});
 

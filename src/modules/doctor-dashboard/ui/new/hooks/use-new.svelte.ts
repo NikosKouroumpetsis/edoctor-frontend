@@ -5,7 +5,7 @@ import {
 	createQuery,
 	useQueryClient
 } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { m } from '$paraglide/messages.js';
 import { useDebouncedValue } from '$shared/lib/debounce';
 import { createForm } from '$shared/lib/form';

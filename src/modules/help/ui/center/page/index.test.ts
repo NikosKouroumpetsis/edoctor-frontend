@@ -58,7 +58,7 @@ const props = (overrides: Partial<HelpCenterProps> = {}): HelpCenterProps => ({
 });
 
 function visit(path: string) {
-	(page as { url: URL }).url = new URL(path, 'http://localhost');
+	(page as { url: typeof page.url }).url = new URL(path, 'http://localhost');
 }
 
 afterEach(() => {
@@ -176,9 +176,8 @@ describe('help::ui::center', () => {
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(
 				'/help?q=%CE%B1%CE%BA%CF%85%CF%81&topic=booking',
 				{
-					keepFocus: true,
-					noScroll: true,
-					replaceState: true
+					reset: false,
+					replace: true
 				}
 			);
 		} finally {

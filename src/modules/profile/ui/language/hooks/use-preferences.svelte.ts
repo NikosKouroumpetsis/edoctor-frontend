@@ -28,7 +28,7 @@ export function usePreferences(props: () => LanguagePageProps) {
 			await account.keep(next);
 			// The screen's address, already resolved (a module knows no route); the row's link keeps the focus.
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			await goto(languageHref(next), { noScroll: true, keepFocus: true });
+			await goto(languageHref(next), { reset: false });
 			const options = { locale: next };
 			toasts?.show({
 				message: m.profile_account_settings_language_changed(

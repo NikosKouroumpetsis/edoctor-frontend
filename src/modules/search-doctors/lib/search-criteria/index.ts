@@ -1,3 +1,4 @@
+import type { ReadonlyURLSearchParams } from '$app/state';
 import { foldSearchText } from '$shared/lib/text';
 import type { CriteriaMessageKey } from '$modules/search-doctors/lib/criteria-messages';
 import {
@@ -425,7 +426,9 @@ export const searchResultsParamKeys = searchDoctorsCriteriaParamKeys.filter(
  * old link with `whereLat`/`whereLng` is read without them, its «Κοντά μου» a `current-location` without a position,
  * which the results page fills from this visit's memory or asks the device for (the receiver's own position).
  */
-export function readSearchDoctorsCriteria(searchParams: URLSearchParams): SearchDoctorsCriteria {
+export function readSearchDoctorsCriteria(
+	searchParams: ReadonlyURLSearchParams
+): SearchDoctorsCriteria {
 	const params: SearchDoctorsCriteriaParams = {};
 	for (const key of searchResultsParamKeys) {
 		const value = searchParams.get(key);

@@ -1,8 +1,8 @@
 import { untrack } from 'svelte';
 import { createQuery } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
-import { goto } from '$app/navigation';
+import { browser } from '$app/env';
 import { ApiError } from '$shared/lib/http';
+import { gotoTop } from '$shared/lib/navigation';
 import { readServerNow } from '$shared/lib/server-clock';
 import { readThisUserAgent, userAgentLabel } from '$shared/lib/user-agent';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
@@ -165,8 +165,7 @@ export function useTillDevices(options: {
 		/** 🔴 D-W62-1G: another office — its address (`?office=<id>`), in place of this one. */
 		pickOffice(officeId: string) {
 			// The section's address with the office, already resolved by the screen in the page's language.
-			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(options.links().office(officeId), { replaceState: true, keepFocus: true });
+			void gotoTop(options.links().office(officeId), { replace: true });
 		}
 	};
 }

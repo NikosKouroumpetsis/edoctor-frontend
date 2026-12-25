@@ -8,7 +8,7 @@
 	import { localizeHref } from '$paraglide/runtime';
 	import { breakpoints } from '$shared/design/tokens';
 	import { createQuery } from '@tanstack/svelte-query';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { getDoctorStandingOptional } from '$shared/state/doctor-standing';
 	import { SplitView } from '$shared/ui/templates/split-view';
 	import {
@@ -157,7 +157,7 @@
 			notificationsPage === null
 	);
 	// 🔴 D-W53-100.3 (U-65.6): the return from the provider — its message kept by the page once read, and its words out of
-	// the address at once (the hub's own address in place of this entry, `replaceState: true`: the drafts' rule, U-112.2,
+	// the address at once (the hub's own address in place of this entry, `replace: true`: the drafts' rule, U-112.2,
 	// no shallow entry of ours); the message goes when the hub does.
 	let calendarOutcome = $state<DoctorCalendarSyncOutcome | null>(null);
 	$effect(() => {
@@ -165,7 +165,7 @@
 		if (!back) return;
 		untrack(() => {
 			calendarOutcome = back.outcome;
-			void goto(calendarSyncHref, { replaceState: true, noScroll: true, keepFocus: true });
+			void goto(calendarSyncHref, { replace: true, reset: false });
 		});
 	});
 	$effect(() => {
@@ -245,17 +245,17 @@
 	 */
 	function onAdded(newId: string | null) {
 		added = newId;
-		void goto(newId ? href(doctorOfficePath(newId)) : officesHref, { replaceState: true });
+		void goto(newId ? href(doctorOfficePath(newId)) : officesHref, { replace: true });
 	}
 
 	/** 🔴 D-W53-40: an office's page saved or left — the office; its address's steps leave the history. */
 	function toOffice(replace = false) {
-		void goto(officeHref, { replaceState: replace });
+		void goto(officeHref, { replace: replace });
 	}
 
 	/** 🔴 D-W53-32: the office was deleted, or the server says it is no office of the doctor's — the list. */
 	function toOffices() {
-		void goto(officesHref, { replaceState: true });
+		void goto(officesHref, { replace: true });
 	}
 
 	/**
@@ -272,7 +272,7 @@
 	 * left — the hub of «Ρυθμίσεις κρατήσεων», at its top.
 	 */
 	function toBookingHub(replace: boolean) {
-		void goto(bookingHref, { replaceState: replace });
+		void goto(bookingHref, { replace: replace });
 		window.scrollTo?.(0, 0);
 	}
 
@@ -281,7 +281,7 @@
 	 * that ended (the page leaves the history) — the hub of «Σύνδεση ημερολογίου», at its top.
 	 */
 	function toCalendarSyncHub(replace: boolean) {
-		void goto(calendarSyncHref, { replaceState: replace });
+		void goto(calendarSyncHref, { replace: replace });
 		window.scrollTo?.(0, 0);
 	}
 
@@ -290,7 +290,7 @@
 	 * history), or left — the hub of «Λογαριασμός γιατρού», at its top.
 	 */
 	function toAccountHub(replace: boolean) {
-		void goto(accountHref, { replaceState: replace });
+		void goto(accountHref, { replace: replace });
 		window.scrollTo?.(0, 0);
 	}
 
@@ -302,11 +302,11 @@
 		if (toCalendar && calendarHref) {
 			// The calendar's own address, already resolved in the page's language.
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(calendarHref, { replaceState: replace });
+			void goto(calendarHref, { replace: replace });
 			return;
 		}
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(`${href(doctorHoursOfficePath(id))}${calendarSearch}`, { replaceState: replace });
+		void goto(`${href(doctorHoursOfficePath(id))}${calendarSearch}`, { replace: replace });
 		window.scrollTo?.(0, 0);
 	}
 </script>
@@ -443,7 +443,7 @@
 								photosHref={officePageHref({ view: 'photos', cropId: null })}
 								onClose={() =>
 									void goto(officePageHref({ view: 'photos', cropId: null }), {
-										replaceState: true
+										replace: true
 									})}
 								onWrite={onOfficeWrite}
 							/>
@@ -517,7 +517,7 @@
 						}}
 						onHub={toHours}
 						onPick={(id) => toHours(id, true)}
-						onGone={() => void goto(href(doctorHoursPath), { replaceState: true })}
+						onGone={() => void goto(href(doctorHoursPath), { replace: true })}
 						onWrite={onOfficeWrite}
 					/>
 				{/key}

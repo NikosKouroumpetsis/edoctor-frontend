@@ -442,7 +442,8 @@ describe('🔴 D-W64-91 … 96 · the page (wave 6.4, card w64-w9, screen 138)',
 		expect(attention).toHaveAttribute('href', '/doctor/till-attention');
 		await fireEvent.click(attention);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-attention', {
-			state: { tillAttention: { depth: 1 } }
+			state: { tillAttention: { depth: 1 } },
+			persistState: true
 		});
 	});
 
@@ -843,7 +844,7 @@ describe('🔴 D-W64-97 · D-W64-8D · the kinds of doctor, the offices, the add
 		open();
 		await ready();
 		await fireEvent.click(screen.getByTestId('till-export-back'));
-		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-reports', { replaceState: true });
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-reports', { replace: true });
 	});
 });
 

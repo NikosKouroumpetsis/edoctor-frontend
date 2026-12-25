@@ -105,7 +105,7 @@ const open = (
 	section: DoctorDetailPageProps['routeSection'],
 	search = ''
 ) => {
-	page.url.href = `${HREF}/details/${section}${search}`;
+	(page.url as URL).href = `${HREF}/details/${section}${search}`;
 	render(Harness, { props: props(profile, { routeSection: section }) });
 	return screen.getByTestId('doctor-detail-modal');
 };
@@ -113,7 +113,7 @@ const open = (
 describe('«Υπηρεσίες» and «Τομείς εξειδίκευσης» (U-70, U-72)', () => {
 	beforeEach(() => {
 		vi.useFakeTimers({ toFake: ['Date'], now: SAMPLE_NOW });
-		page.url.href = HREF;
+		(page.url as URL).href = HREF;
 		page.state = {};
 		vi.mocked(pushState).mockClear();
 		vi.mocked(replaceState).mockClear();
@@ -125,7 +125,7 @@ describe('«Υπηρεσίες» and «Τομείς εξειδίκευσης» (
 		cleanup();
 		vi.useRealTimers();
 		vi.unstubAllGlobals();
-		page.url.href = 'http://localhost/';
+		(page.url as URL).href = 'http://localhost/';
 		document.head.innerHTML = '';
 	});
 
@@ -258,7 +258,7 @@ describe('«Υπηρεσίες» and «Τομείς εξειδίκευσης» (
 			'true'
 		);
 		cleanup();
-		page.url.href = `${HREF}/details/services`;
+		(page.url as URL).href = `${HREF}/details/services`;
 		render(Harness, {
 			props: props(sampleDoctorProfile({ services: [] }), { routeSection: 'services' })
 		});
@@ -436,7 +436,7 @@ describe('«Τι πρέπει να γνωρίζετε» (U-75, screen 24)', () =
 
 	beforeEach(() => {
 		vi.useFakeTimers({ toFake: ['Date'], now: SAMPLE_NOW });
-		page.url.href = HREF;
+		(page.url as URL).href = HREF;
 		page.state = {};
 		vi.mocked(pushState).mockClear();
 		stubApi();
@@ -445,7 +445,7 @@ describe('«Τι πρέπει να γνωρίζετε» (U-75, screen 24)', () =
 		cleanup();
 		vi.useRealTimers();
 		vi.unstubAllGlobals();
-		page.url.href = 'http://localhost/';
+		(page.url as URL).href = 'http://localhost/';
 		document.head.innerHTML = '';
 	});
 
@@ -500,7 +500,7 @@ describe('«Τι πρέπει να γνωρίζετε» (U-75, screen 24)', () =
 	});
 
 	it('Π3: the address opens its page in the small window: its rows, the office’s `tel:`, the way on to the Help Centre', async () => {
-		page.url.href = `${HREF}/details/know?focus=cancel`;
+		(page.url as URL).href = `${HREF}/details/know?focus=cancel`;
 		render(Harness, { props: props(withPolicies(), { routeSection: 'know' }) });
 		const window = await screen.findByTestId('doctor-know-page');
 		expect(window).toHaveAttribute('role', 'dialog');
@@ -519,13 +519,13 @@ describe('«Τι πρέπει να γνωρίζετε» (U-75, screen 24)', () =
 	});
 
 	it('Π3 (negative): `focus` that names no page opens nothing', () => {
-		page.url.href = `${HREF}/details/know?focus=nothing`;
+		(page.url as URL).href = `${HREF}/details/know?focus=nothing`;
 		render(Harness, { props: props(withPolicies(), { routeSection: 'know' }) });
 		expect(screen.queryByTestId('doctor-know-page')).toBeNull();
 	});
 
 	it('U-75.2: καμία χρέωση, ούτε εκπρόθεσμη, στη σελίδα ακύρωσης', async () => {
-		page.url.href = `${HREF}/details/know?focus=cancel`;
+		(page.url as URL).href = `${HREF}/details/know?focus=cancel`;
 		render(Harness, { props: props(withPolicies(), { routeSection: 'know' }) });
 		const window = await screen.findByTestId('doctor-know-page');
 		expect(window.textContent).not.toMatch(/χρέωσ|χρεών|εκπρόθεσμ/u);

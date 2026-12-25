@@ -474,8 +474,8 @@ describe('«Τερματικά καρτών» — the page (wave 6.2 · screen 1
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(
 			`/doctor/till-settings/terminals?office=${SECOND}`,
 			{
-				replaceState: true,
-				keepFocus: true
+				replace: true,
+				reset: false
 			}
 		);
 	});

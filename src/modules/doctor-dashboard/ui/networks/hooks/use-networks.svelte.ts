@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { m } from '$paraglide/messages.js';
 import { createForm, type ValidatorFn } from '$shared/lib/form';
 import { ApiError } from '$shared/lib/http';

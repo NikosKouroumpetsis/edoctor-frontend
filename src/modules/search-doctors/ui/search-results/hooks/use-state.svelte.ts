@@ -1,3 +1,4 @@
+import type { ReadonlyURL } from '$app/state';
 import {
 	createInfiniteQuery,
 	createQuery,
@@ -6,7 +7,7 @@ import {
 	type InfiniteData
 } from '@tanstack/svelte-query';
 import { untrack } from 'svelte';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import {
 	memberFirstPageQuery,
 	searchResultsInfiniteQuery
@@ -48,7 +49,7 @@ export type SearchResultsView =
 
 export type SearchResultsOptions = {
 	/** The page's address: the ONLY source of the criteria and the filters (`readSearchDoctorsCriteria`). */
-	url: () => URL;
+	url: () => ReadonlyURL;
 	/** The server's first page, or `null`. */
 	firstPage: () => ResultsFirstPage | null;
 	/** The server's «now» when it drew the first page (the cache's age of it). */

@@ -202,7 +202,7 @@ describe('screen 30 · «Επιβεβαίωση ραντεβού» (record §3.2
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(
 				`/doctors/${SLUG}/booking/success?appointment=a-1`,
-				{ replaceState: true }
+				{ replace: true }
 			)
 		);
 		await waitFor(() => expect(draft.note).toBe(''));
@@ -224,7 +224,8 @@ describe('screen 30 · «Επιβεβαίωση ραντεβού» (record §3.2
 		expect(changes.every((link) => link.tagName === 'A')).toBe(true);
 		await user().click(screen.getByRole('link', { name: 'Αλλαγή: Λόγος επίσκεψης' }));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctors/${SLUG}/booking/service?${HINTS}`, {
-			state: { booking: { depth: 1 } }
+			state: { booking: { depth: 1 } },
+			persistState: true
 		});
 		expect(screen.queryByRole('dialog')).toBeNull();
 	});
@@ -305,7 +306,8 @@ describe('screen 30 · «Επιβεβαίωση ραντεβού» (record §3.2
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(
 			`/doctors/${SLUG}/booking/details/phone?${HINTS}`,
 			{
-				state: { booking: { depth: 1 } }
+				state: { booking: { depth: 1 } },
+				persistState: true
 			}
 		);
 		expect(posts()).toEqual([]);
@@ -467,7 +469,8 @@ describe('screen 30 · «Επιβεβαίωση ραντεβού» (record §3.2
 		expect(notice.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 		await user().click(within(notice).getByRole('button', { name: 'Επιλογή άλλης ώρας' }));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctors/${SLUG}/booking/time?${HINTS}`, {
-			state: { booking: { depth: 1 } }
+			state: { booking: { depth: 1 } },
+			persistState: true
 		});
 	});
 

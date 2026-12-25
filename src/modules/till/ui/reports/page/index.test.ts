@@ -693,7 +693,7 @@ describe('🔴 D-W64-86 · D-W64-88 · the address, the offices, the way back an
 		(page as { state: App.PageState }).state = {};
 		open();
 		await fireEvent.click(await screen.findByTestId('till-reports-back'));
-		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true });
+		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true });
 		go.mockRestore();
 	});
 
@@ -735,7 +735,10 @@ describe('🔴 D-W64-86 · D-W64-88 · the address, the offices, the way back an
 		const november = `/doctor/till-export?period=month&from=2026-11-01&to=2026-11-30&officeId=${B}`;
 		expect(link).toHaveAttribute('href', november);
 		await fireEvent.click(link);
-		expect(vi.mocked(goto)).toHaveBeenCalledWith(november, { state: { tillExport: { depth: 1 } } });
+		expect(vi.mocked(goto)).toHaveBeenCalledWith(november, {
+			state: { tillExport: { depth: 1 } },
+			persistState: true
+		});
 		await fireEvent.click(screen.getByTestId('till-reports-prev'));
 		await shown();
 		expect(screen.getByTestId('till-reports-export')).toHaveAttribute(

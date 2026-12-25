@@ -280,8 +280,7 @@ describe('profile/ui/language · the language (D-W45-06)', () => {
 			{ method: 'PUT', path: '/user/me', search: '', body: { locale: 'en' } }
 		]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/en/profile/account-settings/language', {
-			noScroll: true,
-			keepFocus: true
+			reset: false
 		});
 		// Not before the new address is the page's.
 		expect(toast()).toBeNull();
@@ -298,8 +297,7 @@ describe('profile/ui/language · the language (D-W45-06)', () => {
 		await waitFor(() => expect(toast()).toBe('Η γλώσσα άλλαξε σε Ελληνικά.'));
 		expect(writes().map((call) => call.body)).toEqual([{ locale: 'el' }]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/account-settings/language', {
-			noScroll: true,
-			keepFocus: true
+			reset: false
 		});
 	});
 
@@ -346,8 +344,7 @@ describe('profile/ui/language · the language (D-W45-06)', () => {
 		await waitFor(() => expect(toast()).toBe('Language changed to English.'));
 		expect(calls).toEqual([]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/en/profile/account-settings/language', {
-			noScroll: true,
-			keepFocus: true
+			reset: false
 		});
 	});
 
@@ -417,8 +414,7 @@ describe('profile/ui/language · the language (D-W45-06)', () => {
 		expect(themeRow()).toHaveAttribute('data-dimmed');
 		await vi.advanceTimersByTimeAsync(1);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/en/profile/account-settings/language', {
-			noScroll: true,
-			keepFocus: true
+			reset: false
 		});
 		await vi.advanceTimersByTimeAsync(0);
 		expect(languageRow()).not.toHaveAttribute('data-dimmed');

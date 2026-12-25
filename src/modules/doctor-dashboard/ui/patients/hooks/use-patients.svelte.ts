@@ -1,5 +1,5 @@
 import { createInfiniteQuery } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { useDebouncedValue } from '$shared/lib/debounce';
 import { readServerNow } from '$shared/lib/server-clock';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';

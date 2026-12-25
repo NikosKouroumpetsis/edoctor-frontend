@@ -89,7 +89,7 @@ afterEach(() => {
 	cleanup();
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
-	(page as { url: URL }).url = new URL('http://localhost/');
+	(page as { url: typeof page.url }).url = new URL('http://localhost/');
 });
 
 function draw() {
@@ -111,7 +111,7 @@ const previews = () =>
 
 describe('🔴 D-W64-96 · D-W64-93: the screen of «Εξαγωγή για τον λογιστή» (wave 6.4, screen 138)', () => {
 	it('🔴 D-W64-93 · D-W64-96: the link of 136’s lines opens its period and its office (one of the doctor’s, screen 86’s read); reads only', async () => {
-		(page as { url: URL }).url = new URL(
+		(page as { url: typeof page.url }).url = new URL(
 			`http://localhost/doctor/till-export?period=quarter&from=2026-07-01&to=2026-09-30&officeId=${SAMPLE_OFFICE_B}`
 		);
 		draw();
@@ -127,7 +127,7 @@ describe('🔴 D-W64-96 · D-W64-93: the screen of «Εξαγωγή για το�
 	});
 
 	it('🔴 D-W64-96 · U-65.6 (negative): a search of another shape opens the previous whole month, every office', async () => {
-		(page as { url: URL }).url = new URL(
+		(page as { url: typeof page.url }).url = new URL(
 			'http://localhost/doctor/till-export?period=QUARTER&from=<x>&to=2026-09-30&officeId=1%20OR%201'
 		);
 		draw();
@@ -137,7 +137,7 @@ describe('🔴 D-W64-96 · D-W64-93: the screen of «Εξαγωγή για το�
 	});
 
 	it('the addresses in the page’s language — «‹» to 137 under `/en`', async () => {
-		(page as { url: URL }).url = new URL('http://localhost/en/doctor/till-export');
+		(page as { url: typeof page.url }).url = new URL('http://localhost/en/doctor/till-export');
 		draw();
 		expect(await screen.findByTestId('till-export-back')).toHaveAttribute(
 			'href',

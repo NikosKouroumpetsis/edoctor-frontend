@@ -84,8 +84,7 @@
 	const title = $derived(m.help_meta_title({}, options));
 	const description = $derived(m.help_meta_description({}, options));
 
-	const navigate = (href: ResolvedPathname) =>
-		goto(href, { keepFocus: true, noScroll: true, replaceState: false });
+	const navigate = (href: ResolvedPathname) => goto(href, { reset: false, replace: false });
 
 	/** The search runs (Enter, the magnifier, «Όλα τα αποτελέσματα»): `?q=` in the address, the topic kept. */
 	function submit(words: string) {
@@ -123,7 +122,7 @@
 		if (!target) return;
 		if (searching || (topic && topic.id !== target.topic.id)) {
 			typed = '';
-			await goto(helpHref({ hash: id }), { keepFocus: true, noScroll: true, replaceState: true });
+			await goto(helpHref({ hash: id }), { reset: false, replace: true });
 			await tick();
 		}
 		const node = document.getElementById(id);
@@ -154,9 +153,8 @@
 			const next = value.trim();
 			if (next === query) return;
 			void goto(helpHref({ q: next || null, topic: topic?.id ?? null }), {
-				keepFocus: true,
-				noScroll: true,
-				replaceState: true
+				reset: false,
+				replace: true
 			});
 		}, FAQ_FILTER_DEBOUNCE_MS);
 	}

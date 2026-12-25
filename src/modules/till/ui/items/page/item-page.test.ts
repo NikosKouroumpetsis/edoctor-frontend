@@ -366,7 +366,7 @@ describe('«Το είδος» — an item of the doctor’s (wave 6.1 · screen 
 			}
 		]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/items', {
-			replaceState: true
+			replace: true
 		});
 		expect(reads(calls, ITEMS_PATH).length).toBeGreaterThanOrEqual(before.list);
 		expect(reads(calls, `${ITEMS_PATH}/profile-services`).length).toBeGreaterThan(before.services);
@@ -523,7 +523,7 @@ describe('«Το είδος» — an item of the doctor’s (wave 6.1 · screen 
 			{ method: 'DELETE', path: `${ITEMS_PATH}/${VISIT_ITEM}`, body: {} }
 		]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/items', {
-			replaceState: true
+			replace: true
 		});
 	});
 
@@ -590,7 +590,7 @@ describe('«Νέο είδος» (D-W61-89 · D-W61-8A)', () => {
 			}
 		]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/items', {
-			replaceState: true
+			replace: true
 		});
 	});
 
@@ -920,7 +920,7 @@ describe('«Το είδος» — its refusals, the till’s licence alone, an e
 		});
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/items', {
-				replaceState: true
+				replace: true
 			})
 		);
 		cleanup();
@@ -930,7 +930,7 @@ describe('«Το είδος» — its refusals, the till’s licence alone, an e
 		open({ server, page: ITEM(VISIT_ITEM) });
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/items', {
-				replaceState: true
+				replace: true
 			})
 		);
 	});

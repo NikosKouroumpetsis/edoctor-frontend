@@ -3,20 +3,21 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import config from '../../svelte.config.js';
+import { contentSecurityPolicy } from '$shared/config/csp';
 import { MAP_STYLE_URLS } from '$shared/config/map';
 import { articleVideoEmbedUrl } from '$shared/lib/article-text';
 import { projectRoot } from './source-scan';
 
 type Directives = Record<string, string[] | undefined>;
 
-const csp = (config.kit as { csp?: { mode?: string; directives?: Directives } } | undefined)?.csp;
-const directives: Directives = csp?.directives ?? {};
+const directives: Directives = contentSecurityPolicy.directives;
 const originOf = (address: string | null) => (address ? new URL(address).origin : null);
 
-describe('U-243.2: the web’s Content-Security-Policy (svelte.config.js `kit.csp`)', () => {
+describe('U-243.2: the web’s Content-Security-Policy (`src/shared/config/csp.ts`)', () => {
 	it('nonces per answer (no page is prerendered), the fallback is this site', () => {
-		expect(csp?.mode).toBe('auto');
+		expect(contentSecurityPolicy.mode).toBe('auto');
+		const config = readFileSync(join(projectRoot, 'vite.config.ts'), 'utf8');
+		expect(config).toContain('csp: contentSecurityPolicy');
 		expect(directives['default-src']).toEqual(['self']);
 	});
 

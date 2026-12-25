@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 /** A device's position: the latitude and longitude alone (nothing else of a reading is kept). */
 export type DeviceCoordinates = { latitude: number; longitude: number };

@@ -441,7 +441,7 @@ describe('🔴 screen 111 «Πελάτης» · «Ιδιώτης» (wave 6.2, ca
 		expect(writes().map((call) => [call.method, call.path, call.body])).toEqual([
 			['PATCH', CART_PATH, { expectedVersion: 4, patient: { kind: 'account', id: SOFIA.id } }]
 		]);
-		expect(lastGoto()).toEqual([`/doctor/till-sale/${CART}`, { replaceState: true }]);
+		expect(lastGoto()).toEqual([`/doctor/till-sale/${CART}`, { replace: true }]);
 		expect(screen.getByTestId(`till-sale-customer-patient-account:${SOFIA.id}`)).toHaveAttribute(
 			'aria-checked',
 			'true'
@@ -514,7 +514,7 @@ describe('🔴 screen 111 «Πελάτης» · «Ιδιώτης» (wave 6.2, ca
 		open({}, { planned: [refused(404, 'Not found')] });
 		await screen.findByTestId('till-sale-customer-private');
 		await fireEvent.click(screen.getByTestId(`till-sale-customer-patient-account:${SOFIA.id}`));
-		await waitFor(() => expect(lastGoto()).toEqual(['/doctor/till', { replaceState: true }]));
+		await waitFor(() => expect(lastGoto()).toEqual(['/doctor/till', { replace: true }]));
 	});
 });
 
@@ -705,7 +705,7 @@ describe('🔴 screen 111 «Νέος πελάτης» — 119’s flow with the 
 			{ expectedVersion: 4, source: 'TRADER', registry: { receiptId: id(0x250) } }
 		]);
 		expect(writes().some((call) => call.method === 'POST' && call.path === TRADERS)).toBe(false);
-		expect(lastGoto()).toEqual([`/doctor/till-sale/${CART}`, { replaceState: true }]);
+		expect(lastGoto()).toEqual([`/doctor/till-sale/${CART}`, { replace: true }]);
 		expect(JSON.stringify(vi.mocked(goto).mock.calls)).not.toContain(FOUND_TAX);
 		expect(document.body.textContent).not.toContain(FOUND_TAX);
 	});

@@ -339,7 +339,8 @@ describe('🔴 D-W51-90 · each line ⇒ where it leads', () => {
 			query: {}
 		});
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/practice-settings/account', {
-			state: { doctorNotification: { depth: 1 } }
+			state: { doctorNotification: { depth: 1 } },
+			persistState: true
 		});
 		await waitFor(() =>
 			expect(screen.queryByTestId(`notifications-row-${DOCTOR_SAMPLE_IDS.licence}-dot`)).toBeNull()
@@ -394,7 +395,8 @@ describe('🔴 D-W51-90 · each line ⇒ where it leads', () => {
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(
 			appointment(DOCTOR_SAMPLE_IDS.requestAppointment),
 			{
-				state: { doctorNotification: { depth: 1 } }
+				state: { doctorNotification: { depth: 1 } },
+				persistState: true
 			}
 		);
 		await waitFor(() => expect(posts()).toHaveLength(1));
@@ -407,7 +409,8 @@ describe('🔴 D-W51-90 · each line ⇒ where it leads', () => {
 		await shown('rows');
 		await fireEvent.click(row(DOCTOR_SAMPLE_IDS.review));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(review(DOCTOR_SAMPLE_IDS.reviewRating), {
-			state: { doctorNotification: { depth: 1 } }
+			state: { doctorNotification: { depth: 1 } },
+			persistState: true
 		});
 		expect(posts()).toHaveLength(0);
 		vi.mocked(goto).mockClear();
@@ -704,12 +707,22 @@ describe('🔴 D-W64-74 · screen 136: a line of the till opens where it is fixe
 			return vi.mocked(goto).mock.calls;
 		};
 		expect(await press(ids.rejected)).toEqual([
-			[`/doctor/till-documents/${ids.document}/fix`, { state: { tillFix: { depth: 1 } } }]
+			[
+				`/doctor/till-documents/${ids.document}/fix`,
+				{ state: { tillFix: { depth: 1 } }, persistState: true }
+			]
 		]);
-		expect(await press(ids.many)).toEqual([[TILL, { state: { tillAttention: { depth: 1 } } }]]);
-		expect(await press(ids.overdue)).toEqual([[TILL, { state: { tillAttention: { depth: 1 } } }]]);
+		expect(await press(ids.many)).toEqual([
+			[TILL, { state: { tillAttention: { depth: 1 } }, persistState: true }]
+		]);
+		expect(await press(ids.overdue)).toEqual([
+			[TILL, { state: { tillAttention: { depth: 1 } }, persistState: true }]
+		]);
 		expect(await press(ids.blocked)).toEqual([
-			['/doctor/till-settings/provider', { state: { doctorNotification: { depth: 1 } } }]
+			[
+				'/doctor/till-settings/provider',
+				{ state: { doctorNotification: { depth: 1 } }, persistState: true }
+			]
 		]);
 		// Rewritten by D-W64-93 · D-W64-96 (card w64-w9): 138, one step on counted by `tillExport` — the press reads the send's
 		// period first (none in the history here: 138 as it opens; its own guard below reads one).
@@ -717,11 +730,14 @@ describe('🔴 D-W64-74 · screen 136: a line of the till opens where it is fixe
 		await fireEvent.click(row(ids.exported));
 		await waitFor(() =>
 			expect(vi.mocked(goto).mock.calls).toEqual([
-				['/doctor/till-export', { state: { tillExport: { depth: 1 } } }]
+				['/doctor/till-export', { state: { tillExport: { depth: 1 } }, persistState: true }]
 			])
 		);
 		expect(await press(ids.licence)).toEqual([
-			['/doctor/practice-settings/account', { state: { doctorNotification: { depth: 1 } } }]
+			[
+				'/doctor/practice-settings/account',
+				{ state: { doctorNotification: { depth: 1 } }, persistState: true }
+			]
 		]);
 		expect(taken.every(Boolean)).toBe(true);
 		await waitFor(() =>
@@ -788,7 +804,7 @@ describe('🔴 D-W64-74 · screen 136: a line of the till opens where it is fixe
 		const show = vi.spyOn(toasts, 'show');
 		draw('/doctor/notifications?filter=all', ALL, standingOf('doctor', 'ACTIVE'), toasts);
 		await shown('rows');
-		const toAttention = [TILL, { state: { tillAttention: { depth: 1 } } }];
+		const toAttention = [TILL, { state: { tillAttention: { depth: 1 } }, persistState: true }];
 		for (const id of [ids.card, ids.refund]) {
 			vi.mocked(goto).mockClear();
 			await fireEvent.click(row(id));
@@ -834,14 +850,15 @@ describe('🔴 D-W64-74 · screen 136: a line of the till opens where it is fixe
 		await fireEvent.click(first as HTMLAnchorElement);
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-documents/${HISTORY}`, {
-				state: { tillDocument: { depth: 1 } }
+				state: { tillDocument: { depth: 1 } },
+				persistState: true
 			})
 		);
 		for (const id of [ids.many, ids.overdue]) {
 			vi.mocked(goto).mockClear();
 			await fireEvent.click(row(id));
 			expect(vi.mocked(goto).mock.calls, id).toEqual([
-				[TILL, { state: { tillAttention: { depth: 1 } } }]
+				[TILL, { state: { tillAttention: { depth: 1 } }, persistState: true }]
 			]);
 		}
 	});
@@ -861,7 +878,10 @@ describe('🔴 D-W64-74 · screen 136: a line of the till opens where it is fixe
 		await fireEvent.click(row(ids.card));
 		await waitFor(() =>
 			expect(vi.mocked(goto).mock.calls).toEqual([
-				[`/doctor/till-documents/${HISTORY}`, { state: { tillDocument: { depth: 1 } } }]
+				[
+					`/doctor/till-documents/${HISTORY}`,
+					{ state: { tillDocument: { depth: 1 } }, persistState: true }
+				]
 			])
 		);
 		expect(gets(`payment-attempts/${ids.cardAttempt}`)).toHaveLength(1);
@@ -904,7 +924,7 @@ describe('🔴 D-W64-74 · screen 136: a line of the till opens where it is fixe
 			expect(vi.mocked(goto).mock.calls).toEqual([
 				[
 					`/doctor/till-export?period=quarter&from=2026-07-01&to=2026-09-30&officeId=${office}`,
-					{ state: { tillExport: { depth: 1 } } }
+					{ state: { tillExport: { depth: 1 } }, persistState: true }
 				]
 			])
 		);
@@ -931,7 +951,9 @@ describe('🔴 D-W64-74 · screen 136: a line of the till opens where it is fixe
 		expect(row(ids.exported)).toHaveAttribute('href', held);
 		vi.mocked(goto).mockClear();
 		await fireEvent.click(row(ids.exported));
-		expect(vi.mocked(goto).mock.calls).toEqual([[held, { state: { tillExport: { depth: 1 } } }]]);
+		expect(vi.mocked(goto).mock.calls).toEqual([
+			[held, { state: { tillExport: { depth: 1 } }, persistState: true }]
+		]);
 		expect(gets('accountant-export/sends')).toHaveLength(0);
 		expect(document.body.innerHTML).not.toContain(DOCTOR_SAMPLE_IDS.doctor);
 	});

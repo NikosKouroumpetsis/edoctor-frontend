@@ -301,7 +301,7 @@ describe('screen 68 «Το ραντεβού», a kept visit (the prototype’s `
 		await userEvent.click(link);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(
 			'/doctor/patients/account/0193d000-0000-7000-8000-0000000000e1',
-			{ state: { doctorPatient: { depth: 1 } } }
+			{ state: { doctorPatient: { depth: 1 } }, persistState: true }
 		);
 	});
 
@@ -600,7 +600,8 @@ describe('🔴 D-W51-49 · screen 68 opens screen 69 (card w51-w5)', () => {
 		expect(reject).toHaveAttribute('href', `/doctor/appointments/${ID}/reject?tab=history`);
 		await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(reject);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/appointments/${ID}/reject?tab=history`, {
-			state: { doctorAppointment: { depth: 1 } }
+			state: { doctorAppointment: { depth: 1 } },
+			persistState: true
 		});
 	});
 
@@ -614,7 +615,8 @@ describe('🔴 D-W51-49 · screen 68 opens screen 69 (card w51-w5)', () => {
 		expect(cancel.className).toContain('min-h-touch');
 		await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(cancel);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/appointments/${ID}/cancel?tab=history`, {
-			state: { doctorAppointment: { depth: 1 } }
+			state: { doctorAppointment: { depth: 1 } },
+			persistState: true
 		});
 		first.view.unmount();
 		serve({ read: doctorAppointmentDetailRow({ actions: { canCancel: false } }) });
@@ -638,7 +640,8 @@ describe('screen 68 · what leads to screen 70 (step 6, D-W51-51 / 52)', () => {
 		expect(move).toHaveAttribute('href', `/doctor/appointments/${ID}/time?tab=history`);
 		await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(move);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/appointments/${ID}/time?tab=history`, {
-			state: { doctorAppointment: { depth: 1 } }
+			state: { doctorAppointment: { depth: 1 } },
+			persistState: true
 		});
 	});
 
@@ -847,7 +850,7 @@ describe('🔴 screen 71 · the outcome’s blocks on the 68 (D-W51-61, card w51
 		await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(fix);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(
 			`/doctor/appointments/${ID}/correction?tab=history`,
-			{ state: { doctorAppointment: { depth: 1 } } }
+			{ state: { doctorAppointment: { depth: 1 } }, persistState: true }
 		);
 		expect(document.querySelector('[role="dialog"], [aria-modal]')).toBeNull();
 	});

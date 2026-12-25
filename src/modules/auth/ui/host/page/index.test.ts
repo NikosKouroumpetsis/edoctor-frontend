@@ -123,7 +123,7 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 	window.localStorage.clear();
 	window.sessionStorage.clear();
-	(page as { url: URL }).url = new URL('http://localhost/');
+	(page as { url: typeof page.url }).url = new URL('http://localhost/');
 });
 
 describe('the session (U-80.1 Ε6)', () => {
@@ -668,7 +668,7 @@ describe('the flow: the application’s steps (U-64.3, Π1)', () => {
 		await screen.findByTestId('auth-step-otp');
 		expect(callsTo('/auth/access/start').map((call) => call.lang)).toEqual(['el']);
 		first.unmount();
-		(page as { url: URL }).url = new URL('http://localhost/en/');
+		(page as { url: typeof page.url }).url = new URL('http://localhost/en/');
 		await openFlow();
 		await submitIdentifier('a@b.gr');
 		await screen.findByTestId('auth-step-otp');
@@ -1073,7 +1073,7 @@ describe('the flow: the application’s steps (U-64.3, Π1)', () => {
 
 describe('the providers (Ε5, `P-B-backend.md` §8.3)', () => {
 	it('Apple: a whole-page visit to its start with an absolute way back and one JSON acceptance', async () => {
-		(page as { url: URL }).url = new URL('http://localhost/doctors/a-pappas');
+		(page as { url: typeof page.url }).url = new URL('http://localhost/doctors/a-pappas');
 		await openFlow();
 		await user().click(await screen.findByTestId('auth-apple'));
 		await waitFor(() => expect(leaveFor).toHaveBeenCalledTimes(1));

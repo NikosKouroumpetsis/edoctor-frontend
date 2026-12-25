@@ -255,11 +255,13 @@ describe('screen 55 · «Οι συγγενείς μου» (record §11.2, U-139)
 		await waitFor(() => expect(rows()).toHaveLength(3));
 		await user().click(rows()[1]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/profile/relatives/${ANNA}`, {
-			state: { relatives: { depth: 1 } }
+			state: { relatives: { depth: 1 } },
+			persistState: true
 		});
 		await user().click(screen.getByTestId('relatives-add'));
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith('/profile/relatives/new', {
-			state: { relatives: { depth: 1 } }
+			state: { relatives: { depth: 1 } },
+			persistState: true
 		});
 		vi.mocked(goto).mockClear();
 		await fireEvent.click(rows()[0], { ctrlKey: true });
@@ -281,9 +283,8 @@ describe('🔴 U-139.1 · from 950: two columns while relatives are listed, else
 		expect(rows()[0]).toHaveAttribute('aria-current', 'page');
 		expect(rows()[1]).not.toHaveAttribute('aria-current');
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/profile/relatives/${GIORGOS}`, {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 		// `55-relatives/appt.css:468`: beside the list «←» hides — its rows are the way back.
 		expect(screen.getByTestId('booking-back').parentElement).toHaveClass('split:hidden');
@@ -300,8 +301,8 @@ describe('🔴 U-139.1 · from 950: two columns while relatives are listed, else
 		await user().click(rows()[1]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/profile/relatives/${ANNA}`, {
 			state: { relatives: { depth: 1 } },
-			noScroll: true,
-			keepFocus: true
+			persistState: true,
+			reset: false
 		});
 	});
 
@@ -407,7 +408,7 @@ describe('🔴 U-139.1 · from 950: two columns while relatives are listed, else
 			vi.mocked(goto).mockClear();
 			draw(address, { start: 'guest' });
 			await waitFor(() =>
-				expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replaceState: true })
+				expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replace: true })
 			);
 			expect(
 				within(screen.getByTestId('relatives-guest')).getByRole('button', { name: 'Σύνδεση' })
@@ -442,8 +443,8 @@ describe('🔴 U-139.1 · from 950: two columns while relatives are listed, else
 		await user().click(within(empty).getByRole('button', { name: 'Προσθήκη συγγενή' }));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives/new', {
 			state: { relatives: { depth: 1 } },
-			noScroll: true,
-			keepFocus: true
+			persistState: true,
+			reset: false
 		});
 		cleanup();
 		draw(NEW, { depth: 1 });
@@ -754,10 +755,10 @@ describe('the relative’s form (record §11.2: the fields of screen 30)', () =>
 		await user().click(save());
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/profile/relatives/${MARIA}`, {
-				replaceState: true,
-				noScroll: true,
-				keepFocus: true,
-				state: { relatives: { depth: 1 } }
+				replace: true,
+				reset: false,
+				state: { relatives: { depth: 1 } },
+				persistState: true
 			})
 		);
 		expect(go).not.toHaveBeenCalled();
@@ -828,16 +829,14 @@ describe('the relative’s form (record §11.2: the fields of screen 30)', () =>
 		await waitFor(() => expect(rows()).toHaveLength(2));
 		expect(rows().map((row) => row.textContent)).not.toContain(expect.stringContaining('Γιώργος'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 		handle.go?.(LIST);
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/profile/relatives/${ANNA}`, {
-				replaceState: true,
-				noScroll: true,
-				keepFocus: true
+				replace: true,
+				reset: false
 			})
 		);
 		release();
@@ -847,7 +846,7 @@ describe('the relative’s form (record §11.2: the fields of screen 30)', () =>
 		draw(edit('0193a1b2-7c3d-7e4f-8a9b-999999999999'));
 		await waitFor(() => expect(rows()).toHaveLength(3));
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replace: true })
 		);
 		expect(screen.queryByTestId('relatives-form')).toBeNull();
 	});
@@ -869,7 +868,7 @@ describe('the relative’s form (record §11.2: the fields of screen 30)', () =>
 		expect(screen.queryByTestId('relatives-form')).toBeNull();
 		expect(screen.getByTestId('relatives-limit')).toBeInTheDocument();
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', { replace: true })
 		);
 		full.go.mockRestore();
 		cleanup();
@@ -1126,17 +1125,15 @@ describe('🔴 U-139.3 · «Διαγραφή συγγενή;» in a WINDOW, with
 		await user().click(within(dialog).getByTestId('relatives-delete-confirm'));
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith('/profile/relatives', {
-				replaceState: true,
-				noScroll: true,
-				keepFocus: true
+				replace: true,
+				reset: false
 			})
 		);
 		handle.go?.(LIST);
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/profile/relatives/${GIORGOS}`, {
-				replaceState: true,
-				noScroll: true,
-				keepFocus: true
+				replace: true,
+				reset: false
 			})
 		);
 		expect(go).not.toHaveBeenCalled();

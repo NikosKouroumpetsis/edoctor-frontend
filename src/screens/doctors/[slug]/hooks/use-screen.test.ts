@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
-import { env } from '$env/dynamic/public';
+import { env } from '$shared/config/public-env';
 import { page } from '$app/state';
 import type { useDoctorProfileScreen } from './use-screen.svelte';
 import Harness from './use-screen.harness.svelte';
@@ -21,7 +21,7 @@ vi.mock('$modules/search-doctors/api/marketplace', async (importOriginal) => ({
 }));
 
 function screenAt(href: string) {
-	page.url.href = href;
+	(page.url as URL).href = href;
 	let screen: ReturnType<typeof useDoctorProfileScreen> | undefined;
 	render(Harness, { props: { slug: 'dr-athena', onScreen: (value) => (screen = value) } });
 	if (!screen) throw new Error('no screen');
@@ -31,7 +31,7 @@ function screenAt(href: string) {
 describe('screens/doctors/[slug] useDoctorProfileScreen', () => {
 	afterEach(() => {
 		delete env.PUBLIC_SITE_ORIGIN;
-		page.url.href = 'http://localhost/';
+		(page.url as URL).href = 'http://localhost/';
 	});
 
 	it('MINOR-5 of r1: the canonical address is absolute on the site’s public origin — never `..`, never the request’s host — in both languages', () => {

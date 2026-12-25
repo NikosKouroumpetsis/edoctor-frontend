@@ -451,7 +451,7 @@ describe('the office filter (D-W51-29)', () => {
 		await user.click(items[2]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(
 			`/doctor/appointments?tab=history&office=${PATISION}`,
-			{ replaceState: true, noScroll: true, keepFocus: true }
+			{ replace: true, reset: false }
 		);
 	});
 
@@ -555,9 +555,8 @@ describe('🔴 the guards of the contract', () => {
 		// `r1` is due first (`FULL.requests` read r2, r1): the first card of «Αιτήματα».
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/appointments/r1?tab=requests', {
-				replaceState: true,
-				noScroll: true,
-				keepFocus: true
+				replace: true,
+				reset: false
 			})
 		);
 		const root = split();

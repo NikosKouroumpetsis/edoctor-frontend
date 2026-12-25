@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/svelte';
 import type { ResolvedPathname } from '$app/types';
 import { page } from '$app/state';
-import { env } from '$env/dynamic/public';
+import { env } from '$shared/config/public-env';
 import AccountDeletion from './index.svelte';
 
 const props = {
@@ -55,7 +55,7 @@ const ENGLISH_PERIODS = [
 ];
 
 function visit(path: string) {
-	(page as { url: URL }).url = new URL(path, 'http://localhost');
+	(page as { url: typeof page.url }).url = new URL(path, 'http://localhost');
 }
 
 function mailto(email: string, subject: string) {

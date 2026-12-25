@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createInfiniteQuery, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { useDebouncedValue } from '$shared/lib/debounce';
 import { msUntilNextPlatformDay } from '$shared/lib/format-day-time';
 import { ApiError } from '$shared/lib/http';

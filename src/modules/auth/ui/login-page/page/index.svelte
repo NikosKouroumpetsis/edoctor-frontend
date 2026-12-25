@@ -49,9 +49,15 @@
 		};
 	});
 
-	/** Where the page leads: the checked `next`, else the home (`use-signed-in-exit`, `use-modal-exit`). */
+	/**
+	 * Where the page leads: the checked `next`, else the home (`use-signed-in-exit`, `use-modal-exit`). A `next` that is no page
+	 * of the site (an old link) leads home too: SvelteKit 3 refuses such a move, and a member would stay on the sign-in.
+	 */
 	function leave() {
-		void goto((next ?? localized('/')) as ResolvedPathname, { replaceState: true });
+		const home = localized('/');
+		goto((next ?? home) as ResolvedPathname, { replace: true }).catch(
+			() => void goto(home, { replace: true })
+		);
 	}
 
 	// A member never stays on this page (`use-signed-in-exit`): the action goes along for the page it was asked on.

@@ -152,7 +152,7 @@ afterEach(() => {
 });
 
 function visit(path: string) {
-	(page as { url: URL }).url = new URL(path, 'http://localhost');
+	(page as { url: typeof page.url }).url = new URL(path, 'http://localhost');
 }
 
 /** Screen 54 from 950 (its list beside it), the five aspects pressed, «Υποβολή» — with the reads after it as `then`. */

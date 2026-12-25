@@ -443,8 +443,8 @@ describe('«Συσκευές και εκτυπωτές» — the page (wave 6.3 
 		expect(words(dialog)).toContain('Πατησίων 45');
 		await user().click(within(dialog).getAllByRole('radio')[1]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-settings/devices?office=${SECOND}`, {
-			replaceState: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	});
 

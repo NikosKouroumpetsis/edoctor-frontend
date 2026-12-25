@@ -8,7 +8,7 @@ import LegalLineHarness from './legal-line.harness.svelte';
 import LegalLine from './legal-line.svelte';
 
 function visit(path: string) {
-	(page as { url: URL }).url = new URL(path, 'http://localhost');
+	(page as { url: typeof page.url }).url = new URL(path, 'http://localhost');
 }
 
 afterEach(() => visit('/'));
@@ -30,6 +30,10 @@ describe('shell::site-frame::legal-line (§7.2)', () => {
 		expect(within(line).getByRole('link', { name: 'Cookies' })).toHaveAttribute(
 			'href',
 			'/legal/cookies-policy'
+		);
+		expect(within(line).getByRole('link', { name: /GeoNames/u })).toHaveAttribute(
+			'href',
+			'https://www.geonames.org/'
 		);
 		expect(screen.getByTestId('results-legal-language')).toHaveTextContent('Ελληνικά (GR)');
 		expect(line).toHaveClass('border-t', 'border-border', 'text-label-lg', 'text-muted-foreground');

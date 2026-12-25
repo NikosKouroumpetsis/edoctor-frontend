@@ -85,7 +85,7 @@ carry no category tags, and the `online` category requires a service scope only 
 server can apply.
 
 The base URL comes from `PUBLIC_API_BASE_URL` (public by design — used by both the
-SSR load and browser refetch), read at runtime through `$env/dynamic/public` so a
+SSR load and browser refetch), read at runtime through `src/env.ts` so a
 deploy changes it without a rebuild, and defaulting to `http://localhost:8080/api/v1`
 for the local seed-mock server.
 
@@ -223,11 +223,11 @@ lastMethod }` for «Καλωσορίσατε και πάλι»; the tab keeps on
   `service`, the closed list of `lib/booking/url`) only for hints it never agreed to (a new hour from the profile); a
   change screen never lets its address speak for the same doctor (back, forward, a reload ⇒ the draft speaks).
 - 🔴 D-W3-31 (SvelteKit's shallow routing keeps `page.url` the page that was drawn): the address changes only by a real
-  navigation, `goto(…, { replaceState: true, noScroll: true, keepFocus: true, state: page.state })`, never a shallow
+  navigation, `goto(…, { replace: true, reset: false, state: page.state, persistState: true })`, never a shallow
   `pushState` / `replaceState`, and never before the router has started; the 30's address follows the draft that way.
 - `page.state.booking.depth`: a change screen opened from the 30 knows how many entries lie behind it and leaves by
-  `history.go(-depth)`, else `goto(30, { replaceState: true })`; after a reload `readHistoryDepth` (`$shared/lib/navigation`)
-  reads it from `history.state['sveltekit:states']`. `page.state.siteBack` is set by the profile's «Κράτηση»: the 30's «×»
+  `history.go(-depth)`, else `goto(30, { replace: true })`; after a reload `readHistoryDepth` (`$shared/lib/navigation`)
+  still knows it, because every `goto` that counts steps asks for `persistState: true`. `page.state.siteBack` is set by the profile's «Κράτηση»: the 30's «×»
   is `history.back()` only with it, else its link.
 - `kept`: the profile's screens compose the booking's draft (a module never imports another), so the «back» from the 30
   finds the hour, the service and the office on the profile's card — no request, no change of address.
@@ -251,7 +251,7 @@ lastMethod }` for «Καλωσορίσατε και πάλι»; the tab keeps on
   leaves after it, and is locked while a write is out or the page's own chain runs (`next.loading`: 42's two writes,
   41's version read between its two; review w3-w6 R1 NIT-1). The guard sends a visitor who came as a guest, a sign-out or another account here (`forgotten`) or a
   sign-up not open to the overview, and a page beyond the progress to its first missing step; an `expire` stays.
-- D-W3-31 as in the booking: `goto(…, { replaceState?, state: { onboarding: { depth } } })` and `history.back()` only; the
+- D-W3-31 as in the booking: `goto(…, { replace?, state: { onboarding: { depth } }, persistState: true })` and `history.back()` only; the
   depth survives a reload (`readHistoryDepth`).
 - The address search's session token lives in its hook's closure (D-W3-02), never the draft; the suggestions are never
   asked again for the same words (`staleTime: Infinity`, no focus, no reconnect) and leave the cache with the screen.
@@ -621,7 +621,7 @@ lastMethod }` for «Καλωσορίσατε και πάλι»; the tab keeps on
   pills are links that keep both.
 - **Screen 68 beside it** (D-W51-36): the list stands on the shared `SplitView` with `from="laptop"`: from 1128 the
   list of 460 and the appointment in the middle of the rest, the first card of the pill opened in place
-  (`goto(…, { replaceState, noScroll, keepFocus })`, screen 50's way) and the open one dark-bordered; below 1128 a card
+  (`goto(…, { replace, reset: false })`, screen 50's way) and the open one dark-bordered; below 1128 a card
   opens the 68 as a page of its own, with «‹» back to the list. The screen composes the two slices (`pane`).
 - **The reads** (D-W51-29), ALWAYS `as=doctor`, each only while its pill shows: «Αιτήματα» (`status=pending`, to the
   end; its number is on its pill on every pill, so it is always read), «Επερχόμενα» (`scope=today`, the still-ahead
@@ -631,7 +631,7 @@ lastMethod }` for «Καλωσορίσατε και πάλι»; the tab keeps on
   `requests()`, so a write still invalidates them all).
 - **The office filter**: `api/offices` (`GET /doctor/profile/offices`, the id and the street per language only); shown
   only with more than one office; an office of the address that is not the doctor's reads every office; with an office
-  in the address the lists wait for that answer. A choice is `goto(…, { replaceState: true })`.
+  in the address the lists wait for that answer. A choice is `goto(…, { replace: true })`.
 - **The next page**: `$shared/lib/near-end` on a node drawn again after each page (`{#key}`), so a page whose closed
   rows are few still asks for the next; a first page with none at all reads the next at once, never «nothing».
 
@@ -768,7 +768,7 @@ record`, `id` a uuid) and a record's `/edit` («Στοιχεία ασθενή»)
 ## «Πελατολόγιο» · «Επιχειρήσεις» (wave 6.2, screen 118)
 
 - **The address** (D-W62-47): `/doctor/patients/businesses` — the same route and parser as screen 73; the pills
-  «Ασθενείς · Επιχειρήσεις» (marketplace AND till) are ADDRESSES written in place (`goto(…, { replaceState })`), never a
+  «Ασθενείς · Επιχειρήσεις» (marketplace AND till) are ADDRESSES written in place (`goto(…, { replace })`), never a
   rune; without a licence of the till the frame sends it home, the till's licence alone has only this page of it.
 - **The reads** (all personal, `till/api/traders`, under `tillQueryKeys.customers()`): the active businesses for the words
   of «Επωνυμία ή ΑΦΜ» (cut at 200, hidden characters dropped, asked after 300 ms; the SERVER searches — the tax number
@@ -805,7 +805,7 @@ record`, `id` a uuid) and a record's `/edit` («Στοιχεία ασθενή»)
 - **The reads** (personal): the receipt `GET /erp-cart/carts/{cartId}` under `tillQueryKeys.saleCart()` (again when the
   page comes back to the front) and the till's readiness (the provider's check, the offices for the office before the
   day). Opening writes NOTHING (D-W62-67). A receipt that is not open any more (paid, being paid, cancelled elsewhere) or
-  a 404 / 403, and an ended licence, give the page's place to «Ταμείο» (`goto(…, { replaceState: true })`), no word.
+  a 404 / 403, and an ended licence, give the page's place to «Ταμείο» (`goto(…, { replace: true })`), no word.
 - **The writes** (D-W62-69, one writer): «−» / «+» (`PATCH …/lines/{n}` with `quantity`; «−» on 1 or less `DELETE …/lines/{n}`
   and «Το είδος αφαιρέθηκε»), «Τέλος» of the note (`PATCH` with `notes`, empty ⇒ `null`; unchanged ⇒ nothing sent),
   «Ακύρωση απόδειξης» after its window (`DELETE` ⇒ «Ταμείο» + «Η απόδειξη ακυρώθηκε», the day's keys made old). Every
@@ -1726,7 +1726,7 @@ first page at once (`api/results` `prefetchSearchResults`, the scope read from t
 them in its `select`, U-32.1); «Κοντά μου» without this visit's position prefetches nothing. «Κοντά μου» (S-07.3 rule 11): the address has no position — the
 visit's memory (`readFreshDeviceLocation`) gives it, or the device is asked (`resolveDeviceLocation`, 10″); until
 then the read is off and the view waits, never the default Αττική; refused ⇒ the message and «Αλλαγή αναζήτησης».
-An old link with `whereLat`/`whereLng` is replaced at once by the clean address (`goto(…, { replaceState })`).
+An old link with `whereLat`/`whereLng` is replaced at once by the clean address (`goto(…, { replace })`).
 Filters and searches are new addresses (a push): the filters by the application's names after the criteria.
 `$modules/search-doctors/ui/search-filters` `FiltersState` is the application's `useFilterModalState`: the draft
 (seeded at each open), the facets scoped by the criteria alone, the live count of criteria + draft after 350 ms of

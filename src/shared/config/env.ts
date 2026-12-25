@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/public';
+import { env } from './public-env';
 
 export const appEnvs = ['development', 'test', 'preview', 'production'] as const;
 export const appVariants = ['development', 'preview', 'production'] as const;

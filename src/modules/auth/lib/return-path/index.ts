@@ -1,3 +1,4 @@
+import type { ReadonlyURLSearchParams } from '$app/state';
 import { signInActions, type SignInAction } from '$shared/state/session';
 import type { AuthLoginParams, AuthProvider } from '$modules/auth/types';
 
@@ -55,7 +56,7 @@ export function readProvider(value: string | null | undefined): AuthProvider | n
 }
 
 /** The `/login` address's parts, each checked (the route's `load`). */
-export function readLoginParams(search: URLSearchParams): AuthLoginParams {
+export function readLoginParams(search: ReadonlyURLSearchParams): AuthLoginParams {
 	return {
 		next: readSafeNext(search.get('next')),
 		action: readSignInAction(search.get('do')),

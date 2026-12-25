@@ -25,7 +25,7 @@ export function useHistorySteps(flow: HistoryDepthFlow) {
 			const state = { [flow]: { depth } } as App.PageState;
 			// The caller's address, already resolved (the shared code knows no route).
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(href, inPlace ? { state, noScroll: true, keepFocus: true } : { state });
+			void goto(href, { state, persistState: true, ...(inPlace && { reset: false }) });
 		},
 		/**
 		 * Goes back `steps` (all of them by default: to the page the flow began on), else to `fallback` in place. Once per
@@ -41,7 +41,7 @@ export function useHistorySteps(flow: HistoryDepthFlow) {
 				return;
 			}
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(fallback, { replaceState: true });
+			void goto(fallback, { replace: true });
 		}
 	};
 }

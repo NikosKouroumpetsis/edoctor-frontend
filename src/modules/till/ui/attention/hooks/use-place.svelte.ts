@@ -1,5 +1,5 @@
 import { createQuery } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { tillPaymentPlaceQuery, type TillPaymentPlace } from '$modules/till/api/attempts';
 
 /**

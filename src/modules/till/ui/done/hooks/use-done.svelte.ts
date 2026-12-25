@@ -1,7 +1,7 @@
 import { tick, untrack } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { m } from '$paraglide/messages.js';
 import { ApiError } from '$shared/lib/http';
@@ -157,7 +157,7 @@ export function useTillSaleDone(options: {
 			return;
 		}
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(href, { replaceState: true });
+		void goto(href, { replace: true });
 	}
 	$effect(() => {
 		if (gone) untrack(() => leave(options.links().till));

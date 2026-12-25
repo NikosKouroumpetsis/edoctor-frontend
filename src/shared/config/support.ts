@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/public';
+import { env } from './public-env';
 
 const DEFAULT_SUPPORT_EMAIL = 'support@edoctor.gr';
 const SUPPORT_EMAIL_PATTERN = /^[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;

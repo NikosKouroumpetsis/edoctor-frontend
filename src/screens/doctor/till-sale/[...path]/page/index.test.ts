@@ -158,7 +158,7 @@ beforeEach(() => {
 afterEach(() => {
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
-	(page as { url: URL }).url = new URL('http://localhost/');
+	(page as { url: typeof page.url }).url = new URL('http://localhost/');
 });
 
 function draw(
@@ -166,7 +166,7 @@ function draw(
 	view: 'cart' | 'add' | 'line' | 'customer' | 'customer-new' | 'pay' | 'run' | 'done' = 'cart',
 	kind: 'doctor' | 'payments' = 'doctor'
 ) {
-	(page as { url: URL }).url = new URL(`http://localhost${path}`);
+	(page as { url: typeof page.url }).url = new URL(`http://localhost${path}`);
 	const standing = new DoctorStanding({
 		facts: () => ({
 			kind,

@@ -3,11 +3,19 @@
 ## Runtime
 
 - Bun `1.3.13` is the only supported package manager/runtime for project commands.
-- SvelteKit `^2.57.0`
-- Svelte `^5.55.2`
-- Vite `^8.0.7`
+- SvelteKit `^3.7.0` with `@sveltejs/adapter-node` `^6.0.8`: `bun run build` leaves a standalone server in `build/`,
+  `bun run start` runs it.
+- Svelte `~5.61.1`: from 5.62 on the compiler warns about every `{@const}` and `use:` of the project, so a newer one comes
+  with that change of syntax, never by itself.
+- Vite `^8.4.6`
 - TypeScript `^6.0.2`
-- Svelte compiler runes mode is enabled for project code in `svelte.config.js`.
+- Node `>=22.17` runs the built server (SvelteKit 3's own floor).
+- The whole configuration lives in `vite.config.ts` (`sveltekit({ … })`); SvelteKit 3 reads no `svelte.config.js`. Runes mode
+  for project code is `svelte.compiler.js`, shared by the build, Vitest and ESLint.
+- A package that only gives styles (`tw-animate-css`, `shadcn-svelte`, the font) is a `devDependency`: the adapter leaves
+  every `dependency` outside the server's bundle and cannot load a stylesheet there.
+- Deprecated in 3 and still in use, to change before SvelteKit 4: `alias` of the configuration, `pushState` /
+  `replaceState` and `invalidateAll` of `$app/navigation`.
 
 ## Routing and i18n
 
@@ -77,7 +85,7 @@
   project `vite.config.ts` (design tokens, Tailwind v4, `unplugin-icons`,
   Paraglide) so stories render exactly like the app. Storybook has no SvelteKit
   server to inject runtime env, so `.storybook/main.ts` aliases
-  `$env/dynamic/public` to the shared stand-in `vitest-mocks/env-dynamic-public.ts`
+  `$app/env/public` to the shared stand-in `vitest-mocks/app-env-public.ts`
   (every `PUBLIC_*` setting keeps its default in stories).
 - Stories are **Svelte CSF** (`@storybook/addon-svelte-csf`): `*.stories.svelte`
   files co-located next to each component, using `defineMeta` + `<Story>`.

@@ -4,7 +4,7 @@ import { page } from '$app/state';
 import PlaceholderPage from './index.svelte';
 
 function visit(path: string) {
-	(page as { url: URL }).url = new URL(path, 'http://localhost');
+	(page as { url: typeof page.url }).url = new URL(path, 'http://localhost');
 }
 
 afterEach(() => {

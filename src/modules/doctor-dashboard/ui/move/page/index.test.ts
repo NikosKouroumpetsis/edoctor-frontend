@@ -299,7 +299,7 @@ describe('screen 70 · «Αλλαγή ώρας» (88 §70, `sw.js:497-522`)', ()
 			was: '2026-11-14T15:30:00.000Z',
 			confirmed: true
 		});
-		expect(vi.mocked(goto)).toHaveBeenCalledWith(hrefOf(REQUEST), { replaceState: true });
+		expect(vi.mocked(goto)).toHaveBeenCalledWith(hrefOf(REQUEST), { replace: true });
 	});
 
 	it('🔴 no second press: one `PATCH` while one is on its way', async () => {

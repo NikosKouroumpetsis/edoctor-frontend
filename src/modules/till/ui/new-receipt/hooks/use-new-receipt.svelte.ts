@@ -1,5 +1,5 @@
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { m } from '$paraglide/messages.js';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
@@ -64,7 +64,7 @@ export function useTillNewReceipt(options: {
 		asking = null;
 		if (message) toasts?.show({ message });
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(options.links().cart(cartId), { replaceState: false });
+		void goto(options.links().cart(cartId), { replace: false });
 	}
 
 	/** The office's open receipt as the server says it now — read again, kept where the page's reads keep it. */
@@ -86,7 +86,7 @@ export function useTillNewReceipt(options: {
 			if (till && !leaving) {
 				leaving = true;
 				// eslint-disable-next-line svelte/no-navigation-without-resolve
-				void goto(till, { replaceState: true });
+				void goto(till, { replace: true });
 			} else {
 				void client.invalidateQueries({ queryKey: tillQueryKeys.day() });
 			}

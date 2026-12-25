@@ -737,7 +737,7 @@ describe('🔴 screen 107 «Νέα απόδειξη» — the one writer (wave 6
 		await ready();
 		await user.click(within(lineOf(0)).getByTestId('till-sale-line-plus'));
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(vi.mocked(goto)).toHaveBeenCalledTimes(1);
 		expect(messages()).toEqual([]);
@@ -869,7 +869,7 @@ describe('🔴 screen 107 «Νέα απόδειξη» — «Ακύρωση απ�
 		);
 		await user.click(screen.getByTestId('till-sale-cancel-confirm'));
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(writes()).toEqual([
 			{ method: 'DELETE', path: `/erp-cart/carts/${CART}`, body: { expectedVersion: 4 } }
@@ -907,7 +907,7 @@ describe('🔴 screen 107 «Νέα απόδειξη» — a receipt that is not 
 		async (_, read) => {
 			const { writes, messages } = open({ server: { read } });
 			await waitFor(() =>
-				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+				expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 			);
 			expect(screen.queryByTestId('till-sale-total')).toBeNull();
 			expect(writes()).toEqual([]);
@@ -918,7 +918,7 @@ describe('🔴 screen 107 «Νέα απόδειξη» — a receipt that is not 
 	it('🔴 D-W62-67 · D-W62-01 (negative): an ended licence of the till ⇒ «Ταμείο» — the receipt never read, nothing written', async () => {
 		const { calls } = open({ till: 'EXPIRED' });
 		await waitFor(() =>
-			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replaceState: true })
+			expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till', { replace: true })
 		);
 		expect(calls.some((call) => call.path.startsWith('/erp-cart'))).toBe(false);
 	});

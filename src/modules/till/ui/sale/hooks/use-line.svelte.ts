@@ -64,7 +64,7 @@ export function useTillSaleLine(options: {
 		if (leaving) return;
 		leaving = true;
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(options.links().cart, { replaceState: true });
+		void goto(options.links().cart, { replace: true });
 	}
 
 	// 🔴 D-W62-84: a line that is not (or no longer) on the open receipt — the receipt, in its place.

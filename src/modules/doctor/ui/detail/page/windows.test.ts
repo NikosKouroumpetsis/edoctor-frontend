@@ -163,7 +163,7 @@ class FakeObserver {
 describe('the reviews’ window and the office’s page', () => {
 	beforeEach(() => {
 		vi.useFakeTimers({ toFake: ['Date'], now: SAMPLE_NOW });
-		page.url.href = 'http://localhost/doctors/dr-athena-papadopoulou';
+		(page.url as URL).href = 'http://localhost/doctors/dr-athena-papadopoulou';
 		page.state = {};
 		FakeObserver.instances = [];
 		vi.stubGlobal('IntersectionObserver', FakeObserver);
@@ -177,7 +177,7 @@ describe('the reviews’ window and the office’s page', () => {
 		cleanup();
 		vi.useRealTimers();
 		vi.unstubAllGlobals();
-		page.url.href = 'http://localhost/';
+		(page.url as URL).href = 'http://localhost/';
 		document.head.innerHTML = '';
 	});
 
@@ -342,7 +342,8 @@ describe('the reviews’ window and the office’s page', () => {
 
 		it('U-66.1 Π11: with a topic on, no page is read to look for a review a link names', async () => {
 			summaryAnswer = { ...SUMMARY, topics };
-			page.url.href = 'http://localhost/doctors/dr/details/reviews?mention=COURTESY&focus=r999';
+			(page.url as URL).href =
+				'http://localhost/doctors/dr/details/reviews?mention=COURTESY&focus=r999';
 			render(Harness, { props: props(sampleDoctorProfile()) });
 			await screen.findByTestId('doctor-detail-modal-review-slot-r1');
 			await screen.findByTestId(chipOf('COURTESY'));
@@ -352,7 +353,7 @@ describe('the reviews’ window and the office’s page', () => {
 
 		it('U-65.6: a link’s topic opens the window on it', async () => {
 			summaryAnswer = { ...SUMMARY, topics };
-			page.url.href = 'http://localhost/doctors/dr/details/reviews?mention=COURTESY';
+			(page.url as URL).href = 'http://localhost/doctors/dr/details/reviews?mention=COURTESY';
 			render(Harness, { props: props(sampleDoctorProfile()) });
 			expect(await screen.findByTestId(chipOf('COURTESY'))).toHaveAttribute('aria-pressed', 'true');
 			await waitFor(() => expect(lastList().searchParams.get('mention')).toBe('COURTESY'));
@@ -365,7 +366,7 @@ describe('the reviews’ window and the office’s page', () => {
 			'U-65.6, U-91.2 (negative): a link’s `mention=%s` is ignored',
 			async (value) => {
 				summaryAnswer = { ...SUMMARY, topics };
-				page.url.href = `http://localhost/doctors/dr/details/reviews?mention=${value}`;
+				(page.url as URL).href = `http://localhost/doctors/dr/details/reviews?mention=${value}`;
 				render(Harness, { props: props(sampleDoctorProfile()) });
 				await screen.findByTestId(chipOf('COURTESY'));
 				await screen.findByTestId('doctor-detail-modal-review-slot-r1');
@@ -379,7 +380,7 @@ describe('the reviews’ window and the office’s page', () => {
 			answers.reviews = (url) => ({
 				data: { ...pageOf(url), total: url.searchParams.get('mention') ? 1 : 12 }
 			});
-			page.url.href = 'http://localhost/doctors/dr/details/reviews?mention=ACCESS';
+			(page.url as URL).href = 'http://localhost/doctors/dr/details/reviews?mention=ACCESS';
 			render(Harness, { props: props(sampleDoctorProfile()) });
 			await screen.findByTestId(chipOf('COURTESY'));
 			// One read with it while the totals are on their way, then the whole list.
@@ -404,7 +405,7 @@ describe('the reviews’ window and the office’s page', () => {
 
 		it('U-66.2 (negative): a doctor without any chip: a link’s topic falls too, and no section shows', async () => {
 			summaryAnswer = { ...SUMMARY, topics: [] };
-			page.url.href = 'http://localhost/doctors/dr/details/reviews?mention=COURTESY';
+			(page.url as URL).href = 'http://localhost/doctors/dr/details/reviews?mention=COURTESY';
 			render(Harness, { props: props(sampleDoctorProfile()) });
 			await waitFor(() => expect(lastList().searchParams.has('mention')).toBe(false));
 			await screen.findByTestId('doctor-detail-modal-review-slot-r1');
@@ -413,7 +414,7 @@ describe('the reviews’ window and the office’s page', () => {
 
 		it('U-66.2 (negative): totals that failed show no chip, so a link’s topic falls with them', async () => {
 			summaryFails = true;
-			page.url.href = 'http://localhost/doctors/dr/details/reviews?mention=COURTESY';
+			(page.url as URL).href = 'http://localhost/doctors/dr/details/reviews?mention=COURTESY';
 			render(Harness, { props: props(sampleDoctorProfile()) });
 			await waitFor(() => expect(lastList().searchParams.has('mention')).toBe(false), {
 				timeout: 4000
@@ -439,7 +440,7 @@ describe('the reviews’ window and the office’s page', () => {
 
 		it('D-103: the profile, even on an address with a topic, asks nothing for them', async () => {
 			summaryAnswer = { ...SUMMARY, topics };
-			page.url.href = 'http://localhost/doctors/dr?mention=COURTESY';
+			(page.url as URL).href = 'http://localhost/doctors/dr?mention=COURTESY';
 			render(Harness, { props: props(sampleDoctorProfile(), { routeSection: null }) });
 			await Promise.resolve();
 			expect(asked('/reviews')).toHaveLength(0);

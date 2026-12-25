@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { hashKey, useQueryClient } from '@tanstack/svelte-query';
 	import type { Pathname } from '$app/types';
+	import { gotoTop } from '$shared/lib/navigation';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -98,7 +99,7 @@
 			readResultsPress(href, readFreshDeviceLocation(), page.url),
 			locale
 		);
-		void goto(resolve(href as `/doctors?${string}`), { keepFocus: true });
+		void gotoTop(resolve(href as `/doctors?${string}`));
 	}
 
 	// 🔴 MINOR-5 (r1): another language of THIS search — the clean address of the readers' criteria and filters (never
@@ -122,9 +123,8 @@
 		if (!params.has('whereLat') && !params.has('whereLng')) return;
 		const href = untrack(() => searchResultsHref(resultsPath, results.criteria, results.filters));
 		void goto(resolve(href as `/doctors?${string}`), {
-			replaceState: true,
-			keepFocus: true,
-			noScroll: true
+			replace: true,
+			reset: false
 		});
 	});
 

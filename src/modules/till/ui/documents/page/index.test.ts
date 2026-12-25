@@ -528,7 +528,8 @@ describe('🔴 D-W64-11 · D-W64-14 · the list (wave 6.4, screen 130, `130-docs
 			vi.mocked(goto).mockClear();
 			await fireEvent.click(rows[0].querySelector('a') as HTMLElement);
 			expect(goto).toHaveBeenCalledWith(`/doctor/till-documents/${rows[0].dataset.id}`, {
-				state: { tillDocument: { depth: 1 } }
+				state: { tillDocument: { depth: 1 } },
+				persistState: true
 			});
 			// A new tab (a modifier) keeps the link's own way.
 			vi.mocked(goto).mockClear();
@@ -552,9 +553,8 @@ describe('🔴 D-W64-11 · D-W64-14 · the list (wave 6.4, screen 130, `130-docs
 		vi.mocked(goto).mockClear();
 		await fireEvent.click(row(129).querySelector('a') as HTMLElement);
 		expect(goto).toHaveBeenCalledWith(`/doctor/till-documents/${id(129)}`, {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	});
 });

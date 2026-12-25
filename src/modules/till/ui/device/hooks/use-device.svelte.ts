@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { m } from '$paraglide/messages.js';
 import { ApiError } from '$shared/lib/http';
@@ -221,7 +221,7 @@ export function useTillDevice(options: {
 		leaving = true;
 		// The section's address, already resolved by the screen in the page's language.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(options.links().office(office), { replaceState: true });
+		void goto(options.links().office(office), { replace: true });
 	}
 	// A device that is not in the office (another doctor's, removed or moved meanwhile, a broken id): 124, in its place.
 	$effect(() => {
@@ -541,7 +541,7 @@ export function useTillDevice(options: {
 			toasts?.show({ message: m.till_device_office_moved({ office: target.title }, { locale }) });
 			// The device's address in its new office, already resolved by the screen in the page's language.
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(options.links().device(device.id, toOfficeId), { replaceState: true });
+			void goto(options.links().device(device.id, toOfficeId), { replace: true });
 		},
 		/** 🔴 D-W63-26 · D-W62-B1 «Τυπώνει αποδείξεις»: the device's ONE switch of its kind, stored at once. */
 		async togglePrints(next: boolean) {
@@ -618,7 +618,7 @@ export function useTillDevice(options: {
 			if (back) {
 				// The section's address, already resolved by the screen in the page's language.
 				// eslint-disable-next-line svelte/no-navigation-without-resolve
-				void goto(options.links().office(back), { replaceState: true });
+				void goto(options.links().office(back), { replace: true });
 			}
 		}
 	};

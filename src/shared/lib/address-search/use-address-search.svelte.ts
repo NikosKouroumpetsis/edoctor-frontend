@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { useDebouncedValue } from '$shared/lib/debounce';
 import { ADDRESS_DEBOUNCE_MS } from './config';
 import { pickAddressDetails } from './endpoints';

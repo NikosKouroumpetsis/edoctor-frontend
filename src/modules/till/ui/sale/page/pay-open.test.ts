@@ -107,7 +107,7 @@ describe('🔴 D-W62-BD · EC · 112’s presses (card w62-w11, w62-w14b; stubbe
 		expect(calls.indexOf(stations(calls)[0])).toBeLessThan(calls.indexOf(checkout));
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/done/${DOCUMENT}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 	});
@@ -121,7 +121,7 @@ describe('🔴 D-W62-BD · EC · 112’s presses (card w62-w11, w62-w14b; stubbe
 		void fireEvent.click(action);
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}/payments/${ATTEMPT}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 		expect(checkouts(calls)).toHaveLength(1);
@@ -369,7 +369,7 @@ describe('🔴 D-W62-D1 · D4 · D9 · 112’s charge that did not reach its end
 		void fireEvent.click(resume);
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}/payments/${ATTEMPT}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 		const [first, second] = checkouts(calls);

@@ -1,7 +1,7 @@
 import { untrack } from 'svelte';
 import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 import type { Pathname } from '$app/types';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { page } from '$app/state';
@@ -301,7 +301,7 @@ export function useDoctorTillSettingsScreen(data: () => DoctorTillSettingsScreen
 	const flowAllowed = $derived(tillOnly && !readOnly);
 	$effect(() => {
 		if (flow === null || flowAllowed || !standing?.known) return;
-		untrack(() => void goto(href(doctorTillOfficesPath), { replaceState: true }));
+		untrack(() => void goto(href(doctorTillOfficesPath), { replace: true }));
 	});
 	// 🔴 D-W61-6H · D-W61-6A: with an ended licence there is no «Νέα σειρά» — its address goes back to the section, with
 	// the office it named.
@@ -310,7 +310,7 @@ export function useDoctorTillSettingsScreen(data: () => DoctorTillSettingsScreen
 		const to = seriesOffice ? links.seriesOffice(seriesOffice) : href(doctorTillSeriesPath);
 		// The section's address with its office, resolved above in the page's language.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		untrack(() => void goto(to, { replaceState: true }));
+		untrack(() => void goto(to, { replace: true }));
 	});
 
 	// 🔴 D-W62-01 · D-W62-38: with an ended licence there is no Step 1, no «Ενεργοποίηση», no «Διόρθωση στοιχείων» — Step 1's
@@ -326,7 +326,7 @@ export function useDoctorTillSettingsScreen(data: () => DoctorTillSettingsScreen
 				: links.webEcr(under.terminalId, terminalsOffice);
 		// The section's or the terminal's address, resolved above in the page's language.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		untrack(() => void goto(to, { replaceState: true }));
+		untrack(() => void goto(to, { replace: true }));
 	});
 
 	// 🔴 D-W61-8B · D-W61-88: with an ended licence there is no «Νέο είδος» — its address goes back to the section.
@@ -337,7 +337,7 @@ export function useDoctorTillSettingsScreen(data: () => DoctorTillSettingsScreen
 			(itemsPage?.kind === 'new' && readOnly) ||
 			(itemsPage?.kind === 'from-services' && (readOnly || tillOnly));
 		if (!back) return;
-		untrack(() => void goto(href(doctorTillItemsPath), { replaceState: true }));
+		untrack(() => void goto(href(doctorTillItemsPath), { replace: true }));
 	});
 
 	return {
@@ -445,12 +445,12 @@ export function useDoctorTillSettingsScreen(data: () => DoctorTillSettingsScreen
 		 */
 		onOfficeAdded(id: string | null) {
 			void goto(href(id ? doctorTillOfficePath(id) : doctorTillOfficesPath), {
-				replaceState: true
+				replace: true
 			});
 		},
 		/** 🔴 D-W61-3E: an office's address saved — back on its page in «Έδρα και ιατρεία»; the steps leave the history. */
 		onAddressSaved(id: string) {
-			void goto(href(doctorTillOfficePath(id)), { replaceState: true });
+			void goto(href(doctorTillOfficePath(id)), { replace: true });
 		},
 		/** An office was written: the public page's reads (the profile, its offices) are read again when next shown. */
 		onOfficeWrite() {

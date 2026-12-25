@@ -10581,7 +10581,8 @@ export interface components {
         ErpPrintSettingsWidth: "58" | "80";
         StoredFileView: {
             storageKey: string;
-            url: string;
+            /** @description 🔴 Τ1: null for a private file: it is read by its key through the API, never at an address. */
+            url: string | null;
             mimeType: components["schemas"]["SecureFileMimeType"];
             extension: components["schemas"]["SecureFileExtension"];
             sizeInBytes: number;

@@ -1,5 +1,5 @@
 import { createQuery } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { upcomingScanQuery } from '$modules/appointments/api/appointment';
 import { relativeUpcoming, type RelativeUpcomingFacts } from '$modules/appointments/lib/relatives';
 

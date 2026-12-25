@@ -50,7 +50,7 @@
 
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { cn } from '$shared/lib/utils';
 
 	let {

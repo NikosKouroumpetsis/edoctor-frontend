@@ -98,7 +98,7 @@ const CARDIOLOGY =
 const NEAR_ME = 'where=Κοντά μου&whereKind=current-location&whereLabel=Κοντά μου';
 
 function visit(search: string) {
-	(page as { url: URL }).url = new URL(`http://localhost/doctors?${search}`);
+	(page as { url: typeof page.url }).url = new URL(`http://localhost/doctors?${search}`);
 }
 
 /** The scope the page builds for an address (what the server's first page carries). */
@@ -482,7 +482,7 @@ describe('search-doctors::ui::search-results', () => {
 		expect(href).toContain('whereKind=current-location');
 		expect(href).toContain('gender=MALE');
 		expect(href).not.toMatch(/whereLat|whereLng|37\.943/);
-		expect(options).toMatchObject({ replaceState: true });
+		expect(options).toMatchObject({ replace: true });
 		expect(fetchSearchResults).not.toHaveBeenCalled();
 	});
 

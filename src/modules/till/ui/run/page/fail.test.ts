@@ -185,7 +185,7 @@ describe('🔴 screen 114 «Η πληρωμή δεν ολοκληρώθηκε» 
 		void fireEvent.click(declare);
 		await waitFor(() =>
 			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/done/${id(0xdd)}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 		expect(writes()).toHaveLength(1);
@@ -203,7 +203,7 @@ describe('🔴 screen 114 «Η πληρωμή δεν ολοκληρώθηκε» 
 		await pick('Δεν πληρώθηκε');
 		await press('till-sale-fail-declare');
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}/pay`, { replaceState: true })
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}/pay`, { replace: true })
 		);
 		expect(writes()[0].body).toEqual({ decision: 'decline' });
 		expect(messages()).toEqual(['Το τερματικό ελευθερώθηκε · πατήστε ξανά «Χρέωση»']);
@@ -270,7 +270,7 @@ describe('🔴 screen 114 «Η πληρωμή δεν ολοκληρώθηκε» 
 		const { writes, messages } = openFail({ attempt: uncertain() });
 		await page();
 		await press('till-sale-fail-later');
-		expect(goto).toHaveBeenCalledWith('/doctor/till', { replaceState: true });
+		expect(goto).toHaveBeenCalledWith('/doctor/till', { replace: true });
 		expect(messages()).toEqual(['Η πληρωμή περιμένει δήλωση · στο Ταμείο, «Θέλουν προσοχή»']);
 		expect(writes()).toEqual([]);
 	});
@@ -315,7 +315,7 @@ describe('🔴 screen 114 «Η πληρωμή δεν ολοκληρώθηκε» 
 		);
 		await press('till-sale-fail-declare');
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${FROM}/pay`, { replaceState: true })
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${FROM}/pay`, { replace: true })
 		);
 		expect(messages()).toEqual(['Το τερματικό ελευθερώθηκε · πατήστε ξανά «Χρέωση»']);
 	});
@@ -369,14 +369,14 @@ describe('🔴 screen 114 «Η πληρωμή δεν ολοκληρώθηκε» 
 			attempt: ended({ outcome: 'CANCELLED_BEFORE_START', phase: 'CANCELLED' })
 		});
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}/pay`, { replaceState: true })
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}/pay`, { replace: true })
 		);
 		expect(first.messages()).toEqual(['Η χρέωση ακυρώθηκε · δεν χρεώθηκε τίποτα']);
 		cleanup();
 		vi.mocked(goto).mockClear();
 		const second = openFail({ attempt: uncertain({ outcome: 'DECLARED_NOT_PAID' }) });
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}/pay`, { replaceState: true })
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}/pay`, { replace: true })
 		);
 		expect(second.messages()).toEqual(['Το τερματικό ελευθερώθηκε · πατήστε ξανά «Χρέωση»']);
 		expect(screen.queryByTestId('till-sale-fail')).toBeNull();

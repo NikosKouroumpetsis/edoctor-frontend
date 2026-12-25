@@ -1,4 +1,4 @@
-import { browser as inBrowser } from '$app/environment';
+import { browser as inBrowser } from '$app/env';
 import { m } from '$paraglide/messages.js';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 

@@ -59,7 +59,7 @@
 		}
 		// The screen's address, already resolved in the page's language.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(href, { noScroll: true, keepFocus: true });
+		void goto(href, { reset: false });
 	}
 	/** «Νέος πελάτης» (with the tax number searched, or none): handed to the screen, then its page. */
 	function openNew(taxNumber: string, event: MouseEvent) {

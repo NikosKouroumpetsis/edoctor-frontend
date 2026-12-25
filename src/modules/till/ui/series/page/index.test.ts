@@ -432,8 +432,8 @@ describe('«Ιατρείο» of «Σειρές παραστατικών» (D-W61
 		expect(rows[0]).toHaveAttribute('aria-checked', 'true');
 		await user().click(rows[1]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-settings/series?office=${ATHENS}`, {
-			replaceState: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 		expect(dialog).toHaveAttribute('data-state', 'closed');
 	});

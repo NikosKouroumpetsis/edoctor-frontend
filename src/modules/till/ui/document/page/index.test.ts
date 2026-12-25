@@ -439,13 +439,13 @@ describe('🔴 screen 131 «Το παραστατικό» (wave 6.4, card w64-w2
 		const { client } = open();
 		await ready();
 		await fireEvent.click(screen.getByTestId('till-document-back'));
-		expect(goto).toHaveBeenCalledWith('/doctor/till', { replaceState: true });
+		expect(goto).toHaveBeenCalledWith('/doctor/till', { replace: true });
 		expect(recallTillDocuments(client)?.back).toBe(true);
 	});
 
 	it('🔴 D-W64-2E · D-W62-E4 (negative): a document not the doctor’s (404) leaves for the list; a read that failed says «Δοκιμάστε ξανά»', async () => {
 		const { client } = open({ page: refused(404, 'EC404') });
-		await waitFor(() => expect(goto).toHaveBeenCalledWith('/doctor/till', { replaceState: true }));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith('/doctor/till', { replace: true }));
 		expect(recallTillDocuments(client)?.back).toBe(true);
 		cleanup();
 		vi.mocked(goto).mockClear();
@@ -890,7 +890,8 @@ describe('🔴 D-W64-38 · D-W64-34 · 132 on 131 (wave 6.4, card w64-w3)', () =
 		);
 		await fireEvent.click(link);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-documents/${DOCUMENT}/credit`, {
-			state: { tillCredit: { depth: 1 } }
+			state: { tillCredit: { depth: 1 } },
+			persistState: true
 		});
 		expect(calls.filter((call) => call.method !== 'GET')).toEqual([]);
 	});
@@ -1090,7 +1091,8 @@ describe('🔴 screen 131 ⇒ 134 «Διόρθωση απορριφθέντος�
 		expect(fix).toHaveAttribute('href', `/doctor/till-documents/${DOCUMENT}/fix`);
 		await fireEvent.click(fix);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/till-documents/${DOCUMENT}/fix`, {
-			state: { tillFix: { depth: 1 } }
+			state: { tillFix: { depth: 1 } },
+			persistState: true
 		});
 	});
 
@@ -1186,7 +1188,7 @@ describe('🔴 D-W64-8C · «Αναφορές» of the list beside the document 
 		await fireEvent.click(reports);
 		expect(goto).toHaveBeenCalledWith(
 			'/doctor/till-reports?period=week&from=2026-11-30&to=2026-12-06',
-			{ state: { tillReports: { depth: 1 } } }
+			{ state: { tillReports: { depth: 1 } }, persistState: true }
 		);
 	});
 });

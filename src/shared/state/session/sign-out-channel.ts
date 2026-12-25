@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { sessionChannelName } from '$shared/config/env';
 
 /** The one word the channel ever carries: the event, never a fact of the person. */

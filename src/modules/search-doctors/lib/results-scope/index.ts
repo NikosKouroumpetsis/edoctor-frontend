@@ -1,3 +1,4 @@
+import type { ReadonlyURL, ReadonlyURLSearchParams } from '$app/state';
 import type { DeviceCoordinates } from '$shared/state/device-location';
 import type { ResultsPress } from '$modules/search-doctors/api/results/prefetch';
 import { criteriaWithDeviceLocation } from '$modules/search-doctors/lib/device-location';
@@ -14,7 +15,7 @@ import {
  * none) — `null` while it has none: nothing is searched then, never the default Αττική (S-32.2, S-07.3 rule 11).
  */
 export function readResultsScope(
-	params: URLSearchParams,
+	params: ReadonlyURLSearchParams,
 	position: DeviceCoordinates | null
 ): SearchDoctorsScope | null {
 	const criteria = criteriaWithDeviceLocation(readSearchDoctorsCriteria(params), position);
@@ -29,7 +30,7 @@ export function readResultsScope(
 export function readResultsPress(
 	href: string,
 	position: DeviceCoordinates | null,
-	current?: URL
+	current?: ReadonlyURL
 ): ResultsPress {
 	const start = href.indexOf('?');
 	const path = start < 0 ? href : href.slice(0, start);

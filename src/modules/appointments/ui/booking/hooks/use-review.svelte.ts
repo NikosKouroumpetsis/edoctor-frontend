@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import { m } from '$paraglide/messages.js';
@@ -136,10 +136,10 @@ export function useBookingReview(props: () => BookingReviewProps) {
 			// The page's own address, already resolved by the screen.
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
 			void goto(props().href(bookingPath(props().slug, null, draft.hints)), {
-				replaceState: true,
-				noScroll: true,
-				keepFocus: true,
-				state: page.state
+				replace: true,
+				reset: false,
+				state: page.state,
+				persistState: true
 			}).then(() => {
 				// Review w3-w3 R1 NIT-2: agreed only once the entry holds it — a move cut short by another press leaves the
 				// entry on the old hint, and a later «back» to it must still find the draft speaking.
@@ -174,7 +174,7 @@ export function useBookingReview(props: () => BookingReviewProps) {
 			// Screen 31 takes this page's place: «back» from it is the doctor's page, nothing is sent twice.
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
 			void goto(props().href(bookingSuccessPath(props().slug, appointment.id)), {
-				replaceState: true
+				replace: true
 			}).then(() => draft.forget());
 		},
 		onError: (error) => {

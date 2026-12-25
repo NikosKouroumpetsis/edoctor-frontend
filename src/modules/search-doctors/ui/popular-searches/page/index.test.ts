@@ -25,7 +25,7 @@ const paramsOf = (href: string | null) => {
 };
 
 afterEach(() => {
-	(page as { url: URL }).url = new URL('http://localhost/');
+	(page as { url: typeof page.url }).url = new URL('http://localhost/');
 });
 
 describe('PopularSearches (the footer’s «Δημοφιλείς αναζητήσεις»)', () => {
@@ -87,7 +87,7 @@ describe('PopularSearches (the footer’s «Δημοφιλείς αναζητή�
 		};
 		await read();
 		view.unmount();
-		(page as { url: URL }).url = new URL('http://localhost/en/doctors');
+		(page as { url: typeof page.url }).url = new URL('http://localhost/en/doctors');
 		render(PopularSearches);
 		await read();
 	});
@@ -112,7 +112,7 @@ describe('PopularSearches (the footer’s «Δημοφιλείς αναζητή�
 	});
 
 	it('U-20: on /en the links are the English results with the matcher’s English words', () => {
-		(page as { url: URL }).url = new URL('http://localhost/en/doctors');
+		(page as { url: typeof page.url }).url = new URL('http://localhost/en/doctors');
 		render(PopularSearches);
 		const first = within(screen.getByTestId('footer-popular-panel')).getAllByRole('link')[0];
 		expect(paramsOf(first.getAttribute('href'))).toMatchObject({

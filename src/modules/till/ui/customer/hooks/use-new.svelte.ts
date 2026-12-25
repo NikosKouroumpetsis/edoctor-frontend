@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { m } from '$paraglide/messages.js';
 import { useHistorySteps } from '$shared/lib/navigation';
@@ -143,9 +143,8 @@ export function useTillNewCustomer(options: {
 		// The screen's address, already resolved in the page's language.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		void goto(options.links().card(traderId), {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	}
 

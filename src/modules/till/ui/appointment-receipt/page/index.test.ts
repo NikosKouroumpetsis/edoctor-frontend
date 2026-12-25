@@ -221,7 +221,7 @@ describe('🔴 D-W62-G8 · GC · the press of «Απόδειξη» (card w62-w16
 		const { writes, reread } = open();
 		await user.click(screen.getByTestId('till-appointment-receipt-cut'));
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}`, { replaceState: false })
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}`, { replace: false })
 		);
 		expect(writes()).toEqual([
 			{
@@ -262,7 +262,7 @@ describe('🔴 D-W62-G8 · GC · the press of «Απόδειξη» (card w62-w16
 		expect(goto).not.toHaveBeenCalled();
 		await user.click(within(ask).getByTestId('till-new-receipt-ask-replace'));
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}`, { replaceState: false })
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}`, { replace: false })
 		);
 		expect(writes().map((call) => [call.search, call.body])).toEqual([
 			[{}, { officeId: OFFICE, appointmentId: APPOINTMENT }],
@@ -281,7 +281,7 @@ describe('🔴 D-W62-G8 · GC · the press of «Απόδειξη» (card w62-w16
 		const ask = await screen.findByTestId('till-new-receipt-ask');
 		await user.click(within(ask).getByTestId('till-new-receipt-ask-keep'));
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${OTHER}`, { replaceState: false })
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${OTHER}`, { replace: false })
 		);
 		expect(writes()).toHaveLength(1);
 	});
@@ -294,7 +294,7 @@ describe('🔴 D-W62-G8 · GC · the press of «Απόδειξη» (card w62-w16
 		});
 		await user.click(screen.getByTestId('till-appointment-receipt-cut'));
 		await waitFor(() =>
-			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}`, { replaceState: false })
+			expect(goto).toHaveBeenCalledWith(`/doctor/till-sale/${CART}`, { replace: false })
 		);
 		expect(screen.queryByTestId('till-new-receipt-ask')).toBeNull();
 		expect(writes().map((call) => call.search)).toEqual([{}, { replace: 'true' }]);

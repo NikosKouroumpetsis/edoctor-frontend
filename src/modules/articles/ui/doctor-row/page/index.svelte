@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { m } from '$paraglide/messages.js';
 	import { readQueryState } from '$shared/lib/query-state';
 	import { Rail } from '$shared/ui/organisms/rail';

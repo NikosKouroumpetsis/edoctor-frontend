@@ -534,7 +534,7 @@ describe('«Στοιχεία σύνδεσης» (D-W61-40, D-W61-4F, D-W61-4G)',
 		hold.release(ok(ESP_OK, 201));
 		await waitFor(() => expect(toasts.current?.message).toBe('Ο πάροχος συνδέθηκε'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/provider', {
-			replaceState: true
+			replace: true
 		});
 		expect(onWrite).toHaveBeenCalledTimes(1);
 	});
@@ -704,7 +704,7 @@ describe('«Στοιχεία σύνδεσης» (D-W61-40, D-W61-4F, D-W61-4G)',
 		await user.type(field('till-connection-password'), SECRET);
 		await user.click(screen.getByTestId('till-connection-cancel'));
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/provider', {
-			replaceState: true
+			replace: true
 		});
 		expect(writes(calls)).toEqual([]);
 	});
@@ -767,7 +767,7 @@ describe('«Κωδικοί μητρώου ΑΑΔΕ» (D-W61-44, D-W61-4F, D-W61-
 			}
 		]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/provider', {
-			replaceState: true
+			replace: true
 		});
 	});
 
@@ -849,7 +849,7 @@ describe('«Κωδικοί μητρώου ΑΑΔΕ» (D-W61-44, D-W61-4F, D-W61-
 		await waitFor(() => expect(toasts.current?.message).toBe('Οι κωδικοί μητρώου διαγράφηκαν'));
 		expect(writes(calls)).toEqual([{ method: 'DELETE', path: REGISTRY_PATH, body: {} }]);
 		expect(vi.mocked(goto)).toHaveBeenCalledWith('/doctor/till-settings/provider', {
-			replaceState: true
+			replace: true
 		});
 	});
 

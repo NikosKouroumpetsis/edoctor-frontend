@@ -313,7 +313,7 @@ describe('🔴 the guards of the contract (card w51-w8)', () => {
 		});
 		await waitFor(() =>
 			expect(vi.mocked(goto)).toHaveBeenCalledWith(`/doctor/appointments/${NEW_ID}`, {
-				replaceState: true
+				replace: true
 			})
 		);
 		expect(client.getQueryData(doctorDashboardQueryKeys.detail(NEW_ID))).toMatchObject({

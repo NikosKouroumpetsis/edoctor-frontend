@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { m } from '$paraglide/messages.js';
 import { ApiError } from '$shared/lib/http';
@@ -373,7 +373,7 @@ export function useTillCustomer(options: {
 					});
 					// The screen's address, already resolved in the page's language.
 					// eslint-disable-next-line svelte/no-navigation-without-resolve
-					void goto(options.links().list, { replaceState: true, noScroll: true, keepFocus: true });
+					void goto(options.links().list, { replace: true, reset: false });
 				} catch (error) {
 					dialog = null;
 					await refuse(readTillCustomerFailure(error));

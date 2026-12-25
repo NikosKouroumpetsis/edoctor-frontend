@@ -5,6 +5,7 @@
  * from untrusted addresses: only plain ids, a `YYYY-MM-DD` day, an `HH:MM` time and a topic of the list survive.
  */
 
+import type { ReadonlyURLSearchParams } from '$app/state';
 import { isDoctorReviewTopic } from '$modules/doctor/api/reviews';
 import type { DoctorReviewTopic } from '$modules/doctor/config/review-topics';
 
@@ -51,7 +52,7 @@ export function readDoctorPhotoFocus(focus: string | undefined): number | undefi
 }
 
 /** The hints of an address's query: ids by their pattern, the day as `YYYY-MM-DD`, the topic by the list (U-65.6). */
-export function readDoctorDetailHints(params: URLSearchParams): DoctorDetailHints {
+export function readDoctorDetailHints(params: ReadonlyURLSearchParams): DoctorDetailHints {
 	const hints: DoctorDetailHints = {};
 	for (const key of ['focus', 'office', 'service'] as const) {
 		const value = params.get(key);

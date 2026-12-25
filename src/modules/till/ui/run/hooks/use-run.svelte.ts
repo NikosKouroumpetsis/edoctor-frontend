@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
 import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { m } from '$paraglide/messages.js';
 import { ApiError } from '$shared/lib/http';
@@ -108,7 +108,7 @@ export function useTillSaleRun(options: {
 		leaving = true;
 		if (message) toasts?.show({ message });
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		void goto(href, { replaceState: true });
+		void goto(href, { replace: true });
 	}
 	function toTill() {
 		leave(options.links().till);
@@ -211,7 +211,7 @@ export function useTillSaleRun(options: {
 			void client.invalidateQueries({ queryKey: tillQueryKeys.day() });
 			toasts?.show({ message: m.payments_sale_run_cancelled({}, { locale: options.locale() }) });
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			void goto(options.links().pay, { replaceState: true });
+			void goto(options.links().pay, { replace: true });
 			return 'done';
 		} catch (error) {
 			await refuse(error);

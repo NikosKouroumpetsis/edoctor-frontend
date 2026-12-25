@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { m } from '$paraglide/messages.js';
 	import { ApiError } from '$shared/lib/http';
@@ -46,7 +46,7 @@
 		void Promise.resolve().then(() =>
 			// The screen's own address, already resolved by the screen.
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			goto(change.stepHref('details/phone'), { replaceState: true })
+			goto(change.stepHref('details/phone'), { replace: true })
 		);
 	});
 

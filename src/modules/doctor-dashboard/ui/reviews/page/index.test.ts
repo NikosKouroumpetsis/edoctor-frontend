@@ -317,17 +317,18 @@ describe('screen 84 «Κριτικές» (wave 5.2 · D-W52-91)', () => {
 		const user = userEvent.setup();
 		await user.click(screen.getByTestId(`doctor-review-${sampleReviewId(1)}-reply`));
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(`/doctor/reviews/${sampleReviewId(1)}/reply`, {
-			state: { doctorReview: { depth: 1 } }
+			state: { doctorReview: { depth: 1 } },
+			persistState: true
 		});
 		await user.click(screen.getByTestId(`doctor-review-${sampleReviewId(1)}-appointment`));
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(
 			`/doctor/appointments/${sampleReviewAppointmentId(1)}?tab=history`,
-			{ state: { doctorReview: { depth: 1 } } }
+			{ state: { doctorReview: { depth: 1 } }, persistState: true }
 		);
 		await user.click(screen.getByTestId(`doctor-review-${sampleReviewId(4)}-report`));
 		expect(vi.mocked(goto)).toHaveBeenLastCalledWith(
 			`/doctor/reviews/${sampleReviewId(4)}/report`,
-			{ state: { doctorReview: { depth: 1 } } }
+			{ state: { doctorReview: { depth: 1 } }, persistState: true }
 		);
 		vi.mocked(goto).mockClear();
 		const link = screen.getByTestId(`doctor-review-${sampleReviewId(2)}-change`);
