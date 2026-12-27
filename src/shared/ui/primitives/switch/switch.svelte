@@ -4,12 +4,16 @@
 	/** The application's `Switch` sizes (U-07.1, R4-6): `sm | md | lg`, `md` by default. */
 	export type SwitchSize = keyof typeof switchGeometry;
 
-	/** The track when on: the kit's `primary` (the default), or `contrast` — the page's ink (`sw.css` `.w-hrsw`). */
+	/** 🔴 The track when on: `contrast`, the page's ink (the default: the owner, 26/12/2026), or the kit's `primary`. */
 	export type SwitchTone = 'primary' | 'contrast';
 
 	const checkedTracks: Record<SwitchTone, string> = {
 		primary: 'data-[state=checked]:bg-primary',
 		contrast: 'data-[state=checked]:bg-foreground'
+	};
+	const checkMarks: Record<SwitchTone, string> = {
+		primary: 'text-primary',
+		contrast: 'text-foreground'
 	};
 </script>
 
@@ -30,7 +34,7 @@
 		onCheckedChange,
 		showCheck = true,
 		hover = true,
-		tone = 'primary',
+		tone = 'contrast',
 		...restProps
 	}: WithElementRef<HTMLButtonAttributes, HTMLButtonElement> & {
 		checked?: boolean;
@@ -101,7 +105,10 @@
 		>
 			{#if showCheck && checked}
 				<CheckIcon
-					class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-primary"
+					class={cn(
+						'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2',
+						checkMarks[tone]
+					)}
 					aria-hidden="true"
 					style={`width: ${checkSize}px; height: ${checkSize}px`}
 				/>

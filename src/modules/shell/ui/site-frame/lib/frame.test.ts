@@ -48,6 +48,29 @@ describe('the frame’s rules per page', () => {
 		expect(frameHeaderOf('/a/x', 404)).toBe('site');
 	});
 
+	it('🔴 wave 7.1 (screen 141): the team’s pages have a frame of their own — no bar, footer or capsule of the site; a «not found» there is the site’s, whole, and a look-alike is any other page', () => {
+		for (const path of [
+			'/backoffice',
+			'/backoffice/',
+			'/backoffice/menu',
+			'/backoffice/doctors',
+			'/backoffice/doctors/0193d000-0000-7000-8000-0000000000d1/licenses/new',
+			'/backoffice/team/new',
+			'/backoffice/history',
+			'/backoffice/account/recovery-codes'
+		]) {
+			expect(frameHeaderOf(path), path).toBe('none');
+			expect(showsSiteFooter(path), path).toBe(false);
+			expect(showsBottomNav(path), path).toBe(false);
+			expect(frameHeaderOf(path, 404), path).toBe('site');
+			expect(showsSiteFooter(path, 404), path).toBe(true);
+			expect(showsBottomNav(path, 404), path).toBe(true);
+		}
+		for (const path of ['/backoffices', '/backoffice/menus', '/backoffice/x', '/x/backoffice']) {
+			expect(frameHeaderOf(path), path).toBe('site');
+		}
+	});
+
 	it('🔴 U-61.1 (review w3-w1 MINOR-1): an error page under the booking or the sign-up is inside the whole frame — the bar and the footer', () => {
 		for (const path of [
 			'/doctor/onboarding/stage/9',

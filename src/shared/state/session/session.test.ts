@@ -13,6 +13,39 @@ function makeSession(status: SessionStatus = 'guest') {
 	};
 }
 
+describe('Session of the eDoctor team (wave 7.1, screen 140)', () => {
+	const staff = {
+		tenantUserId: 's',
+		role: 'SUPPORT',
+		firstName: 'Μαρία',
+		lastName: null,
+		maskedLoginEmail: null
+	} as const;
+
+	it('is neither a guest nor a member of the site: a patient’s action opens the window and never runs', () => {
+		const session = new Session({
+			status: () => 'staff',
+			member: () => null,
+			staff: () => staff,
+			signOut: async () => undefined
+		});
+		expect(session.isStaff).toBe(true);
+		expect(session.isMember).toBe(false);
+		expect(session.staff).toEqual(staff);
+		const action = vi.fn();
+		session.requireSignIn({ action: 'fav', onSignedIn: action });
+		expect(session.flowOpen).toBe(true);
+		session.cancelSignIn();
+		expect(action).not.toHaveBeenCalled();
+	});
+
+	it('(negative) a source that knows no team has none', () => {
+		const { session } = makeSession('member');
+		expect(session.isStaff).toBe(false);
+		expect(session.staff).toBeNull();
+	});
+});
+
 describe('Session (U-80.1)', () => {
 	it('Ε4: a guest signs in first, and the action runs once, after it', () => {
 		const { session } = makeSession();

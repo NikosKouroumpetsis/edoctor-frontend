@@ -2,6 +2,7 @@
 	import { m } from '$paraglide/messages.js';
 	import { formatPostalCode } from '$shared/lib/address-search';
 	import type { SupportedLocale } from '$shared/preferences/i18n/locales';
+	import { mayDeleteHere } from '$shared/state/on-behalf';
 	import { CheckRows } from '$shared/ui/molecules/check-rows';
 	import { DateOfBirthField } from '$shared/ui/molecules/date-of-birth-field';
 	import { StepScreen } from '$shared/ui/templates/step-screen';
@@ -31,6 +32,7 @@
 	} = $props();
 
 	const options = $derived({ locale });
+	const mayDelete = mayDeleteHere();
 	const existing = $derived(
 		vacationId ? (hours.vacations.find((vacation) => vacation.id === vacationId) ?? null) : null
 	);
@@ -53,6 +55,8 @@
 					})
 	);
 	let refused = $state<DoctorVacationError | null>(null);
+	// A changed vacation takes the old one's place, which deletes it: not for whoever may not delete.
+	const held = $derived(!mayDelete && existing !== null && draft !== null);
 	const whereId = 'doctor-hours-vacation-where';
 	const rows = $derived(
 		offered.map((card) => ({
@@ -107,6 +111,7 @@
 	cancelLabel={m.doctor_photos_cancel({}, options)}
 	saveLabel={m.doctor_photos_save({}, options)}
 	saveLoading={hours.saving}
+	saveDisabled={held}
 	{onCancel}
 	onSave={save}
 	testId="doctor-hours-vacation"
@@ -171,7 +176,12 @@
 			{hours.failure}
 		</p>
 	{/if}
-	{#if existing}
+	{#if held}
+		<p data-testid="doctor-hours-vacation-held" class="mt-3 text-body-sm text-muted-foreground">
+			{m.backoffice_setup_days_held({}, options)}
+		</p>
+	{/if}
+	{#if existing && mayDelete}
 		<button
 			type="button"
 			disabled={hours.saving}

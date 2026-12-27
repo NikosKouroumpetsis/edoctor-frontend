@@ -216,15 +216,18 @@ function splitNul(buffer) {
 }
 
 /**
- * The staged paths a commit would add, copy, modify or rename (`--diff-filter=ACMR`).
+ * The staged paths a commit would add, copy, modify or rename (`--diff-filter=ACMR`), of this project
+ * alone and written from its folder (`--relative`), as the exception list writes them.
  * @param {Git} [git]
  */
 export function listStagedPaths(git = runGit) {
-	return splitNul(git(['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z']));
+	return splitNul(
+		git(['diff', '--cached', '--name-only', '--relative', '--diff-filter=ACMR', '-z'])
+	);
 }
 
 /**
- * Every tracked path (`git ls-files`), for the one-off proof run over the whole repository.
+ * Every tracked path (`git ls-files`), for the one-off proof run over the whole project.
  * @param {Git} [git]
  */
 export function listTrackedPaths(git = runGit) {
@@ -243,7 +246,7 @@ export function readIndexEntries(paths, git = runGit) {
 		return [];
 	}
 
-	const output = git(['cat-file', '--batch'], paths.map((path) => `:${path}\n`).join(''));
+	const output = git(['cat-file', '--batch'], paths.map((path) => `:./${path}\n`).join(''));
 	/** @type {Entry[]} */
 	const entries = [];
 	let offset = 0;

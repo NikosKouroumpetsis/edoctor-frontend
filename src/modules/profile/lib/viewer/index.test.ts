@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { profileViewerOf } from '.';
 
-const session = (status: 'unknown' | 'guest' | 'member', readFailed = false) => ({
+const session = (status: 'unknown' | 'guest' | 'member' | 'staff', readFailed = false) => ({
 	status,
 	isMember: status === 'member',
 	readFailed
@@ -12,6 +12,10 @@ describe('modules/profile/lib/viewer', () => {
 		expect(profileViewerOf(session('unknown'))).toBe('waiting');
 		expect(profileViewerOf(session('guest'))).toBe('guest');
 		expect(profileViewerOf(session('member'))).toBe('member');
+	});
+
+	it('wave 7.1: a member of the eDoctor team reads these pages as a guest does, and never waits', () => {
+		expect(profileViewerOf(session('staff'))).toBe('guest');
 	});
 
 	it('a read that got no answer (an outage) is a guest’s, and so is a page with no session at all: nothing waits on', () => {

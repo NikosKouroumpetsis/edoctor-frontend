@@ -108,9 +108,10 @@ describe('scripts/check-secrets (backend D-132: no secret reaches a commit)', ()
 		expect(listStagedPaths(git)).toEqual(['a.ts']);
 		expect(readIndexEntries(['a.ts'], git)[0].content?.toString('utf8')).toBe(blob);
 		expect(calls.map((call) => call.args)).toEqual([
-			['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z'],
+			['diff', '--cached', '--name-only', '--relative', '--diff-filter=ACMR', '-z'],
 			['cat-file', '--batch']
 		]);
+		expect(calls[1].input).toBe(':./a.ts\n');
 	});
 
 	it('main blocks a staged secret with exit 1 and prints no value; git failing is exit 2', () => {

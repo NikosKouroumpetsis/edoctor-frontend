@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { m } from '$paraglide/messages.js';
+	import { getOnBehalfOptional } from '$shared/state/on-behalf';
 	import { InlineNotice } from '$shared/ui/molecules/inline-notice';
 	import { IconButton } from '$shared/ui/primitives/icon-button';
 	import { Skeleton } from '$shared/ui/primitives/skeleton';
@@ -14,8 +15,9 @@
 
 	const options = $derived({ locale });
 	// Each page reads only what it shows: the hub all three, «Οι άδειές σας» the list, the email and the insurance the account.
+	// Wave 7.2 · screen 151: the team has the licences on the doctor's card, so the hub is the two details it may change.
 	const READS: Record<NonNullable<DoctorAccountProps['page']> | 'hub', DoctorAccountRead[]> = {
-		hub: ['dashboard', 'licences', 'account'],
+		hub: getOnBehalfOptional() ? ['account'] : ['dashboard', 'licences', 'account'],
 		licences: ['licences'],
 		email: ['account'],
 		insurance: ['account']

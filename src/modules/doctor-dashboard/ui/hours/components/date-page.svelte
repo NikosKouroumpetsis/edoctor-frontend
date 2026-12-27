@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { m } from '$paraglide/messages.js';
 	import type { SupportedLocale } from '$shared/preferences/i18n/locales';
+	import { mayDeleteHere } from '$shared/state/on-behalf';
 	import { DateOfBirthField } from '$shared/ui/molecules/date-of-birth-field';
 	import { RadioRows } from '$shared/ui/molecules/radio-rows';
 	import { StepScreen } from '$shared/ui/templates/step-screen';
@@ -32,6 +33,7 @@
 	} = $props();
 
 	const options = $derived({ locale });
+	const mayDelete = mayDeleteHere();
 	// The server's own change of that date (D-W53-70.6), if it has one: «Αλλαγή ημέρας» with «Διαγραφή».
 	const existing = $derived(
 		date ? (hours.schedule?.dateChanges.find((change) => change.date === date) ?? null) : null
@@ -46,6 +48,8 @@
 		}
 	);
 	let refused = $state<DoctorRangesError | 'past' | 'none' | null>(null);
+	// Another date takes the old one's place, which deletes it: not for whoever may not delete.
+	const held = $derived(!mayDelete && existing !== null && day.date !== existing.date);
 	const kinds = $derived([
 		{
 			value: 'closed',
@@ -107,6 +111,7 @@
 	cancelLabel={m.doctor_photos_cancel({}, options)}
 	saveLabel={m.doctor_photos_save({}, options)}
 	saveLoading={hours.saving}
+	saveDisabled={held}
 	{onCancel}
 	onSave={save}
 	testId="doctor-hours-date"
@@ -163,7 +168,12 @@
 			{hours.failure}
 		</p>
 	{/if}
-	{#if existing}
+	{#if held}
+		<p data-testid="doctor-hours-date-held" class="mt-3 text-body-sm text-muted-foreground">
+			{m.backoffice_setup_days_held({}, options)}
+		</p>
+	{/if}
+	{#if existing && mayDelete}
 		<button
 			type="button"
 			disabled={hours.saving}

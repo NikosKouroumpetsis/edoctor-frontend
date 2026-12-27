@@ -10,6 +10,9 @@ import {
 	isDoctorOnboardingPhoneRefusal,
 	readDoctorOnboardingFailure
 } from '$modules/doctor-onboarding/api/progress';
+import { readStaffDoctorWriteFailure } from '$modules/backoffice/api/doctors';
+import { readStaffLicensesFailure } from '$modules/backoffice/api/licenses';
+import { readStaffTeamFailure } from '$modules/backoffice/api/team';
 import { projectRoot } from './source-scan';
 
 /**
@@ -188,5 +191,55 @@ describe('W8 Delta 2: the server’s words the client reads are still the server
 		expect(readBookingRelativeInvalidIds(relativeRefusal('afm must be exactly 9 digits.'))).toEqual(
 			[]
 		);
+	});
+});
+
+/**
+ * 🔴 Wave 7 (review m12): a `403` or a `422` to a press of the backoffice carries one code for many reasons, so the readers
+ * tell them apart by the constants the server writes. Each is read where it lives and handed to its reader.
+ */
+const STAFF_WORDS = [
+	['src/shared/services/access/own-account/index.ts', 'OWN_DOCTOR_ACCOUNT_DECISION', 'own-account'],
+	['src/modules/auth/application/commands/ban/Command.ts', 'SELF_BAN_MESSAGE', 'own-account'],
+	['src/modules/auth/application/commands/ban/Command.ts', 'MEMBER_BAN_MESSAGE', 'team-member'],
+	[
+		'src/modules/auth/application/dto/tenant-user.ts',
+		'TENANT_USER_TARGET_AUTHORITY_MESSAGE',
+		'team-admin'
+	]
+] as const;
+const constantOf = (source: string, name: string) =>
+	new RegExp(`\\b${name} =\\s*["']([^"']+)["']`, 'u').exec(source)?.[1] ?? '';
+
+describe('wave 7: the refusals of the backoffice the client reads by the server’s words', () => {
+	it.each(STAFF_WORDS)('%s · %s ⇒ %s', (path, name, failure) => {
+		const words = constantOf(readBackend(path), name);
+		expect(words, name).not.toBe('');
+		const refused = new ApiError(`Forbidden: ${words}`, 403, '/x', 'EC403');
+		expect(readStaffDoctorWriteFailure(refused)).toBe(failure);
+		if (name === 'OWN_DOCTOR_ACCOUNT_DECISION') {
+			expect(readStaffLicensesFailure(refused)).toEqual({ kind: 'own-account' });
+		}
+	});
+
+	it('the last admin of the team, at a change of role and at a removal', () => {
+		for (const [path, name] of [
+			['src/modules/auth/application/commands/tenant-user/Command.ts', 'LAST_ADMIN_ROLE_MESSAGE'],
+			['src/modules/auth/application/commands/account-deletion/Command.ts', 'LAST_ADMIN_MESSAGE']
+		]) {
+			const words = constantOf(readBackend(path), name);
+			expect(words, name).not.toBe('');
+			expect(
+				readStaffTeamFailure(new ApiError(`Validation Error: ${words}`, 422, '/x', 'EC422')),
+				name
+			).toBe('last-admin');
+		}
+	});
+
+	it('(negative) words the server does not write are no reason of theirs', () => {
+		expect(readStaffDoctorWriteFailure(new ApiError('Forbidden', 403, '/x', 'EC403'))).toBe(
+			'forbidden'
+		);
+		expect(constantOf('const OTHER = "x";', 'MEMBER_BAN_MESSAGE')).toBe('');
 	});
 });

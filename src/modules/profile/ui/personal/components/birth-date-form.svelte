@@ -6,7 +6,7 @@
 	import { InlineNotice } from '$shared/ui/molecules/inline-notice';
 	import { personalWriteFailureMessage } from '$modules/profile/lib/personal';
 	import type { Personal } from '../hooks/use-personal.svelte';
-	import { focusFirstInvalid } from '../lib/focus';
+	import { focusFirstInvalid } from '$shared/lib/form';
 	import SaveButton from './save-button.svelte';
 
 	let { locale, personal }: { locale: SupportedLocale; personal: Personal } = $props();

@@ -6,6 +6,11 @@ import type {
 	PatientSelfResponseView
 } from '$shared/lib/api-client';
 import { ApiError, httpSessionGet, httpSessionPost } from '$shared/lib/http';
+import {
+	readOwedSecondStep,
+	type SecondStepAnswer,
+	type SecondStepChallenge
+} from '$modules/auth/api/second-step';
 import type { AuthIdentitySubmission } from '$modules/auth/types';
 
 const PATIENT_SELF_PATH = '/patient/me';
@@ -16,6 +21,10 @@ const DOCTOR_REFUSALS = [401, 403];
 export const authQueryKeys = {
 	patientSelf: () => ['auth', 'patient-self'] as const,
 	doctorAccount: () => ['auth', 'doctor-account'] as const,
+	/** Wave 7.1 · screen 140: who of the eDoctor team is signed in (`api/staff`). */
+	staffSelf: () => ['auth', 'staff-self'] as const,
+	/** Wave 7.1 · screen 140: the invitation the page opened; never its token (a secret is no key). */
+	staffInvitation: () => ['auth', 'staff-invitation'] as const,
 	legalVersion: (slug: string, lang: string) => ['auth', 'legal-version', slug, lang] as const,
 	/** Wave 4.5 · screen 59: the account's own sign-in methods, and its live sessions (both personal). */
 	signInMethods: () => ['auth', 'sign-in-methods'] as const,
@@ -116,11 +125,18 @@ export async function getDoctorAccount(signal?: AbortSignal): Promise<DoctorAcco
 	}
 }
 
-/** An address and a password; the cookies are set on the answer, never returned. */
-export function loginWithPassword(email: string, password: string): Promise<LoginResult> {
-	return httpSessionPost<LoginResult>('/auth/login', {
-		body: { tenantSlug: getTenantSlug(), email, password }
+/**
+ * An address and a password; the cookies are set on the answer, never returned. Wave 7.1: a member of the eDoctor team
+ * gets no cookies here but the ticket of the second step, `null` for everyone else.
+ */
+export async function loginWithPassword(
+	email: string,
+	password: string
+): Promise<SecondStepChallenge | null> {
+	const answer = await httpSessionPost<LoginResult | SecondStepAnswer>('/auth/login', {
+		body: { tenantSlug: getTenantSlug(), email, password, supportsSecondStep: true }
 	});
+	return readOwedSecondStep(answer);
 }
 
 /** Ends this session and clears its cookies. */

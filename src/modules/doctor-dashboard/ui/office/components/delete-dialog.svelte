@@ -13,8 +13,8 @@
 	}: {
 		locale: SupportedLocale;
 		flow: DoctorOfficeFlow;
-		/** «Τα ραντεβού του ιατρείου»: screen 67 narrowed to this office, resolved in the page's language. */
-		appointmentsHref: string;
+		/** «Τα ραντεβού του ιατρείου»: screen 67 narrowed to this office, resolved in the page's language; `null` none. */
+		appointmentsHref: string | null;
 	} = $props();
 
 	const options = $derived({ locale });
@@ -51,16 +51,18 @@
 	{#snippet footer()}
 		<div class="flex w-full flex-col gap-3">
 			{#if active}
-				<Button
-					tone="contrast"
-					bordered={false}
-					hover={false}
-					label={m.doctor_office_active_appointments({}, options)}
-					href={appointmentsHref}
-					textClass="text-body-lg"
-					class="w-full"
-					data-testid="doctor-office-active-appointments"
-				/>
+				{#if appointmentsHref}
+					<Button
+						tone="contrast"
+						bordered={false}
+						hover={false}
+						label={m.doctor_office_active_appointments({}, options)}
+						href={appointmentsHref}
+						textClass="text-body-lg"
+						class="w-full"
+						data-testid="doctor-office-active-appointments"
+					/>
+				{/if}
 				<Button
 					tone="outline"
 					hover={false}

@@ -59,7 +59,7 @@
 <WizardScreen
 	title={heading ? title : undefined}
 	subtitle={heading ? subtitle : undefined}
-	{brand}
+	brand={context.behalf ? undefined : brand}
 	pills={controller.pills(commit, Boolean(next?.loading))}
 	progress={controller.bar}
 	back={controller.editing

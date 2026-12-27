@@ -1,15 +1,11 @@
 <script lang="ts">
-	import { createMutation } from '@tanstack/svelte-query';
 	import { m } from '$paraglide/messages.js';
 	import { TextField } from '$shared/ui/molecules/text-field';
-	import {
-		readDoctorOnboardingFailure,
-		sendDoctorOnboardingEmailCode
-	} from '$modules/doctor-onboarding/api/progress';
 	import { DOCTOR_ONBOARDING_EMAIL_MAX_LENGTH } from '$modules/doctor-onboarding/config';
 	import { isValidContactEmail } from '$modules/doctor-onboarding/lib/validation';
 	import { readDoctorContactEmail } from '$modules/doctor-onboarding/lib/values';
 	import Frame from '../components/frame.svelte';
+	import { useEmailCode } from '../hooks/use-email-code.svelte';
 	import { useDoctorOnboardingStep } from '../hooks/use-step.svelte';
 	import type { DoctorOnboardingContext } from '../types';
 
@@ -22,24 +18,17 @@
 	// 🔴 U-169 · D-W51-12: the address on file only as the server hides it — shown as the current one, never pre-filled.
 	const current = $derived(controller.progress?.contactEmail.notificationEmailMasked ?? null);
 	const valid = $derived(isValidContactEmail(email));
+	// Wave 7.2 · screen 150: the team writes the address and goes on; the one on file may stay as it is, for the team and for
+	// the doctor who only confirms what the team wrote.
+	const stays = $derived(
+		(Boolean(props.behalf) || controller.walk === 'ready') &&
+			current !== null &&
+			email.trim() === ''
+	);
 	let touched = $state(false);
 	let failure = $state<string | null>(null);
 
-	const sender = createMutation(() => ({
-		networkMode: 'always' as const,
-		mutationFn: () => sendDoctorOnboardingEmailCode(props.locale)
-	}));
-
-	/** Why the code did not leave, in this screen's words (the server's delivery, the rate). */
-	function codeFailure(error: unknown): string {
-		const reason = readDoctorOnboardingFailure(error);
-		if (reason === 'session') {
-			controller.session?.expire({});
-			return '';
-		}
-		if (reason === 'rate-limited') return m.auth_otp_errors_rate_limited({}, options);
-		return m.doctor_onboarding_contact_email_send_failed({}, options);
-	}
+	const code = useEmailCode(controller, () => props.locale);
 
 	/**
 	 * «Συνέχεια» (record §6.4): the address is written (it answers the progress), the code is sent to it, and the code's
@@ -47,19 +36,23 @@
 	 * tab's draft — the server answers only its mask — until the code's screen has verified it.
 	 */
 	async function next() {
-		if (!valid || sender.isPending) return;
+		if (stays && props.behalf) return controller.goNext();
+		if ((!valid && !stays) || code.sending) return;
 		failure = null;
-		const answer = await controller.save([
-			{ kind: 'notification-email', notificationEmail: email.trim() }
-		]);
-		if (!answer) return;
-		try {
-			await sender.mutateAsync();
-		} catch (error) {
-			failure = codeFailure(error) || null;
-			return;
+		if (!stays) {
+			const answer = await controller.save([
+				{ kind: 'notification-email', notificationEmail: email.trim() }
+			]);
+			if (!answer) return;
+			if (props.behalf) {
+				draft.clear('contactEmail');
+				controller.goNext(answer);
+				return;
+			}
 		}
-		controller.open('email-code');
+		const refused = await code.send();
+		if (refused === null) controller.open('email-code');
+		else failure = refused || null;
 	}
 </script>
 
@@ -69,11 +62,13 @@
 	{controller}
 	context={props}
 	title={m.doctor_onboarding_contact_email_title({}, options)}
-	subtitle={m.doctor_onboarding_contact_email_subtitle({}, options)}
+	subtitle={props.behalf
+		? m.backoffice_registration_email_subtitle({}, options)
+		: m.doctor_onboarding_contact_email_subtitle({}, options)}
 	next={{
 		label: m.doctor_onboarding_frame_continue({}, options),
-		disabled: !valid,
-		loading: sender.isPending,
+		disabled: !valid && !stays,
+		loading: code.sending,
 		onClick: () => void next()
 	}}
 	testId="doctor-onboarding-email"
@@ -95,7 +90,7 @@
 			error={touched && email.trim() !== '' && !valid
 				? m.doctor_onboarding_contact_email_invalid({}, options)
 				: undefined}
-			helperText={m.doctor_onboarding_contact_email_helper({}, options)}
+			helperText={props.behalf ? undefined : m.doctor_onboarding_contact_email_helper({}, options)}
 			onChangeText={(notificationEmail) => draft.update('contactEmail', { notificationEmail })}
 			onblur={() => (touched = true)}
 			data-testid="doctor-onboarding-email-field"

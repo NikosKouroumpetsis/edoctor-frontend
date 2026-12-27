@@ -14,7 +14,7 @@ Query setup lives under `src/shared/query` and is mounted by the root provider l
 Defaults:
 
 - Query stale time: 30 seconds
-- Query garbage collection time: 5 minutes
+- Query garbage collection time: 5 minutes in the browser, never on the server (its timers would keep the process alive)
 - Query retry: 1
 - Mutation retry: 0
 - Queries are disabled on the server by default unless a route deliberately prefetches through SvelteKit load.
@@ -143,6 +143,15 @@ frame's settings and the results' legal line use it for «English / Ελληνι
   show again what was asked (a toast, a window, a heart the tab keeps). A provider is left for without asking its start
   first: every refusal of `GET /auth/register/{google,apple}` answers `/login?error=<provider>`, and a cancelled one a bare
   `/login`. What the page itself must say (no API at all) is the fresh read of the legal versions that goes before it.
+- Wave 7.1 (screen 140): a member of the eDoctor team signs in through the same window. `status` is then `'staff'`, with
+  `session.staff` (role, name, hidden address) and `session.isStaff`; `isMember` stays the site's alone, so nothing of a
+  patient's or a doctor's is asked for the team. The team's role wins over a patient's or a doctor's profile of the same
+  account. The answer comes from `GET /auth/staff/me` (`auth/api/staff`): first of all, with the session `unknown` until it
+  is here, on a browser whose `staff-device` mark says a member signed in there (every second step writes it) and on a page
+  of the backoffice; anywhere else only before the owed profile would open, so a patient and a doctor ask what they always
+  did. `requireSignIn` of a member opens the notice in place of the sign-in, and the frame draws it (or the menu of
+  «Προφίλ») in place of an account's page (`staffPlaceOf`). The second step (`SecondStepState`, `auth/ui/second-step`) keeps its ticket, the phone's key and
+  the recovery codes in its instance alone; the window and `/staff-invitation` share it and its three parts.
 - `signOut()` ends the session only if the server did: the cookies are `HttpOnly` on the API, so a logout that failed
   (no network, a server's failure, anything but a `401`) leaves the member signed in, `signOutFailures` grows, and the frame
   says so in a toast. A surface asked from one page closes when the route changes (`afterNavigate`), but for the owed profile.
@@ -1708,6 +1717,27 @@ targetStationId }` — the station it was paid on when the preview names it (`re
 - `removeMutations` (`$shared/query`) also runs at a sign-out here and when another account comes into the tab: what a
   write carried (a mobile, an ΑΜΚΑ, a note) never outlives its person in the client's memory.
 
+## The backoffice's reads and its idle time (wave 7.1, screen 141)
+
+Every read of the backoffice is TanStack's, under ONE root (`modules/backoffice/api/keys`: `backofficeQueryKeys`), and wears
+`staffQueryDefaults` (`api/client`): personal, and asked again once only for an answer that may change (an outage, a `429`).
+What one doctor has sits under `doctor(id)`; a list with no choice is the prefix of all its choices, for a write to invalidate.
+
+`api/client` knows WHEN the session was last given new cookies (an instant, never an answer; `staff-renewal.v1`, shared by the
+tabs and by a reload, written by the sign-in's second step too): when 5 minutes have passed, one `GET /auth/staff/me` goes
+first and the calls together wait for it, since the API takes at most 5 renewals of one token in 10 seconds. `ui/idle` renews
+the same way while somebody moves without a call; after a renewal that was lost, movement tries again after 2 seconds, then 4,
+up to once a minute. The time of the last movement is one for all the tabs of the browser (`staff-activity.v1`), each stage is
+read from the clock, and that instant alone says whether a session ended by the idle time (`/login?reason=idle`).
+
+The end of the session, by a `401`, the idle time or a sign-out in any tab, hides the page at once and takes every read of
+the root, both instants and the pages' drafts with it (`ui/frame/hooks/use-gate`); another member in the same tab starts with
+fresh pages (`{#key tenantUserId}`).
+
+🔴 What «Ο λογαριασμός μου» (screen 144) writes with — the two passwords, a code, the key of a new phone and its ticket, the
+eight codes of need — lives in the runes of its open page alone (`ui/account/hooks`): its calls are plain functions, never a
+query's or a mutation's, so TanStack's caches hold none of it, and it is gone with the page.
+
 ## The results and the filters (wave 1.0, D3)
 
 `$modules/search-doctors/ui/search-results` `SearchResultsState` is the application's
@@ -1880,6 +1910,9 @@ The known-account key (`edoctor.<appEnv>.known-account.v1`, «Καλωσορίσ
 door used, never an address. After a provider's redirect the browser has seen no answer of its own: the way back carries
 the door (`/login?via=google|apple`, a closed list) and the confirming read `GET /patient/me` the rest; `getPatientSelf`
 keeps only the mask of its `loginEmail`, and a `null` read (no patient's profile yet) writes nothing.
+
+The staff-device key (`edoctor.<appEnv>.staff-device.v1`) holds a mark, `1`, while a member of the eDoctor team is signed in
+on this browser: never who, and it opens nothing (it only picks which question goes first). A sign-out takes it.
 
 - Sanitize payloads during hydration.
 - When the browser blocks storage (all cookies blocked, storage disabled), reads fall back to the system preferences and writes are skipped without an error, so the theme still switches and stays until the next full page load.

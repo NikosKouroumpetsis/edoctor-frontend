@@ -33,6 +33,10 @@ describe('auth::lib::failures (app = web)', () => {
 		expect(readPasswordFailure(refusal(429))).toBe('rate-limited');
 		expect(readPasswordFailure(refusal(401, 'SIGN_IN_NOT_AVAILABLE'))).toBe('sign-in-unavailable');
 		expect(readPasswordFailure(refusal(0))).toBe('unknown');
+		// Wave 7.1 (audit m2): a `401` too, yet no wrong password.
+		expect(readPasswordFailure(refusal(401, 'SECOND_STEP_NEEDS_EMAIL_CODE'))).toBe(
+			'needs-email-code'
+		);
 	});
 
 	it('the rest of the flow’s refusals', () => {

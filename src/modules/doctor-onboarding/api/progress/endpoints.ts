@@ -5,8 +5,12 @@ import type {
 	DoctorOnboardingProgressView
 } from '$shared/lib/api-client';
 import { httpSessionGet, httpSessionPost, httpSessionPut } from '$shared/lib/http';
-import { mapDoctorOnboardingProgress } from './map';
-import type { DoctorOnboardingProgress, DoctorOnboardingWrite } from './types';
+import { mapDoctorOnboardingHandOver, mapDoctorOnboardingProgress } from './map';
+import type {
+	DoctorOnboardingHandOver,
+	DoctorOnboardingProgress,
+	DoctorOnboardingWrite
+} from './types';
 
 /** 🔴 U-112.2: the signed-in account's own sign-up (`GET /doctor/onboarding`, `no-store`), with the cookies. */
 export function getDoctorOnboardingProgress(
@@ -119,4 +123,14 @@ export async function sendDoctorOnboardingEmailCode(lang: string): Promise<boole
 		{ params: { lang }, body }
 	);
 	return answer?.success === true;
+}
+
+/**
+ * Wave 7.2 · screen 150 (`api-contract.md` §Η.3): the eDoctor team ends a doctor's sign-up. With only the doctor's part left
+ * (the terms, the email's code) the server writes to the doctor and the sign-up waits; `null` for an answer that says neither.
+ */
+export async function handOverDoctorOnboarding(): Promise<DoctorOnboardingHandOver | null> {
+	return mapDoctorOnboardingHandOver(
+		await httpSessionPost<unknown>('/doctor/onboarding/complete', { body: {} })
+	);
 }

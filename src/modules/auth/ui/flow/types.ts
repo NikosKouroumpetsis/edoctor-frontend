@@ -11,7 +11,15 @@ export type AuthStep =
 	| 'set-password'
 	| 'set-password-code'
 	| 'set-password-new'
-	| 'onboarding';
+	| 'onboarding'
+	// Wave 7.1 · screen 140: only a member of the eDoctor team ever sees these.
+	| 'second-step'
+	| 'second-step-recovery'
+	| 'second-step-help'
+	| 'second-step-locked'
+	| 'second-step-setup'
+	| 'second-step-codes'
+	| 'staff-account';
 
 /** A step on the stage: settled, or on its way in or out (the CSS moves it, U-12). */
 export type AuthStepPhase = 'still' | 'in-forward' | 'out-forward' | 'in-back' | 'out-back';
@@ -33,6 +41,8 @@ export type AuthFlowProps = {
 	deletionHref: ResolvedPathname;
 	/** «×». */
 	onClose: () => void;
+	/** Wave 7.1: «Αποσύνδεση» of a team's account that asked for something only a patient does. */
+	onStaffSignOut: () => void;
 	/** The end of a journey that stayed open after the sign-in («Όχι τώρα», a saved password). */
 	onLeaveAfterSignIn: () => void;
 	/** The height the step asks of the window from 744 (Ε1), measured. */

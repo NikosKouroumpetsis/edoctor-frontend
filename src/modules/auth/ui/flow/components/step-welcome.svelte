@@ -73,6 +73,7 @@
 			</div>
 		{:else}
 			<Button
+				tone="contrast"
 				label={m.auth_welcome_back_cta({}, options)}
 				size="lg"
 				bordered={false}

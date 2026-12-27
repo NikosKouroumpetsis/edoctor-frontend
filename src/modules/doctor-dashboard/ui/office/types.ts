@@ -7,8 +7,8 @@ export type DoctorOfficeLinks = {
 	offices: string;
 	/** A row's own page (U-102: a page of its own). */
 	page: (page: DoctorOfficePage) => string;
-	/** «Τα ραντεβού του ιατρείου»: screen 67 narrowed to this office. */
-	appointments: string;
+	/** «Τα ραντεβού του ιατρείου»: screen 67 narrowed to this office; `null` for the team, which has no such page. */
+	appointments: string | null;
 	/** 🔴 D-W53-69: the row «Ώρες» — screen 89, this office's hours. */
 	hours: string;
 };

@@ -6,6 +6,8 @@ export type DoctorSpecialtyLinks = {
 	profile: string;
 	/** The row «Εξειδικεύσεις»: the page of the choice (U-102: a page, never a window). */
 	specializations: string;
+	/** Screen 151: the eDoctor team's two changes, each a page of its own; none for the doctor, who only reads. */
+	change?: { profession: string; licence: string };
 };
 
 /**

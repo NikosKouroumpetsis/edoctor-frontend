@@ -2,6 +2,7 @@ import { error } from '@sveltejs/kit';
 import { getPathnameLocale } from '$shared/preferences/i18n/page-locale';
 import { loadDoctorProfile } from '$modules/doctor/api/profile';
 import type { LayoutServerLoad } from './$types';
+import { toCurrentAddress } from '../current-address';
 
 /**
  * 🔴 Wave 3 · screens 30, 31 and their «Αλλαγή» screens (P-W3 §3.1): the doctor's public profile through SvelteKit's
@@ -12,10 +13,11 @@ import type { LayoutServerLoad } from './$types';
  * a 404, a failed read a 503: the profile's error page. Nothing personal is read here — the person's reads
  * are the browser's, with the cookies (U-80.1 Ε6).
  */
-export const load: LayoutServerLoad = async ({ fetch, params, url, untrack }) => {
+export const load: LayoutServerLoad = async ({ fetch, params, url, setHeaders, untrack }) => {
 	const locale = untrack(() => getPathnameLocale(url));
 	const result = await loadDoctorProfile(fetch, params.slug, locale);
 	if (result.state === 'not-found') error(404);
 	if (result.state === 'failed') error(503);
+	toCurrentAddress({ url, setHeaders }, params.slug, result.profile);
 	return { load: result };
 };

@@ -2,6 +2,7 @@
 	import { m } from '$paraglide/messages.js';
 	import { useId } from '$shared/lib/headless';
 	import { Ionicon } from '$shared/ui/icons/ionicon';
+	import { ChangeLink } from '$shared/ui/molecules/change-link';
 	import { InlineNotice } from '$shared/ui/molecules/inline-notice';
 	import { IconButton } from '$shared/ui/primitives/icon-button';
 	import { Skeleton } from '$shared/ui/primitives/skeleton';
@@ -16,7 +17,8 @@
 	const title = $derived(doctorProfileSectionLabel('specialty', locale));
 	const titleId = useId(undefined, 'doctor-specialty-title');
 	const specialty = useDoctorSpecialty({ locale: () => locale });
-	const headClass = 'mt-5 text-title-sm font-semibold text-foreground';
+	const rowClass = 'mt-5 flex flex-row items-center justify-between gap-3';
+	const headClass = 'text-title-sm font-semibold text-foreground';
 	const factClass = 'mt-1.5 text-title-xs font-normal wrap-anywhere text-foreground';
 	const noteClass = 'mt-2 flex flex-row items-start gap-1.5 text-body-sm text-muted-foreground';
 </script>
@@ -28,7 +30,21 @@
      in. «Εξειδικεύσεις» is ONE row that opens the page of the choice: the doctor's picks one under the other — a title
      the team still checks says «Ελέγχεται», one it refused «Δεν εγκρίθηκε» (U-225) — and «N από 3», or «Καμία ακόμη ·
      Διαλέξτε έως 3». A specialty without a list has no such row at all. 🔴 U-65.6: every word of the server is a text
-     node, never HTML. -->
+     node, never HTML. Wave 7.2 (screen 151): for the eDoctor team the specialty and the licence have their «Αλλαγή», and
+     the lines about the team are not said to it. -->
+{#snippet head(label: string, href: string | undefined, step: string)}
+	<div class={rowClass}>
+		<h3 class={headClass}>{label}</h3>
+		{#if href}
+			<ChangeLink
+				label={m.doctor_insurers_change({}, options)}
+				ariaLabel={m.backoffice_setup_change_label({ what: label }, options)}
+				{step}
+				{href}
+			/>
+		{/if}
+	</div>
+{/snippet}
 <section
 	aria-labelledby={titleId}
 	data-testid="doctor-specialty"
@@ -54,7 +70,9 @@
 			{title}
 		</h2>
 		<p data-testid="doctor-specialty-lead" class="text-body-md text-muted-foreground">
-			{m.doctor_my_specialty_lead({}, options)}
+			{links.change
+				? m.backoffice_setup_specialty_lead({}, options)
+				: m.doctor_my_specialty_lead({}, options)}
 		</p>
 
 		{#if specialty.view === 'failed'}
@@ -80,21 +98,27 @@
 				<Skeleton class="h-row-lg w-full rounded-md" />
 			</div>
 		{:else}
-			<h3 class={headClass}>{m.doctor_my_specialty_specialty({}, options)}</h3>
+			{@render head(
+				m.doctor_my_specialty_specialty({}, options),
+				links.change?.profession,
+				'profession'
+			)}
 			{#if specialty.specialty}
 				<p data-testid="doctor-specialty-name" class={factClass}>{specialty.specialty}</p>
 			{/if}
 
-			<h3 class={headClass}>{m.doctor_my_specialty_licence({}, options)}</h3>
+			{@render head(m.doctor_my_specialty_licence({}, options), links.change?.licence, 'licence')}
 			{#if specialty.licenceLine}
 				<p data-testid="doctor-specialty-licence" class={factClass}>{specialty.licenceLine}</p>
 			{/if}
 			{#if specialty.licenceNumberMissing}
 				<p data-testid="doctor-specialty-licence-missing" class={noteClass}>
-					{m.doctor_my_specialty_licence_number_missing({}, options)}
+					{links.change
+						? m.backoffice_setup_licence_missing({}, options)
+						: m.doctor_my_specialty_licence_number_missing({}, options)}
 				</p>
 			{/if}
-			{#if specialty.locked}
+			{#if specialty.locked && !links.change}
 				<p data-testid="doctor-specialty-locked" class={noteClass}>
 					<Ionicon name="lock-closed-outline" class="mt-0.5 icon-sm shrink-0" />
 					<span>{m.doctor_my_specialty_locked({}, options)}</span>
@@ -102,7 +126,7 @@
 			{/if}
 
 			{#if specialty.hasCatalogue}
-				<h3 class={headClass}>{m.doctor_my_specializations_title({}, options)}</h3>
+				{@render head(m.doctor_my_specializations_title({}, options), undefined, 'specializations')}
 				<!-- The page of the choice, already resolved in the page's language (a module knows no route). -->
 				<!-- eslint-disable svelte/no-navigation-without-resolve -->
 				<a

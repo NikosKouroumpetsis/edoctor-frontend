@@ -955,7 +955,9 @@ Wave 1.5 · screen 5 adds the doctor's profile `/doctors/[slug]` and its windows
   `loadDoctorProfile`: ONE read through SvelteKit's `fetch`, never throws), so the page is whole without JavaScript
   and its `<head>` speaks for it (U-28.4). Its language is the address's PATH (`getPathnameLocale`,
   `shared/preferences/i18n/page-locale.ts`): the load depends on the path, so a change of language reads again, and
-  never reads the query (a window's `?office=` asks nothing). A profile nobody may see is a 404, a failed read a 503:
+  never reads the query (a window's `?office=` asks nothing). An address the doctor left with a change of name (or the slug of
+  the other language) goes on with a 308, `no-cache`, to the same page at the address of now — every page under `[slug]`,
+  through `routes/doctors/[slug]/current-address.ts` (`doctorAddressOfNow`). A profile nobody may see is a 404, a failed read a 503:
   `routes/doctors/[slug]/+error.svelte` renders the screen's `page/error.svelte` (`DoctorProfileErrorScreen`, the
   slice's `DoctorDetailError`) — its own `<title>`, `robots=noindex`, no canonical; «Δοκιμάστε ξανά» is
   `invalidateAll`. `src/routes/doctors/[slug]/details/[section]/` is a window's own address (an unknown section is a
@@ -2209,3 +2211,87 @@ widths="menu" centred`, the first section beside the list from 950); an ended li
   108's). `lib/sale-pay` says the lock `APPOINTMENT_ITEM_MISSING` after the till's own and before the receipt's
   (`sale.js:136`). Its Storybook: `ui/appointment-receipt/page/receipt.stories.svelte`, `Till/117 Appointment Receipt`
   (68, 66), and `ui/sale/page/appointment.stories.svelte`, `Till/117 Sale From Appointment` (107's box and window).
+- 🔴 Wave 7.1 · screen 141: the backoffice of the eDoctor team, `src/routes/backoffice` — a group of routes with a frame of
+  its own (the doctor's way): the site's frame draws none there (`BACKOFFICE_PAGES` in `site-frame/lib/frame.ts`), and its
+  documents are `no-store`, `noindex, nofollow`, `no-referrer` (`+layout.server.ts`). Every page is `route [...path]` with
+  the closed lists of `modules/backoffice/lib/paths` (`read…Address`, `null` ⇒ 404) ⇒ `screens/backoffice/**` ⇒
+  `modules/backoffice/ui/<slice>` ⇒ `modules/backoffice/api/<slice>`.
+  - The gate is `ui/frame` (`hooks/use-gate`): the page's server knows nobody, so until the browser's answer is here the
+    page has no bar and no word of what it is; `session.isStaff` opens it; a guest goes to `/login?next=…`; any other
+    account gets the site's own «not found» (`applyAction({ type: 'error' })` of the route's layout: the status, the frame and
+    the words of every unknown address). The refusal itself is the API's.
+  - ONE way to the API: `modules/backoffice/api/client` (`staffGet`, `staffPost`, `staffPut`, `staffPatch`, `staffDelete`,
+    `staffQueryDefaults`). It renews the team's session (5 minutes) with a single `GET /auth/staff/me` before the calls that
+    wait for it, and tells the frame of a `401 EC401`; a `401` with another code is a wrong word of the person's.
+  - A `403` to a READ is a page the role may not open; a `403` to a PRESS never says so: the reader of the slice
+    (`api/<slice>/failure`, `api/refusal`) tells whose account it is about by the server's words (guarded by
+    `tests/architecture/server-words`), else «Η ενέργεια δεν έγινε. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.»
+    (`backoffice_action_refused`).
+  - The rights are `modules/backoffice/lib/rights` (`canManageTeam`, `canReadAllHistory`, `canRevoke`): a button a role may
+    not press does not exist. The bar, the ☰ (`lib/menu`) and the capsule list only pages that exist.
+  - Days, hours, amounts and counts are written by `modules/backoffice/lib/format` alone (Greece's clock, an end told by the
+    last day it is in force); `tests/architecture/backoffice-format.test.ts` keeps it so.
+  - `ui/idle`: 30 minutes without movement in any tab of the browser end the session, the question «Είστε ακόμη εδώ;» for
+    the last minute; the stage is read from the clock (`lib/timing`), never from counted ticks.
+- 🔴 Wave 7.1 · screen 142 «Ομάδα»: `/backoffice/team[/new | /<id>[/role] | /invitations/<id>]` ⇒ `ui/team` (the list, and
+  from 950 what the address opens beside it), its pane composed by the screen, a slice for each: `ui/member`, `ui/role`,
+  `ui/invite`, `ui/invitation`, over `api/team` (`/auth/staff-team`). An admin alone: any other role is told so with no
+  request. My own card has no change of role, no reset and no removal. A write puts the server's answer in the list and the
+  card held (`api/team/cache`) and reads the list and the history again.
+  - `ui/detail-row` (one fact of a card and the one thing it does) and `ui/reason-dialog` (a question before something that
+    cannot be taken back, with the reason the history keeps, 3 to 500) are every card's of the backoffice.
+- 🔴 Wave 7.1 · screen 144 «Ο λογαριασμός μου»: `/backoffice/account[/password | /phone | /recovery-codes]` ⇒ `ui/account` over
+  `api/account` (`/auth/staff/me`, `/auth/sessions/me`). The QR, the six digits and the eight codes are the auth module's
+  (`auth/ui/second-step`): the screen hands them over as snippets, for a module never imports another.
+- 🔴 Wave 7.1 · screen 143 «Ιστορικό»: `/backoffice/history[/<id>][?kind=&q=]` ⇒ `ui/history` (the list by day, the action
+  beside it from 950) over `api/history` (`GET /staff-history`). What is chosen and searched is the address; an action
+  opened from the list is not read again, one opened alone is asked with the list. `lib/history` is the ONE place that says an action, a field and a value in words: a code
+  this build does not know reads as a neutral word, never as itself.
+  - `ui/recent-actions` («Τελευταίες ενέργειες», `{ doctorId?, actorId?, limit? }`) is the same reads inside a doctor's and a
+    member's card: whoever reads the whole history goes to the action's page, the support opens the line in its place. Its
+    `ActionChanges` is the table «Πριν / Μετά» of both.
+- 🔴 Wave 7.2 · screen 147 «Άδειες»: `/backoffice/doctors/<id>/licenses[/new[?for=] | /<licenseId>/change]` ⇒ `ui/licenses`,
+  `ui/license-form`, `ui/license-change` over `api/licenses` (`/license/doctors/:doctorId/licenses`, `/license/licenses/…`).
+  The days of a new licence are the SERVER's (`quote`): the page counts none, and «Αποθήκευση» sleeps until they are here.
+  A write names the newest licence the member saw (`basedOnLicenseId`): a `409` reads the licences again and keeps every
+  choice. A press whose answer was lost is settled first: the doctor is read again, a licence that is there is said as the
+  success it is, and only one that is not may be pressed again. In a change, a field nobody touched is the licence's own as
+  the last answer has it, and the amount is sent only when it was touched. Days nothing covers before the next licence
+  (`staffLicenseGap`) are said with «Κάλυψη κενού» (`?for=…&cover=1`: the form on «Μέχρι»). `lib/licenses` says a licence, a refusal and what a change
+  or a revocation does; one with `replacedByLicenseId` was changed, never «Ανακλήθηκε».
+- 🔴 Wave 7.2 · screen 148 «Πακέτα SMS»: `/backoffice/doctors/<id>/sms[/new]` ⇒ `ui/packages`, `ui/package-form` over
+  `api/packages` (`/notification/backoffice/…`). The balance is the sum of the packages that give SMS now, so one the page
+  cannot read fails the whole read. A grant carries a reservation (`Idempotency-Key`), one for every press of the same package
+  and another once a field of it changes.
+  - `ui/licenses-summary` and `ui/packages-summary` are the two sections of the doctor's card, each a read of its own. All
+    seven take `{ doctorId, locale, links }` (`StaffDoctorPartLinks`); `ui/doctor-part` is what they share: a page with no
+    facts yet, and `PartRow`. Their way back counts steps under `App.PageState.backofficeDoctorPart`.
+- 🔴 Wave 7.2 · screens 150, 151, a doctor's own pages worked on by the team (`api-contract.md` §Η):
+  `/backoffice/doctors/new`, `/backoffice/doctors/<id>/registration/**` (the pages of `/doctor/onboarding`) and
+  `/backoffice/doctors/<id>/setup/{profile,practice-settings}/**` (those of `/doctor/{profile,practice-settings}`). The
+  pages are the doctor's (`doctor-onboarding/ui/steps`, `doctor-dashboard/ui/{profile,practice-settings}`), composed in
+  `screens/backoffice/doctors/[doctorId]/**` under `backoffice/ui/doctor-work`; there is no second form. Three things are
+  solved once each:
+  - For whom a call is: `shared/lib/http/on-behalf.ts` (`openOnBehalf`), the ONE place that writes `X-Doctor-Account`. It is
+    open only while the pages live, decides when the call is made, and the next doctor's pages wait for the last write of
+    the one before. `backoffice/api/on-behalf` holds the closed list of routes (another route never leaves the browser)
+    and sends every call through the team's session. Without a visit every call is what it was.
+  - The cache: a `QueryClient` for each visit (`doctor-work/hooks/use-visit`), for the keys of these reads name no doctor.
+    A write reads the team's card, list and history again (`refreshStaffDoctor`).
+  - The addresses: `doctorSetupPath` / `readDoctorSetupAddress` (`doctor-dashboard/lib/paths`) and the `href` of
+    `DoctorOnboardingContext`. A page the team does not have leads to the card, never to `/doctor/…`.
+  - What a page asks of whoever opened it is `shared/state/on-behalf` (`mayDeleteHere()`, `getOnBehalfOptional()`): no deletion
+    for the support, and none of the preview, the calendar's connection, the notifications, the licences, the terms.
+  - What the doctor only reads after the sign-up (U-207, U-209.2) the team corrects, each on a page in its section's place:
+    `setup/profile/about/{name,description}`, `setup/profile/specialty/{profession,licence}`
+    (`doctorProfileCorrectionPath`, a 404 under `/doctor/profile`). The name, the specialty and the licence are
+    `doctor-onboarding/ui/corrections` (the sign-up's fields, list and rules), the description
+    `doctor-dashboard/ui/description`; the screen hands the one the address names to the profile (`correction`).
+  - The team's walk of the sign-up (`DoctorOnboardingWalk` `on-behalf`) has no email code and ends on «Ασφάλιση και όροι» with
+    «Αποστολή στον γιατρό»: the doctor alone accepts the terms and confirms the email.
+  - That doctor walks `ready` (`isLeftToTheDoctor`: what to turn on answered, only `TERMS` / `CONTACT_EMAIL` missing): the
+    overview says who filled the sign-up in and opens what is left, the code is confirmed without typing the address again,
+    and «Ασφάλιση και όροι» is the last step («Ολοκλήρωση εγγραφής»: the acceptance, then `complete` with no call asked
+    for). A doctor's own sign-up answers «Πρόσβαση» with its end, so it is never `ready`.
+  - The card reads `registrationMissing` (`backoffice/lib/doctors`, `waitsForDoctor`): «Περιμένει τον γιατρό», or the
+    missing sections in words; `null`, or a server without the field, leaves it as it was.

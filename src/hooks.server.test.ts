@@ -163,3 +163,64 @@ describe('hooks.server · a deployed site knows its API (🔴 Τ9 of the web)', 
 		expect(await startWith({ PUBLIC_APP_ENV: 'development' })).toBeNull();
 	});
 });
+
+describe('hooks.server · a page on `localhost` opens on the site’s own host (🔴 one address, the local Kubernetes)', () => {
+	const SITE = 'http://192.168.1.10:5173';
+	const LOCAL = { PUBLIC_APP_ENV: 'development', PUBLIC_SITE_ORIGIN: SITE };
+	type Visit = { path?: string; host?: string; method?: string; isDataRequest?: boolean };
+
+	/**
+	 * One request to a server started with these settings, as the Node adapter hands it over: `event.url` on `ORIGIN` (the
+	 * site's address) whatever was asked, the asked host in its `Host`. Where it is sent, or the answer's status.
+	 */
+	async function visit(settings: Record<string, string>, asked: Visit = {}): Promise<string> {
+		vi.resetModules();
+		const { env: fresh } = await import('$shared/config/public-env');
+		Object.assign(fresh, settings);
+		const { handle: freshHandle } = await import('./hooks.server');
+		const address = `${settings.PUBLIC_SITE_ORIGIN ?? 'http://localhost:5174'}${asked.path ?? '/doctors/x?office=2'}`;
+		const request = new Request(address, {
+			method: asked.method ?? 'GET',
+			headers: { host: asked.host ?? 'localhost:5173' }
+		});
+		const event = { url: new URL(address), request, isDataRequest: asked.isDataRequest ?? false };
+		const resolve = vi.fn(async () => new Response('page'));
+		try {
+			const answer = await freshHandle({ event, resolve } as unknown as Parameters<
+				typeof freshHandle
+			>[0]);
+			return String(answer.status);
+		} catch (thrown) {
+			const { status, location } = thrown as { status: number; location: string };
+			return `${status} ${location}`;
+		}
+	}
+	afterEach(() => vi.resetModules());
+
+	it('🔴 307 to the same page and query there, read from the `Host`, not from `event.url`', async () => {
+		expect(await visit(LOCAL)).toBe(`307 ${SITE}/doctors/x?office=2`);
+		expect(await visit(LOCAL, { host: '127.0.0.1:5173', method: 'HEAD' })).toBe(
+			`307 ${SITE}/doctors/x?office=2`
+		);
+		expect(await visit(LOCAL, { path: '//evil.example' })).toBe(`307 ${SITE}//evil.example`);
+	});
+
+	it('🔴 (negative) never on a deployed site', async () => {
+		for (const PUBLIC_APP_ENV of ['preview', 'production']) {
+			expect(await visit({ ...LOCAL, PUBLIC_APP_ENV }), PUBLIC_APP_ENV).toBe('200');
+		}
+	});
+
+	it('🔴 (negative) `bun run dev` has no `PUBLIC_SITE_ORIGIN`: it stays on `localhost`', async () => {
+		for (const host of ['localhost:5173', 'localhost:5174', '127.0.0.1:5173']) {
+			expect(await visit({ PUBLIC_APP_ENV: 'development' }, { host }), host).toBe('200');
+		}
+	});
+
+	it('(negative) the site’s own host, the container’s check, a write and an in-app read stay', async () => {
+		expect(await visit(LOCAL, { host: '192.168.1.10:5173' })).toBe('200');
+		expect(await visit(LOCAL, { path: '/healthz' })).toBe('200');
+		expect(await visit(LOCAL, { method: 'POST' })).toBe('200');
+		expect(await visit(LOCAL, { isDataRequest: true })).toBe('200');
+	});
+});

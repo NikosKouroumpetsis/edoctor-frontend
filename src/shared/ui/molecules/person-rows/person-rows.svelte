@@ -21,6 +21,14 @@
 	 * from 1128 (where the list stands beside it).
 	 */
 	export type PersonRowsLook = 'framed' | 'lines';
+
+	/** Where the list stands beside what it opened, so the open row fills: 1128 (the default) or 950 (`split`). */
+	export type PersonRowsFillFrom = 'laptop' | 'split';
+
+	const selectedClasses: Record<PersonRowsFillFrom, string> = {
+		laptop: 'laptop:-mx-3 laptop:rounded-md laptop:border-transparent laptop:bg-chip laptop:px-3',
+		split: 'split:-mx-3 split:rounded-md split:border-transparent split:bg-chip split:px-3'
+	};
 </script>
 
 <script lang="ts">
@@ -34,6 +42,7 @@
 		onSelect,
 		look = 'framed',
 		selectedId = null,
+		fillFrom = 'laptop',
 		label,
 		labelledby,
 		testId,
@@ -43,8 +52,9 @@
 		/** A press on a row: its `id` (and the press, so a link may open in place). */
 		onSelect?: (id: string, event: MouseEvent) => void;
 		look?: PersonRowsLook;
-		/** The person open beside the list (`lines`, from 1128): its row filled, `aria-current`. */
+		/** The person open beside the list (`lines`): its row filled from `fillFrom`, `aria-current` at every width. */
 		selectedId?: string | null;
+		fillFrom?: PersonRowsFillFrom;
 		/** The list's name when no heading on the screen says it (one of the two names). */
 		label?: string;
 		labelledby?: string;
@@ -83,9 +93,7 @@
 		<li
 			class={cn(
 				lines ? 'border-b border-line' : index > 0 && 'border-t border-border',
-				lines &&
-					selected &&
-					'laptop:-mx-3 laptop:rounded-md laptop:border-transparent laptop:bg-chip laptop:px-3'
+				lines && selected && selectedClasses[fillFrom]
 			)}
 		>
 			{#snippet content()}

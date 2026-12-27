@@ -259,3 +259,9 @@ export const DOCTOR_LIABILITY_CONTRACT_NAME_MAX_LENGTH = 120;
 export const DOCTOR_CONTACT_EMAIL_MAX_LENGTH = 254;
 export const DOCTOR_CONTACT_EMAIL_CODE_LENGTH = 6;
 export const DOCTOR_CONTACT_EMAIL_RESEND_SECONDS = 30;
+
+/**
+ * Wave 7.2 · screen 151 (U-207.2): the longest description the eDoctor team types, the server's bound on one text of a rich
+ * document (`RichTextPolicy`); guarded by `tests/architecture/description-rules.test.ts`.
+ */
+export const DOCTOR_DESCRIPTION_MAX_LENGTH = 10_000;

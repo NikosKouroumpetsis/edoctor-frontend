@@ -156,6 +156,8 @@ Wave 4.0 (the patient's appointments, screens 50–55) adds:
 - `lib/csp` (🔴 U-243.2), used by `src/hooks.server.ts`, which gives the policy its run-time origins (`development-workflow.md` «Content-Security-Policy»):
   - `policyOrigin(address)`: the bare origin of an http(s) address, or `null` for anything else;
   - `withPolicyOrigins(policy, directives, origins)`: adds those origins, once each, to the named directives that a policy header already lists. It never creates a directive, and it drops anything that is not a bare http(s) origin, so a `;`, a space, a path or a keyword cannot change the policy.
+- `lib/local-visit` (`siteAddressOfLocalVisit`), used by `src/hooks.server.ts`: the site's own address of a page asked on
+  `localhost` while the site lives on another host, or `null` (`development-workflow.md` «The web in the local Kubernetes»).
 - `lib/save-file` (`saveFile`, moved from the messages with its one reader): a file handed to the browser by a `blob:`
   address revoked at once, named by the caller by a date, never a person (the inbox's copy, the appointment's `.ics`).
 - `lib/office` (`officeFloorValue`, `officeDialNumber`, moved from `modules/doctor/lib/detail/labels`, P-W4 Σ-26): an
@@ -421,6 +423,7 @@ Wave 5.1 · screen 73 «Οι ασθενείς μου» (card w51-w9, D-W51-03 / 
   circle 48, the name 16), a row with `href` is ONE link (`onSelect(id, event)` may open it in place), and
   `selectedId` fills the open person's row from 1128 (`laptop:bg-chip`, `aria-current="page"`). `framed` (the 72's)
   stays the default; `onSelect` now also hands the press after the id.
+  Wave 7.1 (screen 142): `fillFrom="split"` fills it from 950, for a list that splits there.
 - `molecules/status-row` (`StatusRow`, new): a thing with a state as ONE link row — the title 15/600 over its muted
   line, the state's `StatusPill` and «›» at the end, a line under it; in a box narrower than 520 (`row-wide`) the pill
   goes under the texts. The 73's appointments of a patient.
@@ -544,8 +547,8 @@ tests unchanged):
 
 Wave 5.3 · screen 89 «Ώρες διαθεσιμότητας» (card w53-w4; 🔴 D-W53-67 — the prototype's own looks, generic):
 
-- `primitives/switch` (`Switch`): `tone` — `primary` (the kit's, the default) or `contrast`, the track on in the page's
-  ink (`sw.css` `.w-hrsw`: the hours' «Δέχεστε ραντεβού online εδώ», «Ανοιχτά», «Με ημερομηνία λήξης»); the off track,
+- `primitives/switch` (`Switch`): `tone` — `contrast` (the default since 26/12/2026, owner: never blue), the track on in
+  the page's ink, or `primary` by name (`sw.css` `.w-hrsw`: the hours' «Δέχεστε ραντεβού online εδώ», «Ανοιχτά», «Με ημερομηνία λήξης»); the off track,
   the sizes and `hover` as they were.
 - `molecules/date-of-birth-field` (`DateOfBirthField`): `min` of the `single` variant — the first day the browser's
   calendar offers (`YYYY-MM-DD`, today for a day ahead: «Μία ημέρα», «Διακοπές», «Περίοδος»); none without it.
@@ -766,11 +769,18 @@ edoctor.<appEnv>.consent-recorded.v1
 edoctor.<appEnv>.helpful.v1
 edoctor.<appEnv>.favorite-pending.v1
 edoctor.<appEnv>.till-office.v1
+edoctor.<appEnv>.staff-activity.v1
+edoctor.<appEnv>.staff-renewal.v1
 ```
 
 `till-office.v1` (wave 6.1, screen 96, U-251.3, D-W61-B5; `storage/till-office-storage`): the office this device's till
 opens in — `{ v: 1, officeId }`, a server id only (`sanitizeTillOffice`), written by a choice of the office alone, never
 sent to the server, forgotten at a sign-out (`forgetTillOffice`, the standing host).
+
+`staff-activity.v1` and `staff-renewal.v1` (wave 7.1, screen 141; `storage/staff-session-storage`): WHEN somebody last moved
+in a backoffice tab of this browser, and WHEN the team's session was last given new cookies in it — each `{ v: 1, at }`, one
+instant for all its tabs and their reloads, never who and never a token; one of the future or of another shape is none
+(`sanitizeStaffInstant`), and the end of the session forgets both (the team's frame).
 
 Do not persist TanStack Query caches, auth sessions, or large business payloads in the preferences store.
 

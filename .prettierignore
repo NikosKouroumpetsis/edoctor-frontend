@@ -16,5 +16,8 @@ src/generated/paraglide/
 src/generated/design-tokens.css
 src/generated/api/
 
+# The compiler's plugins, as published (inlang-plugins/README.md)
+inlang-plugins/
+
 # Storybook build output
 storybook-static/

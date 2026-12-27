@@ -89,6 +89,16 @@ export function doctorAboutPath(slug: string): string {
 	return `${doctorProfilePath(slug)}/about`;
 }
 
+/**
+ * Owner, 27/12/2026: the same page at the doctor's address of now, or `null` when `asked` is it. A link shared before a
+ * change of name, or of another language, still arrives; its page, language and query stay.
+ */
+export function doctorAddressOfNow(url: URL, asked: string, now: string): string | null {
+	if (asked === now) return null;
+	const { pathname, search } = url;
+	return `${pathname.replace(`${doctorProfilePath(asked)}`, () => doctorProfilePath(now))}${search}`;
+}
+
 /** A window's address, before its language: `/doctors/<slug>/details/<section>?<hints>`. */
 export function doctorDetailsPath(
 	slug: string,

@@ -1,3 +1,4 @@
+import type { Snippet } from 'svelte';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 import type { DoctorDescriptionReader } from '$modules/doctor-dashboard/api/profile';
 import type { DoctorProfileAddress } from '$modules/doctor-dashboard/lib/paths';
@@ -12,6 +13,8 @@ export type DoctorProfilePageProps = {
 	locale: SupportedLocale;
 	address?: DoctorProfileAddress;
 	readDescription: DoctorDescriptionReader;
+	/** Wave 7.2 · screen 151: the eDoctor team's correction the address names, in the place of its section. */
+	correction?: Snippet;
 };
 
 /** Where the page's read stands: on its way, without an answer, or answered. */

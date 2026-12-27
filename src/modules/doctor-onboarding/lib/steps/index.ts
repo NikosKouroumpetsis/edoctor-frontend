@@ -28,6 +28,38 @@ export const DOCTOR_ONBOARDING_STEPS = [
 
 export type DoctorOnboardingStep = (typeof DOCTOR_ONBOARDING_STEPS)[number];
 
+/**
+ * Who walks the steps: the doctor; the doctor of a sign-up filled in already but for the doctor's own part (`ready`); or
+ * (wave 7.2, screen 150) the eDoctor team for the doctor.
+ */
+export type DoctorOnboardingWalk = 'own' | 'ready' | 'on-behalf';
+
+/**
+ * Wave 7.2 · screen 150 (`api-contract.md` §Η.3): the team walks the same steps but the email's code, which reaches the doctor
+ * alone, and ends on «Ασφάλιση και όροι», where the sign-up leaves for the doctor's own acceptance. That doctor ends there
+ * too: what to turn on is answered, so «Πρόσβαση» is no step of a `ready` one.
+ */
+const WALKS: Record<DoctorOnboardingWalk, readonly DoctorOnboardingStep[]> = {
+	own: DOCTOR_ONBOARDING_STEPS,
+	ready: DOCTOR_ONBOARDING_STEPS.filter((step) => step !== 'access'),
+	'on-behalf': [
+		...DOCTOR_ONBOARDING_STEPS.filter(
+			(step) => !['email-code', 'terms', 'access', 'done'].includes(step)
+		),
+		'access',
+		'terms',
+		'done'
+	]
+};
+
+/** Whether the walk has a page: the team has none for the email's code. */
+export function isDoctorOnboardingWalked(
+	screen: DoctorOnboardingScreen,
+	walk: DoctorOnboardingWalk
+): boolean {
+	return WALKS[walk].includes(doctorOnboardingStepOf(screen));
+}
+
 /** U-102: the screens a step opens and that return to it (`SUB` of the prototype): no step, no bar, no progress. */
 export const DOCTOR_ONBOARDING_SUB_SCREENS = {
 	'specialty-list': 'specialty',
@@ -142,8 +174,8 @@ export function needsContactEmail(progress: Pick<DoctorOnboardingProgress, 'miss
 }
 
 /** The steps this account walks: the two email screens only while its contact email is missing. */
-function sequenceOf(needsEmail: boolean): DoctorOnboardingStep[] {
-	return DOCTOR_ONBOARDING_STEPS.filter((step) => needsEmail || !EMAIL_STEPS.includes(step));
+function sequenceOf(needsEmail: boolean, walk: DoctorOnboardingWalk): DoctorOnboardingStep[] {
+	return WALKS[walk].filter((step) => needsEmail || !EMAIL_STEPS.includes(step));
 }
 
 /** The stage a step belongs to, or `null` for the overview and the end, which carry no bar. */
@@ -160,40 +192,85 @@ export function readDoctorOnboardingStage(
  */
 export function readDoctorOnboardingFill(
 	step: DoctorOnboardingStep,
-	needsEmail: boolean
+	needsEmail: boolean,
+	walk: DoctorOnboardingWalk = 'own'
 ): { stage: DoctorOnboardingStage; fill: number } | null {
 	const stage = readDoctorOnboardingStage(step);
 	if (stage === null) return null;
-	const inStage = STAGE_STEPS[stage].filter(
-		(candidate) => needsEmail || EMAIL_STEPS.includes(step) || !EMAIL_STEPS.includes(candidate)
+	const inStage = WALKS[walk].filter(
+		(candidate) =>
+			STAGE_STEPS[stage].includes(candidate) &&
+			(needsEmail || EMAIL_STEPS.includes(step) || !EMAIL_STEPS.includes(candidate))
 	);
 	return { stage, fill: (inStage.indexOf(step) + 1) / inStage.length };
 }
 
-/** The step after `step` for this account; `done` after the last. */
+/** The step after `step` for this account; `done` after the last. A `ready` sign-up has only the terms after its code. */
 export function nextDoctorOnboardingStep(
 	step: DoctorOnboardingStep,
-	needsEmail: boolean
+	needsEmail: boolean,
+	walk: DoctorOnboardingWalk = 'own'
 ): DoctorOnboardingStep {
-	const sequence = sequenceOf(needsEmail || EMAIL_STEPS.includes(step));
+	if (walk === 'ready' && step === 'email-code') return 'terms';
+	const sequence = sequenceOf(needsEmail || EMAIL_STEPS.includes(step), walk);
 	return sequence[sequence.indexOf(step) + 1] ?? 'done';
 }
 
 /** The step before `step` for this account: where «Πίσω» lands on a page opened with no history (a link, a reload). */
 export function previousDoctorOnboardingStep(
 	step: DoctorOnboardingStep,
-	needsEmail: boolean
+	needsEmail: boolean,
+	walk: DoctorOnboardingWalk = 'own'
 ): DoctorOnboardingStep {
-	const sequence = sequenceOf(needsEmail || EMAIL_STEPS.includes(step));
+	const sequence = sequenceOf(needsEmail || EMAIL_STEPS.includes(step), walk);
 	return sequence[sequence.indexOf(step) - 1] ?? 'overview';
+}
+
+/**
+ * Wave 7.2 · screen 150: what a sign-up still lacks of whoever walks it, in that walk's order. The team cannot give the
+ * terms' acceptance nor a code, so an address it wrote (`notificationEmailMasked`) is its part done; the doctor's own list
+ * stays the server's.
+ */
+export function missingOfWalk(
+	progress: Pick<DoctorOnboardingProgress, 'missing' | 'contactEmail'>,
+	walk: DoctorOnboardingWalk
+): DoctorOnboardingSection[] {
+	if (walk !== 'on-behalf') return progress.missing;
+	const order = WALKS[walk];
+	return progress.missing
+		.filter(
+			(section) =>
+				section !== 'TERMS' &&
+				(section !== 'CONTACT_EMAIL' || progress.contactEmail.notificationEmailMasked === null)
+		)
+		.sort((one, other) => order.indexOf(SECTION_STEPS[one]) - order.indexOf(SECTION_STEPS[other]));
+}
+
+/** What the doctor alone gives, whoever filled in the rest: the terms' acceptance and the code of the contact email. */
+const DOCTORS_OWN_PART: readonly DoctorOnboardingSection[] = ['CONTACT_EMAIL', 'TERMS'];
+
+/**
+ * Wave 7.2 · screen 150 (§Η.3: «χωρίς να ξαναγράψει τίποτα»): a sign-up in progress with what to turn on answered and only the
+ * doctor's own part missing. In a doctor's own walk that answer is written with the end, so none looks like this.
+ */
+export function isLeftToTheDoctor(
+	progress: Pick<DoctorOnboardingProgress, 'state' | 'missing' | 'activationIntent'>
+): boolean {
+	return (
+		progress.state === 'IN_PROGRESS' &&
+		progress.activationIntent !== null &&
+		progress.missing.length > 0 &&
+		progress.missing.every((section) => DOCTORS_OWN_PART.includes(section))
+	);
 }
 
 /** Where «Συνέχεια» resumes a sign-up (P-B3 Σ-24, one rule in app and web): the first missing section's screen. */
 export function resumeDoctorOnboardingStep(
-	progress: Pick<DoctorOnboardingProgress, 'missing'>
+	progress: Pick<DoctorOnboardingProgress, 'missing'>,
+	walk: DoctorOnboardingWalk = 'own'
 ): DoctorOnboardingStep {
 	const [first] = progress.missing;
-	return first ? SECTION_STEPS[first] : 'access';
+	return first ? SECTION_STEPS[first] : walk === 'own' ? 'access' : 'terms';
 }
 
 /**
@@ -209,17 +286,21 @@ const SECTION_LAST_STEPS: Record<DoctorOnboardingSection, DoctorOnboardingStep> 
 /**
  * P-W3 §3.3.3: a page opened straight from a link lies beyond what the server holds — after the last page of the first
  * section still missing. Its writes would need the earlier ones, so the first missing step opens instead. The overview
- * and the end are never beyond; nothing missing is never beyond.
+ * and the end are never beyond; nothing missing is never beyond. A step the walk does not have always is.
  */
 export function isDoctorOnboardingBeyondProgress(
 	screen: DoctorOnboardingScreen,
-	progress: Pick<DoctorOnboardingProgress, 'missing'>
+	progress: Pick<DoctorOnboardingProgress, 'missing'>,
+	walk: DoctorOnboardingWalk = 'own'
 ): boolean {
 	const step = doctorOnboardingStepOf(screen);
 	const [first] = progress.missing;
-	if (step === 'overview' || step === 'done' || !first) return false;
-	const order = DOCTOR_ONBOARDING_STEPS as readonly DoctorOnboardingStep[];
-	return order.indexOf(step) > order.indexOf(SECTION_LAST_STEPS[first]);
+	if (step === 'overview' || step === 'done') return false;
+	const order = WALKS[walk];
+	if (!order.includes(step)) return true;
+	if (!first) return false;
+	const last = SECTION_LAST_STEPS[first];
+	return order.indexOf(step) > order.indexOf(order.includes(last) ? last : SECTION_STEPS[first]);
 }
 
 /**

@@ -6,6 +6,7 @@
 	import { m } from '$paraglide/messages.js';
 	import { localizeHref } from '$paraglide/runtime';
 	import { breakpoints } from '$shared/design/tokens';
+	import { getOnBehalfOptional } from '$shared/state/on-behalf';
 	import { Ionicon } from '$shared/ui/icons/ionicon';
 	import { InlineNotice } from '$shared/ui/molecules/inline-notice';
 	import { NoticeCard } from '$shared/ui/molecules/notice-card';
@@ -17,6 +18,7 @@
 	import {
 		doctorMenuPath,
 		doctorPracticeSettingsPath,
+		doctorProfileCorrectionPath,
 		doctorProfileCvItemPath,
 		doctorProfileCvPath,
 		doctorProfileLanguagesPath,
@@ -56,11 +58,21 @@
 	import { useDoctorProfile } from '../hooks';
 	import type { DoctorProfilePageProps } from '../types';
 
-	let { locale, address = { section: null }, readDescription }: DoctorProfilePageProps = $props();
+	let {
+		locale,
+		address = { section: null },
+		readDescription,
+		correction
+	}: DoctorProfilePageProps = $props();
 
 	const options = $derived({ locale });
-	const href = (path: string) => resolve(localizeHref(path, { locale }) as Pathname);
-	const title = $derived(m.doctor_my_profile_title({}, options));
+	// Wave 7.2 · screen 151: opened by the eDoctor team for this doctor, the same pages stand under the team's address.
+	const behalf = getOnBehalfOptional();
+	const href = (path: string) =>
+		resolve(localizeHref(behalf?.pathOf(path) ?? path, { locale }) as Pathname);
+	const title = $derived(
+		behalf ? m.backoffice_setup_profile_title({}, options) : m.doctor_my_profile_title({}, options)
+	);
 	const profile = useDoctorProfile({ locale: () => locale });
 	const WAIT_ROWS = [0, 1, 2, 3, 4, 5];
 
@@ -180,19 +192,22 @@
 					testId="doctor-profile-status"
 					class="mt-1"
 				/>
-				<Button
-					label={m.doctor_my_profile_preview({}, options)}
-					tone="outline"
-					radius="full"
-					hover={false}
-					href={href(doctorProfilePreviewPath)}
-					data-testid="doctor-profile-preview"
-					class="mt-3 w-full"
-				>
-					{#snippet leading()}
-						<Ionicon name="eye-outline" class="icon-md" />
-					{/snippet}
-				</Button>
+				<!-- The preview is the doctor's own read; the team has «Δημόσιο προφίλ» on the card. -->
+				{#if !behalf}
+					<Button
+						label={m.doctor_my_profile_preview({}, options)}
+						tone="outline"
+						radius="full"
+						hover={false}
+						href={href(doctorProfilePreviewPath)}
+						data-testid="doctor-profile-preview"
+						class="mt-3 w-full"
+					>
+						{#snippet leading()}
+							<Ionicon name="eye-outline" class="icon-md" />
+						{/snippet}
+					</Button>
+				{/if}
 				<ul data-testid="doctor-profile-rows" class="mt-3 flex flex-col">
 					{#each profile.rows as row (row.id)}
 						<Row
@@ -281,7 +296,10 @@
 		open={paneOpen}
 		data-testid="doctor-profile-split"
 	>
-		{#if shown === 'photos'}
+		{#if correction}
+			<!-- Screen 151: the team's form, in the place of the section it corrects (U-102: never a window). -->
+			{@render correction()}
+		{:else if shown === 'photos'}
 			{#if cropId !== null}
 				{#key cropId}
 					<DoctorPhotoCrop
@@ -303,7 +321,17 @@
 			{/if}
 		{:else if shown === 'about'}
 			<!-- 🔴 D-W52-49 (screen 79): read only, at `/doctor/profile/about` — placed as the photos' page. -->
-			<DoctorAbout {locale} links={{ profile: href(doctorProfilePath) }} {readDescription} />
+			<DoctorAbout
+				{locale}
+				links={{
+					profile: href(doctorProfilePath),
+					change: behalf && {
+						name: href(doctorProfileCorrectionPath('name')),
+						description: href(doctorProfileCorrectionPath('description'))
+					}
+				}}
+				{readDescription}
+			/>
 		{:else if shown === 'specialty'}
 			<!-- 🔴 D-W52-59 (screen 80): at `/doctor/profile/specialty`, placed as the photos' page; the choice of the
 			     specializations a page of its own under it, in the same place (U-102: never a window). -->
@@ -314,7 +342,11 @@
 					{locale}
 					links={{
 						profile: href(doctorProfilePath),
-						specializations: href(doctorProfileSpecializationsPath)
+						specializations: href(doctorProfileSpecializationsPath),
+						change: behalf && {
+							profession: href(doctorProfileCorrectionPath('profession')),
+							licence: href(doctorProfileCorrectionPath('licence'))
+						}
 					}}
 				/>
 			{/if}

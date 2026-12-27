@@ -7,7 +7,8 @@ import { formatVisitLength } from '$shared/lib/visit-length';
 import type {
 	DoctorOnboardingCalendarCategory,
 	DoctorOnboardingPaymentOption,
-	DoctorOnboardingProgress
+	DoctorOnboardingProgress,
+	DoctorOnboardingSection
 } from '$modules/doctor-onboarding/api/progress';
 import {
 	DOCTOR_APPLICATION_SECTIONS,
@@ -68,6 +69,36 @@ export function buildDoctorOnboardingOverviewContent(
 		resumeDeadline: deleteDay
 			? m.doctor_onboarding_overview_resume_deadline({ date: deleteDay }, options)
 			: null
+	};
+}
+
+/**
+ * Wave 7.2 · screen 150 (§Η.3): the overview of a sign-up the eDoctor team filled in — what is left for the doctor, and a button
+ * that says what it does: the code of the email on file leaves for it, or the terms open.
+ */
+export function buildDoctorReadyContent(
+	progress: Pick<DoctorOnboardingProgress, 'missing' | 'contactEmail'>,
+	locale: Locale
+): { text: string; codeTo: string | null; button: string } {
+	const options = { locale };
+	const terms = progress.missing.includes('TERMS');
+	const email = progress.missing.includes('CONTACT_EMAIL');
+	const onFile = email ? progress.contactEmail.notificationEmailMasked : null;
+	return {
+		text:
+			email && terms
+				? m.doctor_onboarding_ready_both({}, options)
+				: email
+					? m.doctor_onboarding_ready_email({}, options)
+					: terms
+						? m.doctor_onboarding_ready_terms({}, options)
+						: m.doctor_onboarding_ready_end({}, options),
+		codeTo: onFile ? m.doctor_onboarding_ready_code_to({ email: onFile }, options) : null,
+		button: onFile
+			? m.doctor_onboarding_ready_send_code({}, options)
+			: email
+				? m.doctor_onboarding_frame_continue({}, options)
+				: m.doctor_onboarding_ready_to_terms({}, options)
 	};
 }
 
@@ -319,5 +350,57 @@ export function buildDoctorApplicationHead(locale: Locale) {
 		].join(' '),
 		only: m.doctor_application_only({}, options),
 		termsFixed: m.doctor_application_terms_fixed({}, options)
+	};
+}
+
+/** Wave 7.2 · screen 150: what only the doctor can give, in the words the team reads. */
+export function buildDoctorsPart(
+	missing: readonly DoctorOnboardingSection[],
+	locale: Locale
+): string[] {
+	const options = { locale };
+	const lines: string[] = [];
+	if (missing.includes('TERMS')) lines.push(m.backoffice_registration_terms({}, options));
+	if (missing.includes('CONTACT_EMAIL'))
+		lines.push(m.backoffice_registration_email_code({}, options));
+	return lines;
+}
+
+/** The last button of the team's walk: the sign-up goes to the doctor, or ends with nothing left for the doctor to do. */
+export function handOverLabel(missing: readonly DoctorOnboardingSection[], locale: Locale): string {
+	return buildDoctorsPart(missing, locale).length > 0
+		? m.backoffice_registration_send({}, { locale })
+		: m.doctor_onboarding_access_submit({}, { locale });
+}
+
+export type DoctorHandOverContent = {
+	title: string;
+	lines: string[];
+	nextTitle: string;
+	next: string;
+};
+
+/**
+ * Wave 7.2 · screen 150: where a sign-up the team filled in stands — done, and what the card is for now, or with nothing left
+ * but the doctor's own part. «Έγκριση» or «Άδεια» is given on the card, never here.
+ */
+export function buildDoctorHandOver(
+	progress: Pick<DoctorOnboardingProgress, 'state'>,
+	missing: readonly DoctorOnboardingSection[],
+	locale: Locale
+): DoctorHandOverContent {
+	const options = { locale };
+	const done = progress.state === 'COMPLETED';
+	return {
+		title: done
+			? m.backoffice_registration_completed({}, options)
+			: m.backoffice_registration_waiting({}, options),
+		lines: done
+			? [m.backoffice_registration_completed_body({}, options)]
+			: buildDoctorsPart(missing, locale),
+		nextTitle: m.doctor_onboarding_done_next_title({}, options),
+		next: done
+			? m.backoffice_registration_completed_next({}, options)
+			: m.backoffice_registration_waiting_next({}, options)
 	};
 }

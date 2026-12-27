@@ -1,0 +1,30 @@
+# Allow-list: nothing enters the build unless it is named here. `.gitignore` tells Tailwind which files not to scan.
+**
+
+!package.json
+!bun.lock
+!vite.config.ts
+!svelte.compiler.js
+!tsconfig.json
+!.gitignore
+!project.inlang
+!inlang-plugins
+!messages
+!static
+!src
+
+# Never, whatever the list above says.
+**/.env*
+**/*.pem
+**/*.p8
+**/*.p12
+**/*.key
+**/*.jks
+**/*.keystore
+**/.DS_Store
+**/*.test.ts
+**/*.stories.svelte
+project.inlang/cache
+project.inlang/.gitignore
+src/generated/paraglide
+src/generated/api/openapi.json

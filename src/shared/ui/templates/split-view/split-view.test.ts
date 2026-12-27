@@ -253,7 +253,11 @@ describe('SplitView', () => {
 		expect(utility('grid-split')).toMatch(
 			/--breakpoint-laptop[\s\S]*var\(--spacing-split-list-w-lg\) minmax\(0, 1fr\)/u
 		);
-		expect(utility('h-split')).toContain('calc(100dvh - var(--spacing-bar-top))');
+		// Wave 7.2 (screens 150, 151): under a second bar of the same height (`work-bar-room`) the columns lose two of them.
+		expect(utility('h-split')).toContain(
+			'calc(100dvh - var(--spacing-bar-top) * var(--split-bars, 1))'
+		);
+		expect(utility('work-bar-room')).toContain('--split-bars: 2');
 	});
 
 	it('D-W45-08 · U-167 · 🔴 U-215.3 (D-W52-13): the menu’s widths are the prototype’s — 340, and from 1128 `max(420, 30%)` with the menu of 324 in the middle of its column — beside the others, and `grid-menu` reads them', () => {

@@ -14,6 +14,7 @@ const LOCKED_ERROR_CODES = ['USER_LOCKED', 'EC008'];
 const STALE_CODE_ERROR_CODES = ['EC007', 'EC009'];
 const SIGN_IN_UNAVAILABLE_ERROR_CODE = 'SIGN_IN_NOT_AVAILABLE';
 const WRONG_CREDENTIALS_ERROR_CODE = 'EC412';
+const NEEDS_EMAIL_CODE_ERROR_CODE = 'SECOND_STEP_NEEDS_EMAIL_CODE';
 const SPENT_TICKET_ERROR_CODES = ['EC010', 'EC016'];
 const ALREADY_ONBOARDED_ERROR_CODE = 'EC415';
 
@@ -35,11 +36,14 @@ export type PasswordFailureKind =
 	| 'wrong-credentials'
 	| 'rate-limited'
 	| 'sign-in-unavailable'
+	// Wave 7.1: the password was right, but a member of the team with no phone yet proves the email too (audit m2).
+	| 'needs-email-code'
 	| 'unknown';
 
 export function readPasswordFailure(error: unknown): PasswordFailureKind {
 	if (!(error instanceof ApiError)) return 'unknown';
 	if (error.errorCode === SIGN_IN_UNAVAILABLE_ERROR_CODE) return 'sign-in-unavailable';
+	if (error.errorCode === NEEDS_EMAIL_CODE_ERROR_CODE) return 'needs-email-code';
 	if (error.status === 429) return 'rate-limited';
 	return error.errorCode === WRONG_CREDENTIALS_ERROR_CODE ? 'wrong-credentials' : 'unknown';
 }

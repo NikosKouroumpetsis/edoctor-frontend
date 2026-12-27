@@ -23,6 +23,11 @@ export type DoctorOnboardingContext = {
 	homeHref: string;
 	/** 🔴 Wave 5.1 · screen 64: the «Προφίλ», where «‹» of the application's page leads (below 744); the home without it. */
 	profileHref?: string;
+	/**
+	 * Wave 7.2 · screen 150: the eDoctor team walks these steps for the doctor (`missingOfWalk`) — no code and no acceptance of
+	 * the terms, which stay the doctor's; `cardHref` is the doctor's card, where the approval and the licence are given.
+	 */
+	behalf?: { cardHref: string };
 	readCodeFailure: (error: unknown) => DoctorOnboardingCodeFailure;
 	/**
 	 * W8-Σ1 · a typed number in the form the server takes (E.164: a national «210 412 3456» becomes «+302104123456»),

@@ -7,7 +7,6 @@
 	import { TextField } from '$shared/ui/molecules/text-field';
 	import { Switch } from '$shared/ui/primitives/switch';
 	import {
-		doctorOnboardingProgressQuery,
 		isDoctorOnboardingPhoneRefusal,
 		type DoctorOnboardingState
 	} from '$modules/doctor-onboarding/api/progress';
@@ -50,7 +49,9 @@
 	// 🔴 U-183.5 (wave 5.1, screen 64): an «Επεξεργασία» of a completed registration changes what to turn on alone — the
 	// call of a team member went with the completion, which is not written again.
 	const editing = $derived(controller.editing);
-	const complete = $derived(chosen.length > 0 && (editing || phoneValid));
+	// Wave 7.2 · screen 150: the team says what to turn on and goes on to «Ασφάλιση και όροι», where its walk ends.
+	const behalf = $derived(Boolean(props.behalf));
+	const complete = $derived(chosen.length > 0 && (editing || behalf || phoneValid));
 	let phoneLeft = $state(false);
 	// The server refused this mobile (W8 Delta 1): its field says so until it changes.
 	let phoneRefused = $state(false);
@@ -66,28 +67,12 @@
 	}
 
 	/**
-	 * A refused `complete` (review §3.6, B-9: `DOCTOR_ONBOARDING_INCOMPLETE`): the server's progress again — its first
-	 * missing section's screen opens in this one's place (the steps' guard); with nothing before this one, it says so:
-	 * the refused form's words (W8-Σ1: a `4xx` never says «check your connection»), the frame's own when the read failed.
-	 */
-	async function readMissing() {
-		const fresh = await controller.client
-			.fetchQuery({ ...doctorOnboardingProgressQuery(), staleTime: 0 })
-			.catch(() => null);
-		if (!fresh) controller.saveError = m.doctor_onboarding_frame_save_error({}, options);
-		else if (!isDoctorOnboardingBeyondProgress('access', fresh)) {
-			controller.saveError = m.relatives_failure_invalid({}, options);
-		}
-	}
-
-	/**
-	 * «Ολοκλήρωση εγγραφής» (record §6.4, review §3.6): `activation-intent`, then `complete` (D-W3-04: the phone is
-	 * checked there). Done ⇒ the memory empties (U-112.2) and «Λάβαμε την αίτησή σας» takes this page's place. Refused ⇒
-	 * the progress is read again and its first missing step opens.
+	 * «Ολοκλήρωση εγγραφής» (record §6.4, review §3.6): `activation-intent`, then the end (`controller.complete`, D-W3-04: the
+	 * phone is checked there, and its refusal is its field's: W8 Delta 1).
 	 */
 	async function finish() {
 		if (!complete || finishing) return;
-		if (editing) {
+		if (editing || behalf) {
 			if (await saveIntent()) controller.goNext();
 			return;
 		}
@@ -101,30 +86,11 @@
 			finishing = false;
 			return;
 		}
-		let refused = false;
-		const done = await controller.save(
-			[
-				{
-					kind: 'complete',
-					input: toDoctorCompleteInput({ ...values, salesContactPhone: contactPhone ?? '' })
-				}
-			],
-			(error, reason) => {
-				// The mobile's refusal is its field's (W8 Delta 1); any other a section to open again (B-9).
-				phoneRefused = isDoctorOnboardingPhoneRefusal(error);
-				refused = !phoneRefused && (reason === 'incomplete' || reason === 'invalid');
-				return phoneRefused || refused;
-			}
+		// Stays «finishing» until the end's page takes this one's place: the finished sign-up is no reason to leave.
+		finishing = await controller.complete(
+			toDoctorCompleteInput({ ...values, salesContactPhone: contactPhone ?? '' }),
+			(error) => (phoneRefused = isDoctorOnboardingPhoneRefusal(error))
 		);
-		if (done?.state === 'COMPLETED') {
-			// Stays «finishing» until the end's page takes this one's place: the finished sign-up is no reason to leave.
-			draft.forget();
-			controller.replace('done');
-			return;
-		}
-		finishing = false;
-		if (refused) await readMissing();
-		else if (done) controller.saveError = m.doctor_onboarding_frame_save_error({}, options);
 	}
 </script>
 
@@ -141,9 +107,9 @@
 	{controller}
 	context={props}
 	title={m.doctor_onboarding_access_title({}, options)}
-	subtitle={m.doctor_onboarding_access_subtitle({}, options)}
+	subtitle={behalf ? undefined : m.doctor_onboarding_access_subtitle({}, options)}
 	next={{
-		label: m.doctor_onboarding_access_submit({}, options),
+		label: behalf ? undefined : m.doctor_onboarding_access_submit({}, options),
 		disabled: !complete,
 		loading: finishing,
 		onClick: () => void finish()
@@ -205,7 +171,7 @@
 			</p>
 		{/if}
 	</section>
-	{#if !editing}
+	{#if !editing && !behalf}
 		<section class="mt-section flex flex-col gap-4">
 			<div class="flex min-h-touch flex-row items-center gap-4 border-b border-border py-2">
 				<span class="min-w-0 flex-1 text-body-lg text-foreground">

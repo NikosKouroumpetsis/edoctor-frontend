@@ -61,3 +61,14 @@ export function isDoctorOnboardingPhoneRefusal(error: unknown): boolean {
 		PHONE_REFUSAL.test(error.message)
 	);
 }
+
+const ALREADY_SENT = /\bALREADY_SENT\b/u;
+
+/** Wave 7.2 · screen 150: the doctor was written to a moment ago; the instant the next email may leave, else `null`. */
+export function readDoctorOnboardingRetryAt(error: unknown): string | null {
+	if (!(error instanceof ApiError) || error.status !== 409 || !ALREADY_SENT.test(error.message)) {
+		return null;
+	}
+	const retryAt = error.details?.retryAt;
+	return typeof retryAt === 'string' && !Number.isNaN(Date.parse(retryAt)) ? retryAt : null;
+}

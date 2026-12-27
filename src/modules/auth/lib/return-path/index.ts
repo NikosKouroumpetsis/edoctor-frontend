@@ -1,6 +1,6 @@
 import type { ReadonlyURLSearchParams } from '$app/state';
 import { signInActions, type SignInAction } from '$shared/state/session';
-import type { AuthLoginParams, AuthProvider } from '$modules/auth/types';
+import type { AuthLoginParams, AuthProvider, AuthSignedOutReason } from '$modules/auth/types';
 
 const MAX_PATH_LENGTH = 512;
 const providers: readonly AuthProvider[] = ['google', 'apple'];
@@ -55,13 +55,20 @@ export function readProvider(value: string | null | undefined): AuthProvider | n
 	return providers.find((provider) => provider === value) ?? null;
 }
 
+/** Wave 7.1: `reason` says why the page opened, only from a closed list. */
+export function readSignedOutReason(value: string | null | undefined): AuthSignedOutReason | null {
+	return value === 'idle' ? value : null;
+}
+
 /** The `/login` address's parts, each checked (the route's `load`). */
 export function readLoginParams(search: ReadonlyURLSearchParams): AuthLoginParams {
+	const reason = readSignedOutReason(search.get('reason'));
 	return {
 		next: readSafeNext(search.get('next')),
 		action: readSignInAction(search.get('do')),
 		error: readProvider(search.get('error')),
-		via: readProvider(search.get('via'))
+		via: readProvider(search.get('via')),
+		...(reason ? { reason } : {})
 	};
 }
 

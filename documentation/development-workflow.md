@@ -23,6 +23,9 @@
   - `bun run preview`
 - i18n generation:
   - `bun run paraglide:compile`
+  - Its two plugins are files of this repository, `inlang-plugins/` (versions, licences and how to change one: its `README.md`),
+    named by path in `project.inlang/settings.json`: the compile needs no network. Never an address there: without a network the
+    compiler writes no texts and still exits 0. Guard: `tests/architecture/i18n-plugins.test.ts`.
 
 ## Envs and variants
 
@@ -73,7 +76,7 @@ Public runtime settings (all declared in `src/env.ts` and read through `src/shar
 - `PUBLIC_APP_ENV` — `development | test | preview | production`, resolved once at startup by `src/shared/config/env.ts`. A missing or unknown value falls back to the Vite mode, then `development`. It scopes the preferences key `edoctor.<appEnv>.preferences.v1`, which `src/hooks.server.ts` also writes into the theme pre-paint script of `src/app.html`.
 - `PUBLIC_APP_VARIANT` — `development | preview | production`. A missing or unknown value is derived from `appEnv`.
 - `PUBLIC_SUPPORT_EMAIL` — the support mailbox shown on the public account deletion page (`/account-deletion`, `/en/account-deletion`, the "Delete account URL" of the store listings), on the help centre's «Δεν βρήκατε απάντηση;» (`/help`) and in the footer. Read at run time by `getSupportEmail()` in `src/shared/config/support.ts` (a leaf import, not exported from the `src/shared/config` barrel), so a new value needs no rebuild. A missing or malformed value falls back to `support@edoctor.gr`.
-- `PUBLIC_SITE_ORIGIN` — the site's public origin (`https://…`, no path), the base of every absolute address a page prints: the doctor's canonical address, `og:url`, the `hreflang` alternates and the shared link. Read at run time by `getSiteOrigin()` / `siteUrl()` in `src/shared/config/site.ts` (a leaf import). Never the request's `Host` (a header anyone sets) and never a relative `resolve()` result. A missing or malformed value (anything but a bare http(s) origin) falls back to `https://edoctor.gr`; every deployed environment sets its own (a local one may set `http://localhost:5173` for shared links that open locally).
+- `PUBLIC_SITE_ORIGIN` — the site's public origin (`https://…`, no path), the base of every absolute address a page prints: the doctor's canonical address, `og:url`, the `hreflang` alternates and the shared link. Read at run time by `getSiteOrigin()` / `siteUrl()` in `src/shared/config/site.ts` (a leaf import). Never the request's `Host` (a header anyone sets) and never a relative `resolve()` result. A missing or malformed value (anything but a bare http(s) origin) falls back to `https://edoctor.gr`; every deployed environment sets its own (a local one may set `http://localhost:5173` for shared links that open locally). Outside a deployed site a page asked on `localhost` or `127.0.0.1` is sent to this origin when its host is another one (see «The web in the local Kubernetes» below).
 - While prerendering, `$app/env/public` returns the build machine's values and they are frozen into the prerendered HTML (for example the preferences key that `src/hooks.server.ts` writes into the pre-paint script), while the browser then loads the runtime values from `/_app/env.js`, so a different runtime `PUBLIC_APP_ENV` would bring back the wrong-theme flash on load. Every page reads these settings through `src/shared/config/env.ts`, so keep pages server-rendered (none is prerendered today), or make the settings `static` in `src/env.ts` before prerendering one.
 
 ## Content-Security-Policy (U-243.2)
@@ -114,7 +117,44 @@ Every server-rendered page answers with a `Content-Security-Policy` header. Its 
 - `/healthz` answers `ok` without asking the API: the container's readiness and liveness checks.
 - Behind Google's load balancer: `KEEP_ALIVE_TIMEOUT=620`, `HEADERS_TIMEOUT=625` (it keeps its connections for 600 seconds, so
   a server that closes first gives random 502s), `ADDRESS_HEADER=X-Forwarded-For` with `XFF_DEPTH=2`.
+- After a SIGTERM the process ends with its last request. A page rendered on the server must leave no timer behind: the query
+  client's `gcTime` is `Infinity` there (`src/shared/query/query-client.ts`), five minutes in the browser, and a query sets no
+  other than `0` or `Infinity`. Guards: its spec and `tests/architecture/server-timers.test.ts`.
 - `/test-components` is a 404 on a deployed site.
+
+## The web in the local Kubernetes
+
+The folder `infra/`, beside `frontend/`, runs the built site with the API, its workers and the databases. Its commands
+(`npm run up`, `status`, `down`) are in `infra/README.md`; the web itself needs no command, `up` prints the address to open.
+
+- **Where its address comes from.** `infra/scripts/settings.mjs` finds the Mac's network address and writes
+  `infra/.local/address.env`: `WEB_ORIGIN` (`http://192.168.1.10:5173`) and `API_ORIGIN` (`http://192.168.1.10:8080`), or
+  `localhost` in both without a network. Every setting of the web derives from these two, none is written here by hand:
+
+  | Setting                        | Value                    |
+  | ------------------------------ | ------------------------ |
+  | `ORIGIN`, `PUBLIC_SITE_ORIGIN` | `WEB_ORIGIN`             |
+  | `PUBLIC_API_BASE_URL`          | `API_ORIGIN/api/v1`      |
+  | `API_INTERNAL_BASE_URL`        | `http://api:8080/api/v1` |
+  | `PUBLIC_APP_ENV`               | `development`            |
+  - `ORIGIN` is read by the Node server, not by `src/env.ts`. Without it the server takes itself for `https`, the API refuses
+    the `Origin` of its reads (403) and the pages come out empty.
+  - `PUBLIC_APP_ENV=development` is what lets a build start with an `http` API.
+
+- **The site and the API share one host.** The session cookie belongs to the host (the port does not matter), so a page on
+  `localhost` with an API on the network address loses the sign-in without any message. `src/hooks.server.ts` therefore answers
+  such a page with a 307 to the same path and query on `PUBLIC_SITE_ORIGIN` (`src/shared/lib/local-visit`). It never does so in
+  `preview` or `production`, without `PUBLIC_SITE_ORIGIN`, for another host, for `/healthz`, or for anything but a GET or a HEAD.
+- **Three features need `bun run dev` on `localhost`**, against the same cluster (`http://localhost:8080`, the default API). Vite
+  takes 5174 while the cluster holds 5173; `PUBLIC_SITE_ORIGIN` stays unset there, so nothing is redirected.
+
+  | Feature                                  | Why not on `http://192.168.1.10:5173`                                                                                                     |
+  | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+  | Location («Κοντά μου», the office's pin) | The browser gives it only to a secure page: `https`, or `localhost`                                                                       |
+  | Copy link (a doctor's, an article's)     | The clipboard has the same rule; the button does nothing. On `bun run dev` the copied link names `https://edoctor.gr`, the default origin |
+  | Google sign-in                           | Google returns only to `https` or `localhost`, and its `g_oauth_nonce` cookie stays on the host that asked                                |
+
+  Apple sign-in on the web needs `https` on a domain name: it works on neither, only on a deployed site.
 
 ## Suggested scripts
 
@@ -132,7 +172,8 @@ The current package has the core scripts. When env-specific scripts are added, u
 
 ## Git hooks
 
-Same shape as the eDoctor application's hooks:
+Same shape as the eDoctor application's hooks. `frontend/` is one part of the repository `remedon`: `remedon/.githooks`
+starts them when a commit or a push touches this folder.
 
 - `.husky/pre-commit`: `bun scripts/check-secrets.mjs` (staged files, below), then `bun run verify:commit`
   (`bun run lint` + `bun run check`: Prettier, ESLint, svelte-check).
@@ -148,7 +189,7 @@ Same shape as the eDoctor application's hooks:
 ## Secret check on every commit
 
 - `.husky/pre-commit` runs `bun scripts/check-secrets.mjs` (backend D-132). It reads ONLY the staged files
-  (`git diff --cached --name-only --diff-filter=ACMR`), from the index, and stops the commit on a key file (`.p8`,
+  (`git diff --cached --name-only --relative --diff-filter=ACMR`, those of `frontend/` alone), from the index, and stops the commit on a key file (`.p8`,
   `.pem`, `.key`, `.p12`, `.keystore`, `.jks`), any `.env*` that is not a `*.example` template, a private key block, a
   Google service account JSON with a private key, an AWS access key id, a Google API key, a Twilio Account SID or Auth
   Token, a Slack token or webhook URL, or a GitHub token. It prints the file, the line and the kind, never the value; a
@@ -158,9 +199,9 @@ Same shape as the eDoctor application's hooks:
 - `bun scripts/check-secrets.mjs --all` scans every tracked file (0 findings on 2026-10-16, 594 files).
 - A false alarm is fixed in ONE place, `ALLOWED_FINDINGS` of `scripts/check-secrets.mjs`, with its reason. Never
   `git commit --no-verify`. Tests: `tests/scripts/check-secrets.test.ts`.
-- **The hooks of this repository are installed by `prepare` (`… && husky`), which runs on `bun install`.** A clone
-  where `git config core.hooksPath` is empty and `.husky/_/` is missing runs NO hook — neither `pre-commit` nor
-  `pre-push` — until `bun install` (or `bun run prepare`) runs once.
+- **The hooks are turned on once per clone, at the root of `remedon`: `git config core.hooksPath .githooks`.** Where that
+  is empty NO hook runs — neither `pre-commit` nor `pre-push`. The `husky` of `prepare` finds no `.git` in this folder and
+  changes nothing.
 
 ## Final verification loop
 

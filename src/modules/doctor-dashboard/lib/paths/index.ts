@@ -2366,3 +2366,80 @@ export function doctorCalendarReturnSearch(state: DoctorCalendarState, hub = fal
 	if (hub) search.set('back', CALENDAR_HUB_WORD);
 	return `?${search.toString()}`;
 }
+
+/** Where the doctor's own pages of screen 151 stand under the address the team gives them. */
+const SETUP_AREAS = [
+	{ area: 'profile', path: doctorProfilePath },
+	{ area: 'practice-settings', path: doctorPracticeSettingsPath }
+] as const;
+
+/** What of the profile only the eDoctor team corrects (U-207, U-209.2), each a page of its own under its section (U-102). */
+const PROFILE_CORRECTIONS = {
+	name: { section: 'about', word: 'name' },
+	description: { section: 'about', word: 'description' },
+	profession: { section: 'specialty', word: 'profession' },
+	licence: { section: 'specialty', word: 'licence' }
+} as const;
+export type DoctorProfileCorrection = keyof typeof PROFILE_CORRECTIONS;
+
+/**
+ * Screen 151: the page of one correction, written as the doctor's own address and read only by the setup: under
+ * `/doctor/profile` itself it is a 404.
+ */
+export function doctorProfileCorrectionPath(correction: DoctorProfileCorrection): string {
+	const { section, word } = PROFILE_CORRECTIONS[correction];
+	return `${doctorProfilePath}/${section}/${word}`;
+}
+
+function profileCorrectionOf(rest: string | undefined): DoctorProfileCorrection | undefined {
+	const kinds = Object.keys(PROFILE_CORRECTIONS) as DoctorProfileCorrection[];
+	return kinds.find(
+		(kind) => `${PROFILE_CORRECTIONS[kind].section}/${PROFILE_CORRECTIONS[kind].word}` === rest
+	);
+}
+
+/**
+ * What `…/setup/[...path]` shows (wave 7.2, screen 151): a page of «Το προφίλ μου», with the correction open in its
+ * section's place, or a page of «Ρυθμίσεις ιατρείου».
+ */
+export type DoctorSetupAddress =
+	| { area: 'profile'; address: DoctorProfileAddress; correction?: DoctorProfileCorrection }
+	| { area: 'practice-settings'; address: DoctorPracticeSettingsAddress };
+
+/**
+ * Wave 7.2 · screen 151: the eDoctor team opens the doctor's pages under an address of its own (`base`). An address of the
+ * doctor's pages becomes the same page there; one the setup does not have (`home`: «Μενού», the appointments, the preview)
+ * leads to the doctor's card; anything outside `/doctor` stays as it is. 🔴 No link of the setup opens a page of `/doctor`.
+ */
+export function doctorSetupPath(path: string, to: { base: string; home: string }): string {
+	const [page] = path.split(/[?#]/u, 1);
+	const suffix = path.slice(page.length);
+	if (page !== doctorTodayPath && !page.startsWith(`${doctorTodayPath}/`)) return path;
+	const found = SETUP_AREAS.find((area) => page === area.path || page.startsWith(`${area.path}/`));
+	if (!found || !readDoctorSetupAddress(`${found.area}${page.slice(found.path.length)}`)) {
+		return to.home;
+	}
+	return `${to.base}/${found.area}${page.slice(found.path.length)}${suffix}`;
+}
+
+/**
+ * `…/setup/[...path]` against its closed list (screen 151): the bare address is the profile; `null`, a 404, for what no page
+ * has and for what only the doctor may do — the calendar's connection, the notifications, the licences' own page.
+ */
+export function readDoctorSetupAddress(rest: string | undefined): DoctorSetupAddress | null {
+	const [area, ...words] = (rest || 'profile').split('/');
+	const under = words.length > 0 ? words.join('/') : undefined;
+	if (area === 'profile') {
+		const correction = profileCorrectionOf(under);
+		const address = readDoctorProfileAddress(correction ? words[0] : under);
+		if (!address) return null;
+		return correction ? { area, address, correction } : { area, address };
+	}
+	if (area !== 'practice-settings') return null;
+	const address = readDoctorPracticeSettingsAddress(under);
+	if (!address || address.section === 'calendar-sync' || address.section === 'notifications') {
+		return null;
+	}
+	if (address.section === 'account' && address.page === 'licences') return null;
+	return { area, address };
+}

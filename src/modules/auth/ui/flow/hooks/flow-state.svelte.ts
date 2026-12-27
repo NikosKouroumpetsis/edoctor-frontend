@@ -33,6 +33,8 @@ import {
 } from '$modules/auth/lib/failures';
 import { isSameIdentifier, parseIdentifier } from '$modules/auth/lib/identifier';
 import { emptyIdentityValues, toIdentitySubmission } from '$modules/auth/lib/identity';
+import type { SecondStepChallenge } from '$modules/auth/api/second-step';
+import { SecondStepState } from '$modules/auth/ui/second-step';
 import {
 	readKnownAccount,
 	writeKnownAccount,
@@ -60,19 +62,25 @@ import type {
 
 // The CSS moves a step in 0.25 s (`animate-auth-*`); only then the one that left goes from the stage.
 const LEAVE_MS = 270;
-const STEPS_WITHOUT_CLOSE: readonly AuthStep[] = ['onboarding'];
+const STEPS_WITHOUT_CLOSE: readonly AuthStep[] = ['onboarding', 'second-step-codes'];
 const STEPS_WITH_BACK: readonly AuthStep[] = [
 	'otp',
 	'password',
 	'register',
 	'set-password-code',
-	'set-password-new'
+	'set-password-new',
+	'second-step',
+	'second-step-recovery',
+	'second-step-help',
+	'second-step-locked',
+	'second-step-setup'
 ];
 const STEPS_AFTER_SIGN_IN: readonly AuthStep[] = [
 	'set-password',
 	'set-password-code',
 	'set-password-new',
-	'onboarding'
+	'onboarding',
+	'second-step-codes'
 ];
 
 export type AuthFlowContext = {
@@ -83,6 +91,10 @@ export type AuthFlowContext = {
 	returnPath: () => string | null;
 	/** What asked for the sign-in, when it goes along with a redirect. */
 	pendingAction: () => SignInAction | null;
+	/** Wave 7.1: the cookies are now a member's of the eDoctor team, before the session is read again. */
+	onStaffProven?: () => void;
+	/** Wave 7.1: a code or a password alone opened a session: the server gives none like it to a member of the team. */
+	onSiteSignIn?: () => void;
 };
 
 /**
@@ -108,6 +120,8 @@ export class AuthFlowState {
 	dialCode = $state(DEFAULT_PHONE_DIAL_CODE);
 	recentCode = $state(false);
 	code = $state('');
+	/** Wave 7.1: a plain line over the digits, why the email's code is asked after a right password. */
+	codeReason = $state<string | null>(null);
 	setPasswordCode = $state('');
 	setPasswordRejection = $state<SetPasswordCodeRejection | null>(null);
 	known = $state.raw<KnownAccount | null>(null);
@@ -116,6 +130,24 @@ export class AuthFlowState {
 	/** The form's fields (never the password), so a step back does not cost what was typed. */
 	draft = $state<AuthIdentityValues>({ ...emptyIdentityValues });
 	busyProvider = $state<AuthProvider | null>(null);
+	/** Wave 7.1: a plain line over the first step (`/login?reason=idle`), gone with it. */
+	notice = $state<string | null>(null);
+	/**
+	 * Wave 7.1 · screen 140: a second step passed and the session was read again, so the surface closes and the backoffice
+	 * opens. What asked for the sign-in was a patient's: it does not go on.
+	 */
+	staffProven = $state(false);
+
+	/** Wave 7.1: the second step of a member of the eDoctor team; a patient and a doctor never begin it. */
+	readonly secondStep = new SecondStepState({
+		locale: () => this.#context.locale(),
+		onPassed: (recoveryCodes) => this.#passSecondStep(recoveryCodes),
+		onExpired: () => {
+			this.#startOver();
+			this.error = m.auth_second_step_errors_expired({}, this.#options);
+		},
+		onLocked: () => this.#pushOver('second-step-locked')
+	});
 
 	#challengeIssuedAt = 0;
 	#ticket: string | null = null;
@@ -132,8 +164,12 @@ export class AuthFlowState {
 	readonly currentStep = $derived(
 		(this.frames.find((frame) => !frame.phase.startsWith('out')) ?? this.frames[0]).step
 	);
-	readonly canClose = $derived(!STEPS_WITHOUT_CLOSE.includes(this.currentStep));
-	readonly canGoBack = $derived(STEPS_WITH_BACK.includes(this.currentStep));
+	readonly canClose = $derived(
+		!STEPS_WITHOUT_CLOSE.includes(this.currentStep) && !this.secondStep.isConfirming
+	);
+	readonly canGoBack = $derived(
+		STEPS_WITH_BACK.includes(this.currentStep) && !this.secondStep.isConfirming
+	);
 	/** Past the sign-in itself (a password to set, a profile to complete): the surface stays for a member. */
 	readonly isAfterSignIn = $derived(STEPS_AFTER_SIGN_IN.includes(this.currentStep));
 
@@ -201,12 +237,38 @@ export class AuthFlowState {
 		this.dialCode = DEFAULT_PHONE_DIAL_CODE;
 		this.error = null;
 		this.sub = null;
+		this.staffProven = false;
 		this.#setStack(['entry']);
 	}
 
 	/** A line on the step, from outside it (`/login?error=google`). */
 	showError(message: string) {
 		this.error = message;
+	}
+
+	/** Wave 7.1: why the visitor is here again (`/login?reason=idle`); it was the team's account, so nobody is greeted. */
+	showNotice(message: string) {
+		this.#setStack(['entry']);
+		this.notice = message;
+	}
+
+	/** Wave 7.1: a team's account asked for what only a patient does (a heart, a booking). */
+	openStaffAccount() {
+		this.error = null;
+		this.sub = null;
+		this.#setStack(['staff-account']);
+	}
+
+	/** «Πίσω στη σύνδεση»: the first step again, with the email still in its field. */
+	restart() {
+		this.#startOver();
+	}
+
+	#startOver() {
+		this.#clearChallenge();
+		this.error = null;
+		this.sub = null;
+		this.#setStack(['entry']);
 	}
 
 	/** The profile is owed (D-83): the one step without a way out but its own. */
@@ -222,6 +284,7 @@ export class AuthFlowState {
 		this.error = null;
 		this.feedback = null;
 		this.sub = null;
+		this.secondStep.error = null;
 		this.#move(this.#stack[this.#stack.length - 1], 'back');
 	}
 
@@ -229,11 +292,20 @@ export class AuthFlowState {
 		this.#stack = [...(replace ? this.#stack.slice(0, -1) : this.#stack), step];
 		this.error = null;
 		this.sub = null;
+		this.notice = null;
+		this.secondStep.error = null;
 		this.#move(step, 'forward');
+	}
+
+	/** A step whose way back is the first one: what led to it (a code, a password) has been used. */
+	#pushOver(step: AuthStep) {
+		this.#stack = ['entry'];
+		this.#push(step);
 	}
 
 	#setStack(stack: AuthStep[]) {
 		this.#stack = stack;
+		this.notice = null;
 		if (this.#timer !== undefined) clearTimeout(this.#timer);
 		this.frames = [
 			{ id: this.#nextFrame++, step: stack[stack.length - 1], phase: 'still' as AuthStepPhase }
@@ -271,6 +343,7 @@ export class AuthFlowState {
 		this.identifier = null;
 		this.recentCode = false;
 		this.code = '';
+		this.codeReason = null;
 		this.setPasswordCode = '';
 		this.setPasswordRejection = null;
 		this.feedback = null;
@@ -280,6 +353,7 @@ export class AuthFlowState {
 		this.#ticketIssuedAt = 0;
 		this.#resendAvailableAt = 0;
 		this.#setPasswordRequested = false;
+		this.secondStep.clear();
 	}
 
 	#armChallenge(identifier: AuthIdentifier, recentCode: boolean) {
@@ -319,6 +393,7 @@ export class AuthFlowState {
 	 */
 	async #continueWith(identifier: AuthIdentifier) {
 		if (isSameIdentifier(this.identifier, identifier)) {
+			if (this.secondStep.isLive) return this.#pushSecondStep();
 			if (this.#ticketLive) return this.#push('register');
 			if (this.#challengeLive) return this.#push('otp');
 		}
@@ -376,6 +451,10 @@ export class AuthFlowState {
 				// Before the confirming read, which would close the surface: «Ξέχασα» parked the request after the step opened.
 				if (this.#setPasswordRequested) this.#push('set-password', { replace: true });
 				await this.#signedIn(identifier, 'otp');
+				return;
+			}
+			if (facts.outcome === 'second-step-required') {
+				this.#beginSecondStep(facts.secondStep);
 				return;
 			}
 			this.#ticket = facts.registrationTicket;
@@ -446,20 +525,78 @@ export class AuthFlowState {
 		if (!identifier || !('email' in identifier) || this.isLoggingIn) return false;
 		this.error = null;
 		try {
-			await this.#login.mutateAsync({ email: identifier.email, password });
-			await this.#signedIn(identifier, 'password');
+			const secondStep = await this.#login.mutateAsync({ email: identifier.email, password });
+			if (secondStep) this.#beginSecondStep(secondStep);
+			else await this.#signedIn(identifier, 'password');
 			return true;
 		} catch (error) {
 			const options = this.#options;
+			const failure = readPasswordFailure(error);
+			if (failure === 'needs-email-code') {
+				this.#askEmailCode();
+				return false;
+			}
 			const messages = {
 				'wrong-credentials': m.auth_password_errors_wrong_credentials({}, options),
 				'rate-limited': m.auth_password_errors_rate_limited({}, options),
 				'sign-in-unavailable': m.auth_prompt_errors_sign_in_unavailable({}, options),
 				unknown: m.auth_password_errors_unknown({}, options)
 			};
-			this.error = messages[readPasswordFailure(error)];
+			this.error = messages[failure];
 			return false;
 		}
+	}
+
+	/**
+	 * Wave 7.1 (audit m2): the password was right, but a member with no phone yet connects one only after the email is
+	 * proven too. The code is already in the mailbox, so the step before this one comes back and says why: no error.
+	 */
+	#askEmailCode() {
+		this.back();
+		this.codeReason = m.auth_second_step_needs_email_code({}, this.#options);
+	}
+
+	/**
+	 * Wave 7.1 · screen 140: the email is proven and the account is the team's: no session yet, a second step. The code is
+	 * spent, and «Ξέχασα» offers no new password here (a member changes it from the account's page).
+	 */
+	#beginSecondStep(challenge: SecondStepChallenge) {
+		this.code = '';
+		this.#challengeIssuedAt = 0;
+		this.#setPasswordRequested = false;
+		this.secondStep.begin(challenge);
+		this.#pushSecondStep();
+	}
+
+	#pushSecondStep() {
+		this.#pushOver(this.secondStep.stage === 'setup' ? 'second-step-setup' : 'second-step');
+	}
+
+	/** «Δεν έχω το κινητό μου», then «Δεν έχω ούτε αυτούς». */
+	useRecoveryCode() {
+		this.#push('second-step-recovery');
+	}
+
+	askSecondStepHelp() {
+		this.#push('second-step-help');
+	}
+
+	/** The codes of a phone just connected are shown before the session is read, which would close the surface. */
+	async #passSecondStep(recoveryCodes: readonly string[]) {
+		if (recoveryCodes.length > 0) this.#push('second-step-codes');
+		await this.confirmStaff();
+	}
+
+	/**
+	 * A second step passed, here or on the invitation's page: the session is read from the start. Nothing of it is kept for
+	 * «Καλωσορίσατε και πάλι», which greets no member of the team.
+	 */
+	async confirmStaff() {
+		this.#pendingMemory = null;
+		this.#rememberedIdentifier = null;
+		this.#context.onStaffProven?.();
+		await this.#queryClient.resetQueries({ queryKey: authQueryKeys.patientSelf() });
+		this.staffProven = true;
 	}
 
 	/** «Ξέχασα»: nobody may set a password before signing in, so the request waits and the code step is the way in. */
@@ -643,6 +780,7 @@ export class AuthFlowState {
 		};
 		if (firstName) writeKnownAccount({ ...memory, firstName });
 		else this.#pendingMemory = memory;
+		this.#context.onSiteSignIn?.();
 		await this.#queryClient.invalidateQueries({ queryKey: authQueryKeys.patientSelf() });
 	}
 

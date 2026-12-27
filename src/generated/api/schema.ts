@@ -874,6 +874,381 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/second-step/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish a backoffice sign-in with a code of the linked phone. */
+        post: operations["verifySecondStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/second-step/recovery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish a backoffice sign-in with a recovery code. */
+        post: operations["recoverSecondStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/second-step/setup/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read the secret of the phone a backoffice member is linking. */
+        post: operations["startSecondStepSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/second-step/setup/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Link the phone with its first code and sign in. */
+        post: operations["confirmSecondStepSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/staff-invitations/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read the email of a backoffice invitation that still works. */
+        post: operations["openStaffInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/staff-invitations/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make the account of an invited backoffice member. */
+        post: operations["acceptStaffInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/staff/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the backoffice member behind the session (requires session cookies). */
+        get: operations["getStaffMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/staff/me/sessions/end-others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign the backoffice member out of every other device (requires session cookies). */
+        post: operations["endMyOtherStaffSessions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/staff/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change the password of the backoffice member with the current one (requires session cookies). */
+        post: operations["changeMyStaffPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/staff/me/second-step/replace/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start linking another phone for the backoffice member (requires session cookies). */
+        post: operations["startMySecondStepReplacement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/staff/me/second-step/replace/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put another phone in place of the linked one, with its first code (requires session cookies). */
+        post: operations["confirmMySecondStepReplacement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/staff/me/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get eight new recovery codes for the backoffice member (requires session cookies). */
+        post: operations["renewMyRecoveryCodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/staff-team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the backoffice team and its open invitations (requires an ADMIN session). */
+        get: operations["getStaffTeam"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/staff-team/members/{tenantUserId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read one member of the backoffice team (requires an ADMIN session). */
+        get: operations["getStaffTeamMember"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/staff-team/members/{tenantUserId}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Give another member one role of the backoffice team (requires an ADMIN session). */
+        patch: operations["changeStaffTeamMemberRole"];
+        trace?: never;
+    };
+    "/auth/staff-team/members/{tenantUserId}/second-step/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Forget the phone and recovery codes of another member (requires an ADMIN session). */
+        post: operations["resetStaffTeamMemberSecondStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/staff-team/members/{tenantUserId}/sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign another member out of every device (requires an ADMIN session). */
+        post: operations["signOutStaffTeamMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/staff-team/members/{tenantUserId}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove another member from the backoffice team (requires an ADMIN session). */
+        post: operations["removeStaffTeamMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/staff-team/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invite a person to the backoffice team by email (requires an ADMIN session). */
+        post: operations["inviteStaffTeamMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/staff-team/invitations/{invitationId}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send another link for an open or expired invitation (requires an ADMIN session). */
+        post: operations["resendStaffTeamInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/staff-team/invitations/{invitationId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an open invitation (requires an ADMIN session). */
+        post: operations["cancelStaffTeamInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/bans/user/{tenantUserId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ban a patient or doctor account (requires an ADMIN or SEMI_ADMIN session). */
+        put: operations["banAccount"];
+        post?: never;
+        /** Lift the ban of an account (requires an ADMIN or SEMI_ADMIN session). */
+        delete: operations["unbanAccount"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/patient/me": {
         parameters: {
             query?: never;
@@ -1250,6 +1625,40 @@ export interface paths {
         get: operations["getMessagingSettings"];
         /** Change «Δέχομαι νέα μηνύματα» of the signed-in doctor. */
         put: operations["updateMessagingSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List what the backoffice team did, newest first (requires a backoffice session). */
+        get: operations["listStaffHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff-history/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read one entry of the history of the backoffice team (requires a backoffice session). */
+        get: operations["getStaffHistoryEntry"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1825,6 +2234,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/notification/backoffice/sms-packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the SMS packages of a doctor (requires a backoffice session). */
+        get: operations["listStaffSmsPackages"];
+        put?: never;
+        /** Grant an SMS package to a doctor (requires a backoffice session). */
+        post: operations["grantStaffSmsPackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notification/backoffice/sms-packages/{packageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke an SMS package (requires an ADMIN or SEMI_ADMIN session). */
+        delete: operations["revokeStaffSmsPackage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notification/backoffice/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the SMS usage of a doctor (requires a backoffice session). */
+        get: operations["listStaffSmsLedger"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/license/doctors/{doctorId}/licenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the licences of a doctor (requires a backoffice session). */
+        get: operations["getStaffDoctorLicenses"];
+        put?: never;
+        /** Grant or renew one or both licences of a doctor (requires a backoffice session). */
+        post: operations["grantStaffDoctorLicenses"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/license/doctors/{doctorId}/licenses/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read the periods a grant would write, without writing it (requires a backoffice session). */
+        post: operations["quoteStaffDoctorLicenses"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/license/licenses/{licenseId}/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move the end or the cost of a licence that has not ended (requires an ADMIN or SEMI_ADMIN session). */
+        post: operations["changeStaffLicense"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/license/licenses/{licenseId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take back a licence that has not ended (requires an ADMIN or SEMI_ADMIN session). */
+        post: operations["revokeStaffLicense"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/user/me": {
         parameters: {
             query?: never;
@@ -2237,6 +2767,92 @@ export interface paths {
         post?: never;
         /** Disconnect a calendar of the signed-in doctor (requires a DOCTOR session). */
         delete: operations["disconnectCalendar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/doctor/backoffice/doctors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List and search the doctors (requires a backoffice session). */
+        get: operations["listStaffDoctors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/doctor/backoffice/doctors/{doctorId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the card of one doctor (requires a backoffice session). */
+        get: operations["getStaffDoctor"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/doctor/backoffice/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read what waits about doctors for the home screen (requires a backoffice session). */
+        get: operations["getStaffDoctorSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/doctor/backoffice/registrations/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find the account a doctor registration opens for (requires a backoffice session). */
+        post: operations["lookupDoctorRegistration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/doctor/activation/{doctorId}/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a doctor (requires a backoffice session). */
+        post: operations["approveDoctor"];
+        /** Withdraw the approval of a doctor (requires an ADMIN or SEMI_ADMIN session). */
+        delete: operations["withdrawDoctorApproval"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6242,7 +6858,10 @@ export interface components {
             /** Format: date-time */
             effectiveAt: string;
         };
-        LoginResult: {
+        LoginResult: components["schemas"]["LoginSignedInResult"] | components["schemas"]["LoginSecondStepResult"];
+        LoginSignedInResult: {
+            /** @constant */
+            outcome: "signed-in";
             tenantUser: components["schemas"]["AccessTenantUserView"];
         };
         /** @description D-47: the session view every client reads. The login phone is published only as `loginPhoneVerified` and `loginPhoneMasked` (`+30 69•• ••• 678`); the full number and its verification timestamp are never returned by a session endpoint. */
@@ -6279,6 +6898,20 @@ export interface components {
         IUserRole: "MEMBER" | "ADMIN" | "SEMI_ADMIN" | "DOCTOR" | "INSURER" | "INSURER_COMPANY_OFFICE" | "INSURER_COMPANY_ADMIN" | "INSUSER_COMPANY_SEMI_ADMIN" | "INSUSER_COMPANY_SUPPORT" | "SUPPORT" | "TENCHICAL" | "COORDINATOR_AND_SALES" | "CORDINATOR" | "SALES";
         /** @enum {string} */
         IProvider: "GOOGLE" | "APPLE" | "EMAIL" | "PHONE";
+        /** @description Screen 140: a backoffice account proved its first step and owes the second one: no session and no cookie yet. */
+        LoginSecondStepResult: {
+            /** @constant */
+            outcome: "second-step-required";
+            tenantUser: null;
+            secondStep: components["schemas"]["SecondStepChallengeView"];
+        };
+        /** @description The answer of a proven first step of a backoffice account: no session, only a single-use ticket for the second one. `state` is `setup` when no phone is linked yet; `expiresInSeconds` is how long the ticket lives from now. */
+        SecondStepChallengeView: {
+            ticket: string;
+            /** @enum {string} */
+            state: "code" | "setup";
+            expiresInSeconds: number;
+        };
         LogoutResult: {
             revokedCount: number;
         };
@@ -6292,9 +6925,11 @@ export interface components {
             outcome: components["schemas"]["AuthAccessOutcome"];
             tenantUser: components["schemas"]["AccessTenantUserView"] | null;
             registrationTicket: string | null;
+            /** @description Screen 140: only with `second-step-required`, the answer of a backoffice account. */
+            secondStep?: components["schemas"]["SecondStepChallengeView"];
         };
         /** @enum {string} */
-        AuthAccessOutcome: "signed-in" | "registration-required";
+        AuthAccessOutcome: "signed-in" | "registration-required" | "second-step-required";
         AccessGoogleResult: {
             /** @constant */
             outcome: "signed-in";
@@ -6491,6 +7126,115 @@ export interface components {
             /** Format: date-time */
             acceptedAt: string;
         };
+        SecondStepVerifyResult: {
+            tenantUser: components["schemas"]["AccessTenantUserView"];
+        };
+        SecondStepRecoveryResult: {
+            tenantUser: components["schemas"]["AccessTenantUserView"];
+            recoveryCodesLeft: number;
+        };
+        /** @description The secret in base32, for typing by hand, and the address the QR image carries. Shown only while a phone is linked. */
+        SecondStepSetupStartResult: {
+            secret: string;
+            otpauthUri: string;
+        };
+        /** @description The eight recovery codes in clear, `XXXX-XXXX`: the one time they are ever shown. */
+        SecondStepSetupConfirmResult: {
+            tenantUser: components["schemas"]["AccessTenantUserView"];
+            recoveryCodes: string[];
+        };
+        /** @description Screen 140: the email a link was sent to, read only while the invitation is still open. */
+        StaffInvitationOpenView: {
+            email: string;
+        };
+        /** @description The account exists and its phone is not linked yet, so the ticket is always one of `state: "setup"`. */
+        StaffInvitationAcceptResult: {
+            secondStep: components["schemas"]["SecondStepChallengeView"];
+        };
+        /** @description Screen 140: who the signed-in member is. The email is masked, and the names come from the member's profile. */
+        StaffMeView: {
+            tenantUserId: string;
+            role: components["schemas"]["IUserRole"];
+            firstName: string | null;
+            lastName: string | null;
+            loginEmailMasked: string | null;
+            secondStepSince: string | null;
+            recoveryCodesLeft: number;
+            session: components["schemas"]["StaffSessionView"];
+        };
+        /** @description When the session of the caller ends: 30 minutes without a request, and `endsAt` whatever happens. */
+        StaffSessionView: {
+            idleSeconds: number;
+            endsAt: string | null;
+        };
+        /** @description Screen 144: how many other sessions of the member were signed out. */
+        StaffSessionsEndedView: {
+            ended: number;
+        };
+        StaffPasswordChangeView: {
+            /** @constant */
+            success: true;
+        };
+        /** @description The answer of a member who asks to link another phone: the old one keeps working until the new one is confirmed. */
+        SecondStepReplacementStartResult: {
+            ticket: string;
+            secret: string;
+            otpauthUri: string;
+        };
+        /** @description The eight new recovery codes in clear, shown once; every earlier one has just stopped working. */
+        SecondStepRecoveryCodesResult: {
+            recoveryCodes: string[];
+        };
+        StaffTeamView: {
+            members: components["schemas"]["StaffMemberView"][];
+            invitations: components["schemas"]["StaffInvitationView"][];
+        };
+        /** @description Screen 142: one member of the backoffice team. `secondStepSince` is `null` until a phone is linked, `lastSignInAt` until the first sign-in, and `isMe` marks the member who asks. */
+        StaffMemberView: {
+            tenantUserId: string;
+            firstName: string | null;
+            lastName: string | null;
+            role: components["schemas"]["IUserRole"];
+            email: string;
+            secondStepSince: string | null;
+            lastSignInAt: string | null;
+            isMe: boolean;
+        };
+        /** @description Screen 142: an invitation nobody has used or cancelled yet. `sentAt` is when its latest link was sent, never the link. */
+        StaffInvitationView: {
+            invitationId: string;
+            firstName: string;
+            lastName: string;
+            email: string;
+            role: components["schemas"]["IUserRole"];
+            /** Format: date-time */
+            sentAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            state: components["schemas"]["StaffInvitationState"];
+        };
+        /** @enum {string} */
+        StaffInvitationState: "PENDING" | "EXPIRED";
+        /** @description One member opened: `keepsAccount` when it is also a doctor or a patient, so leaving the team leaves that account open. */
+        StaffMemberDetailView: {
+            recoveryCodesLeft: number;
+            keepsAccount: boolean;
+            sessions: components["schemas"]["AccountSessionView"][];
+            tenantUserId: string;
+            firstName: string | null;
+            lastName: string | null;
+            role: components["schemas"]["IUserRole"];
+            email: string;
+            secondStepSince: string | null;
+            lastSignInAt: string | null;
+            isMe: boolean;
+        };
+        StaffMemberRemovedView: {
+            tenantUserId: string;
+        };
+        StaffInvitationCancelledView: {
+            invitationId: string;
+        };
         PatientSelfResponseView: components["schemas"]["PatientSelfView"] | null;
         /** @description U-168 / D-W45-10: the patient profile as the signed-in person reads it. The login email, AMKA and AFM never travel whole: `loginEmailMasked` (`e***a@example.gr`), `amkaMasked` (`•••••••2345`) and `afmMasked` (`•••••6789`) are the text a screen prints, `null` when nothing is stored. `firstName`/`lastName`, the login-phone facts (masked, D-47) and `loginEmailMasked` are resolved only by `GET /patient/me`; the other answers of this view omit them. */
         PatientSelfView: {
@@ -6630,6 +7374,47 @@ export interface components {
             total: number;
             nextCursor: string | null;
         };
+        StaffHistoryListView: {
+            items: components["schemas"]["StaffHistoryItemView"][];
+            nextCursor: string | null;
+        };
+        /** @description An entry as the team reads it. `subject.label` is empty once the account it named is deleted. */
+        StaffHistoryItemView: {
+            id: string;
+            /** Format: date-time */
+            at: string;
+            kind: components["schemas"]["StaffHistoryKind"];
+            action: components["schemas"]["StaffHistoryAction"];
+            actor: {
+                tenantUserId: string;
+                name: string;
+                role: components["schemas"]["IUserRole"];
+            };
+            subject: components["schemas"]["StaffHistorySubject"];
+            doctorId: string | null;
+            reason: string | null;
+            changes: components["schemas"]["StaffHistoryChange"][];
+        };
+        /** @enum {string} */
+        StaffHistoryKind: "DOCTOR" | "LICENSE" | "PACKAGE" | "APPOINTMENT" | "PAYMENT" | "TEAM" | "ACCOUNT";
+        /** @enum {string} */
+        StaffHistoryAction: "TEAM_INVITED" | "TEAM_INVITATION_RESENT" | "TEAM_INVITATION_CANCELLED" | "TEAM_JOINED" | "TEAM_ROLE_CHANGED" | "TEAM_SECOND_STEP_RESET" | "TEAM_SIGNED_OUT" | "TEAM_MEMBER_REMOVED" | "DOCTOR_APPROVED" | "DOCTOR_APPROVAL_WITHDRAWN" | "DOCTOR_REGISTRATION_STARTED" | "DOCTOR_REGISTRATION_COMPLETED" | "DOCTOR_DETAILS_CHANGED" | "LICENSE_GRANTED" | "LICENSE_RENEWED" | "LICENSE_CHANGED" | "LICENSE_REVOKED" | "SMS_PACKAGE_GRANTED" | "SMS_PACKAGE_REVOKED" | "ACCOUNT_BANNED" | "ACCOUNT_UNBANNED" | "ACCOUNT_DELETED";
+        /** @description What the action was on, with its name at that moment. */
+        StaffHistorySubject: {
+            type: components["schemas"]["StaffHistorySubjectType"];
+            id: string;
+            label: string;
+        };
+        /** @enum {string} */
+        StaffHistorySubjectType: "DOCTOR" | "STAFF" | "INVITATION" | "ACCOUNT";
+        /** @description One fact an action changed: codes, ISO instants or numbers as text, `null` for «none»; the client words them. */
+        StaffHistoryChange: {
+            field: components["schemas"]["StaffHistoryField"];
+            before: string | null;
+            after: string | null;
+        };
+        /** @enum {string} */
+        StaffHistoryField: "role" | "approval" | "marketplaceEndsAt" | "paymentsEndsAt" | "marketplaceState" | "paymentsState" | "marketplaceCost" | "paymentsCost" | "smsUnits" | "smsExpiresAt" | "accountState" | "registration" | "name" | "contact" | "specialty" | "practice-licence" | "description" | "photos" | "cv" | "languages" | "networks" | "services" | "prices" | "offices" | "hours" | "vacations" | "insurers" | "liability" | "booking" | "intent" | "articles" | "notifications";
         /** @description `sideCounts` is on the first page only: an account with both sides shows its chips from it (Π4). */
         MessagingConversationListView: {
             items: components["schemas"]["MessagingConversationView"][];
@@ -7438,6 +8223,113 @@ export interface components {
             read: boolean;
             unreadCount: number;
         };
+        /** @description Screen 148: every package of a doctor, newest grant first. */
+        StaffSmsPackageListView: components["schemas"]["BackofficeSmsPackageListItemView"][];
+        /** @description D-125 table Δ: a backoffice list row of a doctor's packages, flagged when the doctor's account was deleted. */
+        BackofficeSmsPackageListItemView: {
+            doctorAccountDeleted: boolean;
+            grantedByName: string | null;
+            revokedByName: string | null;
+            doctorId: string;
+            tenantId: string;
+            grantedByTenantUserId: string;
+            revokedByTenantUserId: string | null;
+            note: string | null;
+            id: string;
+            units: number;
+            remainingUnits: number;
+            /** Format: date-time */
+            grantedAt: string;
+            expiresAt: string | null;
+            revokedAt: string | null;
+        };
+        /** @description Screen 148: a package as the team reads it, with the names of who granted and who revoked it. */
+        StaffSmsPackageView: {
+            grantedByName: string | null;
+            revokedByName: string | null;
+            doctorId: string;
+            tenantId: string;
+            grantedByTenantUserId: string;
+            revokedByTenantUserId: string | null;
+            note: string | null;
+            id: string;
+            units: number;
+            remainingUnits: number;
+            /** Format: date-time */
+            grantedAt: string;
+            expiresAt: string | null;
+            revokedAt: string | null;
+        };
+        /** @description D-125 table Δ: the backoffice ledger page of one doctor, flagged when the doctor's account was deleted. */
+        BackofficeSmsLedgerPageView: {
+            doctorAccountDeleted: boolean;
+            items: components["schemas"]["BackofficeSmsLedgerEntryView"][];
+            nextCursor: string | null;
+            total: number;
+        };
+        /** @description A ledger line as stored and as the backoffice reads it: `error` is the reason vocabulary and the provider code. */
+        BackofficeSmsLedgerEntryView: {
+            error: string | null;
+            id: string;
+            packageId: string | null;
+            subjectType: string;
+            subjectId: string;
+            templateKey: string;
+            recipientMasked: string;
+            segments: number;
+            unitsCharged: number;
+            status: components["schemas"]["SmsLedgerStatus"];
+            /** Format: date-time */
+            sentAt: string;
+        };
+        /** @description Both categories, always, the marketplace first. */
+        StaffDoctorLicensesView: {
+            doctorId: string;
+            categories: components["schemas"]["StaffLicenseCategoryView"][];
+        };
+        /** @description `latestLicenseId` is what a grant of this category must name as `basedOnLicenseId`. */
+        StaffLicenseCategoryView: {
+            category: components["schemas"]["LicenseCategory"];
+            current: components["schemas"]["StaffLicenseView"] | null;
+            next: components["schemas"]["StaffLicenseView"] | null;
+            history: components["schemas"]["StaffLicenseView"][];
+            latestLicenseId: string | null;
+        };
+        /** @enum {string} */
+        LicenseCategory: "MARKETPLACE" | "PAYMENTS";
+        /** @description A licence as the team reads it. `replacedByLicenseId` is set on a revoked one a change put another in place of: it was changed, not taken away. */
+        StaffLicenseView: {
+            licenseId: string;
+            category: components["schemas"]["LicenseCategory"];
+            /** @enum {string} */
+            state: "active" | "expiring" | "expired" | "scheduled" | "revoked";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            cost: number | null;
+            comment: string | null;
+            grantedByName: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            revokedAt: string | null;
+            revokedReason: string | null;
+            replacedByLicenseId: string | null;
+        };
+        /** @description What a grant would write, without writing it; `total` adds the costs given, `null` when none was. */
+        StaffLicenseQuoteView: {
+            items: components["schemas"]["StaffLicenseQuoteItemView"][];
+            total: number | null;
+        };
+        StaffLicenseQuoteItemView: {
+            category: components["schemas"]["LicenseCategory"];
+            /** @enum {string} */
+            action: "new" | "renew";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        };
         /** @description `GET /user/me` (Β20α delta 1): an account with no profile row yet reads `null`; its first `PUT /user/me` creates it. */
         UserGetResponseView: components["schemas"]["UserViewExt"] | null;
         UserViewExt: {
@@ -7687,25 +8579,79 @@ export interface components {
             isReadSelected: boolean;
             isWriteSelected: boolean;
         };
-        /** @description U-169 / D-W51-12: `notificationEmail` (whole) only when the backoffice reads another account; the doctor reads the mask. */
-        DoctorProfileBaseView: {
+        StaffDoctorListView: {
+            items: components["schemas"]["StaffDoctorRowView"][];
+            nextCursor: string | null;
+            counts: components["schemas"]["StaffDoctorListCountsView"];
+        };
+        StaffDoctorRowView: {
             doctorId: string;
-            notificationEmailMasked: string | null;
-            notificationEmail?: string | null;
-            notificationEmailVerifiedAt: string | null;
-            facebook: string | null;
-            website: string | null;
-            instagram: string | null;
-            linkedin: string | null;
-            licenseNumber: string | null;
-            licenseObtainedDate: string | null;
-            appointmentsEnabled: boolean;
-            appointmentConfirmationMode: components["schemas"]["AppointmentConfirmationMode"];
-            cancellationCutoffHours: number;
-            minBookingNoticeHours: number;
-            maxBookingHorizonDays: number;
+            tenantUserId: string;
+            name: string | null;
+            specialty: string | null;
+            city: string | null;
+            avatarUrl: string | null;
+            approval: components["schemas"]["StaffDoctorApproval"];
+            marketplace: components["schemas"]["LicenseStandingView"] | null;
+            payments: components["schemas"]["LicenseStandingView"] | null;
+            banned: boolean;
             /** Format: date-time */
-            updatedAt: string;
+            registeredAt: string;
+            completedAt: string | null;
+        };
+        /**
+         * @description Where the approval of a doctor stands: `incomplete` has not finished the registration, `withdrawn` lost the approval.
+         * @enum {string}
+         */
+        StaffDoctorApproval: "incomplete" | "waiting" | "approved" | "withdrawn";
+        /** @description Screen 145: the licence one category of a doctor is read by, and how it stands. */
+        LicenseStandingView: {
+            state: components["schemas"]["LicenseStandingState"];
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        };
+        /**
+         * @description How a licence reads to the team at one instant. One that waits for an answer or was rejected never counted: it has no state.
+         * @enum {string}
+         */
+        LicenseStandingState: "active" | "expiring" | "expired" | "scheduled" | "revoked";
+        StaffDoctorListCountsView: {
+            waiting: number;
+            expiring: number;
+            expired: number;
+            banned: number;
+        };
+        StaffDoctorCardView: {
+            email: string | null;
+            phone: string | null;
+            notificationEmail: string | null;
+            taxNumber: string | null;
+            publicSlug: string | null;
+            approvalInfo: components["schemas"]["StaffDoctorApprovalInfoView"];
+            readiness: components["schemas"]["DoctorActivationReadinessResponse"];
+            /** @description The sections an unfinished registration still misses, by the rule and the names of `DoctorOnboardingProgressView.missing`; `null` once it is complete. */
+            registrationMissing: components["schemas"]["DoctorOnboardingSection"][] | null;
+            ban: components["schemas"]["StaffDoctorBanView"] | null;
+            doctorId: string;
+            tenantUserId: string;
+            name: string | null;
+            specialty: string | null;
+            city: string | null;
+            avatarUrl: string | null;
+            approval: components["schemas"]["StaffDoctorApproval"];
+            marketplace: components["schemas"]["LicenseStandingView"] | null;
+            payments: components["schemas"]["LicenseStandingView"] | null;
+            banned: boolean;
+            /** Format: date-time */
+            registeredAt: string;
+            completedAt: string | null;
+        };
+        StaffDoctorApprovalInfoView: {
+            at: string | null;
+            byName: string | null;
+            note: string | null;
         };
         DoctorActivationReadinessResponse: {
             facts: components["schemas"]["DoctorActivationFacts"];
@@ -7832,6 +8778,59 @@ export interface components {
         };
         /** @enum {string} */
         DoctorActivationSuggestionCode: "ADD_PROFILE_IMAGE" | "ADD_BIO" | "ADD_SPECIALIZATIONS" | "ADD_STUDIES" | "ADD_WORK_EXPERIENCE" | "ADD_QUALIFICATIONS" | "ADD_SPEAK_LANGUAGES" | "ADD_SERVICE_DESCRIPTIONS" | "VERIFY_LOGIN_PHONE";
+        /** @enum {string} */
+        DoctorOnboardingSection: "BASIC_INFO" | "CONTACT_EMAIL" | "PROFESSIONAL" | "OFFICE_ADDRESS" | "OFFICE_PHONE" | "OFFICE_PAYMENTS" | "SERVICE_PRICING" | "CALENDAR" | "LIABILITY" | "TERMS" | "ACTIVATION_INTENT";
+        StaffDoctorBanView: {
+            /** Format: date-time */
+            at: string;
+            reason: string | null;
+            byName: string | null;
+        };
+        StaffDoctorSummaryView: {
+            waiting: components["schemas"]["StaffDoctorSummaryGroupView"];
+            expiring: components["schemas"]["StaffDoctorSummaryGroupView"];
+        };
+        StaffDoctorSummaryGroupView: {
+            count: number;
+            items: components["schemas"]["StaffDoctorRowView"][];
+        };
+        StaffRegistrationLookupView: {
+            tenantUserId: string;
+            name: string | null;
+            doctorId: string | null;
+            /** @enum {string} */
+            state: "no-doctor" | "in-progress" | "completed";
+        };
+        DoctorVerificationView: {
+            id: string;
+            tenantUserId: string;
+            isVerified: boolean;
+            verifiedAt: string | null;
+            verifiedByTenantUserId: string | null;
+            verificationNote: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description U-169 / D-W51-12: `notificationEmail` (whole) only when the backoffice reads another account; the doctor reads the mask. */
+        DoctorProfileBaseView: {
+            doctorId: string;
+            notificationEmailMasked: string | null;
+            notificationEmail?: string | null;
+            notificationEmailVerifiedAt: string | null;
+            facebook: string | null;
+            website: string | null;
+            instagram: string | null;
+            linkedin: string | null;
+            licenseNumber: string | null;
+            licenseObtainedDate: string | null;
+            appointmentsEnabled: boolean;
+            appointmentConfirmationMode: components["schemas"]["AppointmentConfirmationMode"];
+            cancellationCutoffHours: number;
+            minBookingNoticeHours: number;
+            maxBookingHorizonDays: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         DoctorProfileOfficeListResponseView: components["schemas"]["DoctorProfileOfficeListItemView"][];
         /** @description D-W53-14 (U-231): one office of the list as its card shows it. `isPrimary`: the first one added (U-231.2); `coverImage`: the first image in its order, or `null`; `weeklyHours`: the usual hours in force, the days without hours left out, so an empty list is an office with no hours. The address and the floor are those of `office`. */
         DoctorProfileOfficeListItemView: {
@@ -7977,8 +8976,6 @@ export interface components {
          * @enum {string}
          */
         DoctorOnboardingState: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED" | "LOCKED";
-        /** @enum {string} */
-        DoctorOnboardingSection: "BASIC_INFO" | "CONTACT_EMAIL" | "PROFESSIONAL" | "OFFICE_ADDRESS" | "OFFICE_PHONE" | "OFFICE_PAYMENTS" | "SERVICE_PRICING" | "CALENDAR" | "LIABILITY" | "TERMS" | "ACTIVATION_INTENT";
         /** @description U-169 / D-W51-12: the contact email of the registration. The doctor reads it masked only; `notificationEmail` (whole) is present only when the backoffice reads another account, as it always did. */
         DoctorContactEmailView: {
             notificationEmailMasked: string | null;
@@ -12756,11 +13753,12 @@ export interface operations {
                     /** Format: email */
                     email: string;
                     password: string;
+                    supportsSecondStep?: boolean;
                 } | unknown | unknown;
             };
         };
         responses: {
-            /** @description The signed-in tenant user. The active-token and refresh-token cookies are set on the response; no token is ever returned in the body. Until the password is proven, every credential refusal is the same 401 EC412: an unknown email, an account without a password credential, an email that may not sign in, a disabled credential and a wrong password cannot be told apart, so this endpoint never answers SIGN_IN_NOT_AVAILABLE. Repeated failures for one email from one IP lock that pair with 403 USER_LOCKED; a banned account is told so (403 USER_LOCKED) only after the right password; the per-IP `login` class answers 429. */
+            /** @description With `signed-in`, the signed-in tenant user: the active-token and refresh-token cookies are set on the response and no token is ever returned in the body. With `second-step-required` no cookie is set: the right password belongs to an account of the backoffice team, and `secondStep.ticket` goes to `POST /auth/second-step/*`. Only a client that sends `supportsSecondStep: true` gets that answer; any other one is refused with 401 SIGN_IN_NOT_AVAILABLE after the right password. A member with no linked phone yet, or whose phone was reset, gets no ticket for a password: 401 SECOND_STEP_NEEDS_EMAIL_CODE after the right one, and signs in with the code of the email (`POST /auth/access/start` and `verify`). Until the password is proven, every credential refusal is the same 401 EC412: an unknown email, an account without a password credential, an email that may not sign in, a disabled credential, a wrong password and an account of the team cannot be told apart. Repeated failures for one email from one IP lock that pair with 403 USER_LOCKED; a banned account is told so (403 USER_LOCKED) only after the right password; the per-IP `login` class answers 429. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12897,11 +13895,12 @@ export interface operations {
                     email?: string;
                     mobilePhone?: string;
                     code: string;
+                    supportsSecondStep?: boolean;
                 } | unknown | unknown) & (unknown | unknown);
             };
         };
         responses: {
-            /** @description `signed-in` carries `tenantUser` and sets the session cookies; `registration-required` carries a single-use `registrationTicket` and creates nothing. A right code is spent even when the account may not sign in here, and three such accounts are refused with 401 SIGN_IN_NOT_AVAILABLE, with no cookie set and the account left unchanged: an account holding any role besides MEMBER and DOCTOR (it signs in with a password through `POST /auth/login`), an identifier the backoffice disabled (verified but no longer allowed to sign in), and a never-verified identifier of an account that may not activate itself (a doctor is activated by an admin). The role refusal comes before the ban check, so it is the same whether or not the account is banned; a banned MEMBER or DOCTOR account is 403 USER_LOCKED before its identifier is looked at. */
+            /** @description `signed-in` carries `tenantUser` and sets the session cookies; `registration-required` carries a single-use `registrationTicket` and creates nothing. `second-step-required` sets no cookie: the email belongs to an account of the backoffice team, the client sent `supportsSecondStep: true`, and `secondStep.ticket` goes to `POST /auth/second-step/*`; `secondStep` is absent from the other two outcomes. A right code is spent even when the account may not sign in here, and three such accounts are refused with 401 SIGN_IN_NOT_AVAILABLE, with no cookie set and the account left unchanged: an account holding any role besides MEMBER and DOCTOR (one of the team enters by email only, from a client that supports the second step), an identifier the backoffice disabled (verified but no longer allowed to sign in), and a never-verified identifier of an account that may not activate itself (a doctor is activated by an admin). The role refusal comes before the ban check, so it is the same whether or not the account is banned; a banned MEMBER or DOCTOR account is 403 USER_LOCKED before its identifier is looked at. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13196,7 +14195,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Acknowledgement of the delivery channel only; the number is never echoed back. The target account is always the session actor, so the body carries no identifier. Sending the caller own ALREADY verified number answers `alreadyVerified: true` without an SMS. An account whose phone channel the backoffice disabled (verified but no longer allowed to sign in) is refused with 401 SIGN_IN_NOT_AVAILABLE before any SMS is sent or any budget is charged, and attaching another number never re-enables that channel. A number that belongs to another account of the tenant is refused with 409 ALREADY_EXIST and the message of the register identity conflict ("Phone already exists for this tenant."), so the two flows cannot be told apart. A malformed number or an extra body property is 422; the per-IP `otp-send` class, the per-account send cap and the per-number cap shared with phone-register/phone-login answer 429. */
+            /** @description Acknowledgement of the delivery channel only; the number is never echoed back. The target account is always the session actor, so the body carries no identifier. Sending the caller own ALREADY verified number answers `alreadyVerified: true` without an SMS. An account whose phone channel the backoffice disabled (verified but no longer allowed to sign in) is refused with 401 SIGN_IN_NOT_AVAILABLE before any SMS is sent or any budget is charged, and attaching another number never re-enables that channel. A number that belongs to another account of the tenant is refused with 409 ALREADY_EXIST and the message of the register identity conflict ("Phone already exists for this tenant."), so the two flows cannot be told apart. A malformed number or an extra body property is 422; the per-IP `otp-send` class, the per-account send cap and the per-number cap shared with phone-register/phone-login answer 429. An account of the backoffice team is refused with 403 EC403 before anything is read or sent: it is changed only through `/auth/staff/me/*`. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13225,7 +14224,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Acknowledgement only, identical in shape to the start response. The body is empty by contract: the number is read from the live challenge, so a resend can neither retarget it nor skip the uniqueness gate. Without a live challenge the answer is 401 TOKEN_NOT_FOUND; a phone channel the backoffice disabled answers 401 SIGN_IN_NOT_AVAILABLE before the cooldown, the send budgets and the SMS; inside the resend cooldown, over a send cap or over the per-IP `otp-send` class it is 429; the uniqueness refusal of start applies here too as 409 ALREADY_EXIST with the same message ("Phone already exists for this tenant."). */
+            /** @description Acknowledgement only, identical in shape to the start response. The body is empty by contract: the number is read from the live challenge, so a resend can neither retarget it nor skip the uniqueness gate. Without a live challenge the answer is 401 TOKEN_NOT_FOUND; a phone channel the backoffice disabled answers 401 SIGN_IN_NOT_AVAILABLE before the cooldown, the send budgets and the SMS; inside the resend cooldown, over a send cap or over the per-IP `otp-send` class it is 429; the uniqueness refusal of start applies here too as 409 ALREADY_EXIST with the same message ("Phone already exists for this tenant."). An account of the backoffice team is refused with 403 EC403 before anything is read or sent: it is changed only through `/auth/staff/me/*`. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13256,7 +14255,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The updated session view of the caller, with `loginPhoneVerified` true and `loginPhoneMasked` filled; the full number never leaves auth. The code is single use and the number becomes usable for phone sign-in (D-04). A verify that REPLACES an already verified number signs every OTHER session of the account out at once, access tokens included, in the same transaction as the write; only the calling session, the one the request's refresh-token cookie names, goes on, and the response sets its fresh active-token and refresh-token cookies (never a token in the body). Without a live refresh-token cookie no session is kept and no cookie is set; a FIRST attach revokes nothing and sets no cookie. A phone channel the backoffice disabled answers 401 SIGN_IN_NOT_AVAILABLE and writes nothing. A wrong, expired or already consumed code is 401; too many wrong codes for the account or for the number is 429, as is the per-IP `otp-verify` class; a number taken by another account between start and verify is 409 ALREADY_EXIST with the same message as the register identity conflict ("Phone already exists for this tenant."); a malformed or extra body property is 422. */
+            /** @description The updated session view of the caller, with `loginPhoneVerified` true and `loginPhoneMasked` filled; the full number never leaves auth. The code is single use and the number becomes usable for phone sign-in (D-04). A verify that REPLACES an already verified number signs every OTHER session of the account out at once, access tokens included, in the same transaction as the write; only the calling session, the one the request's refresh-token cookie names, goes on, and the response sets its fresh active-token and refresh-token cookies (never a token in the body). Without a live refresh-token cookie no session is kept and no cookie is set; a FIRST attach revokes nothing and sets no cookie. A phone channel the backoffice disabled answers 401 SIGN_IN_NOT_AVAILABLE and writes nothing. A wrong, expired or already consumed code is 401; too many wrong codes for the account or for the number is 429, as is the per-IP `otp-verify` class; a number taken by another account between start and verify is 409 ALREADY_EXIST with the same message as the register identity conflict ("Phone already exists for this tenant."); a malformed or extra body property is 422. An account of the backoffice team is refused with 403 EC403 before anything is read or sent: it is changed only through `/auth/staff/me/*`. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13288,7 +14287,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Acknowledgement of the delivery channel only; the address is never echoed back. The code goes ONLY to the new address, in the language the request names (`?lang`, then `Accept-Language`), else the account's own, else `el`; the current email stays the login email until the code is verified. The target account is always the session actor, so the body carries no identifier. Sending the caller own ALREADY verified email answers `alreadyVerified: true` without an email. Refused before any code is sent or any budget is charged, in this order: an account whose email channel the backoffice disabled (verified but no longer allowed to sign in), or whose email was never loginable while it holds a role beyond MEMBER (an admin activates that channel), with 401 SIGN_IN_NOT_AVAILABLE; an account with a linked Google or Apple sign-in with 403 EC403 and the message "Forbidden: LOGIN_EMAIL_CHANGE_PROVIDER_LINKED:<providers>", where <providers> is `GOOGLE`, `APPLE` or `GOOGLE,APPLE` (the person unlinks the provider first); an address that belongs to another account of the tenant with 409 ALREADY_EXIST and the message of the register identity conflict ("Email already exists for this tenant."); the address of a deleted account under a live abuse measure with 403 USER_LOCKED. A malformed address, one over 254 characters or an extra body property is 422; the per-IP `otp-send` class, the per-account send cap and the per-address cap shared with the email sign-in and registration answer 429. */
+            /** @description Acknowledgement of the delivery channel only; the address is never echoed back. The code goes ONLY to the new address, in the language the request names (`?lang`, then `Accept-Language`), else the account's own, else `el`; the current email stays the login email until the code is verified. The target account is always the session actor, so the body carries no identifier. Sending the caller own ALREADY verified email answers `alreadyVerified: true` without an email. Refused before any code is sent or any budget is charged, in this order: an account whose email channel the backoffice disabled (verified but no longer allowed to sign in), or whose email was never loginable while it holds a role beyond MEMBER (an admin activates that channel), with 401 SIGN_IN_NOT_AVAILABLE; an account with a linked Google or Apple sign-in with 403 EC403 and the message "Forbidden: LOGIN_EMAIL_CHANGE_PROVIDER_LINKED:<providers>", where <providers> is `GOOGLE`, `APPLE` or `GOOGLE,APPLE` (the person unlinks the provider first); an address that belongs to another account of the tenant with 409 ALREADY_EXIST and the message of the register identity conflict ("Email already exists for this tenant."); the address of a deleted account under a live abuse measure with 403 USER_LOCKED. A malformed address, one over 254 characters or an extra body property is 422; the per-IP `otp-send` class, the per-account send cap and the per-address cap shared with the email sign-in and registration answer 429. An account of the backoffice team is refused with 403 EC403 before anything is read or sent: it is changed only through `/auth/staff/me/*`. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13317,7 +14316,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Acknowledgement only, identical in shape to the start response. The body is empty by contract: the address is read from the live challenge, so a resend can neither retarget it nor skip a gate of start. Without a live challenge the answer is 401 TOKEN_NOT_FOUND; an email channel the backoffice disabled answers 401 SIGN_IN_NOT_AVAILABLE and a linked Google or Apple answers 403 "Forbidden: LOGIN_EMAIL_CHANGE_PROVIDER_LINKED:<providers>", both before the cooldown, the send budgets and the email; inside the resend cooldown, over a send cap or over the per-IP `otp-send` class it is 429; the uniqueness refusal of start applies here too as 409 ALREADY_EXIST with the same message ("Email already exists for this tenant."). */
+            /** @description Acknowledgement only, identical in shape to the start response. The body is empty by contract: the address is read from the live challenge, so a resend can neither retarget it nor skip a gate of start. Without a live challenge the answer is 401 TOKEN_NOT_FOUND; an email channel the backoffice disabled answers 401 SIGN_IN_NOT_AVAILABLE and a linked Google or Apple answers 403 "Forbidden: LOGIN_EMAIL_CHANGE_PROVIDER_LINKED:<providers>", both before the cooldown, the send budgets and the email; inside the resend cooldown, over a send cap or over the per-IP `otp-send` class it is 429; the uniqueness refusal of start applies here too as 409 ALREADY_EXIST with the same message ("Email already exists for this tenant."). An account of the backoffice team is refused with 403 EC403 before anything is read or sent: it is changed only through `/auth/staff/me/*`. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13348,7 +14347,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Only `loginEmailMasked`, the new login email as its owner reads it (`e***i@example.gr`); the whole address never leaves auth. The code is single use; the address becomes the verified login email, usable for the email code and for the password of the account, which stays as it was, and the old address stops signing in. A verify that REPLACES an email the account signed in with signs every OTHER session of the account out at once, access tokens included, in the same transaction as the write; only the calling session, the one the request's refresh-token cookie names, goes on, and the response sets its fresh active-token and refresh-token cookies (never a token in the body). Without a live refresh-token cookie no session is kept and no cookie is set; a FIRST email revokes nothing and sets no cookie. A notice of the change is queued to the PREVIOUS email (to the verified login phone by SMS when there was none) and never names the new address. An email channel the backoffice disabled answers 401 SIGN_IN_NOT_AVAILABLE and a Google or Apple linked since start answers 403 "Forbidden: LOGIN_EMAIL_CHANGE_PROVIDER_LINKED:<providers>"; both write nothing. A wrong, expired or already consumed code is 401; a code burned by wrong guesses, and too many wrong codes for the account or for the address, is 403 USER_LOCKED; the per-IP `otp-verify` class is 429; an address taken by another account between start and verify is 409 ALREADY_EXIST with the same message as the register identity conflict ("Email already exists for this tenant."); a malformed or extra body property is 422. */
+            /** @description Only `loginEmailMasked`, the new login email as its owner reads it (`e***i@example.gr`); the whole address never leaves auth. The code is single use; the address becomes the verified login email, usable for the email code and for the password of the account, which stays as it was, and the old address stops signing in. A verify that REPLACES an email the account signed in with signs every OTHER session of the account out at once, access tokens included, in the same transaction as the write; only the calling session, the one the request's refresh-token cookie names, goes on, and the response sets its fresh active-token and refresh-token cookies (never a token in the body). Without a live refresh-token cookie no session is kept and no cookie is set; a FIRST email revokes nothing and sets no cookie. A notice of the change is queued to the PREVIOUS email (to the verified login phone by SMS when there was none) and never names the new address. An email channel the backoffice disabled answers 401 SIGN_IN_NOT_AVAILABLE and a Google or Apple linked since start answers 403 "Forbidden: LOGIN_EMAIL_CHANGE_PROVIDER_LINKED:<providers>"; both write nothing. A wrong, expired or already consumed code is 401; a code burned by wrong guesses, and too many wrong codes for the account or for the address, is 403 USER_LOCKED; the per-IP `otp-verify` class is 429; an address taken by another account between start and verify is 409 ALREADY_EXIST with the same message as the register identity conflict ("Email already exists for this tenant."); a malformed or extra body property is 422. An account of the backoffice team is refused with 403 EC403 before anything is read or sent: it is changed only through `/auth/staff/me/*`. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13492,7 +14491,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The credential owner and its new version; no password material ever leaves. The target is always the session actor. Every OTHER session of the account is signed out at once, access tokens included; only the calling session, the one the request refresh-token cookie names, goes on, and the response sets its fresh active-token and refresh-token cookies (never a token in the body). Without a live refresh-token cookie no session is kept and no cookie is set. A wrong current password is 401 EC412 (USER_MISTAKE_PASSWORD_OR_EMAIL), which is NOT the end of the session: the session ends only with 401 EC401; an account without a password is 404 EC404 (set one with `set-password` instead); a current or new password shorter than 8 characters or longer than the allowed length, a missing field or an extra body property is 422. */
+            /** @description The credential owner and its new version; no password material ever leaves. The target is always the session actor. Every OTHER session of the account is signed out at once, access tokens included; only the calling session, the one the request refresh-token cookie names, goes on, and the response sets its fresh active-token and refresh-token cookies (never a token in the body). Without a live refresh-token cookie no session is kept and no cookie is set. A wrong current password is 401 EC412 (USER_MISTAKE_PASSWORD_OR_EMAIL), which is NOT the end of the session: the session ends only with 401 EC401; an account without a password is 404 EC404 (set one with `set-password` instead); a current or new password shorter than 8 characters or longer than the allowed length, a missing field or an extra body property is 422. An account of the backoffice team is refused with 403 EC403 before anything is read or sent: it is changed only through `/auth/staff/me/*`. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13521,7 +14520,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Acknowledgement of the delivery channel only. The target is always the caller own login email, taken from the session, so the request carries no identifier and the address is never echoed back. Refused with 401 SIGN_IN_NOT_AVAILABLE when that email is not both verified and loginable. */
+            /** @description Acknowledgement of the delivery channel only. The target is always the caller own login email, taken from the session, so the request carries no identifier and the address is never echoed back. Refused with 401 SIGN_IN_NOT_AVAILABLE when that email is not both verified and loginable. An account of the backoffice team is refused with 403 EC403 before anything is read or sent: it is changed only through `/auth/staff/me/*`. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13553,7 +14552,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The credential owner and its new version. A caller without a credential gets version 1, an existing one is bumped and re-enabled. The OTP is single use. Every OTHER session is signed out at once, its access token included. The calling session, the one the request's refresh-token cookie names, goes on: the response sets its fresh active-token and refresh-token cookies, and no token is ever returned in the body. Without a live refresh-token cookie no session is kept and no cookie is set, so the caller signs in again. */
+            /** @description The credential owner and its new version. A caller without a credential gets version 1, an existing one is bumped and re-enabled. The OTP is single use. Every OTHER session is signed out at once, its access token included. The calling session, the one the request's refresh-token cookie names, goes on: the response sets its fresh active-token and refresh-token cookies, and no token is ever returned in the body. Without a live refresh-token cookie no session is kept and no cookie is set, so the caller signs in again. An account of the backoffice team is refused with 403 EC403 before anything is read or sent: it is changed only through `/auth/staff/me/*`. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -13773,6 +14772,730 @@ export interface operations {
                         status: "success" | "error";
                         message: string;
                         data: components["schemas"]["LegalAcceptanceRecordListView"];
+                    };
+                };
+            };
+        };
+    };
+    verifySecondStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ticket: string;
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 140: the signed-in member, with the session cookies set. A wrong answer is 401 EC011 with `details.attemptsLeft`, and the ticket still works; the fifth one of the account, phone and recovery codes together, locks it for 15 minutes with 403 USER_LOCKED and `details.retryAfterSeconds`, for a new ticket too. A spent, expired or unknown ticket, and an account banned, deleted, demoted or signed out everywhere since the first step, are the same 401 EC010: the member signs in again. Never cached. A code is accepted once: the same one again is a wrong code. The ticket must be one of `state: "code"`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["SecondStepVerifyResult"];
+                    };
+                };
+            };
+        };
+    };
+    recoverSecondStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ticket: string;
+                    recoveryCode: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 140: as with the phone, and `recoveryCodesLeft` says how many codes are still unused. A recovery code works once; case, dashes and spaces are ignored. A wrong answer is 401 EC011 with `details.attemptsLeft`, and the ticket still works; the fifth one of the account, phone and recovery codes together, locks it for 15 minutes with 403 USER_LOCKED and `details.retryAfterSeconds`, for a new ticket too. A spent, expired or unknown ticket, and an account banned, deleted, demoted or signed out everywhere since the first step, are the same 401 EC010: the member signs in again. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["SecondStepRecoveryResult"];
+                    };
+                };
+            };
+        };
+    };
+    startSecondStepSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ticket: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 140: `secret` for typing by hand and `otpauthUri` for the QR image. The same ticket always answers the same secret, so a page may read it again; nothing is stored in the database yet. The ticket must be one of `state: "setup"`: a spent, expired or unknown one, or an account that linked a phone meanwhile, is 401 EC010. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["SecondStepSetupStartResult"];
+                    };
+                };
+            };
+        };
+    };
+    confirmSecondStepSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ticket: string;
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 140: the signed-in member, with the session cookies set, and the eight recovery codes (`XXXX-XXXX`), the only time they are ever shown. A wrong answer is 401 EC011 with `details.attemptsLeft`, and the ticket still works; the fifth one of the account, phone and recovery codes together, locks it for 15 minutes with 403 USER_LOCKED and `details.retryAfterSeconds`, for a new ticket too. A spent, expired or unknown ticket, and an account banned, deleted, demoted or signed out everywhere since the first step, are the same 401 EC010: the member signs in again. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["SecondStepSetupConfirmResult"];
+                    };
+                };
+            };
+        };
+    };
+    openStaffInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 140: `token` is the fragment of the link, sent only in the body. An unknown, expired, cancelled or used invitation, and one whose email has an account by now, are the same 401 EC010. Nothing is spent. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffInvitationOpenView"];
+                    };
+                };
+            };
+        };
+    };
+    acceptStaffInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 140: the account, its password (12 to 128 characters, else 422) and its profile are written together and the invitation is spent; two accepts at once make one account. No cookie is set: `secondStep` is a ticket of `state: "setup"`, which links the phone. An invitation that does not work is 401 EC010, as in the open. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffInvitationAcceptResult"];
+                    };
+                };
+            };
+        };
+    };
+    getStaffMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Screen 140: the role and name of the member, the login email masked, since when a phone is linked and how many recovery codes are unused. `session.endsAt` is twelve hours after the second step, whatever the traffic; without a request for `session.idleSeconds` it ends earlier. A session without a backoffice role is 403 EC403, a guest 401 EC401. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffMeView"];
+                    };
+                };
+            };
+        };
+    };
+    endMyOtherStaffSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Screen 144: `ended` is how many other devices were signed in. They are out at once, access tokens included; this one goes on, and the response sets its fresh cookies. A request whose own session was renewed a moment ago by another one is 403 EC015: nothing ended, and the member tries again. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffSessionsEndedView"];
+                    };
+                };
+            };
+        };
+    };
+    changeMyStaffPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    currentPassword: string;
+                    newPassword: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 144: every other device is signed out at once; this one goes on, and the response sets its fresh cookies. A new password under 12 characters is 422 and costs no answer. A wrong current one is 401 EC412 with `details.attemptsLeft`. Five wrong answers of the account, password, phone and recovery codes together, lock it for 15 minutes with 403 USER_LOCKED and `details.retryAfterSeconds`, the sign-in too. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffPasswordChangeView"];
+                    };
+                };
+            };
+        };
+    };
+    startMySecondStepReplacement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 144: `code` is six digits of the linked phone or a recovery code, which is then spent. `secret` is for typing by hand, `otpauthUri` for the QR image; the ticket lives 15 minutes. The linked phone works until the other one is confirmed. A wrong code is 401 EC011 with `details.attemptsLeft`. Five wrong answers of the account, password, phone and recovery codes together, lock it for 15 minutes with 403 USER_LOCKED and `details.retryAfterSeconds`, the sign-in too. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["SecondStepReplacementStartResult"];
+                    };
+                };
+            };
+        };
+    };
+    confirmMySecondStepReplacement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ticket: string;
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 144: the earlier phone and every earlier recovery code stop working, and the eight new ones (`XXXX-XXXX`) are shown this once. Every other device is signed out at once; this one goes on, and the response sets its fresh cookies. A request whose own session was renewed a moment ago by another one is 403 EC015: nothing changed, and the same ticket and code still work. A spent, expired, unknown or foreign ticket is 401 EC010; a wrong code is 401 EC011 with `details.attemptsLeft` and leaves the ticket. Five wrong answers of the account, password, phone and recovery codes together, lock it for 15 minutes with 403 USER_LOCKED and `details.retryAfterSeconds`, the sign-in too. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["SecondStepRecoveryCodesResult"];
+                    };
+                };
+            };
+        };
+    };
+    renewMyRecoveryCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 144: the eight new codes, shown this once; every earlier one stops working. `code` is six digits of the linked phone or a recovery code. A wrong one is 401 EC011 with `details.attemptsLeft`. Five wrong answers of the account, password, phone and recovery codes together, lock it for 15 minutes with 403 USER_LOCKED and `details.retryAfterSeconds`, the sign-in too. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["SecondStepRecoveryCodesResult"];
+                    };
+                };
+            };
+        };
+    };
+    getStaffTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Screen 142: `members` are the live accounts with a role of the team, oldest first; `secondStepSince` is null until a phone is linked and `lastSignInAt` until the first sign-in. `invitations` are the ones nobody has used or cancelled: `EXPIRED` once their 48 hours are over, `sentAt` when the latest link left. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffTeamView"];
+                    };
+                };
+            };
+        };
+    };
+    getStaffTeamMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantUserId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Screen 142: the member, the unused recovery codes and the devices signed in now, as `listMySessions` describes them; `current` only on the own device of the ADMIN who asks. `keepsAccount` is true for a member who is also a doctor or a patient: a removal takes the team away and leaves that account open. An account outside the team is 404. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffMemberDetailView"];
+                    };
+                };
+            };
+        };
+    };
+    changeStaffTeamMemberRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantUserId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    role: "ADMIN" | "SEMI_ADMIN" | "SUPPORT";
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 142: the member is signed out everywhere and signs in again with the new role. The role the member already has changes nothing. The change and its entry in the history of the team are written together. The own account is 403, an account outside the team 404, and the last ADMIN neither loses the role nor leaves (422). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffMemberDetailView"];
+                    };
+                };
+            };
+        };
+    };
+    resetStaffTeamMemberSecondStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantUserId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 142: the member is signed out everywhere and links a phone at the next sign-in; a lock after wrong codes is lifted. The change and its entry in the history of the team are written together. The own account is 403, an account outside the team 404, and the last ADMIN neither loses the role nor leaves (422). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffMemberDetailView"];
+                    };
+                };
+            };
+        };
+    };
+    signOutStaffTeamMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantUserId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Screen 142: every session ends at once, and so does a sign-in that is half way. The change and its entry in the history of the team are written together. The own account is 403, an account outside the team 404, and the last ADMIN neither loses the role nor leaves (422). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffMemberDetailView"];
+                    };
+                };
+            };
+        };
+    };
+    removeStaffTeamMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantUserId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 142: the account is deleted and never opens again; its email may be invited anew, and what the member did stays in the history. A member already removed gets the same answer. With `keepsAccount` the account stays open as a doctor or a patient and only leaves the team, signed out everywhere; a second call then finds no member (404). The change and its entry in the history of the team are written together. The own account is 403, an account outside the team 404, and the last ADMIN neither loses the role nor leaves (422). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffMemberRemovedView"];
+                    };
+                };
+            };
+        };
+    };
+    inviteStaffTeamMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    firstName: string;
+                    lastName: string;
+                    /** @enum {string} */
+                    role: "ADMIN" | "SEMI_ADMIN" | "SUPPORT";
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 142: the email with the link has left; the link itself is never part of an answer. An earlier open invitation of the same email stops working. An email that has an account is 409 EC415 and gets no email. An email that could not be sent is 502 EC502, and nothing was stored. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffInvitationView"];
+                    };
+                };
+            };
+        };
+    };
+    resendStaffTeamInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invitationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Screen 142: the same invitation with a new link for 48 hours; the earlier link stops working once the new one has left. One used, cancelled or unknown is 404. An email that has an account is 409 EC415 and gets no email. An email that could not be sent is 502 EC502, and nothing was stored. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffInvitationView"];
+                    };
+                };
+            };
+        };
+    };
+    cancelStaffTeamInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invitationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Screen 142: its link stops working at once. One used, cancelled or unknown is 404. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffInvitationCancelledView"];
+                    };
+                };
+            };
+        };
+    };
+    banAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantUserId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tenantId?: string;
+                    /** @enum {unknown} */
+                    type: "WARNING" | "PERMANENTLY";
+                    reason: string;
+                    /** Format: date-time */
+                    bannedAt?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 149: every session of the account ends at once and it cannot sign in. The written reason is mandatory and goes to the history of the team. The own account and a member of the team are 403; a deleted or unknown account is 404. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["BanView"];
+                    };
+                };
+            };
+        };
+    };
+    unbanAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantUserId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 149: the ban that was lifted; the account signs in again. The written reason is mandatory and goes to the history of the team. An account without a ban is 404. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["BanView"];
                     };
                 };
             };
@@ -14770,6 +16493,65 @@ export interface operations {
                         status: "success" | "error";
                         message: string;
                         data: components["schemas"]["MessagingDoctorSettingsView"];
+                    };
+                };
+            };
+        };
+    };
+    listStaffHistory: {
+        parameters: {
+            query?: {
+                kind?: "DOCTOR" | "LICENSE" | "PACKAGE" | "APPOINTMENT" | "PAYMENT" | "TEAM" | "ACCOUNT";
+                doctorId?: string;
+                actorId?: string;
+                q?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default 20 and at most 50 a page; `nextCursor` goes in `cursor` for the next page, null on the last one. `q` looks in the name of the member and in the name of what the entry is about, without accents or case, every word in the same name. ADMIN reads every tenant and SEMI_ADMIN its own; SUPPORT reads the entries of its tenant for one doctor at a time, and without `doctorId` gets 403. `before` and `after` are codes, ISO instants or numbers as text, `null` for none. `actor.name` and `subject.label` are the names of that moment, empty when there was none; `subject.label` is also empty, and `reason` null, once the account is deleted. 401 without a session, 403 for any role outside the backoffice, 422 for a cursor of another list. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffHistoryListView"];
+                    };
+                };
+            };
+        };
+    };
+    getStaffHistoryEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The entry as in the list. An entry the member may not read, of another tenant or, for SUPPORT, about no doctor, is the same 404 as one that does not exist. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffHistoryItemView"];
                     };
                 };
             };
@@ -16073,6 +17855,314 @@ export interface operations {
             };
         };
     };
+    listStaffSmsPackages: {
+        parameters: {
+            query: {
+                doctorId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Screen 148: every package, newest grant first, with who granted and who revoked it by name (`null` without a name). A package counts while `revokedAt` is `null` and `expiresAt` is `null` or ahead; the balance is the sum of their `remainingUnits`. `doctorAccountDeleted` marks a doctor whose account was deleted. A doctor of another tenant is 403. For ADMIN, SEMI_ADMIN and SUPPORT; any other account is 403 EC403, a guest 401 EC401. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffSmsPackageListView"];
+                    };
+                };
+            };
+        };
+    };
+    grantStaffSmsPackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    doctorId: string;
+                    units: number;
+                    /** Format: date-time */
+                    expiresAt?: string;
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 148: `units` from 1 to 100000; without `expiresAt` the package never expires, and one that is not ahead is 422. The `Idempotency-Key` header is mandatory (422 `IDEMPOTENCY_KEY_REQUIRED`): the same key with the same body answers what the first call answered and grants nothing more, with another body it is 409 `IDEMPOTENCY_KEY_REUSED`, and while the first call still runs 409 `IDEMPOTENCY_IN_PROGRESS`. A doctor of another tenant is 403, a deleted one 404. For ADMIN, SEMI_ADMIN and SUPPORT; any other account is 403 EC403, a guest 401 EC401. Never cached. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffSmsPackageView"];
+                    };
+                };
+            };
+        };
+    };
+    revokeStaffSmsPackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                packageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 148: its units stop counting at once, with `reason` in the history of the team. A package already revoked answers 200 as the first revoke left it. For ADMIN and SEMI_ADMIN only: SUPPORT is 403 EC403 like any other account, a guest 401 EC401. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffSmsPackageView"];
+                    };
+                };
+            };
+        };
+    };
+    listStaffSmsLedger: {
+        parameters: {
+            query: {
+                doctorId: string;
+                limit?: string;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Screen 148: one page ordered by `sentAt desc, id desc`, the recipient masked as stored; `cursor` is the `nextCursor` of the previous page and `error` the reason a message was not sent. A doctor of another tenant is 403. For ADMIN, SEMI_ADMIN and SUPPORT; any other account is 403 EC403, a guest 401 EC401. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["BackofficeSmsLedgerPageView"];
+                    };
+                };
+            };
+        };
+    };
+    getStaffDoctorLicenses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doctorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Screen 147: `categories` holds both, always, `MARKETPLACE` first: `current` counts now, `next` starts later, `history` every other one newest first. `state` is `expiring` when it ends within 30 Athens days and no other goes on from it without a gap, so a `current` that expires can have a `next`. `latestLicenseId` is what a grant names as `basedOnLicenseId`. A `revoked` licence with `replacedByLicenseId` was changed, not taken away. ADMIN reaches a doctor of every tenant, the others of their own only (403); an unknown or deleted doctor is 404. For ADMIN, SEMI_ADMIN and SUPPORT; any other account is 403 EC403, a guest 401 EC401. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffDoctorLicensesView"];
+                    };
+                };
+            };
+        };
+    };
+    grantStaffDoctorLicenses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doctorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    items: {
+                        /** @enum {string} */
+                        category: "MARKETPLACE" | "PAYMENTS";
+                        term: {
+                            /** @enum {integer} */
+                            months?: 6 | 12 | 24;
+                            until?: string;
+                        };
+                        cost?: number;
+                        /** Format: uuid */
+                        basedOnLicenseId: string | null;
+                    }[];
+                    comment?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 147: all of `items` or none, each category once. A term is `months` (6, 12 or 24) or `until`, a day that ends at midnight in Athens. A licence that has not ended is continued from its end, otherwise the new one starts now; 31/8 and six months is 28/2 or 29/2. `months` count after the last licence; an `until` before the next licence starts fills the gap in front of it. 422 EC422 with `details` `{ category, currentEndsAt, nextStartsAt, refusal, latestUntil }` when `until` is not after the current end (`NOT_AFTER_CURRENT_END`), falls inside a later licence (`PAST_NEXT_START`), is past (`IN_THE_PAST`) or over ten years away (`TOO_FAR`); `currentEndsAt` is `null` when no licence counts now. 409 EC415 when the licences changed since they were read: nothing is written, read them again. `categories` holds both, always, `MARKETPLACE` first: `current` counts now, `next` starts later, `history` every other one newest first. `state` is `expiring` when it ends within 30 Athens days and no other goes on from it without a gap, so a `current` that expires can have a `next`. `latestLicenseId` is what a grant names as `basedOnLicenseId`. A `revoked` licence with `replacedByLicenseId` was changed, not taken away. ADMIN reaches a doctor of every tenant, the others of their own only (403); an unknown or deleted doctor is 404. For ADMIN, SEMI_ADMIN and SUPPORT; any other account is 403 EC403, a guest 401 EC401. Never cached. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffDoctorLicensesView"];
+                    };
+                };
+            };
+        };
+    };
+    quoteStaffDoctorLicenses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doctorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    items: {
+                        /** @enum {string} */
+                        category: "MARKETPLACE" | "PAYMENTS";
+                        term: {
+                            /** @enum {integer} */
+                            months?: 6 | 12 | 24;
+                            until?: string;
+                        };
+                        cost?: number;
+                        /** Format: uuid */
+                        basedOnLicenseId: string | null;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 147: one item per category asked for, by the rules and the refusals of the grant. `total` adds the costs given, `null` when none was. ADMIN reaches a doctor of every tenant, the others of their own only (403); an unknown or deleted doctor is 404. For ADMIN, SEMI_ADMIN and SUPPORT; any other account is 403 EC403, a guest 401 EC401. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffLicenseQuoteView"];
+                    };
+                };
+            };
+        };
+    };
+    changeStaffLicense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                licenseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    until: string;
+                    cost?: number;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 147: with the same last day only the cost changes, on the same licence and id. With another day the licence keeps its start and takes a new id; the old one stays in the history. Without `cost` the cost stays. 422 EC422 with `details` `{ category, currentEndsAt, nextStartsAt, refusal, latestUntil }` when the day is past (`IN_THE_PAST`), too far (`TOO_FAR`), before the start (`BEFORE_START`) or past the next licence (`PAST_NEXT_START`), and without `details` when nothing changes. 409 EC415 when the licences changed since they were read: nothing is written, read them again. A licence that ended, was revoked or was changed is the same 409. `categories` holds both, always, `MARKETPLACE` first: `current` counts now, `next` starts later, `history` every other one newest first. `state` is `expiring` when it ends within 30 Athens days and no other goes on from it without a gap, so a `current` that expires can have a `next`. `latestLicenseId` is what a grant names as `basedOnLicenseId`. A `revoked` licence with `replacedByLicenseId` was changed, not taken away. For ADMIN and SEMI_ADMIN only: SUPPORT is 403 EC403 like any other account, a guest 401 EC401. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffDoctorLicensesView"];
+                    };
+                };
+            };
+        };
+    };
+    revokeStaffLicense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                licenseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Screen 147: at once, with `reason` in the history of the team. A licence that ended, was revoked or was changed meanwhile is 409 EC415 and nothing is written. `categories` holds both, always, `MARKETPLACE` first: `current` counts now, `next` starts later, `history` every other one newest first. `state` is `expiring` when it ends within 30 Athens days and no other goes on from it without a gap, so a `current` that expires can have a `next`. `latestLicenseId` is what a grant names as `basedOnLicenseId`. A `revoked` licence with `replacedByLicenseId` was changed, not taken away. For ADMIN and SEMI_ADMIN only: SUPPORT is 403 EC403 like any other account, a guest 401 EC401. Never cached. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffDoctorLicensesView"];
+                    };
+                };
+            };
+        };
+    };
     getMyProfile: {
         parameters: {
             query?: never;
@@ -16140,7 +18230,10 @@ export interface operations {
     listAvailabilities: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -16165,7 +18258,10 @@ export interface operations {
     createAvailability: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -16266,7 +18362,10 @@ export interface operations {
     getAvailability: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 availabilityId: string;
             };
@@ -16293,7 +18392,10 @@ export interface operations {
     deleteAvailability: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 availabilityId: string;
             };
@@ -16320,7 +18422,10 @@ export interface operations {
     updateAvailability: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 availabilityId: string;
             };
@@ -16365,7 +18470,10 @@ export interface operations {
     replaceAvailabilitySchedule: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 availabilityId: string;
             };
@@ -16453,7 +18561,10 @@ export interface operations {
     listAvailabilityOutsideSchedule: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 availabilityId: string;
             };
@@ -16541,7 +18652,10 @@ export interface operations {
     listAvailabilityOverrides: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 availabilityId: string;
             };
@@ -16568,7 +18682,10 @@ export interface operations {
     createAvailabilityOverride: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 availabilityId: string;
             };
@@ -16607,7 +18724,10 @@ export interface operations {
     deleteAvailabilityOverride: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 availabilityId: string;
                 overrideId: string;
@@ -16635,7 +18755,10 @@ export interface operations {
     updateAvailabilityOverride: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 availabilityId: string;
                 overrideId: string;
@@ -16675,7 +18798,10 @@ export interface operations {
     replaceAvailabilityDay: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 availabilityId: string;
                 date: string;
@@ -16714,7 +18840,10 @@ export interface operations {
     deleteAvailabilityDay: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 availabilityId: string;
                 date: string;
@@ -16742,7 +18871,10 @@ export interface operations {
     listAvailabilityOutsideDay: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 availabilityId: string;
                 date: string;
@@ -16781,7 +18913,10 @@ export interface operations {
     listAvailabilityVacations: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -16806,7 +18941,10 @@ export interface operations {
     createAvailabilityVacation: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -16839,7 +18977,10 @@ export interface operations {
     listAvailabilityOutsideVacation: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -16872,7 +19013,10 @@ export interface operations {
     deleteAvailabilityVacation: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 vacationId: string;
             };
@@ -17285,12 +19429,202 @@ export interface operations {
             };
         };
     };
+    listStaffDoctors: {
+        parameters: {
+            query?: {
+                lang?: "el" | "en";
+                language?: "el" | "en";
+                q?: string;
+                view?: "all" | "waiting" | "expiring" | "expired" | "banned";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of a list of doctors, 20 by default and 50 at most, with `counts`: how many doctors `waiting`, `expiring`, `expired` and `banned` hold, whatever is searched. `view`: `all` (the default, the newest registration first); `waiting`, the registration complete and no approval, a withdrawn one included, the registration completed first at the top; `expiring`, a licence that ends within 30 days on the platform calendar with none after it, the earliest end first; `expired`, a doctor who was granted a licence and holds none now or later, of either kind; `banned`. A banned doctor is in `all` and `banned` alone. `q` from two characters (below that the list is read whole): every word of the name in any order without accents or capitals, Greek or Latin; the login email (a part before the «@», or a whole address) or the contact email; the login phone with or without +30 and spaces, from four digits also any part of it; the beginning of the tax number. «%» and «_» are characters. `nextCursor` belongs to its `view`: in another one, or altered, it answers 422. `marketplace` and `payments` are the licence of now, else the one that comes, else the newest of the past, `null` for a kind the doctor never held. A deleted account is never listed; ADMIN reads every tenant, SEMI_ADMIN and SUPPORT their own. Never cached (`no-store`). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffDoctorListView"];
+                    };
+                };
+            };
+        };
+    };
+    getStaffDoctor: {
+        parameters: {
+            query?: {
+                lang?: "el" | "en";
+                language?: "el" | "en";
+            };
+            header?: never;
+            path: {
+                doctorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The row of the list with the contact, the tax number and the public slug. `readiness` is the answer of `getDoctorActivationReadiness`, unchanged. `registrationMissing`: the sections an unfinished registration still misses, as `missing` of `getDoctorOnboardingProgress` reads them; `[]` when nothing but the completion is left, `null` once the registration is complete. `approvalInfo`: who approved and when, with the note; for a withdrawn approval, who withdrew it and when from the history of the team, with the reason as the note; nothing for a doctor who waits. `ban` is `null` for an account that is not banned. A doctor that is missing, deleted or of another tenant answers 404 alike. Never cached (`no-store`). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffDoctorCardView"];
+                    };
+                };
+            };
+        };
+    };
+    getStaffDoctorSummary: {
+        parameters: {
+            query?: {
+                lang?: "el" | "en";
+                language?: "el" | "en";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The first three doctors of the lists `waiting` and `expiring`, in their order, and how many each holds. Never cached (`no-store`). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffDoctorSummaryView"];
+                    };
+                };
+            };
+        };
+    };
+    lookupDoctorRegistration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    identifier: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The account of the member's own tenant whose login email or login mobile is `identifier`, whole: a Greek mobile with or without +30 and spaces, else 422. `state`: `no-doctor` (`doctorId` is `null`; `startDoctorOnboarding` with `X-Doctor-Account` opens the registration), `in-progress` or `completed`. An unknown account, a deleted one, one of the team and the member's own answer 404 alike; a banned one answers 409 `ACCOUNT_BANNED`. Rate limited per IP under the `onboarding` class. Never cached (`no-store`). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["StaffRegistrationLookupView"];
+                    };
+                };
+            };
+        };
+    };
+    approveDoctor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doctorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    verificationNote?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The approval as it stands. `verificationNote` is optional, 3 to 500 characters. A doctor already approved answers as it stands: nothing is written, recorded or announced again. A doctor who has not finished the registration answers 422 `DOCTOR_ONBOARDING_INCOMPLETE`; one that is missing, deleted or of another tenant, and the doctor account of the member itself, answer 403 alike. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorVerificationView"];
+                    };
+                };
+            };
+        };
+    };
+    withdrawDoctorApproval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doctorId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The approval as it stands, with the `reason` (3 to 500 characters, required) as its `verificationNote`; the doctor waits again and leaves the public search. A doctor who is not approved answers as it stands and nothing is recorded. SUPPORT, and a doctor that is missing, deleted or of another tenant, answer 403. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "success" | "error";
+                        message: string;
+                        data: components["schemas"]["DoctorVerificationView"];
+                    };
+                };
+            };
+        };
+    };
     getDoctorProfileBase: {
         parameters: {
             query?: {
                 tenantUserId?: string;
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -17315,7 +19649,10 @@ export interface operations {
     updateDoctorProfileBase: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -17361,7 +19698,10 @@ export interface operations {
             query?: {
                 doctorId?: string;
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -17388,7 +19728,10 @@ export interface operations {
             query?: {
                 tenantUserId?: string;
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -17413,7 +19756,10 @@ export interface operations {
     createDoctorProfileOffice: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -17461,7 +19807,10 @@ export interface operations {
             query?: {
                 tenantUserId?: string;
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 officeId: string;
             };
@@ -17488,7 +19837,10 @@ export interface operations {
     deleteDoctorProfileOffice: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 officeId: string;
             };
@@ -17522,7 +19874,10 @@ export interface operations {
     updateDoctorProfileOffice: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 officeId: string;
             };
@@ -17587,7 +19942,10 @@ export interface operations {
             query?: {
                 tenantUserId?: string;
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -17612,7 +19970,10 @@ export interface operations {
     startDoctorOnboarding: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -17644,7 +20005,10 @@ export interface operations {
     saveDoctorOnboardingBasicInfo: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -17687,7 +20051,10 @@ export interface operations {
     setDoctorOnboardingNotificationEmail: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -17719,7 +20086,10 @@ export interface operations {
     cancelDoctorPendingNotificationEmail: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -17808,7 +20178,10 @@ export interface operations {
     saveDoctorOnboardingProfessional: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -17841,7 +20214,10 @@ export interface operations {
     saveDoctorOnboardingLicense: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -17876,7 +20252,10 @@ export interface operations {
     saveDoctorOnboardingOffice: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -17937,7 +20316,10 @@ export interface operations {
     saveDoctorOnboardingServicePricing: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -17972,7 +20354,10 @@ export interface operations {
     setDoctorOnboardingCalendar: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18006,7 +20391,10 @@ export interface operations {
     saveDoctorOnboardingLiability: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18053,7 +20441,10 @@ export interface operations {
     saveDoctorOnboardingPaymentsInterest: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18087,7 +20478,10 @@ export interface operations {
     saveDoctorOnboardingActivationIntent: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18120,7 +20514,10 @@ export interface operations {
     completeDoctorOnboarding: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18139,7 +20536,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The saved registration after the write, the same `DoctorOnboardingProgressView` the progress read answers (the clients open `missing[0]`). Rate limited per IP under the `onboarding` class, one budget for every registration write (429 past it). A refusal answers 422 with its marker in the message. A registration that still lacks a section is refused before any write with `DOCTOR_ONBOARDING_INCOMPLETE` (and `DOCTOR_UNDER_MINIMUM_AGE` or `DOCTOR_TERMS_NOT_ACCEPTED` where they apply); read the progress again and open `missing[0]`. The older checks run first and answer 422 with their own marker: `DOCTOR_NOTIFICATION_EMAIL_MISSING` or `DOCTOR_NOTIFICATION_EMAIL_UNVERIFIED`, `DEFAULT_DOCTOR_SERVICE_MISSING`, `DEFAULT_DOCTOR_SERVICE_PRICE_INVALID` or `DEFAULT_DOCTOR_SERVICE_DURATION_INVALID`, and `DOCTOR_ONBOARDING_OFFICE_MISSING`, `DOCTOR_ONBOARDING_OFFICE_PHONE_MISSING` or `DOCTOR_ONBOARDING_OFFICE_ADDRESS_MISSING`; a registration without the liability answer is refused with 400, and one without its activation intent with 422 (`activation intent info is required before completion`). A registration that is already completed completes once (U-183.5): a second call answers the saved registration and writes no new completion date, no new welcome message and no sales answer. */
+            /** @description The saved registration after the write, the same `DoctorOnboardingProgressView` the progress read answers (the clients open `missing[0]`). Rate limited per IP under the `onboarding` class, one budget for every registration write (429 past it). A refusal answers 422 with its marker in the message. A registration that still lacks a section is refused before any write with `DOCTOR_ONBOARDING_INCOMPLETE` (and `DOCTOR_UNDER_MINIMUM_AGE` or `DOCTOR_TERMS_NOT_ACCEPTED` where they apply); read the progress again and open `missing[0]`. The older checks run first and answer 422 with their own marker: `DOCTOR_NOTIFICATION_EMAIL_MISSING` or `DOCTOR_NOTIFICATION_EMAIL_UNVERIFIED`, `DEFAULT_DOCTOR_SERVICE_MISSING`, `DEFAULT_DOCTOR_SERVICE_PRICE_INVALID` or `DEFAULT_DOCTOR_SERVICE_DURATION_INVALID`, and `DOCTOR_ONBOARDING_OFFICE_MISSING`, `DOCTOR_ONBOARDING_OFFICE_PHONE_MISSING` or `DOCTOR_ONBOARDING_OFFICE_ADDRESS_MISSING`; a registration without the liability answer is refused with 400, and one without its activation intent with 422 (`activation intent info is required before completion`). A registration that is already completed completes once (U-183.5): a second call answers the saved registration and writes no new completion date, no new welcome message and no sales answer. Screen 150: with `X-Doctor-Account` the answer is `{ state, missing }` instead: `completed`, or `waiting-for-doctor` when only the terms (`TERMS`) or the code of the contact email (`CONTACT_EMAIL`) are missing, which the doctor alone gives; an email then asks the doctor for them, and another press within 10 minutes answers 409 `ALREADY_SENT` with `details.retryAt`. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -18242,7 +20639,10 @@ export interface operations {
             query?: {
                 tenantUserId?: string;
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18269,7 +20669,10 @@ export interface operations {
             query?: {
                 tenantUserId?: string;
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18289,7 +20692,10 @@ export interface operations {
     replaceDoctorLiabilityContract: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18325,7 +20731,10 @@ export interface operations {
             query?: {
                 tenantUserId?: string;
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18386,7 +20795,10 @@ export interface operations {
                 lang?: "el" | "en";
                 language?: "el" | "en";
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18469,7 +20881,10 @@ export interface operations {
             query?: {
                 tenantUserId?: string;
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18494,7 +20909,10 @@ export interface operations {
     createDoctorProfileImage: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18539,7 +20957,10 @@ export interface operations {
             query?: {
                 tenantUserId?: string;
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 imageId: string;
             };
@@ -18566,7 +20987,10 @@ export interface operations {
     deleteDoctorProfileImage: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 imageId: string;
             };
@@ -18600,7 +21024,10 @@ export interface operations {
     updateDoctorProfileImage: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 imageId: string;
             };
@@ -18639,7 +21066,10 @@ export interface operations {
     reorderDoctorProfileImages: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18672,7 +21102,10 @@ export interface operations {
     createDoctorProfileOfficeImage: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 officeId: string;
             };
@@ -18710,7 +21143,10 @@ export interface operations {
     deleteDoctorProfileOfficeImage: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 officeId: string;
                 imageId: string;
@@ -18745,7 +21181,10 @@ export interface operations {
     updateDoctorProfileOfficeImage: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 officeId: string;
                 imageId: string;
@@ -18784,7 +21223,10 @@ export interface operations {
     reorderDoctorProfileOfficeImages: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 officeId: string;
             };
@@ -18821,7 +21263,10 @@ export interface operations {
             query?: {
                 tenantUserId?: string;
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 language: "el" | "en";
             };
@@ -18852,7 +21297,10 @@ export interface operations {
                 lang?: "el" | "en";
                 language?: "el" | "en";
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18881,7 +21329,10 @@ export interface operations {
                 lang?: "el" | "en";
                 language?: "el" | "en";
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18906,7 +21357,10 @@ export interface operations {
     replaceDoctorSpecializations: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18943,7 +21397,10 @@ export interface operations {
                 lang?: "el" | "en";
                 language?: "el" | "en";
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18972,7 +21429,10 @@ export interface operations {
                 lang?: "el" | "en";
                 language?: "el" | "en";
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -18997,7 +21457,10 @@ export interface operations {
     replaceDoctorInsurers: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -19065,7 +21528,10 @@ export interface operations {
                 lang?: "el" | "en";
                 language?: "el" | "en";
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -19090,7 +21556,10 @@ export interface operations {
     replaceDoctorSpeakLanguages: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -19125,7 +21594,10 @@ export interface operations {
             query?: {
                 tenantUserId?: string;
             };
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -19150,7 +21622,10 @@ export interface operations {
     replaceDoctorCredentials: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -19195,7 +21670,10 @@ export interface operations {
     listAddressSearchSuggestions: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -19227,7 +21705,10 @@ export interface operations {
     getAddressSearchDetails: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -19259,7 +21740,10 @@ export interface operations {
     listProfessionals: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -19284,7 +21768,10 @@ export interface operations {
     listAllowedDoctorServices: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -19309,7 +21796,10 @@ export interface operations {
     listDoctorServices: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -19334,7 +21824,10 @@ export interface operations {
     createDoctorService: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -19381,7 +21874,10 @@ export interface operations {
     reorderDoctorServices: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -19412,7 +21908,10 @@ export interface operations {
     getDoctorService: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 doctorServiceId: string;
             };
@@ -19439,7 +21938,10 @@ export interface operations {
     deleteDoctorService: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 doctorServiceId: string;
             };
@@ -19466,7 +21968,10 @@ export interface operations {
     updateDoctorService: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 doctorServiceId: string;
             };
@@ -19515,7 +22020,10 @@ export interface operations {
     saveDoctorServiceTranslation: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 doctorServiceId: string;
                 language: string;
@@ -19550,7 +22058,10 @@ export interface operations {
     deleteDoctorServiceTranslation: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Only a member of the backoffice team sends it: the `tenantUserId` of the doctor account the call acts for, a live account of the same tenant that is neither of the team nor the member's own. A member of the team that changes a doctor by one of these routes without it gets 403 `ON_BEHALF_REQUIRED`; for a doctor and a patient nothing changes. Any other role, account or route answers 403 `ON_BEHALF_NOT_ALLOWED`, and so do a SUPPORT member on a DELETE and a body that names another account; a banned account answers 409 `ACCOUNT_BANNED`. A change writes its entry in the history of the team. */
+                "X-Doctor-Account"?: string;
+            };
             path: {
                 doctorServiceId: string;
                 language: string;

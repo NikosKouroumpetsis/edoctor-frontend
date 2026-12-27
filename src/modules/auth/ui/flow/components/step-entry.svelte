@@ -56,6 +56,16 @@
 <div class={cn(flowHeadClass, 'gap-6 tablet:gap-5')}>
 	<Wordmark />
 	<FlowTitle {flow} id={titleId}>{m.auth_prompt_title({}, options)}</FlowTitle>
+	{#if flow.notice}
+		<!-- Wave 7.1 · `/login?reason=idle` (the prototype's `signin/idle`): why the sign-in is asked again. -->
+		<p
+			role="status"
+			data-testid="auth-notice"
+			class="w-full rounded-md bg-foreground/5 px-4 py-3 text-center text-body-md text-foreground"
+		>
+			{flow.notice}
+		</p>
+	{/if}
 </div>
 <form class={flowColumnClass} onsubmit={onSubmit} novalidate>
 	<div class="flex flex-row items-stretch">
@@ -106,6 +116,7 @@
 		<FieldMessage error={flow.error} class="mt-0" data-testid="auth-error" />
 	{/if}
 	<Button
+		tone="contrast"
 		type="submit"
 		label={m.auth_prompt_continue({}, options)}
 		size="lg"

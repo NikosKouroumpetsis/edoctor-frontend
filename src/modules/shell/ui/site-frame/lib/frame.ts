@@ -20,6 +20,12 @@ export const doctorOnboardingPath = '/doctor/onboarding';
  */
 export const doctorDashboardPath = '/doctor';
 
+/** Wave 7.1 · screen 140: where the eDoctor team works; only a member of it is ever shown the way. */
+const backofficePath = '/backoffice';
+
+/** Wave 7.1 · screen 140: the page an invited member of the team opens from the email, the sign-in's own frame. */
+const staffInvitationPath = '/staff-invitation';
+
 /** Wave 4.0 · screens 50 and 55 (D-W4-20, D-W4-51): «Τα ραντεβού μου» and «Οι συγγενείς μου», the application's words. */
 const appointmentsPath = '/appointments';
 const relativesPath = '/profile/relatives';
@@ -167,6 +173,38 @@ export function buildAccountEntries(
 	];
 }
 
+/**
+ * Wave 7.1 · screen 140: the account menu of a member of the eDoctor team on the public site — «Backoffice», «Κέντρο
+ * βοήθειας», «Αποσύνδεση», and nothing of a patient's. Below 744 the same three are the page of «Προφίλ».
+ */
+export function buildStaffAccountEntries(
+	messageOptions: FrameMessageOptions,
+	href: LocalizedHref
+): AccountEntry[] {
+	return [
+		{
+			key: 'backoffice',
+			kind: 'link',
+			label: m.account_menu_backoffice({}, messageOptions),
+			href: href(backofficePath),
+			emphasis: true
+		},
+		{
+			key: 'help',
+			kind: 'link',
+			label: m.nav_help({}, messageOptions),
+			href: href('/help'),
+			separated: true
+		},
+		{
+			key: 'sign-out',
+			kind: 'sign-out',
+			label: m.account_menu_sign_out({}, messageOptions),
+			separated: true
+		}
+	];
+}
+
 const trimmed = (basePath: string) =>
 	basePath.length > 1 ? basePath.replace(/\/+$/, '') : basePath;
 
@@ -269,6 +307,26 @@ export function buildBottomNavItems(
 				SETTINGS_PAGES.test(path) ||
 				NOTIFICATIONS_PAGES.test(path)
 		}
+	];
+}
+
+/** Wave 7.1 · screen 140: the capsule of a member of the eDoctor team — the search, the backoffice and the account's page. */
+export function buildStaffBottomNavItems(
+	messageOptions: FrameMessageOptions,
+	href: LocalizedHref,
+	basePath: string
+): BottomNavItem[] {
+	const [explore, , , , profile] = buildBottomNavItems(messageOptions, href, basePath);
+	return [
+		explore,
+		{
+			key: 'backoffice',
+			label: m.tab_backoffice({}, messageOptions),
+			icon: 'briefcase-outline',
+			href: href(backofficePath),
+			current: false
+		},
+		profile
 	];
 }
 
@@ -412,6 +470,13 @@ const DOCTOR_DASHBOARD_PAGES =
 const CANCEL_LINK_PAGES = /^\/a\/[^/]+$/u;
 
 /**
+ * Wave 7.1 · screen 141: the pages of the eDoctor team (`/backoffice`, its menu and its four sections with what is under them)
+ * — a group of routes with its own bar, ☰ and capsule, so the site's frame draws none of its own there. An address under
+ * them that is no page, and any of them for somebody who is not of the team, is the site's «not found» (`status` ≥ 400).
+ */
+const BACKOFFICE_PAGES = /^\/backoffice(?:\/menu|\/(?:doctors|team|history|account)(?:\/.+)?)?$/u;
+
+/**
  * 🔴 U-81.2 / P-W3 §3.1: the frame's top bar on `basePath` (the path without the language) — `site` the whole bar
  * (from 744, U-16.3), `brand` only the mark over a thin line (the booking from 744, record §3.4: nothing leads away
  * from it), `logo` the same mark at every width (the cancel link's page, D-W51-72), `none` no bar of the frame (the
@@ -422,9 +487,40 @@ export function frameHeaderOf(basePath: string, status = 200): FrameHeader {
 	if (status >= 400) return 'site';
 	const path = trimmed(basePath);
 	if (ONBOARDING_PAGES.test(path) || DOCTOR_DASHBOARD_PAGES.test(path)) return 'none';
+	if (BACKOFFICE_PAGES.test(path)) return 'none';
 	if (BOOKING_PAGES.test(path)) return 'brand';
 	if (CANCEL_LINK_PAGES.test(path)) return 'logo';
 	return 'site';
+}
+
+/** The pages of one person's account, a patient's or a doctor's, and the ways to a visit: none of them is the team's. */
+const ACCOUNT_PAGES = [
+	/^\/(?:favorites|profile)$/u,
+	MESSAGES_PAGES,
+	APPOINTMENTS_PAGES,
+	RELATIVES_PAGES,
+	SETTINGS_PAGES,
+	NOTIFICATIONS_PAGES,
+	BOOKING_PAGES,
+	ONBOARDING_PAGES,
+	DOCTOR_DASHBOARD_PAGES
+];
+
+/** «Απόρρητο» and «Εργαλεία τρίτων και cookies» (D-W45-29): anybody's, a guest's too, so the team's as well. */
+const OPEN_PROFILE_PAGES = /^\/profile\/(?:privacy|third-party-tools)$/u;
+
+/** What the frame shows a member of the eDoctor team in place of a page: the menu of «Προφίλ», or the notice. */
+export type StaffPlace = 'menu' | 'notice';
+
+/**
+ * Wave 7.1 · screen 140: a page that asks a patient (or a doctor) to sign in, opened by a member of the eDoctor team: the
+ * page is not drawn, so it neither waits for ever nor asks the sign-in again and again. `null`: every other page.
+ */
+export function staffPlaceOf(basePath: string): StaffPlace | null {
+	const path = trimmed(basePath);
+	if (path === '/profile') return 'menu';
+	if (OPEN_PROFILE_PAGES.test(path)) return null;
+	return ACCOUNT_PAGES.some((pages) => pages.test(path)) ? 'notice' : null;
 }
 
 /** The pages that end without the footer at every width; an error page under them has it again (U-61.1). */
@@ -433,6 +529,7 @@ const FOOTERLESS_PAGES = [
 	CANCEL_LINK_PAGES,
 	ONBOARDING_PAGES,
 	DOCTOR_DASHBOARD_PAGES,
+	BACKOFFICE_PAGES,
 	APPOINTMENTS_PAGES,
 	RELATIVES_PAGES,
 	SETTINGS_PAGES,
@@ -469,13 +566,15 @@ export function showsSiteFooter(basePath: string, status = 200): boolean {
 export function showsBottomNav(basePath: string, status = 200): boolean {
 	if (status >= 400) return true;
 	const path = trimmed(basePath);
-	if (path === '/login') return false;
+	if (path === '/login' || path === staffInvitationPath) return false;
 	// U-84 Π2: a conversation and «Προηγούμενες συνομιλίες» are pushed over the tabs, as in the application.
 	if (/^\/messages\/[^/]+$/u.test(path)) return false;
 	// 🔴 U-81.2 (wave 3): the booking and the sign-up are pushed over the tabs, as in the application: their own bar.
 	if (BOOKING_PAGES.test(path) || ONBOARDING_PAGES.test(path)) return false;
 	// 🔴 D-W51-16 (wave 5.1): the doctor's dashboard has its own capsule (Σήμερα · Μηνύματα · Μενού), never the patient's.
 	if (DOCTOR_DASHBOARD_PAGES.test(path)) return false;
+	// Wave 7.1 (screen 141): the team's pages have their own capsule (Αρχική · Γιατροί · Μενού), never the patient's.
+	if (BACKOFFICE_PAGES.test(path)) return false;
 	// 🔴 D-W51-72: the cancel link's page leads nowhere — no capsule of an account.
 	if (CANCEL_LINK_PAGES.test(path)) return false;
 	// 🔴 U-81.2 (wave 4.0, P-W4 §3.3): an appointment and what it opens, the rating and a relative's form are pushed over
@@ -492,7 +591,7 @@ export function showsBottomNav(basePath: string, status = 200): boolean {
 }
 
 /** The pages that are the application's own below 744 (U-81.1, Ε2): no footer there, the site's footer from 744. */
-const pagesWithoutPhoneFooter = ['/login', '/profile', '/favorites'];
+const pagesWithoutPhoneFooter = ['/login', staffInvitationPath, '/profile', '/favorites'];
 
 /**
  * Whether the footer waits for 744 on `basePath`: the tabs of `/profile` and `/favorites`, the sheet of `/login` and,

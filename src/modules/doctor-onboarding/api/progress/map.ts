@@ -2,6 +2,7 @@ import type { DoctorOnboardingProgressView } from '$shared/lib/api-client';
 import type {
 	DoctorOnboardingCalendarCategory,
 	DoctorOnboardingGender,
+	DoctorOnboardingHandOver,
 	DoctorOnboardingOfficeFacts,
 	DoctorOnboardingParkingKind,
 	DoctorOnboardingPaymentOption,
@@ -175,4 +176,10 @@ export function mapDoctorOnboardingProgress(
 				}
 			: null
 	};
+}
+
+/** Wave 7.2 · screen 150: what the server answers when the team ends a sign-up; `null` for an answer that is neither. */
+export function mapDoctorOnboardingHandOver(value: unknown): DoctorOnboardingHandOver | null {
+	const state = typeof value === 'object' && value !== null ? (value as Record_).state : null;
+	return state === 'completed' || state === 'waiting-for-doctor' ? state : null;
 }

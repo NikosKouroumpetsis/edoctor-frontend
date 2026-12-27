@@ -1,3 +1,4 @@
+export { focusFirstInvalid } from './focus';
 export {
 	createForm,
 	FormController,

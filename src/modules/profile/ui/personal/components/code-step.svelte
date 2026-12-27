@@ -4,7 +4,7 @@
 	import { TextField } from '$shared/ui/molecules/text-field';
 	import { TextButton } from '$shared/ui/primitives/text-button';
 	import type { CodeChallenge } from '../hooks/use-code-challenge.svelte';
-	import { focusFirstInvalid } from '../lib/focus';
+	import { focusFirstInvalid } from '$shared/lib/form';
 	import SaveButton from './save-button.svelte';
 
 	let {

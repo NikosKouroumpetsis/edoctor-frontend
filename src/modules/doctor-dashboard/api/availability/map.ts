@@ -169,8 +169,9 @@ export function mapDoctorVacations(view: unknown): DoctorVacationFacts[] | null 
 }
 
 /**
- * 🔴 D-W53-62 · U-65.6: the appointments a proposal leaves out, field by field — an id, a start, an office, the name the
- * doctor's list shows (text, never markup) and the services; one that lacks any is left out. `null` for no list.
+ * 🔴 D-W53-62 · U-65.6: the appointments a proposal leaves out, field by field — an id, a start, an office (one that lacks
+ * any is left out), the name the doctor's list shows (text, never markup) and the services. Wave 7.2: for the team the
+ * server sends no name and no service, and the appointment still counts (`patientName: ''`). `null` for no list.
  */
 export function mapDoctorOutsideAppointments(
 	view: unknown
@@ -181,9 +182,9 @@ export function mapDoctorOutsideAppointments(
 		const row = record(entry);
 		const id = uuid(row?.id);
 		const officeId = uuid(row?.officeId);
-		const patientName = text(row?.patientName);
+		const patientName = text(row?.patientName) ?? '';
 		const startTime = typeof row?.startTime === 'string' ? row.startTime : '';
-		if (!id || !officeId || !patientName || Number.isNaN(Date.parse(startTime))) continue;
+		if (!id || !officeId || Number.isNaN(Date.parse(startTime))) continue;
 		if (list.some((known) => known.id === id)) continue;
 		const services = Array.isArray(row?.serviceTitles) ? row.serviceTitles : [];
 		list.push({

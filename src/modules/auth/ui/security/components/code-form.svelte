@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { m } from '$paraglide/messages.js';
+	import { focusFirstInvalid } from '$shared/lib/form';
 	import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 	import { InlineNotice } from '$shared/ui/molecules/inline-notice';
 	import { PasswordField } from '$shared/ui/molecules/password-field';
@@ -16,7 +17,6 @@
 	} from '$modules/auth/lib/security';
 	import type { PasswordCode } from '../hooks/use-password-code.svelte';
 	import type { Security } from '../hooks/use-security.svelte';
-	import { focusFirstInvalid } from '../lib/focus';
 	import SaveButton from './save-button.svelte';
 
 	let {

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { m } from '$paraglide/messages.js';
 	import { useId } from '$shared/lib/headless';
+	import { mayDeleteHere } from '$shared/state/on-behalf';
 	import { CheckRows } from '$shared/ui/molecules/check-rows';
 	import { InlineNotice } from '$shared/ui/molecules/inline-notice';
 	import { NoticeCard } from '$shared/ui/molecules/notice-card';
@@ -20,6 +21,7 @@
 	let { locale, kind, id, cvHref, onClose }: DoctorCredentialProps = $props();
 
 	const options = $derived({ locale });
+	const mayDelete = mayDeleteHere();
 	const texts = $derived(doctorCredentialTexts(kind, locale));
 	const fromMessageId = useId(undefined, 'doctor-credential-from-message');
 	const toMessageId = useId(undefined, 'doctor-credential-to-message');
@@ -191,7 +193,7 @@
 				/>
 			{/if}
 		</form>
-		{#if id !== null}
+		{#if id !== null && mayDelete}
 			<button
 				type="button"
 				data-testid="doctor-credential-delete"

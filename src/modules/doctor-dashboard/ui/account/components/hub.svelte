@@ -2,6 +2,7 @@
 	import { m } from '$paraglide/messages.js';
 	import { useId } from '$shared/lib/headless';
 	import type { SupportedLocale } from '$shared/preferences/i18n/locales';
+	import { getOnBehalfOptional } from '$shared/state/on-behalf';
 	import { NoticeCard } from '$shared/ui/molecules/notice-card';
 	import { IconButton } from '$shared/ui/primitives/icon-button';
 	import type { DoctorAccountFacts } from '$modules/doctor-dashboard/api/account';
@@ -28,6 +29,7 @@
 	} = $props();
 
 	const options = $derived({ locale });
+	const behalf = getOnBehalfOptional();
 	const titleId = useId(undefined, 'doctor-account-title');
 	const email = $derived(doctorContactEmailRow(facts.contactEmail, locale));
 	const insurance = $derived(doctorInsuranceRow(facts.liability, locale));
@@ -75,35 +77,38 @@
 				class="mt-4"
 			/>
 		{/if}
-		<ul class="mt-2 flex flex-col">
-			<Row
-				glyph="shield-checkmark-outline"
-				label={m.doctor_account_licences({}, options)}
-				has={m.doctor_account_licences_row({}, options)}
-				href={links.page('licences')}
-				testId="doctor-account-row-licences"
-			/>
-		</ul>
-
-		<h3
-			data-testid="doctor-account-services-title"
-			class="mt-6 text-body-md font-semibold text-muted-foreground"
-		>
-			{m.doctor_account_services({}, options)}
-		</h3>
-		<p data-testid="doctor-account-services-lead" class="mt-1 text-body-md text-muted-foreground">
-			{m.doctor_account_services_lead({}, options)}
-		</p>
-		<div data-testid="doctor-account-services" class="mt-2">
-			{#each account.services as service (service.id)}
-				<Service
-					{locale}
-					{service}
-					asking={account.asking}
-					onWant={() => void account.ask(service.id)}
+		<!-- The licences and what eDoctor gives are on the doctor's card for the team (screens 146, 147). -->
+		{#if !behalf}
+			<ul class="mt-2 flex flex-col">
+				<Row
+					glyph="shield-checkmark-outline"
+					label={m.doctor_account_licences({}, options)}
+					has={m.doctor_account_licences_row({}, options)}
+					href={links.page('licences')}
+					testId="doctor-account-row-licences"
 				/>
-			{/each}
-		</div>
+			</ul>
+
+			<h3
+				data-testid="doctor-account-services-title"
+				class="mt-6 text-body-md font-semibold text-muted-foreground"
+			>
+				{m.doctor_account_services({}, options)}
+			</h3>
+			<p data-testid="doctor-account-services-lead" class="mt-1 text-body-md text-muted-foreground">
+				{m.doctor_account_services_lead({}, options)}
+			</p>
+			<div data-testid="doctor-account-services" class="mt-2">
+				{#each account.services as service (service.id)}
+					<Service
+						{locale}
+						{service}
+						asking={account.asking}
+						onWant={() => void account.ask(service.id)}
+					/>
+				{/each}
+			</div>
+		{/if}
 
 		<h3
 			data-testid="doctor-account-details-title"
@@ -128,15 +133,17 @@
 				href={links.page('insurance')}
 				testId="doctor-account-row-insurance"
 			/>
-			<Row
-				glyph="document-text-outline"
-				label={m.legal_document_doctor_marketplace_terms({}, options)}
-				has={terms.has}
-				missing={terms.missing}
-				note={terms.upcoming}
-				href={terms.edition === 'upcoming' ? links.termsUpcoming : links.terms}
-				testId="doctor-account-row-terms"
-			/>
+			{#if !behalf}
+				<Row
+					glyph="document-text-outline"
+					label={m.legal_document_doctor_marketplace_terms({}, options)}
+					has={terms.has}
+					missing={terms.missing}
+					note={terms.upcoming}
+					href={terms.edition === 'upcoming' ? links.termsUpcoming : links.terms}
+					testId="doctor-account-row-terms"
+				/>
+			{/if}
 		</ul>
 	</div>
 </section>

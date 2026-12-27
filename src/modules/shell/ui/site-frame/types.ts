@@ -24,7 +24,8 @@ export type AccountEntry =
 				| 'relatives'
 				| 'account-settings'
 				| 'help'
-				| 'doctor';
+				| 'doctor'
+				| 'backoffice';
 			kind: 'link';
 			label: string;
 			description?: string;

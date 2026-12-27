@@ -1,7 +1,13 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { m } from '$paraglide/messages.js';
-	import { AFM_LENGTH, AMKA_LENGTH, createForm, Validators } from '$shared/lib/form';
+	import {
+		AFM_LENGTH,
+		AMKA_LENGTH,
+		createForm,
+		focusFirstInvalid,
+		Validators
+	} from '$shared/lib/form';
 	import type { SupportedLocale } from '$shared/preferences/i18n/locales';
 	import { InlineNotice } from '$shared/ui/molecules/inline-notice';
 	import { TextField } from '$shared/ui/molecules/text-field';
@@ -14,7 +20,6 @@
 	} from '$modules/profile/lib/personal';
 	import type { PersonalIdKind } from '$modules/profile/types';
 	import type { Personal } from '../hooks/use-personal.svelte';
-	import { focusFirstInvalid } from '../lib/focus';
 	import SaveButton from './save-button.svelte';
 
 	let {

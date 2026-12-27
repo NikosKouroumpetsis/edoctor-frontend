@@ -22,9 +22,13 @@
 	const destination = $derived(
 		controller.draft.read('contactEmail', 'notificationEmail', '').trim() || null
 	);
-	const shown = $derived(
-		controller.progress?.contactEmail.notificationEmailMasked ?? destination ?? ''
+	const onFile = $derived(controller.progress?.contactEmail.notificationEmailMasked ?? null);
+	const shown = $derived(onFile ?? destination ?? '');
+	// Wave 7.2 · screen 150: the address the team wrote is confirmed by its code alone; the server knows whose it is.
+	const confirmable = $derived(
+		destination !== null || (controller.walk === 'ready' && onFile !== null)
 	);
+	let verified = false;
 	let code = $state('');
 	let error = $state<string | null>(null);
 	let feedback = $state<{ kind: 'wait' | 'sent'; message: string } | null>(null);
@@ -48,7 +52,8 @@
 	// the address's, once the server's progress is here (never before the router has started: D-W3-31).
 	$effect(() => {
 		const progress = controller.progress;
-		if (progress && controller.ready && !destination) untrack(() => controller.replace('email'));
+		if (progress && controller.ready && !confirmable && !verified)
+			untrack(() => controller.replace('email'));
 	});
 
 	const resender = createMutation(() => ({
@@ -57,11 +62,16 @@
 	}));
 
 	async function verify() {
-		if (!destination || !isValidEmailCode(code) || controller.saving) return;
+		if (!confirmable || !isValidEmailCode(code) || controller.saving) return;
 		error = null;
 		feedback = null;
 		const answer = await controller.save(
-			[{ kind: 'verify-email', input: { notificationEmail: destination, code } }],
+			[
+				{
+					kind: 'verify-email',
+					input: destination ? { notificationEmail: destination, code } : { code }
+				}
+			],
 			(failure) => {
 				code = '';
 				error = MESSAGES[props.readCodeFailure(failure)]();
@@ -69,6 +79,8 @@
 			}
 		);
 		if (!answer) return;
+		// The draft lets the address go: no reason to ask for it again.
+		verified = true;
 		controller.draft.clear('contactEmail');
 		controller.goNext(answer);
 	}
@@ -109,7 +121,7 @@
 	subtitle={m.doctor_onboarding_contact_email_code_subtitle({ email: shown }, options)}
 	next={{
 		label: m.doctor_onboarding_contact_email_confirm({}, options),
-		disabled: !destination || !isValidEmailCode(code),
+		disabled: !confirmable || !isValidEmailCode(code),
 		onClick: () => void verify()
 	}}
 	testId="doctor-onboarding-email-code"
@@ -147,6 +159,17 @@
 				{m.auth_otp_resend({}, options)}
 			</button>
 		</p>
+		{#if controller.walk === 'ready'}
+			<!-- The team wrote the address: a wrong one is changed on its own page. -->
+			<button
+				type="button"
+				data-testid="doctor-onboarding-code-change"
+				class="inline-flex min-h-touch min-w-touch items-center self-start text-body-sm font-semibold text-foreground underline underline-offset-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+				onclick={() => controller.open('email')}
+			>
+				{m.doctor_onboarding_ready_other_email({}, options)}
+			</button>
+		{/if}
 		{#if feedback}
 			<p
 				data-testid="doctor-onboarding-code-feedback"

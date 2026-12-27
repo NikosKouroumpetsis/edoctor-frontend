@@ -99,20 +99,25 @@ describe('Switch', () => {
 		expect([...track().classList]).toEqual(kept);
 	});
 
-	it('🔴 D-W53-67 (`89-hours` `sw.css` `.w-hrsw`): `tone="contrast"` turns the track on in the page’s ink, the kit’s primary otherwise — the off track the same', () => {
+	it('🔴 D-W53-67 (`89-hours` `sw.css` `.w-hrsw`): a switch that is on is the page’s ink, its mark too, with no `tone` asked (owner, 26/12/2026: never blue); the kit’s primary only by name — the off track the same', () => {
 		const track = () => document.querySelector('[data-slot="switch-track"]') as HTMLElement;
-		const primary = render(Switch, { props: { 'aria-label': 'Online', checked: true } });
+		const mark = () => document.querySelector('[data-slot="switch-thumb"] svg') as SVGElement;
+		const primary = render(Switch, {
+			props: { 'aria-label': 'Online', checked: true, tone: 'primary' }
+		});
 		expect(track()).toHaveClass(
 			'data-[state=checked]:bg-primary',
 			'data-[state=unchecked]:bg-input'
 		);
 		expect(track()).not.toHaveClass('data-[state=checked]:bg-foreground');
 		primary.unmount();
-		render(Switch, { props: { 'aria-label': 'Online', checked: true, tone: 'contrast' } });
+		render(Switch, { props: { 'aria-label': 'Online', checked: true } });
 		expect(track()).toHaveClass(
 			'data-[state=checked]:bg-foreground',
 			'data-[state=unchecked]:bg-input'
 		);
 		expect(track()).not.toHaveClass('data-[state=checked]:bg-primary');
+		expect(mark()).toHaveClass('text-foreground');
+		expect(mark()).not.toHaveClass('text-primary');
 	});
 });

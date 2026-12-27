@@ -1,13 +1,20 @@
 import { browser } from '$app/env';
 import { QueryClient } from '@tanstack/svelte-query';
 
+const BROWSER_GC_TIME_MS = 5 * 60_000;
+
+/**
+ * The client of one page tree. 🔴 On the server a query is never collected by a timer (`Infinity`, TanStack's own default
+ * there): the page and its client are gone once it is rendered, and each five-minute timer would keep them in memory and
+ * the process alive after a SIGTERM, up to the container's kill.
+ */
 export function createQueryClient() {
 	return new QueryClient({
 		defaultOptions: {
 			queries: {
 				enabled: browser,
 				staleTime: 30_000,
-				gcTime: 5 * 60_000,
+				gcTime: browser ? BROWSER_GC_TIME_MS : Infinity,
 				retry: 1
 			},
 			mutations: {

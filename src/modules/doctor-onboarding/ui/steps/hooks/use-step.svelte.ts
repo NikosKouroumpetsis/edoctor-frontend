@@ -15,6 +15,7 @@ import {
 	doctorOnboardingProgressQuery,
 	readDoctorOnboardingFailure,
 	saveDoctorOnboardingStep,
+	type DoctorOnboardingCompleteInput,
 	type DoctorOnboardingFailure,
 	type DoctorOnboardingProgress,
 	type DoctorOnboardingState,
@@ -26,6 +27,8 @@ import {
 	doctorOnboardingStepOf,
 	isDoctorOnboardingBeyondProgress,
 	isDoctorOnboardingEditable,
+	isLeftToTheDoctor,
+	missingOfWalk,
 	needsContactEmail,
 	nextDoctorOnboardingEditStep,
 	nextDoctorOnboardingStep,
@@ -33,7 +36,8 @@ import {
 	readDoctorOnboardingFill,
 	resumeDoctorOnboardingStep,
 	type DoctorOnboardingScreen,
-	type DoctorOnboardingStep
+	type DoctorOnboardingStep,
+	type DoctorOnboardingWalk
 } from '$modules/doctor-onboarding/lib/steps';
 import { getOnboardingDraft } from '$modules/doctor-onboarding/ui/draft-host';
 import type { DoctorOnboardingContext } from '../types';
@@ -68,15 +72,33 @@ export function useDoctorOnboardingStep(
 	const step: DoctorOnboardingStep = doctorOnboardingStepOf(screen);
 	const options = $derived({ locale: context().locale });
 	const signedIn = $derived(session?.isMember ?? false);
+	// Wave 7.2 · screen 150: whether the team walks the steps, for the page's whole life.
+	const onBehalf = untrack(() => Boolean(context().behalf));
 
 	const progressRead = createQuery(() => ({
 		...doctorOnboardingProgressQuery(),
 		enabled: browser && signedIn
 	}));
-	const progress = $derived<DoctorOnboardingProgress | undefined>(
+	const kept = $derived<DoctorOnboardingProgress | undefined>(
 		signedIn ? progressRead.data : undefined
 	);
-	const needsEmail = $derived(needsContactEmail(progress));
+	// The team's own walk lacks only what the team can give; the doctor's is the server's list as it is.
+	const progress = $derived<DoctorOnboardingProgress | undefined>(
+		kept && onBehalf ? { ...kept, missing: missingOfWalk(kept, 'on-behalf') } : kept
+	);
+	// Filled in by the team but for the doctor's own part: remembered in the tab, for the part is given before the end is.
+	const left = $derived(!onBehalf && kept !== undefined && isLeftToTheDoctor(kept));
+	$effect(() => {
+		if (left) untrack(() => (draft.readyForDoctor = true));
+	});
+	// Whoever answered 42's call here is on the doctor's own walk: its end sends that answer.
+	const walk = $derived.by((): DoctorOnboardingWalk => {
+		if (onBehalf) return 'on-behalf';
+		const given =
+			draft.readyForDoctor && kept?.state === 'IN_PROGRESS' && kept.missing.length === 0;
+		return (left || given) && draft.edits.salesContact === undefined ? 'ready' : 'own';
+	});
+	const needsEmail = $derived(needsContactEmail(kept));
 	/**
 	 * 🔴 U-183.5 · D-W51-16 (wave 5.1, screen 64): «Επεξεργασία» of the application's page — `?edit=1` — only on a COMPLETED
 	 * registration without a licence (the doctor standing's `pending`): the same step, «Ακύρωση / Αποθήκευση» under it, no
@@ -146,8 +168,8 @@ export function useDoctorOnboardingStep(
 				void navigate('overview', 0, true);
 				return;
 			}
-			if (known && isDoctorOnboardingBeyondProgress(screen, known)) {
-				void navigate(resumeDoctorOnboardingStep(known), depthHere(), true);
+			if (known && isDoctorOnboardingBeyondProgress(screen, known, walk)) {
+				void navigate(resumeDoctorOnboardingStep(known, walk), depthHere(), true);
 			}
 		});
 	});
@@ -212,6 +234,8 @@ export function useDoctorOnboardingStep(
 		onRefused?: (error: unknown, reason: DoctorOnboardingFailure) => boolean
 	): Promise<DoctorOnboardingProgress | null> {
 		if (writing) return Promise.resolve(null);
+		// A page of another doctor's sign-up that was left starts no write of its own any more.
+		if (!here && onBehalf) return Promise.resolve(null);
 		const run = write(writes, onRefused).finally(() => {
 			writing = null;
 		});
@@ -245,6 +269,38 @@ export function useDoctorOnboardingStep(
 	}
 
 	/**
+	 * «Ολοκλήρωση εγγραφής» (record §6.4, review §3.6), from the walk's last page: done ⇒ the memory empties (U-112.2) and
+	 * «Λάβαμε την αίτησή σας» takes this page's place. Refused (B-9) ⇒ the progress again, whose first missing step opens (the
+	 * guard); with nothing before this page, the refused form's words (W8-Σ1). `onField`: a field of the page says it itself.
+	 */
+	async function complete(
+		input: DoctorOnboardingCompleteInput,
+		onField?: (error: unknown) => boolean
+	): Promise<boolean> {
+		let refused = false;
+		const done = await save([{ kind: 'complete', input }], (error, reason) => {
+			if (onField?.(error)) return true;
+			refused = reason === 'incomplete' || reason === 'invalid';
+			return refused;
+		});
+		if (done?.state === 'COMPLETED') {
+			draft.forget();
+			if (!leaving) void navigate('done', depthHere(), true);
+			return true;
+		}
+		if (refused) {
+			const fresh = await client
+				.fetchQuery({ ...doctorOnboardingProgressQuery(), staleTime: 0 })
+				.catch(() => null);
+			if (!fresh) saveError = m.doctor_onboarding_frame_save_error({}, options);
+			else if (!isDoctorOnboardingBeyondProgress(screen, fresh, walk)) {
+				saveError = m.relatives_failure_invalid({}, options);
+			}
+		} else if (done) saveError = m.doctor_onboarding_frame_save_error({}, options);
+		return false;
+	}
+
+	/**
 	 * U-183.5: an edit ends on the application's page — back through the history it came by (the page it was opened
 	 * from), else in its place. «Αποθήκευση» says so; «Ακύρωση» leaves the unsaved words behind.
 	 */
@@ -267,7 +323,7 @@ export function useDoctorOnboardingStep(
 			else leaveEdit(true);
 			return;
 		}
-		const target = nextDoctorOnboardingStep(step, needsContactEmail(after ?? progress));
+		const target = nextDoctorOnboardingStep(step, needsContactEmail(after ?? kept), walk);
 		void navigate(target, depthHere() + 1);
 	}
 
@@ -278,7 +334,7 @@ export function useDoctorOnboardingStep(
 			history.back();
 			return;
 		}
-		const target = screen === step ? previousDoctorOnboardingStep(step, needsEmail) : step;
+		const target = screen === step ? previousDoctorOnboardingStep(step, needsEmail, walk) : step;
 		void navigate(target, 0, true);
 	}
 
@@ -302,7 +358,7 @@ export function useDoctorOnboardingStep(
 		toasts?.show({ message: m.doctor_onboarding_frame_saved({}, options), lift: 'page-bar' });
 	}
 
-	const fill = $derived(screen === step ? readDoctorOnboardingFill(step, needsEmail) : null);
+	const fill = $derived(screen === step ? readDoctorOnboardingFill(step, needsEmail, walk) : null);
 
 	return {
 		draft,
@@ -312,8 +368,17 @@ export function useDoctorOnboardingStep(
 		get signedIn() {
 			return signedIn;
 		},
+		/** The sign-up as the server keeps it, its `missing` what whoever walks it can still give. */
 		get progress() {
 			return progress;
+		},
+		/** What the server itself still waits for: for the team, the doctor's own part too. */
+		get stillMissing() {
+			return kept?.missing ?? [];
+		},
+		/** Who walks the steps: a `ready` sign-up ends on the terms (wave 7.2). */
+		get walk() {
+			return walk;
 		},
 		/** The progress is here: a page draws its fields from it (and from the draft), never before. */
 		get ready() {
@@ -366,6 +431,7 @@ export function useDoctorOnboardingStep(
 			saveError = value;
 		},
 		save,
+		complete,
 		goNext,
 		goBack,
 		saveAndExit,
@@ -402,9 +468,13 @@ export function useDoctorOnboardingStep(
 				href: context().helpHref,
 				testId: 'doctor-onboarding-help'
 			};
-			if (screen === 'overview' || screen === 'done' || editing) return [help];
+			// The Help Centre is written for the doctor: the team's walk has no way out to it.
+			const first = onBehalf ? [] : [help];
+			// The terms of a `ready` sign-up are written with its end alone: nothing is saved before it.
+			const endsHere = walk === 'ready' && screen === 'terms';
+			if (screen === 'overview' || screen === 'done' || editing || endsHere) return first;
 			return [
-				help,
+				...first,
 				{
 					key: 'save-exit',
 					label: m.doctor_onboarding_frame_save_exit({}, options),

@@ -17,8 +17,8 @@
 		lines: string[];
 		/** What it lacks (14 / 500, pink), with the 8 dot on the glyph; `null` nothing. */
 		missing?: string | null;
-		/** The row's page, already resolved in the page's language (a module knows no route). */
-		href: string;
+		/** The row's page, already resolved in the page's language (a module knows no route); `null` only says what it holds. */
+		href: string | null;
 		testId: string;
 	} = $props();
 </script>
@@ -29,8 +29,9 @@
      colour under the pointer (U-100). Every word a text node (U-65.6). -->
 <li data-testid={testId} data-missing={missing ? '' : undefined}>
 	<!-- eslint-disable svelte/no-navigation-without-resolve -->
-	<a
-		{href}
+	<svelte:element
+		this={href ? 'a' : 'div'}
+		href={href ?? undefined}
 		data-slot="doctor-booking-row"
 		class="flex min-h-row w-full flex-row items-center gap-3.5 py-2 text-start transition-opacity duration-standard ease-standard outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:opacity-70"
 	>
@@ -70,7 +71,9 @@
 				>
 			{/if}
 		</span>
-		<Ionicon name="chevron-forward" class="icon-md shrink-0 text-muted-foreground" />
-	</a>
+		{#if href}
+			<Ionicon name="chevron-forward" class="icon-md shrink-0 text-muted-foreground" />
+		{/if}
+	</svelte:element>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 </li>

@@ -1,6 +1,7 @@
 import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 import { m } from '$paraglide/messages.js';
 import type { SupportedLocale } from '$shared/preferences/i18n/locales';
+import { getOnBehalfOptional } from '$shared/state/on-behalf';
 import { getSessionOptional } from '$shared/state/session';
 import { getToastsOptional } from '$shared/ui/molecules/toast';
 import {
@@ -8,15 +9,17 @@ import {
 	readDoctorAccountFailure,
 	sendDoctorContactEmailCode,
 	verifyDoctorContactEmail,
+	writeDoctorContactEmail,
 	type DoctorAccountFacts
 } from '$modules/doctor-dashboard/api/account';
 import { doctorDashboardQueryKeys } from '$modules/doctor-dashboard/api/keys';
 import { DOCTOR_CONTACT_EMAIL_RESEND_SECONDS } from '$modules/doctor-dashboard/config';
 import { doctorAccountFailureText } from '$modules/doctor-dashboard/lib/account';
 
-/** One press of the page: a code to a new address, a code again, the code itself, or «Άκυρο» of a change. */
+/** One press of the page: a code to a new address (for the team the address alone), a code again, the code, or «Άκυρο». */
 type DoctorContactEmailWrite =
 	| { kind: 'send'; address: string }
+	| { kind: 'write'; address: string }
 	| { kind: 'resend' }
 	| { kind: 'verify'; code: string }
 	| { kind: 'cancel' };
@@ -29,6 +32,7 @@ type DoctorContactEmailWrite =
  *   (`{ code }` alone, D-W53-107.12), «Άκυρο» of the code's step (`DELETE …/pending`). After each the account is read
  *   again; the confirmation says «Το email άλλαξε.» and leads to the hub, «Άκυρο» leads there too.
  * - A refusal says why in the sign-up's own words; a `401` that is no code's ends the session.
+ * - Wave 7.2, screen 151: the eDoctor team only writes the address; its code is the doctor's, so there is no second step.
  */
 export function useDoctorContactEmail(options: {
 	locale: () => SupportedLocale;
@@ -39,18 +43,22 @@ export function useDoctorContactEmail(options: {
 	const session = getSessionOptional();
 	const toasts = getToastsOptional();
 	const messages = () => ({ locale: options.locale() });
+	const behalf = getOnBehalfOptional();
 
 	let sent = $state(false);
 	let failure = $state<string | null>(null);
 	let resendAt = $state<number | null>(null);
 	const step = $derived<'address' | 'code'>(
-		options.account()?.contactEmail.pending || sent ? 'code' : 'address'
+		!behalf && (options.account()?.contactEmail.pending || sent) ? 'code' : 'address'
 	);
 
 	async function perform(write: DoctorContactEmailWrite): Promise<void> {
 		switch (write.kind) {
 			case 'send':
 				await sendDoctorContactEmailCode(options.locale(), write.address);
+				return;
+			case 'write':
+				await writeDoctorContactEmail(write.address);
 				return;
 			case 'resend':
 				await sendDoctorContactEmailCode(options.locale());
@@ -87,7 +95,7 @@ export function useDoctorContactEmail(options: {
 				return false;
 			}
 			failure = doctorAccountFailureText(reason, options.locale(), 'email');
-			if (write.kind !== 'send') void readAgain();
+			if (write.kind !== 'send' && write.kind !== 'write') void readAgain();
 			return false;
 		}
 	}
@@ -107,6 +115,13 @@ export function useDoctorContactEmail(options: {
 		},
 		/** «Αποστολή κωδικού»: the code leaves for the new address; the page moves to the code's step. */
 		async send(address: string) {
+			if (behalf) {
+				if (!(await run({ kind: 'write', address: address.trim() }))) return;
+				await readAgain();
+				toasts?.show({ message: m.backoffice_setup_email_saved({}, messages()) });
+				options.onDone(true);
+				return;
+			}
 			if (!(await run({ kind: 'send', address: address.trim() }))) return;
 			resendAt = Date.now() + DOCTOR_CONTACT_EMAIL_RESEND_SECONDS * 1000;
 			// The code's step opens on the server's masks, once the account is read again (never the address typed).

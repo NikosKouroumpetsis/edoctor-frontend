@@ -9,6 +9,9 @@
  */
 @import '../generated/design-tokens.css';
 
+/* The published plugins of the texts' compiler hold no class of ours: read, they only add rules nobody uses. */
+@source not '../../inlang-plugins';
+
 @custom-variant dark (&:is(.dark *));
 /*
  * 🔴 D-W51-19 (wave 5.1, screen 64): the account is a doctor with a licence (U-247.1: of the marketplace, or of the till
@@ -627,7 +630,12 @@
  * column scrolling on its own. It was the inbox's `h-inbox`; the template is its one reader.
  */
 @utility h-split {
-	height: calc(100dvh - var(--spacing-bar-top));
+	height: calc(100dvh - var(--spacing-bar-top) * var(--split-bars, 1));
+}
+
+/* Wave 7.2 · screens 150, 151: under a second bar of the same height the two columns are that much shorter. */
+@utility work-bar-room {
+	--split-bars: 2;
 }
 
 /* U-84 Π1: from 950 the list on the left (380, 400 from 1128) and the conversation beside it. */

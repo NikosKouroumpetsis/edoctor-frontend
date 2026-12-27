@@ -58,6 +58,15 @@ export async function sendDoctorContactEmailCode(
 }
 
 /**
+ * Wave 7.2 · screen 151 (`api-contract.md` §Η.3): the eDoctor team writes a doctor's contact email, with no code — the server
+ * sends that to the doctor, who alone confirms it.
+ */
+export async function writeDoctorContactEmail(notificationEmail: string): Promise<void> {
+	const body: ApiRequestBody<'setDoctorOnboardingNotificationEmail'> = { notificationEmail };
+	await httpSessionPut<unknown>(EMAIL, { body });
+}
+
+/**
  * 🔴 D-W53-107.12: the code ALONE (`{ code }`) — for the address that waits, else the stored one; the page knows only the
  * masks (U-169), so the code is all it sends, on the first visit as after a return. Its answer is the registration's
  * progress, which the page does not read: the account is read again.

@@ -31,16 +31,20 @@
 	import PrimaryNav from '../components/primary-nav.svelte';
 	import SettingsDialog from '../components/settings-dialog.svelte';
 	import SocialLinks from '../components/social-links.svelte';
+	import StaffPlace from '../components/staff-place.svelte';
 	import {
 		buildAccountEntries,
 		buildBottomNavItems,
 		buildFooterColumns,
 		buildLanguageOptions,
 		buildLegalLinks,
+		buildStaffAccountEntries,
+		buildStaffBottomNavItems,
 		frameHeaderOf,
 		hidesFooterOnPhone,
 		showsBottomNav,
-		showsSiteFooter
+		showsSiteFooter,
+		staffPlaceOf
 	} from '../lib/frame';
 
 	let {
@@ -52,13 +56,20 @@
 		popularSearches?: Snippet;
 	} = $props();
 
+	// The session lives on the layout's auth host (U-80.1); without it (a test of the frame alone) a guest.
+	const session = getSessionOptional();
 	const currentLocale = $derived(getPageLocale(page.url));
 	// 🔴 D-W45-57 β: a change of language without a reload — `<html lang>` follows the page's language (the ONE place).
 	$effect(() => followPageLocale(currentLocale));
 	const messageOptions = $derived({ locale: currentLocale });
 	const basePath = $derived(deLocalizeHref(page.url.pathname));
+	// Wave 7.1 · screen 140: a page of a patient's account, opened by a member of the eDoctor team, is not drawn; the frame
+	// says why inside the site's own bar and footer, as it does for an error page (U-61.1).
+	const isStaff = $derived(session?.isStaff ?? false);
+	const staffPlace = $derived(isStaff && page.status < 400 ? staffPlaceOf(basePath) : null);
+	const frameStatus = $derived(staffPlace ? 403 : page.status);
 	// P-W3 §3.1: the whole bar, only the mark (the booking) or none (the sign-up draws its own).
-	const headerKind = $derived(frameHeaderOf(basePath, page.status));
+	const headerKind = $derived(frameHeaderOf(basePath, frameStatus));
 
 	// The page's search and the top bar meet here, one per page tree (context, SSR-safe).
 	const dock = setSearchDock(new SearchDock());
@@ -76,8 +87,6 @@
 	// Wave 4.5 · screen 62: the ONE tracking decision of the tree — the cookie card's and the page «Εργαλεία τρίτων»'s.
 	setConsentDecision(new ConsentDecision());
 	const toasts = setToasts(new ToastState());
-	// The session lives on the layout's auth host (U-80.1); without it (a test of the frame alone) a guest.
-	const session = getSessionOptional();
 	const isMember = $derived(session?.isMember ?? false);
 	// 🔴 R-2: a sign-out the server did not carry out: the member is still signed in here, and must know it.
 	let signOutFailures = untrack(() => session?.signOutFailures ?? 0);
@@ -89,7 +98,9 @@
 			toasts.show({ tone: 'danger', message: m.auth_sign_out_failed({}, messageOptions) })
 		);
 	});
-	const initial = $derived(session?.member?.firstName?.trim().slice(0, 1).toUpperCase() ?? null);
+	const initial = $derived(
+		(session?.member ?? session?.staff)?.firstName?.trim().slice(0, 1).toUpperCase() ?? null
+	);
 	// 🔴 U-84 Π5: the messages module's one read; the frame only draws it. A guest's is always none.
 	const inbox = getInboxBadgeOptional();
 	const hasUnread = $derived(isMember && (inbox?.hasUnread ?? false));
@@ -101,14 +112,16 @@
 	// frame only draws it: «Λειτουργία γιατρού» in the bar (from 1128) and the ☰ (744–1127), «Η αίτησή σας ελέγχεται».
 	const doctor = getDoctorStandingOptional();
 	const accountEntries = $derived(
-		buildAccountEntries(
-			messageOptions,
-			localizedHref,
-			isMember,
-			hasUnread,
-			hasNewNotifications,
-			doctor?.kind ?? 'none'
-		)
+		isStaff
+			? buildStaffAccountEntries(messageOptions, localizedHref)
+			: buildAccountEntries(
+					messageOptions,
+					localizedHref,
+					isMember,
+					hasUnread,
+					hasNewNotifications,
+					doctor?.kind ?? 'none'
+				)
 	);
 	const enterDoctorMode = () => void doctor?.switchTo('DOCTOR');
 	// A switch the server did not keep: the person stays where they are, and is told (the sign-out's way, R-2).
@@ -157,11 +170,20 @@
 		{/if}
 	{/snippet}
 
-	{@render children()}
+	{#if staffPlace}
+		<StaffPlace
+			place={staffPlace}
+			entries={accountEntries}
+			{messageOptions}
+			onSignOut={() => session?.signOut()}
+		/>
+	{:else}
+		{@render children()}
+	{/if}
 
 	{#snippet footer()}
 		<!-- §7.2: the results end with their own thin legal line, no footer. -->
-		{#if showsSiteFooter(basePath, page.status)}
+		{#if showsSiteFooter(basePath, frameStatus)}
 			{#if hidesFooterOnPhone(basePath)}
 				<!-- U-81.1, Ε2: the application's own pages below 744 end without it. -->
 				<div data-testid="footer-from-tablet" class="hidden tablet:block">
@@ -174,10 +196,12 @@
 	{/snippet}
 
 	{#snippet bottomNav()}
-		{#if showsBottomNav(basePath, page.status)}
+		{#if showsBottomNav(basePath, frameStatus)}
 			<BottomNav
 				aria-label={m.bottom_navigation({}, messageOptions)}
-				items={buildBottomNavItems(messageOptions, localizedHref, basePath, capsuleBadge)}
+				items={isStaff
+					? buildStaffBottomNavItems(messageOptions, localizedHref, basePath)
+					: buildBottomNavItems(messageOptions, localizedHref, basePath, capsuleBadge)}
 				hideFrom="tablet"
 			/>
 		{/if}
@@ -224,8 +248,8 @@
 		popular={popularSearches}
 		legalNote={m.footer_rights({}, messageOptions)}
 		legalLinks={buildLegalLinks(messageOptions, localizedHref)}
-		reserveBottomNav={showsBottomNav(basePath, page.status) ? 'tablet' : false}
-		reservePageBar={showsBottomNav(basePath, page.status) ? false : 'tablet'}
+		reserveBottomNav={showsBottomNav(basePath, frameStatus) ? 'tablet' : false}
+		reservePageBar={showsBottomNav(basePath, frameStatus) ? false : 'tablet'}
 	>
 		{#snippet actions()}
 			<button

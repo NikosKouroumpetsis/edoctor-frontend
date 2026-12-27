@@ -51,7 +51,12 @@ export type AuthLoginParams = {
 	error: AuthProvider | null;
 	/** The door of a provider's return: only a return that went well comes back to the way we gave it. */
 	via: AuthProvider | null;
+	/** Wave 7.1: why a member of the eDoctor team was signed out (`?reason=idle`), a closed list; absent otherwise. */
+	reason?: AuthSignedOutReason;
 };
+
+/** `idle`: 30 minutes without a move in the backoffice. */
+export type AuthSignedOutReason = 'idle';
 
 /**
  * Wave 4.5 · screen 59 «Σύνδεση και ασφάλεια» (record §5.4): what the row «Κωδικός πρόσβασης» opens — the change (the

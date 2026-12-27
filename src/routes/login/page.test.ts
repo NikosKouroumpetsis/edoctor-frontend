@@ -16,4 +16,13 @@ describe('routes/login load', () => {
 			params: { next: null, action: null, error: null, via: null }
 		});
 	});
+
+	it('wave 7.1 (screen 140): `reason` from its closed list alone, beside a page of the backoffice', () => {
+		expect(read('?reason=idle&next=/backoffice/team')).toEqual({
+			params: { next: '/backoffice/team', action: null, error: null, via: null, reason: 'idle' }
+		});
+		expect(read('?reason=%3Cb%3E')).toEqual({
+			params: { next: null, action: null, error: null, via: null }
+		});
+	});
 });

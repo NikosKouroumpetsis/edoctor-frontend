@@ -10,7 +10,7 @@
 	import { personalPhoneDestination } from '$modules/profile/lib/personal';
 	import { useCodeChallenge } from '../hooks/use-code-challenge.svelte';
 	import type { Personal } from '../hooks/use-personal.svelte';
-	import { focusFirstInvalid } from '../lib/focus';
+	import { focusFirstInvalid } from '$shared/lib/form';
 	import type { PersonalChallengePort } from '../types';
 	import CodeStep from './code-step.svelte';
 	import SaveButton from './save-button.svelte';

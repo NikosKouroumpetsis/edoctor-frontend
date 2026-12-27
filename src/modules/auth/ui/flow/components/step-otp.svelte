@@ -31,6 +31,16 @@
 	<p class={flowSubtitleClass} data-testid="auth-otp-subtitle">{subtitle}</p>
 </div>
 <div class="flex flex-col gap-3">
+	{#if flow.codeReason}
+		<!-- Wave 7.1: the password was right; the team's member without a phone still proves the email. -->
+		<p
+			role="status"
+			data-testid="auth-code-reason"
+			class="rounded-md bg-foreground/5 px-4 py-3 text-center text-body-md text-foreground"
+		>
+			{flow.codeReason}
+		</p>
+	{/if}
 	<CodeField
 		bind:value={flow.code}
 		label={m.auth_otp_code_label({}, options)}

@@ -48,6 +48,9 @@ describe('shared/lib/navigation · readHistoryDepth (review w3-w3 R1 MINOR-5)', 
 		// Widened by D-W64-86 (screen 137, card w64-w8): and «Αναφορές» opened from 96 or 130 (`tillReports`).
 		// Widened by D-W64-96 (screen 138, card w64-w9): and «Εξαγωγή για τον λογιστή» opened from 137 or 75 (`tillExport`).
 		// Widened by D-W64-A8 (screen 139, card w64-w10): and the documents of one person opened from its card (`tillPerson`).
+		// Widened by wave 7.1 (screens 142, 144): and the pages of «Ομάδα» and of «Ο λογαριασμός μου».
+		// Widened by wave 7.1 (screen 143): and an action of «Ιστορικό» opened from its list or from a card.
+		// Widened by wave 7.2 (screens 145–148): and a doctor's card opened from its list, and its licences and packages.
 		expectTypeOf<HistoryDepthFlow>().toEqualTypeOf<
 			| 'booking'
 			| 'onboarding'
@@ -64,6 +67,11 @@ describe('shared/lib/navigation · readHistoryDepth (review w3-w3 R1 MINOR-5)', 
 			| 'tillReports'
 			| 'tillExport'
 			| 'tillPerson'
+			| 'backofficeTeam'
+			| 'backofficeHistory'
+			| 'backofficeAccount'
+			| 'backofficeDoctor'
+			| 'backofficeDoctorPart'
 		>();
 		const source = readFileSync(
 			join(projectRoot, 'src/shared/lib/navigation/stored-page-state.ts'),

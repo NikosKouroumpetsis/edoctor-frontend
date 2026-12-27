@@ -363,7 +363,7 @@ export function buildDoctorOutsideRows(input: {
 		return {
 			id: appointment.id,
 			when,
-			who: street ? `${appointment.patientName} · ${street}` : appointment.patientName
+			who: [appointment.patientName, street].filter(Boolean).join(' · ')
 		};
 	});
 }

@@ -120,6 +120,33 @@ declare global {
 			 * tab) goes to 137 in place.
 			 */
 			tillExport?: { depth: number };
+			/**
+			 * Wave 7.1 (screen 143): an action of «Ιστορικό» opened from its list below 950, or from «Τελευταίες ενέργειες» of a
+			 * doctor or a member (`depth` 1): its «‹» goes back that step — a link alone goes to the list in place.
+			 */
+			backofficeHistory?: { depth: number };
+			/**
+			 * Wave 7.1 (screen 142): a member, an invitation or «Νέο μέλος» opened from «Ομάδα» below 950, and «Ρόλος» opened from
+			 * the member (`depth` 1): «‹», «Άκυρο» and the done action go back that step — a link alone goes there in place.
+			 */
+			backofficeTeam?: { depth: number };
+			/** Wave 7.1 (screen 144): a page of «Ο λογαριασμός μου» opened from it (`depth` 1), left the same way. */
+			backofficeAccount?: { depth: number };
+			/**
+			 * Wave 7.2 (screens 147, 148): a page of one doctor (the licences, the SMS, a form of theirs) opened from the card or
+			 * from another of them, `depth` steps from the card: «‹», «Άκυρο» and the done action go back ONE step.
+			 */
+			backofficeDoctorPart?: { depth: number };
+			/**
+			 * Wave 7.2 (screens 145, 146): a doctor opened from the list below 950 (`depth` 1): the card's «‹» goes back that step, to
+			 * the list where it was left — a link alone («Αρχική», an action of «Ιστορικό») goes to the list in place.
+			 */
+			backofficeDoctor?: { depth: number };
+			/**
+			 * Wave 7.2 (screen 145): the words of the doctors' search when they are no name (a mobile, a tax number, an email) —
+			 * never in an address: «back» finds them here, a reload forgets them (no `persistState`). `''`: a name, or nothing.
+			 */
+			backofficeDoctors?: { q: string };
 		}
 		// interface Platform {}
 	}

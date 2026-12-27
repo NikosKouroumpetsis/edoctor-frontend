@@ -13,9 +13,10 @@ export type DoctorBookingLinks = {
 	hours: string;
 	/**
 	 * 🔴 D-W53-92: «Κινητό» — the account's own mobile flow with a code by SMS (screen 57's «Προσωπικά στοιχεία»), with its
-	 * way back here; composed by the screen (a module never imports another).
+	 * way back here; composed by the screen (a module never imports another). `null` for the team: the mobile a doctor signs
+	 * in with is confirmed by the doctor alone.
 	 */
-	phone: string;
+	phone: string | null;
 };
 
 /**

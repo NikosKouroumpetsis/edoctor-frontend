@@ -16,9 +16,16 @@
 	import StepOtp from '../components/step-otp.svelte';
 	import StepPassword from '../components/step-password.svelte';
 	import StepRegister from '../components/step-register.svelte';
+	import StepSecondStepCodes from '../components/step-second-step-codes.svelte';
+	import StepSecondStepHelp from '../components/step-second-step-help.svelte';
+	import StepSecondStepLocked from '../components/step-second-step-locked.svelte';
+	import StepSecondStepRecovery from '../components/step-second-step-recovery.svelte';
+	import StepSecondStepSetup from '../components/step-second-step-setup.svelte';
+	import StepSecondStep from '../components/step-second-step.svelte';
 	import StepSetPasswordCode from '../components/step-set-password-code.svelte';
 	import StepSetPasswordNew from '../components/step-set-password-new.svelte';
 	import StepSetPassword from '../components/step-set-password.svelte';
+	import StepStaffAccount from '../components/step-staff-account.svelte';
 	import StepWelcome from '../components/step-welcome.svelte';
 	import SubSurface from '../components/sub-surface.svelte';
 	import type { AuthFlowProps, AuthStepPhase } from '../types';
@@ -31,6 +38,7 @@
 		termsHref,
 		deletionHref,
 		onClose,
+		onStaffSignOut,
 		onLeaveAfterSignIn,
 		onWindowHeight
 	}: AuthFlowProps = $props();
@@ -80,7 +88,9 @@
 	const isFooterStep = $derived(
 		flow.currentStep === 'otp' ||
 			flow.currentStep === 'set-password-code' ||
-			flow.currentStep === 'set-password-new'
+			flow.currentStep === 'set-password-new' ||
+			flow.currentStep === 'second-step' ||
+			(flow.currentStep === 'second-step-setup' && flow.secondStep.setup !== null)
 	);
 
 	// The footer's password is held here for its one send; it dies with the step.
@@ -198,6 +208,20 @@
 							/>
 						{:else if frame.step === 'onboarding'}
 							<StepOnboarding {flow} {options} titleId={id} {deletionHref} />
+						{:else if frame.step === 'second-step'}
+							<StepSecondStep {flow} {options} titleId={id} />
+						{:else if frame.step === 'second-step-recovery'}
+							<StepSecondStepRecovery {flow} {options} titleId={id} />
+						{:else if frame.step === 'second-step-help'}
+							<StepSecondStepHelp {flow} {options} titleId={id} />
+						{:else if frame.step === 'second-step-locked'}
+							<StepSecondStepLocked {flow} {options} titleId={id} />
+						{:else if frame.step === 'second-step-setup'}
+							<StepSecondStepSetup {flow} {options} titleId={id} />
+						{:else if frame.step === 'second-step-codes'}
+							<StepSecondStepCodes {flow} {options} titleId={id} onDone={onLeaveAfterSignIn} />
+						{:else if frame.step === 'staff-account'}
+							<StepStaffAccount {flow} {options} titleId={id} onSignOut={onStaffSignOut} />
 						{/if}
 					</div>
 				</div>
@@ -238,8 +262,34 @@
 							onclick={() => (flow.sub = 'options')}
 						/>
 					{/if}
+				{:else if flow.currentStep === 'second-step' || flow.currentStep === 'second-step-setup'}
+					<Button
+						tone="contrast"
+						label={m.auth_otp_continue({}, options)}
+						size="lg"
+						bordered={false}
+						disabled={!flow.secondStep.canSubmitCode}
+						loading={flow.secondStep.isBusy}
+						data-testid="second-step-submit"
+						class={flowButtonClass}
+						textClass={flowButtonText}
+						onclick={() => flow.secondStep.submitCode()}
+					/>
+					{#if flow.currentStep === 'second-step'}
+						<Button
+							tone="muted"
+							label={m.auth_second_step_no_phone({}, options)}
+							size="lg"
+							bordered={false}
+							data-testid="second-step-no-phone"
+							class={flowButtonClass}
+							textClass={flowButtonText}
+							onclick={() => flow.useRecoveryCode()}
+						/>
+					{/if}
 				{:else if flow.currentStep === 'set-password-code'}
 					<Button
+						tone="contrast"
 						label={m.auth_otp_continue({}, options)}
 						size="lg"
 						bordered={false}
@@ -251,6 +301,7 @@
 					/>
 				{:else}
 					<Button
+						tone="contrast"
 						label={m.auth_set_password_new_password_submit({}, options)}
 						size="lg"
 						bordered={false}

@@ -13,8 +13,8 @@
 		locale: SupportedLocale;
 		/** What is missing, in its order (at least one). */
 		missing: readonly DoctorBookingMissing[];
-		/** 🔴 D-W53-92: the account's mobile flow, with its way back here. */
-		phoneHref: string;
+		/** 🔴 D-W53-92: the account's mobile flow, with its way back here; `null` where only the doctor may open it. */
+		phoneHref: string | null;
 		/** «Ώρες διαθεσιμότητας» (screen 89), with its way back here. */
 		hoursHref: string;
 	} = $props();
@@ -36,6 +36,7 @@
 			: m.doctor_booking_missing_one({}, options)}
 	</p>
 	{#each missing as item (item)}
+		{@const href = item === 'phone' ? phoneHref : hoursHref}
 		<div
 			data-testid={`doctor-booking-missing-${item}`}
 			class="flex flex-col items-start gap-3 border-t border-line py-2 tablet:flex-row tablet:items-center tablet:justify-between"
@@ -45,16 +46,18 @@
 					? m.doctor_booking_missing_phone({}, options)
 					: m.doctor_booking_missing_hours({}, options)}
 			</span>
-			<Button
-				tone="outline"
-				hover={false}
-				label={item === 'phone'
-					? m.doctor_booking_missing_phone_action({}, options)
-					: m.doctor_practice_settings_hours({}, options)}
-				href={item === 'phone' ? phoneHref : hoursHref}
-				data-testid={`doctor-booking-missing-${item}-action`}
-				class="shrink-0"
-			/>
+			{#if href}
+				<Button
+					tone="outline"
+					hover={false}
+					label={item === 'phone'
+						? m.doctor_booking_missing_phone_action({}, options)
+						: m.doctor_practice_settings_hours({}, options)}
+					{href}
+					data-testid={`doctor-booking-missing-${item}-action`}
+					class="shrink-0"
+				/>
+			{/if}
 		</div>
 	{/each}
 </div>

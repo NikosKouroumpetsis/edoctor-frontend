@@ -1,12 +1,14 @@
 import type { Handle, HandleFetch, ServerInit } from '@sveltejs/kit/hooks';
-import { redirect } from '@sveltejs/kit';
+import { redirect, type RequestEvent } from '@sveltejs/kit';
 import { building } from '$app/env';
 import { getTextDirection } from '$paraglide/runtime';
 import { paraglideMiddleware } from '$paraglide/server';
 import { getApiBaseUrl } from '$shared/config/api';
 import { internalApiRequest } from '$shared/config/api-internal.server';
 import { appEnv, doctorModeStorageKey, preferencesStorageKey } from '$shared/config/env';
+import { getConfiguredSiteOrigin } from '$shared/config/site';
 import { policyOrigin, withPolicyOrigins } from '$shared/lib/csp';
+import { siteAddressOfLocalVisit } from '$shared/lib/local-visit';
 import { withSecurityHeaders } from '$shared/lib/security-headers';
 import { canonicalGreekPath } from '$shared/preferences/i18n';
 
@@ -45,6 +47,25 @@ function withApiOrigin(response: Response): Response {
 	return response;
 }
 
+/**
+ * 🔴 The local Kubernetes serves the site and its API on the Mac's network address: a page opened there on `localhost` goes
+ * to that address (`siteAddressOfLocalVisit`), so its sign-in is kept. Never on a deployed site, nor on `bun run dev`,
+ * which is given no `PUBLIC_SITE_ORIGIN`; the target is only ever that setting.
+ */
+function leaveLocalhost({ url, request, isDataRequest }: RequestEvent): void {
+	if (isDataRequest) return;
+	const siteOrigin = getConfiguredSiteOrigin();
+	const address = siteAddressOfLocalVisit({
+		deployed,
+		siteOrigin,
+		host: request.headers.get('host'),
+		method: request.method,
+		pathname: url.pathname,
+		search: url.search
+	});
+	if (siteOrigin !== null && address !== null) redirect(307, address, { external: [siteOrigin] });
+}
+
 const handleParaglide: Handle = ({ event, resolve }) =>
 	paraglideMiddleware(event.request, ({ locale }) =>
 		resolve(event, {
@@ -59,6 +80,8 @@ const handleParaglide: Handle = ({ event, resolve }) =>
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const { pathname, search } = event.url;
+
+	leaveLocalhost(event);
 
 	// 🔴 D-W3-38: `/el/…` ⇒ the Greek canonical `/…`, with ONE leading `/` (never `//host`), the query kept.
 	const canonicalPath = canonicalGreekPath(pathname);

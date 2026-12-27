@@ -3,6 +3,7 @@
 	import { m } from '$paraglide/messages.js';
 	import { useId } from '$shared/lib/headless';
 	import { formatVisitLength, VISIT_LENGTHS } from '$shared/lib/visit-length';
+	import { mayDeleteHere } from '$shared/state/on-behalf';
 	import { Ionicon } from '$shared/ui/icons/ionicon';
 	import { InlineNotice } from '$shared/ui/molecules/inline-notice';
 	import { NoteField } from '$shared/ui/molecules/note-field';
@@ -26,6 +27,7 @@
 	let { locale, subject, servicesHref, onClose }: DoctorServiceProps = $props();
 
 	const options = $derived({ locale });
+	const mayDelete = mayDeleteHere();
 	const durationHeadId = useId(undefined, 'doctor-service-duration');
 	const textsHeadId = useId(undefined, 'doctor-service-texts');
 	// «Διαγραφή υπηρεσίας» was pressed: the window that asks is open.
@@ -203,7 +205,7 @@
 				/>
 			</div>
 		</form>
-		{#if !fresh}
+		{#if !fresh && mayDelete}
 			{#if service.last}
 				<p data-testid="doctor-service-last" class="mt-4 text-body-sm text-muted-foreground">
 					{m.doctor_my_service_last({}, options)}

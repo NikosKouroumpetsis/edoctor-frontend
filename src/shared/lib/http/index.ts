@@ -2,6 +2,15 @@ import { browser } from '$app/env';
 import { getLocale } from '$paraglide/runtime';
 import { getApiBaseUrl } from '$shared/config';
 import { getPathnameLocale } from '$shared/preferences/i18n/page-locale';
+import { onBehalfHeaders, sendForWhom, type OnBehalfSend } from './on-behalf';
+
+export {
+	ON_BEHALF_DRAIN_MS,
+	openOnBehalf,
+	type OnBehalfCall,
+	type OnBehalfVerdict,
+	type OnBehalfVisit
+} from './on-behalf';
 
 // Local, dependency-free placeholder served from `static/`. Used when the backend card
 // has no image (every seeded doctor currently lacks one) so cards never render broken.
@@ -216,6 +225,8 @@ export type HttpSessionOptions = {
 	body?: unknown;
 	idempotencyKey?: string;
 	signal?: AbortSignal;
+	/** Wave 7.2 · screen 150: this ONE call is for a doctor's account (`tenantUserId`), whatever pages are open. */
+	onBehalfOf?: string;
 };
 
 const IDEMPOTENCY_KEY = /^[A-Za-z0-9:._-]{8,128}$/u;
@@ -280,6 +291,28 @@ async function readRefusal(response: Response): Promise<Refusal> {
 // the sign-out on a shared computer. Every session call says so itself, whatever the answer's own headers.
 const PERSONAL_CACHE: RequestCache = 'no-store';
 
+/** The code of a call that may not be made for another account: the server's, and this file's own refusal before it. */
+export const ON_BEHALF_REFUSED = 'ON_BEHALF_NOT_ALLOWED';
+
+/**
+ * 🔴 Wave 7.2 · screens 150, 151 (`api-contract.md` §Η.1): whom a session call is for, decided once, here, the moment it is
+ * made: the account it names, else the account the open pages work for (`openOnBehalf`), else, as always, nobody but the
+ * session's own. A call those pages may not make never leaves.
+ */
+function forWhom<T>(
+	method: HttpSessionMethod,
+	path: string,
+	onBehalfOf: string | undefined,
+	send: (extra: OnBehalfSend) => Promise<T>
+): Promise<T> {
+	if (onBehalfOf !== undefined) return send({ headers: onBehalfHeaders(onBehalfOf) });
+	return sendForWhom(
+		{ method, path },
+		send,
+		() => new ApiError(ON_BEHALF_REFUSED, 403, buildUrl(path), ON_BEHALF_REFUSED)
+	);
+}
+
 /** A session call's method. */
 export type HttpSessionMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -289,11 +322,23 @@ export type HttpSessionMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
  * anonymous, on the page's server too (`readEnvelope`, `credentials: 'omit'`). So these calls are made from the browser.
  * `read` takes what the caller needs from the parsed body (`undefined` for a `204`); a body it cannot read is no JSON.
  */
-async function sessionBody<R>(
+function sessionBody<R>(
 	method: HttpSessionMethod,
 	path: string,
 	options: HttpSessionOptions,
 	read: (body: unknown) => R
+): Promise<R> {
+	return forWhom(method, path, options.onBehalfOf, (extra) =>
+		sendSessionBody(method, path, options, read, extra)
+	);
+}
+
+async function sendSessionBody<R>(
+	method: HttpSessionMethod,
+	path: string,
+	options: HttpSessionOptions,
+	read: (body: unknown) => R,
+	extra: OnBehalfSend
 ): Promise<R> {
 	const url = buildUrl(path, options.params);
 	// A `PUT` or a `DELETE` that names everything in its address sends no body at all (the API refuses one, U-65.6).
@@ -310,10 +355,11 @@ async function sessionBody<R>(
 				Accept: 'application/json',
 				...requestLanguageHeaders(),
 				...(sendsBody ? { 'Content-Type': 'application/json' } : {}),
-				...reservation
+				...reservation,
+				...extra.headers
 			},
 			...(sendsBody ? { body: JSON.stringify(options.body ?? {}) } : {}),
-			signal: options.signal
+			signal: options.signal ?? extra.signal
 		});
 	} catch (error) {
 		const reason = error instanceof Error ? error.message : 'Network request failed';
@@ -423,8 +469,20 @@ export function httpSessionUpload<T>(
 	path: string,
 	options: HttpSessionUploadOptions
 ): Promise<T> {
+	return forWhom(method, path, undefined, (extra) =>
+		sendSessionUpload<T>(method, path, options, extra)
+	);
+}
+
+function sendSessionUpload<T>(
+	method: 'POST' | 'PUT' | 'PATCH',
+	path: string,
+	options: HttpSessionUploadOptions,
+	extra: OnBehalfSend
+): Promise<T> {
 	const url = buildUrl(path);
-	const { signal, onProgress } = options;
+	const { onProgress } = options;
+	const signal = options.signal ?? extra.signal;
 
 	return new Promise<T>((resolve, reject) => {
 		if (signal?.aborted) {
@@ -445,7 +503,8 @@ export function httpSessionUpload<T>(
 		const headers: Record<string, string> = {
 			Accept: 'application/json',
 			'Content-Type': 'application/json',
-			...requestLanguageHeaders()
+			...requestLanguageHeaders(),
+			...extra.headers
 		};
 		for (const [name, value] of Object.entries(headers)) request.setRequestHeader(name, value);
 
@@ -554,8 +613,17 @@ export function readAttachmentName(header: string | null): string | null {
 }
 
 /** The answer of a session's file read (its status checked: a refusal carries its status and code), never read as JSON. */
-async function sessionFileResponse(
+function sessionFileResponse(
 	path: string,
+	signal?: AbortSignal,
+	params?: HttpQueryParams
+): Promise<Response> {
+	return forWhom('GET', path, undefined, (extra) => sendSessionFile(path, extra, signal, params));
+}
+
+async function sendSessionFile(
+	path: string,
+	extra: OnBehalfSend,
 	signal?: AbortSignal,
 	params?: HttpQueryParams
 ): Promise<Response> {
@@ -567,8 +635,8 @@ async function sessionFileResponse(
 			method: 'GET',
 			credentials: 'include',
 			cache: PERSONAL_CACHE,
-			headers: requestLanguageHeaders(),
-			signal
+			headers: { ...requestLanguageHeaders(), ...extra.headers },
+			signal: signal ?? extra.signal
 		});
 	} catch (error) {
 		const reason = error instanceof Error ? error.message : 'Network request failed';

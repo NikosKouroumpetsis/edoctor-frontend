@@ -10,6 +10,7 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import { browser } from '$app/env';
 	import { getDoctorStandingOptional } from '$shared/state/doctor-standing';
+	import { getOnBehalfOptional } from '$shared/state/on-behalf';
 	import { SplitView } from '$shared/ui/templates/split-view';
 	import {
 		doctorOfficePhotoSource,
@@ -51,7 +52,8 @@
 	} from '$modules/doctor-dashboard/lib/paths';
 	import {
 		doctorPracticeSettingsSectionLabel,
-		doctorPracticeSettingsSections
+		doctorPracticeSettingsSections,
+		doctorPracticeSettingsSectionsOnBehalf
 	} from '$modules/doctor-dashboard/lib/practice-settings';
 	import DoctorAccount from '$modules/doctor-dashboard/ui/account';
 	import DoctorBooking from '$modules/doctor-dashboard/ui/booking';
@@ -90,14 +92,16 @@
 	}: DoctorPracticeSettingsPageProps = $props();
 
 	const options = $derived({ locale });
-	const href = (path: string) => resolve(localizeHref(path, { locale }) as Pathname);
+	// Wave 7.2 · screen 151: opened by the eDoctor team for this doctor, the same pages stand under the team's address.
+	const behalf = getOnBehalfOptional();
+	const href = (path: string) =>
+		resolve(localizeHref(behalf?.pathOf(path) ?? path, { locale }) as Pathname);
 
 	// 🔴 D-W53-21 (the profile's way, D-W52-41): from 950 the list's own address shows its FIRST section beside it — in
 	// place, the address stays the list's — never below 950, where the list is the page.
 	const wide = new MediaQuery(`(min-width: ${breakpoints.split}px)`, false);
-	const shown = $derived(
-		address.section ?? (wide.current ? (doctorPracticeSettingsSections[0]?.id ?? null) : null)
-	);
+	const sections = behalf ? doctorPracticeSettingsSectionsOnBehalf : doctorPracticeSettingsSections;
+	const shown = $derived(address.section ?? (wide.current ? (sections[0]?.id ?? null) : null));
 	// Below 950 the right column takes the list's place only for the section the address names.
 	const paneOpen = $derived(address.section !== null);
 	const selected = $derived(wide.current ? shown : null);
@@ -359,7 +363,7 @@
 {#snippet menu()}
 	<Menu
 		{locale}
-		sections={doctorPracticeSettingsSections}
+		{sections}
 		selectedId={selected}
 		backHref={href(doctorMenuPath)}
 		hrefOf={(section) => href(section.path)}
@@ -415,7 +419,9 @@
 								links={{
 									offices: officesHref,
 									page: officePageHref,
-									appointments: `${href(doctorAppointmentsPath)}${doctorAppointmentsSearch('upcoming', officeId)}`,
+									appointments: behalf
+										? null
+										: `${href(doctorAppointmentsPath)}${doctorAppointmentsSearch('upcoming', officeId)}`,
 									hours: href(doctorHoursOfficePath(officeId))
 								}}
 								onDeleted={toOffices}
@@ -511,7 +517,7 @@
 										: href(doctorPracticeSettingsPath),
 							hub: (id) => `${href(doctorHoursOfficePath(id))}${calendarSearch}`,
 							page: (id, page) => `${href(doctorHoursPagePath(id, page))}${hubPageSearch}`,
-							appointment: (id) => href(doctorAppointmentPath(id)),
+							appointment: behalf ? null : (id) => href(doctorAppointmentPath(id)),
 							officePhone: (id) => href(doctorOfficePagePath(id, { view: 'reach' })),
 							back: toCalendar && calendarHref ? calendarHref : undefined
 						}}
@@ -533,7 +539,7 @@
 							hub: bookingHref,
 							rule: (rule) => href(doctorBookingRulePath(rule)),
 							hours: `${href(doctorHoursPath)}${doctorBookingReturnSearch}`,
-							phone: accountPhone ?? href(doctorFramePaths.accountSettings)
+							phone: behalf ? null : (accountPhone ?? href(doctorFramePaths.accountSettings))
 						}}
 						onHub={toBookingHub}
 						onWrite={onOfficeWrite}

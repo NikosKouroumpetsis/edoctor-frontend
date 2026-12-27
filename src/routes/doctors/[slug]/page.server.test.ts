@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { load as loadProfile } from './+page.server';
+import { load as loadAbout } from './about/+page.server';
+import { load as loadArticles } from './articles/+page.server';
+import { load as loadBooking } from './booking/+layout.server';
 import { load as loadDetails } from './details/[section]/+page.server';
 
 /** The address a load reads, every property it touches written down (SvelteKit tracks the same ones). */
@@ -84,5 +87,65 @@ describe('routes/doctors/[slug] load (the profile on the server)', () => {
 			url
 		} as never;
 		expect(await statusOf(() => loadDetails(unknownSection))).toBe(404);
+	});
+});
+
+describe('🔴 owner, 27/12/2026: an old link of a doctor after a change of name', () => {
+	const renamed = {
+		status: 'success',
+		message: 'ok',
+		data: {
+			doctor: { doctorId: 'd-1', slug: 'eleni-nea', fullName: 'Ελένη Νέα', images: [] },
+			pricingVisible: false
+		}
+	};
+	const PAGES = [
+		['the profile', loadProfile, ''],
+		['a window', loadDetails, '/details/reviews'],
+		['the own page', loadAbout, '/about'],
+		['the articles', loadArticles, '/articles'],
+		['the booking', loadBooking, '/booking/time']
+	] as const;
+
+	/** What a load of `asked` ends in: the redirect it throws, and the headers it set. */
+	async function arrive(run: (typeof PAGES)[number][1], page: string, asked: string) {
+		const headers: Record<string, string> = {};
+		const fetch = vi.fn(async () => new Response(JSON.stringify(renamed), { status: 200 }));
+		const event = {
+			fetch,
+			params: { slug: asked, section: 'reviews' },
+			url: new URL(`http://localhost/en/doctors/${asked}${page}?office=off-2`),
+			setHeaders: (given: Record<string, string>) => Object.assign(headers, given),
+			untrack: <T>(read: () => T) => read()
+		} as never;
+		let thrown: { status?: number; location?: string } = {};
+		try {
+			await run(event);
+		} catch (error) {
+			thrown = error as typeof thrown;
+		}
+		return {
+			status: thrown.status,
+			location: thrown.location,
+			headers,
+			reads: fetch.mock.calls.length
+		};
+	}
+
+	it.each(PAGES)(
+		'🔴 %s goes on to the address of now, for good, and no browser remembers it',
+		async (_name, run, page) => {
+			expect(await arrive(run, page, 'eleni-palia')).toEqual({
+				status: 308,
+				location: `/en/doctors/eleni-nea${page}?office=off-2`,
+				headers: { 'cache-control': 'no-cache' },
+				reads: 1
+			});
+		}
+	);
+
+	it.each(PAGES)('%s at the address of now stays where it is', async (_name, run, page) => {
+		const { status, headers } = await arrive(run, page, 'eleni-nea');
+		expect({ status, headers }).toEqual({ status: undefined, headers: {} });
 	});
 });

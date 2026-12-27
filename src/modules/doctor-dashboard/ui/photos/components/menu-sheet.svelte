@@ -21,7 +21,8 @@
 		/** «Προσαρμογή» of this photo, resolved in the page's language; `null` while no photo is asked about. */
 		cropHref: string | null;
 		onMain: () => void;
-		onDelete: () => void;
+		/** `null` where whoever has the page open may not delete. */
+		onDelete: (() => void) | null;
 	} = $props();
 
 	const options = $derived({ locale });
@@ -74,15 +75,17 @@
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</li>
 		{/if}
-		<li>
-			<button
-				type="button"
-				onclick={() => pick(onDelete)}
-				data-testid="doctor-photo-sheet-delete"
-				class={[rowClass, 'text-accent']}
-			>
-				{m.doctor_photos_delete({}, options)}
-			</button>
-		</li>
+		{#if onDelete}
+			<li>
+				<button
+					type="button"
+					onclick={() => pick(onDelete)}
+					data-testid="doctor-photo-sheet-delete"
+					class={[rowClass, 'text-accent']}
+				>
+					{m.doctor_photos_delete({}, options)}
+				</button>
+			</li>
+		{/if}
 	</ul>
 </BottomSheet>

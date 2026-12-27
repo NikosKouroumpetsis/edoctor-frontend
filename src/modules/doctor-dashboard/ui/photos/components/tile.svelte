@@ -36,7 +36,8 @@
 		drag: DoctorPhotoDrag;
 		/** The photo goes to another place (from 0): an arrow, «Κάντε την κύρια». */
 		onMove: (index: number) => void;
-		onDelete: () => void;
+		/** `null` where whoever has the page open may not delete. */
+		onDelete: (() => void) | null;
 		/** Below 744 «⋯» asks the page for its sheet (D-W52-37α); from 744 the menu opens here, on the photo. */
 		onMenu: () => void;
 	} = $props();
@@ -167,13 +168,15 @@
 			<DropdownMenuItem href={cropHref} data-testid="doctor-photo-crop" class={itemClass}>
 				{m.doctor_photos_crop({}, options)}
 			</DropdownMenuItem>
-			<DropdownMenuItem
-				onclick={onDelete}
-				data-testid="doctor-photo-delete"
-				class={[itemClass, 'text-accent']}
-			>
-				{m.doctor_photos_delete({}, options)}
-			</DropdownMenuItem>
+			{#if onDelete}
+				<DropdownMenuItem
+					onclick={onDelete}
+					data-testid="doctor-photo-delete"
+					class={[itemClass, 'text-accent']}
+				>
+					{m.doctor_photos_delete({}, options)}
+				</DropdownMenuItem>
+			{/if}
 		</DropdownMenuContent>
 	</DropdownMenu>
 </li>

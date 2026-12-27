@@ -27,14 +27,25 @@
 		policyExpiryToday
 	} from '$modules/doctor-onboarding/lib/validation';
 	import { readDoctorLiabilityValues } from '$modules/doctor-onboarding/lib/values';
+	import { handOverLabel } from '$modules/doctor-onboarding/lib/content';
+	import DoctorsPart from '../components/doctors-part.svelte';
 	import Frame from '../components/frame.svelte';
 	import TermsAccept from '../components/terms-accept.svelte';
+	import { useHandOver } from '../hooks/use-hand-over.svelte';
 	import { useDoctorOnboardingStep } from '../hooks/use-step.svelte';
 	import type { DoctorOnboardingContext } from '../types';
 
 	let props: DoctorOnboardingContext = $props();
 
-	const controller = useDoctorOnboardingStep(() => props, 'terms');
+	// Wave 7.2 · screen 150: the team's walk ends here, with the sign-up sent to the doctor.
+	const handOver = useHandOver(() => props.locale);
+	// While «Ολοκλήρωση» runs, the finished sign-up its answer brings is this page's own, not one to send away.
+	let finishing = $state(false);
+	const controller = useDoctorOnboardingStep(() => props, 'terms', {
+		states: () => (handOver.sent || finishing ? ['IN_PROGRESS', 'COMPLETED'] : ['IN_PROGRESS'])
+	});
+	// Filled in by the team (§Η.3): the acceptance is the doctor's last word, and the sign-up ends with it.
+	const ready = $derived(controller.walk === 'ready');
 	const draft = controller.draft;
 	const options = $derived({ locale: props.locale });
 	const values = $derived(readDoctorLiabilityValues(draft.edits, controller.progress));
@@ -82,9 +93,11 @@
 	// 🔴 U-183.5 · D-W51-12: an «Επεξεργασία» of a completed registration changes the insurance alone — the doctors' terms
 	// accepted then are not asked, shown or written again.
 	const editing = $derived(controller.editing);
+	const behalf = $derived(Boolean(props.behalf));
+	const doctorsPart = $derived(controller.stillMissing);
 	const complete = $derived(
 		values.liabilityInsurance !== null &&
-			(editing || values.termsAccepted) &&
+			(editing || behalf || values.termsAccepted) &&
 			(!insured ||
 				(isValidLiabilityCompany(values.liabilityCompany) &&
 					isValidPolicyExpiry(values.liabilityInsuranceExpiresAt) &&
@@ -129,7 +142,7 @@
 		}
 		committing = true;
 		try {
-			if (editing) {
+			if (editing || behalf) {
 				const insurance = toDoctorInsuranceInput(values);
 				const saved = insurance
 					? await controller.save([{ kind: 'insurance', input: insurance }], expiryRefused)
@@ -150,7 +163,15 @@
 	}
 
 	async function next() {
-		if (await commit()) controller.goNext();
+		if (ready) {
+			if (finishing) return;
+			finishing = true;
+			finishing = (await commit()) && (await controller.complete({}));
+			return;
+		}
+		if (!(await commit())) return;
+		if (!behalf) return controller.goNext();
+		if (await handOver.send()) controller.replace('done');
 	}
 </script>
 
@@ -159,14 +180,24 @@
 
 <!-- 41 · «Ασφάλιση και όροι» (record §6.4, Ε2, U-102): «Ναι» / «Όχι» as two cards one under the other (U-110.2), the
      company and the expiry only with «Ναι» (both optional), then the doctors' terms — the only ones asked (D-W3-01) —
-     whose link opens their page. «Επόμενο» opens for an answer and the accepted terms («Όχι» is allowed). 🔴 U-65.6:
+     whose link opens their page. «Επόμενο» opens for an answer and the accepted terms («Όχι» is allowed) — «Ολοκλήρωση
+     εγγραφής» for the doctor of a sign-up the team filled in, whose last step it is (wave 7.2, §Η.3). 🔴 U-65.6:
      the company stops at the server's 120 and shows back as text; a day left half says so and locks; 🔴 D-W53-108.9 an end
      before today or past ten years from it says so under the field (the server's two 422s too) and locks. -->
 <Frame
 	{controller}
 	context={props}
 	title={m.doctor_onboarding_terms_title({}, options)}
-	next={{ disabled: !complete, loading: committing, onClick: () => void next() }}
+	next={{
+		label: behalf
+			? handOverLabel(doctorsPart, props.locale)
+			: ready
+				? m.doctor_onboarding_access_submit({}, options)
+				: undefined,
+		disabled: !complete,
+		loading: committing || finishing || handOver.sending,
+		onClick: () => void next()
+	}}
 	commit={complete ? commit : undefined}
 	testId="doctor-onboarding-terms"
 >
@@ -225,7 +256,9 @@
 			</div>
 		{/if}
 	</section>
-	{#if !editing}
+	{#if behalf}
+		<DoctorsPart locale={props.locale} missing={doctorsPart} failure={handOver.failure} />
+	{:else if !editing}
 		<section class="mt-section flex flex-col gap-3">
 			<div class="flex flex-col gap-1">
 				<h2 class="text-body-lg font-semibold text-foreground">

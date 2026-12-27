@@ -54,5 +54,20 @@ export const tillOfficeStorageKey = `edoctor.${appEnv}.till-office.v1`;
  * a sign-out forgets it with the office.
  */
 export const tillStationStorageKey = `edoctor.${appEnv}.till-station.v1`;
+/**
+ * Wave 7.1 · screen 140: that a member of the eDoctor team is signed in on this browser — a mark alone, never who; a
+ * sign-out forgets it.
+ */
+export const staffDeviceStorageKey = `edoctor.${appEnv}.staff-device.v1`;
+/**
+ * Wave 7.1 · screen 141: WHEN somebody last moved in a backoffice tab of this browser, one instant for all its tabs (never who,
+ * never a fact of a person); the end of the session forgets it.
+ */
+export const staffActivityStorageKey = `edoctor.${appEnv}.staff-activity.v1`;
+/**
+ * Wave 7.1 · screen 141: WHEN the team's session was last given new cookies in this browser, one instant for all its tabs and
+ * their reloads (never a token, never who); the end of the session forgets it.
+ */
+export const staffRenewalStorageKey = `edoctor.${appEnv}.staff-renewal.v1`;
 /** 🔴 D-W3-37: the tabs' channel of the session, by its name only (it carries one event, never a fact of the person). */
 export const sessionChannelName = `edoctor.${appEnv}.session.v1`;

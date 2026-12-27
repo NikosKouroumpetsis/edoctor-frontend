@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { env } from './public-env';
-import { getSiteOrigin, ownSiteUrl, siteUrl } from './site';
+import { getConfiguredSiteOrigin, getSiteOrigin, ownSiteUrl, siteUrl } from './site';
 
 afterEach(() => {
 	delete env.PUBLIC_SITE_ORIGIN;
@@ -36,6 +36,18 @@ describe('getSiteOrigin', () => {
 			expect(getSiteOrigin()).toBe('https://edoctor.gr');
 		}
 	);
+});
+
+describe('getConfiguredSiteOrigin', () => {
+	it('🔴 the setting itself, never the platform’s site: a missing or malformed one is `null`', () => {
+		expect(getConfiguredSiteOrigin()).toBeNull();
+		for (const value of ['   ', 'web.example', 'http://web.example/path']) {
+			env.PUBLIC_SITE_ORIGIN = value;
+			expect(getConfiguredSiteOrigin(), value).toBeNull();
+		}
+		env.PUBLIC_SITE_ORIGIN = ' http://192.168.1.10:5173/ ';
+		expect(getConfiguredSiteOrigin()).toBe('http://192.168.1.10:5173');
+	});
 });
 
 describe('siteUrl', () => {

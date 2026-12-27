@@ -14,8 +14,10 @@ export default defineConfig(
 	// Claude Code tooling/workflow files are not part of the application source
 	// and are not held to the app's lint rules. Generated OpenAPI types are
 	// tracked (not gitignored) but, like the Paraglide output, are exempt from
-	// the app lint rules.
-	{ ignores: ['.claude/**', 'storybook-static/**', 'src/generated/api/**'] },
+	// the app lint rules, and so are the published plugins of `inlang-plugins`.
+	{
+		ignores: ['.claude/**', 'storybook-static/**', 'src/generated/api/**', 'inlang-plugins/**']
+	},
 	js.configs.recommended,
 	ts.configs.recommended,
 	svelte.configs.recommended,

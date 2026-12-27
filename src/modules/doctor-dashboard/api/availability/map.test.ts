@@ -145,13 +145,12 @@ describe('the vacations and «τι μένει απέξω» (D-W53-60, D-W53-62)'
 		expect(mapDoctorVacations(null)).toBeNull();
 	});
 
-	it('🔴 D-W53-62 · U-65.6: an appointment left out — its id, start, office, the name as text, the services; no contact field comes through; one without a name or a start is left out', () => {
+	it('🔴 D-W53-62 · U-65.6: an appointment left out — its id, start, office, the name as text, the services; no contact field comes through; one without a start is left out, and one that is told without a name (wave 7.2, the team) still counts', () => {
 		const [first, second] = sampleOutside();
 		const read = mapDoctorOutsideAppointments([
 			second,
 			{ ...first, patientPhone: '+306900000000', email: 'x@seed.edoctor.test' },
 			{ ...first, id: 'x' },
-			{ ...first, patientName: '   ' },
 			{ ...first, startTime: 'soon' }
 		]);
 		expect(read).toEqual([
@@ -172,6 +171,9 @@ describe('the vacations and «τι μένει απέξω» (D-W53-60, D-W53-62)'
 		]);
 		expect(JSON.stringify(read)).not.toMatch(/6900000000|seed\.edoctor/u);
 		expect(mapDoctorOutsideAppointments({})).toBeNull();
+		expect(
+			mapDoctorOutsideAppointments([{ ...first, patientName: '', serviceTitles: [] }])
+		).toEqual([{ ...read?.[0], patientName: '', serviceTitles: [] }]);
 	});
 });
 

@@ -51,6 +51,7 @@
 		<FieldMessage error={flow.error} class="mt-0" data-testid="auth-error" />
 	{/if}
 	<Button
+		tone="contrast"
 		type="submit"
 		label={m.auth_password_submit({}, options)}
 		size="lg"

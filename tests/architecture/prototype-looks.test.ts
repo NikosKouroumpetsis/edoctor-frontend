@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { projectRoot } from './source-scan';
+import { projectRoot, readSourceFiles, type SourceFile } from './source-scan';
 
 /**
  * 🔴 U-129 (owner: «θα ακολουθησεις τα πρώτοτυπα»): each screen draws a shared component as ITS OWN approved prototype,
@@ -141,5 +141,38 @@ describe('U-129: each screen draws the shared components as its own prototype', 
 		// The track back on `muted` is two lines: `line-2` lost, `muted` taken.
 		expect(findings).toHaveLength(9);
 		expect(findings.every((line) => / — \d · /u.test(line))).toBe(true);
+	});
+});
+
+/** The buttons of «Σύνδεση» and of the team's invitation left on the kit's blue: with no tone of their own, or asking for it by name. */
+const blueSignInButtons = (files: SourceFile[]): string[] =>
+	files
+		.filter(({ path }) => path.startsWith('src/modules/auth/ui/') && path.endsWith('.svelte'))
+		.flatMap(({ path, text }) =>
+			[...text.matchAll(/<Button\s[\s\S]*?\/>/gu)]
+				.filter(([button]) => !/\btone="(?:contrast|outline|muted)"/u.test(button))
+				.map(() => path)
+		);
+
+describe('🔴 Owner, 26/12/2026: every button of «Σύνδεση» is dark, never blue', () => {
+	it('🔴 each one asks for `contrast`, or for a quiet tone beside it', () => {
+		const files = readSourceFiles();
+		const buttons = files
+			.filter(({ path }) => path.startsWith('src/modules/auth/ui/'))
+			.flatMap(({ text }) => text.match(/<Button\s/gu) ?? []);
+
+		expect(buttons.length).toBeGreaterThan(25);
+		expect(blueSignInButtons(files)).toEqual([]);
+	});
+
+	it('🔴 (negative, planted) a button with no tone, or with the blue one, is reported', () => {
+		const file = (text: string): SourceFile => ({
+			path: 'src/modules/auth/ui/flow/components/step-entry.svelte',
+			text
+		});
+
+		expect(blueSignInButtons([file('<Button type="submit" label="a" />')])).toHaveLength(1);
+		expect(blueSignInButtons([file('<Button tone="primary" label="a" />')])).toHaveLength(1);
+		expect(blueSignInButtons([file('<Button tone="contrast" label="a" />')])).toEqual([]);
 	});
 });

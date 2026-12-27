@@ -14,8 +14,8 @@
 	}: {
 		locale: SupportedLocale;
 		hours: DoctorHours;
-		/** Screen 68 of one appointment (its «Αλλαγή ώρας», its «Ακύρωση»). */
-		appointmentHref: (appointmentId: string) => string;
+		/** Screen 68 of one appointment (its «Αλλαγή ώρας», its «Ακύρωση»); `null` where it cannot be opened. */
+		appointmentHref: ((appointmentId: string) => string) | null;
 	} = $props();
 
 	const options = $derived({ locale });
@@ -47,17 +47,22 @@
 			<li>
 				<!-- Screen 68's address, already resolved in the page's language (a module knows no route). -->
 				<!-- eslint-disable svelte/no-navigation-without-resolve -->
-				<a
-					href={appointmentHref(row.id)}
+				<svelte:element
+					this={appointmentHref ? 'a' : 'div'}
+					href={appointmentHref?.(row.id)}
 					data-testid={`doctor-hours-outside-${row.id}`}
 					class="flex min-h-row w-full flex-row items-center gap-3 py-2 text-start transition-opacity duration-standard ease-standard outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:opacity-70"
 				>
 					<span class="flex min-w-0 flex-1 flex-col">
 						<span class="text-body-lg text-foreground">{row.when}</span>
-						<span class="text-body-sm text-muted-foreground">{row.who}</span>
+						{#if row.who}
+							<span class="text-body-sm text-muted-foreground">{row.who}</span>
+						{/if}
 					</span>
-					<Ionicon name="chevron-forward" class="icon-md shrink-0 text-muted-foreground" />
-				</a>
+					{#if appointmentHref}
+						<Ionicon name="chevron-forward" class="icon-md shrink-0 text-muted-foreground" />
+					{/if}
+				</svelte:element>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</li>
 		{/each}

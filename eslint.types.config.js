@@ -8,11 +8,13 @@ import { svelteCompilerOptions } from './svelte.compiler.js';
 // The rules that read TypeScript types, apart from the commit check because they are slow: `bun run lint:types`.
 export default defineConfig(
 	includeIgnoreFile(path.resolve(import.meta.dirname, '.gitignore')),
-	{ ignores: ['.claude/**', 'storybook-static/**', 'src/generated/**'] },
+	{ ignores: ['.claude/**', 'storybook-static/**', 'src/generated/**', 'inlang-plugins/**'] },
 	svelte.configs.base,
 	{
 		files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],
 		linterOptions: { reportUnusedDisableDirectives: 'off' },
+		// Known only so that a file's `eslint-disable` of one of its rules is understood; none of them runs here.
+		plugins: { '@typescript-eslint': ts.plugin },
 		languageOptions: {
 			parserOptions: {
 				projectService: true,

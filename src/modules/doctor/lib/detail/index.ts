@@ -87,6 +87,7 @@ export {
 export {
 	DOCTOR_DETAIL_SECTIONS,
 	doctorAboutPath,
+	doctorAddressOfNow,
 	doctorDetailsPath,
 	doctorProfilePath,
 	isDoctorDetailSection,

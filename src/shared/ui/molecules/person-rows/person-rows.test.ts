@@ -89,4 +89,14 @@ describe('PersonRows (the row of a person with the initials, D-W51-03; screens 7
 		await userEvent.click(links[0] as HTMLElement);
 		expect(onSelect).toHaveBeenCalledWith('p1', expect.any(MouseEvent));
 	});
+
+	it('screen 142: beside a list that splits from 950 the open row fills from 950 (`fillFrom="split"`)', () => {
+		render(PersonRows, {
+			props: { look: 'lines', selectedId: 'p1', fillFrom: 'split', label: 'Μέλη', rows }
+		});
+		const [open, other] = screen.getAllByRole('listitem');
+		expect(open?.className).toContain('split:bg-chip');
+		expect(open?.className).not.toContain('laptop:');
+		expect(other?.className).not.toContain('bg-chip');
+	});
 });

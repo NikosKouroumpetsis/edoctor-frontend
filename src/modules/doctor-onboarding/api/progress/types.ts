@@ -158,8 +158,10 @@ export type DoctorOnboardingInsuranceInput = Omit<
 export type DoctorOnboardingActivationIntentInput =
 	ApiRequestBody<'saveDoctorOnboardingActivationIntent'>;
 
-export type DoctorOnboardingCompleteInput = Required<
-	Pick<ApiRequestBody<'completeDoctorOnboarding'>, 'salesContactRequested' | 'salesContactPhone'>
+/** The call of a team member, asked for on 42 alone: neither field where the sign-up ends without it (wave 7.2). */
+export type DoctorOnboardingCompleteInput = Pick<
+	ApiRequestBody<'completeDoctorOnboarding'>,
+	'salesContactRequested' | 'salesContactPhone'
 >;
 
 /**
@@ -204,3 +206,6 @@ export type DoctorOnboardingFailure =
 	| 'invalid'
 	| 'refused'
 	| 'unknown';
+
+/** Wave 7.2 · screen 150: where a sign-up the team ended stands — done, or waiting for the doctor's own part. */
+export type DoctorOnboardingHandOver = 'completed' | 'waiting-for-doctor';

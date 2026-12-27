@@ -2,6 +2,7 @@
 	import { tick } from 'svelte';
 	import { m } from '$paraglide/messages.js';
 	import { useId } from '$shared/lib/headless';
+	import { mayDeleteHere } from '$shared/state/on-behalf';
 	import { Ionicon } from '$shared/ui/icons/ionicon';
 	import { InlineNotice } from '$shared/ui/molecules/inline-notice';
 	import { Button } from '$shared/ui/primitives/button';
@@ -20,6 +21,7 @@
 	let { locale, links, source, kind = 'profile', eyebrow, onWrite }: DoctorPhotosProps = $props();
 
 	const options = $derived({ locale });
+	const mayDelete = mayDeleteHere();
 	const title = $derived(m.doctor_my_profile_section_photos({}, options));
 	const words = $derived(doctorPhotoWords(kind, locale));
 	const titleId = useId(undefined, 'doctor-photos-title');
@@ -201,7 +203,7 @@
 							{hintId}
 							{drag}
 							onMove={(target) => void moveTo(image.id, target)}
-							onDelete={() => ask(image.id)}
+							onDelete={mayDelete ? () => ask(image.id) : null}
 							onMenu={() => openSheet(image.id)}
 						/>
 					{/each}
@@ -314,7 +316,7 @@
 	main={sheetIndex === 0}
 	cropHref={sheetId !== null && sheetIndex >= 0 ? links.crop(sheetId) : null}
 	onMain={() => sheetId !== null && sheetIndex > 0 && void moveTo(sheetId, 0)}
-	onDelete={() => sheetId !== null && sheetIndex >= 0 && ask(sheetId)}
+	onDelete={mayDelete ? () => sheetId !== null && sheetIndex >= 0 && ask(sheetId) : null}
 />
 
 <DeleteDialog

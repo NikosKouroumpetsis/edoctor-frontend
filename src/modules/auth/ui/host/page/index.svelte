@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Pathname } from '$app/types';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { untrack } from 'svelte';
@@ -14,6 +14,7 @@
 		openSignOutChannel,
 		Session,
 		setSession,
+		type SessionStatus,
 		type SignOutChannel
 	} from '$shared/state/session';
 	import { ModalScreenSurface } from '$shared/ui/templates/modal-screen';
@@ -23,7 +24,15 @@
 		getPatientSelf,
 		logoutSession
 	} from '$modules/auth/api/session';
+	import { getStaffSelf } from '$modules/auth/api/staff';
+	import { staffHomePath } from '$modules/auth/config/staff';
 	import { forgetKnownAccount } from '$modules/auth/lib/known-account';
+	import { isStaffPath } from '$modules/auth/lib/staff';
+	import {
+		forgetStaffDevice,
+		isStaffDevice,
+		rememberStaffDevice
+	} from '$modules/auth/lib/staff-device';
 	import AuthFlow, { AuthFlowState, setAuthFlow } from '$modules/auth/ui/flow';
 	import { isOnboardingExempt } from '../lib/onboarding';
 	import { toSessionFacts } from '../lib/self';
@@ -35,12 +44,20 @@
 	const locale = $derived(getPageLocale(page.url));
 	const localized = (path: string) => resolve(localizeHref(path, { locale }) as Pathname);
 
+	// Wave 7.1 · screen 140: whether a member of the eDoctor team signed in on this browser (`lib/staff-device`).
+	let staffDevice = $state(isStaffDevice());
+
 	// 🔴 U-80.1 Ε6: the cookies live on the API, so the page's server knows nobody: it draws a guest and this read, in
 	// the browser (`enabled: browser`, the client's default), fills the header. A guest's `401` is an answer, not a
 	// failure, so it is never retried; a failed read stays `unknown` and opens nothing (an outage locks nobody out).
 	const selfQuery = createQuery(() => ({
 		queryKey: authQueryKeys.patientSelf(),
-		queryFn: ({ signal }: { signal: AbortSignal }) => getPatientSelf(signal).then(toSessionFacts)
+		queryFn: ({ signal }: { signal: AbortSignal }) =>
+			getPatientSelf(signal).then((facts) => {
+				// A member of the team may have signed in from another tab since this one opened.
+				if (isStaffDevice()) staffDevice = true;
+				return toSessionFacts(facts);
+			})
 	}));
 	const self = $derived(selfQuery.data);
 
@@ -51,15 +68,50 @@
 		if (self?.signedIn === false) ended = false;
 	});
 
+	// D-83: the profile is owed to a session without one that the server SAID is no doctor; never while either answer
+	// is out, and a doctor is never asked.
+	const lacksProfile = $derived(self?.signedIn === true && !self.hasPatientProfile);
+	const doctorQuery = createQuery(() => ({
+		queryKey: authQueryKeys.doctorAccount(),
+		queryFn: ({ signal }: { signal: AbortSignal }) => getDoctorAccount(signal),
+		enabled: lacksProfile && !staffDevice
+	}));
+	// 🔴 Wave 7.1 · screen 140: whether the team's question goes before anything else. Every second step marks its browser,
+	// so a patient and a doctor load their pages with the requests, and the pace, they always had; a page of the backoffice
+	// asks too, for a browser that lost the mark. Else it is asked only of an account the server named neither a patient nor
+	// a doctor, before the owed profile would open.
+	const staffFirst = $derived(staffDevice || isStaffPath(page.url.pathname));
+	const unnamed = $derived(
+		lacksProfile && (doctorQuery.data?.ruledOut === true || doctorQuery.failureCount > 0)
+	);
+	const asksTeam = $derived(self?.signedIn === true && (staffFirst || unnamed));
+	const staffQuery = createQuery(() => ({
+		queryKey: authQueryKeys.staffSelf(),
+		queryFn: ({ signal }: { signal: AbortSignal }) => getStaffSelf(signal),
+		enabled: asksTeam
+	}));
+	// An answer counts only while its question stands: the last account's never names the next one in this tab.
+	const staffAnswer = $derived(asksTeam ? staffQuery.data : undefined);
+	const staff = $derived(staffAnswer?.kind === 'staff' ? staffAnswer.staff : null);
+	const standing = $derived.by<SessionStatus>(() => {
+		if (ended) return 'guest';
+		if (self === undefined) return 'unknown';
+		if (!self.signedIn) return 'guest';
+		// The team's role wins over a patient's or a doctor's profile of the same account. While its answer is out nothing of
+		// a patient is asked, and an outage of it opens nothing.
+		if (staff) return 'staff';
+		return staffFirst && staffAnswer === undefined ? 'unknown' : 'member';
+	});
+
 	// 🔴 D-W3-37: the other tabs of this browser learn a sign-out carried out here (opened in the browser, below).
 	let signOutChannel: SignOutChannel | null = null;
 
 	const session = setSession(
 		new Session({
-			status: () =>
-				ended ? 'guest' : self === undefined ? 'unknown' : self.signedIn ? 'member' : 'guest',
+			status: () => standing,
+			staff: () => (standing === 'staff' ? staff : null),
 			member: () =>
-				!ended && self?.signedIn
+				standing === 'member' && self?.signedIn
 					? {
 							firstName: self.firstName,
 							lastName: self.lastName,
@@ -70,8 +122,11 @@
 							hasPatientProfile: self.hasPatientProfile
 						}
 					: null,
-			failed: () => self === undefined && selfQuery.isError,
-			retry: () => selfQuery.refetch(),
+			failed: () =>
+				(self === undefined && selfQuery.isError) ||
+				(standing === 'unknown' && self !== undefined && staffQuery.isError),
+			retry: () =>
+				standing === 'unknown' && self !== undefined ? staffQuery.refetch() : selfQuery.refetch(),
 			abandoned: () => onSignInAbandoned?.(),
 			expire: () => {
 				ended = true;
@@ -85,6 +140,7 @@
 				queryClient.setQueryData(authQueryKeys.patientSelf(), { signedIn: false });
 				removeMutations(queryClient);
 				forgetKnownAccount();
+				forgetTeam();
 				signOutChannel?.announce();
 			},
 			// 🔴 R-2: the cookies are `HttpOnly` on the API, so only the API ends the session: if it did not, the page must not
@@ -99,11 +155,18 @@
 				await queryClient.cancelQueries({ queryKey: authQueryKeys.patientSelf() });
 				queryClient.setQueryData(authQueryKeys.patientSelf(), { signedIn: false });
 				removeMutations(queryClient);
+				forgetTeam();
 				signOutChannel?.announce();
 				return true;
 			}
 		})
 	);
+
+	/** This browser has no member of the team any more: the team's question no longer goes first. */
+	function forgetTeam() {
+		staffDevice = false;
+		forgetStaffDevice();
+	}
 
 	// 🔴 D-W3-37 (security web MINOR-2, NIT-1): a sign-out in another tab ended this session too (one cookie jar): this tab
 	// knows nobody from now on, and keeps nothing of the person — no read, no write's body, no draft (`forgotten`).
@@ -112,6 +175,7 @@
 			void queryClient.cancelQueries({ queryKey: authQueryKeys.patientSelf() });
 			queryClient.setQueryData(authQueryKeys.patientSelf(), { signedIn: false });
 			removeMutations(queryClient);
+			forgetTeam();
 			session.signedOutElsewhere();
 		});
 		signOutChannel = channel;
@@ -126,7 +190,7 @@
 	// written. Nobody is known to be there: it is left as by «×» (`close`), a guest's page that keeps none of it.
 	$effect(() => {
 		const shown = (event: PageTransitionEvent) => {
-			if (event.persisted && session.expired && !session.isMember) close();
+			if (event.persisted && session.expired && !session.isMember && !session.isStaff) close();
 		};
 		window.addEventListener('pageshow', shown);
 		return () => window.removeEventListener('pageshow', shown);
@@ -138,28 +202,42 @@
 				locale: () => locale,
 				loginPath: () => localized('/login'),
 				returnPath: () => `${page.url.pathname}${page.url.search}`,
-				pendingAction: () => session.pendingAction
+				pendingAction: () => session.pendingAction,
+				onStaffProven: () => {
+					staffDevice = true;
+					rememberStaffDevice();
+				},
+				onSiteSignIn: forgetTeam
 			},
 			queryClient
 		)
 	);
 
-	// D-83: the profile is owed to a session without one that the server SAID is no doctor; never while either answer
-	// is out, and a doctor is never asked.
-	const lacksProfile = $derived(self?.signedIn === true && !self.hasPatientProfile);
-	const doctorQuery = createQuery(() => ({
-		queryKey: authQueryKeys.doctorAccount(),
-		queryFn: ({ signal }: { signal: AbortSignal }) => getDoctorAccount(signal),
-		enabled: lacksProfile
-	}));
 	const onboardingDue = $derived(
 		lacksProfile &&
 			doctorQuery.data?.ruledOut === true &&
+			staffAnswer?.kind === 'none' &&
 			!isOnboardingExempt(deLocalizeHref(page.url.pathname))
 	);
 
 	$effect(() => {
 		if (self?.signedIn) flow.rememberMember(self.firstName, self.maskedLoginEmail);
+	});
+
+	// Wave 7.1: the server's own word on the team corrects what this browser remembers; a session that is over (one that
+	// never passed its second step, or ran out) is a guest's.
+	$effect(() => {
+		const answer = staffAnswer?.kind;
+		untrack(() => {
+			if (answer === 'staff' && !staffDevice) {
+				staffDevice = true;
+				rememberStaffDevice();
+			}
+			if (answer === 'none' && staffDevice) forgetTeam();
+			if (answer === 'ended') {
+				queryClient.setQueryData(authQueryKeys.patientSelf(), { signedIn: false });
+			}
+		});
 	});
 
 	// A guest keeps nothing of a member's in this tab (the favourites, U-85), however the session ended: a sign-out here,
@@ -168,13 +246,16 @@
 		if (self?.signedIn !== false) return;
 		removePersonalQueries(queryClient);
 		queryClient.removeQueries({ queryKey: authQueryKeys.doctorAccount() });
+		queryClient.removeQueries({ queryKey: authQueryKeys.staffSelf() });
 	});
 
 	// 🔴 U-65.6: another account in this tab (a sign-in over an ended session, a second tab) starts with nothing of the
 	// last one's: no read and no draft. The same account signing in again finds its draft (`expire`). R-13: who a doctor
 	// without a patient's profile is comes from the doctor's read this page makes anyway, with no request of its own.
 	const account = $derived(
-		self?.signedIn ? (self.accountKey ?? doctorQuery.data?.accountKey ?? null) : null
+		self?.signedIn
+			? (self.accountKey ?? staff?.tenantUserId ?? doctorQuery.data?.accountKey ?? null)
+			: null
 	);
 	let lastAccount: string | undefined;
 	$effect(() => {
@@ -197,8 +278,11 @@
 		const step = flow.currentStep;
 		const open = session.flowOpen;
 		const member = session.isMember;
+		const guest = session.status === 'guest';
 		const afterSignIn = flow.isAfterSignIn;
 		const decided = !lacksProfile || doctorQuery.isFetched;
+		const staffHere = session.isStaff;
+		const staffProven = flow.staffProven;
 		// What it runs (the action that asked) reads state of its own: none of it is this effect's business.
 		untrack(() => {
 			if (due) {
@@ -215,7 +299,17 @@
 			if (open && member && !afterSignIn && decided) {
 				flow.reset();
 				session.completeSignIn();
+				return;
 			}
+			if (!open) {
+				// Left while the answer was on its way: signed in, but nothing here is waiting for it.
+				if (staffProven && !session.hasPageFlow) flow.reset();
+				return;
+			}
+			if (afterSignIn) return;
+			if (staffProven) leaveAsStaff();
+			else if (staffHere && step !== 'staff-account') flow.openStaffAccount();
+			else if (guest && step === 'staff-account') flow.open();
 		});
 	});
 
@@ -223,7 +317,7 @@
 	let wasOpen = false;
 	$effect(() => {
 		const open = session.flowOpen;
-		if (open && !wasOpen && flow.currentStep !== 'onboarding') flow.open();
+		if (open && !wasOpen && flow.currentStep !== 'onboarding' && !session.isStaff) flow.open();
 		wasOpen = open;
 	});
 
@@ -236,12 +330,33 @@
 	// with its page. The owed profile stays: it has no way out but its own.
 	afterNavigate(({ type, from, to }) => {
 		if (type === 'enter' || !session.flowOpen || flow.currentStep === 'onboarding') return;
+		// The codes of a phone just connected are shown this once: the page under them does not take them.
+		if (flow.currentStep === 'second-step-codes') return;
 		if (from?.url.pathname !== to?.url.pathname) close();
 	});
 
 	function leaveAfterSignIn() {
+		if (flow.currentStep === 'second-step-codes') {
+			leaveAsStaff();
+			return;
+		}
 		flow.reset();
 		session.completeSignIn();
+	}
+
+	/**
+	 * Wave 7.1 · screen 140: a member of the eDoctor team signed in from this window: the backoffice opens, and what asked
+	 * for the sign-in is dropped, since it was a patient's. On a page of the backoffice (a session that ended there) the
+	 * member stays, and what waited goes on.
+	 */
+	function leaveAsStaff() {
+		flow.reset();
+		if (isStaffPath(page.url.pathname)) {
+			session.completeSignIn();
+			return;
+		}
+		session.cancelSignIn();
+		void goto(localized(staffHomePath));
 	}
 
 	function dismiss() {
@@ -277,6 +392,7 @@
 		termsHref={localized('/legal/terms-of-use')}
 		deletionHref={localized('/account-deletion')}
 		onClose={close}
+		onStaffSignOut={() => void session.signOut()}
 		onLeaveAfterSignIn={leaveAfterSignIn}
 		onWindowHeight={(height) => (windowHeight = height)}
 	/>

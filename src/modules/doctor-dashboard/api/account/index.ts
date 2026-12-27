@@ -9,7 +9,8 @@ export {
 	replaceDoctorLiabilityContract,
 	saveDoctorLiability,
 	sendDoctorContactEmailCode,
-	verifyDoctorContactEmail
+	verifyDoctorContactEmail,
+	writeDoctorContactEmail
 } from './endpoints';
 export { readDoctorAccountFailure } from './failure';
 export { mapDoctorAccount, mapDoctorLicences, toDoctorLiabilityBody } from './map';

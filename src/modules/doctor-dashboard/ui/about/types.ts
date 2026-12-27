@@ -5,6 +5,8 @@ import type { DoctorDescriptionReader } from '$modules/doctor-dashboard/api/prof
 export type DoctorAboutLinks = {
 	/** «‹» below 950: «Το προφίλ μου», the list. */
 	profile: string;
+	/** Screen 151: the eDoctor team's two changes, each a page of its own; none for the doctor, who only reads. */
+	change?: { name: string; description: string };
 };
 
 /**

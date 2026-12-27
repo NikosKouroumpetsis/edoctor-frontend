@@ -16,6 +16,8 @@ import type {
  */
 export class OnboardingDraft {
 	edits = $state<DoctorOnboardingEdits>({});
+	/** Wave 7.2 · screen 150: this sign-up had only the doctor's own part left; it stays so once that part is given. */
+	readyForDoctor = $state(false);
 
 	/** Whether anything waits for its «Επόμενο». */
 	readonly dirty = $derived(
@@ -65,6 +67,7 @@ export class OnboardingDraft {
 	/** Everything goes (a sign-out, another account, the sign-up completed). */
 	forget(): void {
 		this.edits = {};
+		this.readyForDoctor = false;
 	}
 }
 

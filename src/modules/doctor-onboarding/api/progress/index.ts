@@ -1,10 +1,15 @@
 export {
 	getDoctorOnboardingProgress,
+	handOverDoctorOnboarding,
 	saveDoctorOnboardingStep,
 	sendDoctorOnboardingEmailCode
 } from './endpoints';
-export { isDoctorOnboardingPhoneRefusal, readDoctorOnboardingFailure } from './failure';
-export { mapDoctorOnboardingProgress } from './map';
+export {
+	isDoctorOnboardingPhoneRefusal,
+	readDoctorOnboardingFailure,
+	readDoctorOnboardingRetryAt
+} from './failure';
+export { mapDoctorOnboardingHandOver, mapDoctorOnboardingProgress } from './map';
 export { doctorOnboardingProgressQuery } from './queries';
 export type {
 	DoctorOnboardingActivationIntentInput,
@@ -16,6 +21,7 @@ export type {
 	DoctorOnboardingExternalPlace,
 	DoctorOnboardingFailure,
 	DoctorOnboardingGender,
+	DoctorOnboardingHandOver,
 	DoctorOnboardingInsuranceInput,
 	DoctorOnboardingLiabilityInput,
 	DoctorOnboardingLicenseInput,

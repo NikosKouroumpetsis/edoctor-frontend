@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { m } from '$paraglide/messages.js';
 	import { useId } from '$shared/lib/headless';
+	import { mayDeleteHere } from '$shared/state/on-behalf';
 	import { InlineNotice } from '$shared/ui/molecules/inline-notice';
 	import { NoticeCard } from '$shared/ui/molecules/notice-card';
 	import { IconButton } from '$shared/ui/primitives/icon-button';
@@ -15,6 +16,7 @@
 	let { locale, officeId, links, onDeleted, onGone, onWrite }: DoctorOfficeProps = $props();
 
 	const options = $derived({ locale });
+	const mayDelete = mayDeleteHere();
 	const titleId = useId(undefined, 'doctor-office-title');
 	const office = useDoctorOffice({
 		officeId: () => officeId,
@@ -113,7 +115,9 @@
 					<Row {row} href={hrefOf(row.id)} />
 				{/each}
 			</ul>
-			{#if office.only === true}
+			{#if !mayDelete}
+				<!-- The team's support deletes nothing: neither the button nor why there is none. -->
+			{:else if office.only === true}
 				<p data-testid="doctor-office-last" class="mt-5 text-body-sm text-muted-foreground">
 					{m.doctor_office_last({}, options)}
 				</p>

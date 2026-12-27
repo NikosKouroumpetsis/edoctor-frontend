@@ -58,6 +58,16 @@ export const doctorPracticeSettingsSections: readonly DoctorPracticeSettingsSect
 	{ id: 'account', icon: 'medkit-outline', path: doctorAccountPath }
 ];
 
+/** The sections whose reads and writes belong to whoever is signed in: another account's cannot be opened by the team. */
+const OWN_SECTIONS: readonly DoctorPracticeSettingsSectionId[] = ['calendar-sync', 'notifications'];
+
+/**
+ * Wave 7.2 · screen 151 (`api-contract.md` §Η.2): the sections the eDoctor team sees of a doctor's «Ρυθμίσεις ιατρείου» — all but
+ * the calendar's connection and the doctor's own notifications.
+ */
+export const doctorPracticeSettingsSectionsOnBehalf: readonly DoctorPracticeSettingsSection[] =
+	doctorPracticeSettingsSections.filter((section) => !OWN_SECTIONS.includes(section.id));
+
 /** A section's name as the list and its own page write it. */
 export function doctorPracticeSettingsSectionLabel(
 	id: DoctorPracticeSettingsSectionId,

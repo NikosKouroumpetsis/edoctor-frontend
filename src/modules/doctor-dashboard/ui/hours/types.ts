@@ -17,8 +17,8 @@ export type DoctorHoursLinks = {
 	hub: (officeId: string) => string;
 	/** A page under one office's hours (U-102: a page of its own). */
 	page: (officeId: string, page: DoctorHoursPage) => string;
-	/** Screen 68: one appointment left out, for «Αλλαγή ώρας» or «Ακύρωση». */
-	appointment: (appointmentId: string) => string;
+	/** Screen 68: one appointment left out, for «Αλλαγή ώρας» or «Ακύρωση»; `null` for the team, which has no such page. */
+	appointment: ((appointmentId: string) => string) | null;
 	/** «Βάλτε τηλέφωνο στο ιατρείο»: screen 87's «Πώς θα σας βρουν» of the office. */
 	officePhone: (officeId: string) => string;
 	/** 🔴 D-W53-84: a page opened from elsewhere (the calendar's «Αλλαγή»): its «‹» leads there, not to the hours. */

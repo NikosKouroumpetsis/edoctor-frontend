@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { m } from '$paraglide/messages.js';
 	import type { SupportedLocale } from '$shared/preferences/i18n/locales';
+	import { getOnBehalfOptional } from '$shared/state/on-behalf';
 	import { TextField } from '$shared/ui/molecules/text-field';
 	import { InputOTP, InputOTPSlot } from '$shared/ui/primitives/input-otp';
 	import { StepScreen } from '$shared/ui/templates/step-screen';
@@ -31,6 +32,8 @@
 	} = $props();
 
 	const options = $derived({ locale });
+	// Wave 7.2 · screen 151: the team writes the address, the doctor confirms it.
+	const behalf = getOnBehalfOptional();
 	const email = useDoctorContactEmail({
 		locale: () => locale,
 		account: () => facts,
@@ -118,7 +121,9 @@
 		title={m.doctor_application_row_email({}, options)}
 		subtitle={m.doctor_account_email_lead({}, options)}
 		cancelLabel={m.doctor_photos_cancel({}, options)}
-		saveLabel={m.doctor_account_email_send({}, options)}
+		saveLabel={behalf
+			? m.doctor_photos_save({}, options)
+			: m.doctor_account_email_send({}, options)}
 		saveDisabled={!valid}
 		saveLoading={email.busy}
 		onCancel={() => onHub(false)}
@@ -150,7 +155,9 @@
 				error={touched && address.trim() !== '' && !valid
 					? m.doctor_onboarding_contact_email_invalid({}, options)
 					: undefined}
-				helperText={m.doctor_account_email_help({}, options)}
+				helperText={behalf
+					? m.backoffice_setup_email_help({}, options)
+					: m.doctor_account_email_help({}, options)}
 				onChangeText={(next) => {
 					address = next;
 					email.clearFailure();

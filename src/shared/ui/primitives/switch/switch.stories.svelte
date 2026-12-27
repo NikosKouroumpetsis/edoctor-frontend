@@ -12,7 +12,7 @@
 			disabled: false,
 			showCheck: true,
 			size: 'md',
-			tone: 'primary',
+			tone: 'contrast',
 			'aria-label': 'Ειδοποιήσεις'
 		},
 		argTypes: {
@@ -66,7 +66,7 @@
 	{/snippet}
 </Story>
 
-<!-- The track when on: the kit's primary, or the page's ink (`contrast`, the doctor's hours of screen 89). -->
+<!-- The track when on: the page's ink (`contrast`, the default), or the kit's primary by name. -->
 <Story name="Tones">
 	{#snippet template(args)}
 		<div class="flex flex-row items-center gap-4">

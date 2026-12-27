@@ -27,6 +27,7 @@ export default defineConfig({
 			'$app/env/private': r('./vitest-mocks/app-env-private.ts'),
 			'$app/env/public': r('./vitest-mocks/app-env-public.ts'),
 			'$app/env': r('./vitest-mocks/app-env.ts'),
+			'$app/forms': r('./vitest-mocks/app-forms.ts'),
 			'$app/navigation': r('./vitest-mocks/app-navigation.ts'),
 			'$app/state': r('./vitest-mocks/app-state.ts'),
 			'$app/paths': r('./vitest-mocks/app-paths.ts'),

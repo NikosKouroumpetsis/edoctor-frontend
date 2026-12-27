@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	DOCTOR_DETAIL_SECTIONS,
+	doctorAddressOfNow,
 	doctorDetailsPath,
 	doctorProfilePath,
 	isDoctorDetailSection,
@@ -26,6 +27,21 @@ describe('lib/detail sections (the windows’ addresses)', () => {
 		expect(doctorDetailsPath('dr-athena', 'photos', { focus: '2' })).toBe(
 			'/doctors/dr-athena/details/photos?focus=2'
 		);
+	});
+
+	it('🔴 owner, 27/12/2026: an old link goes on to the same page of the doctor — its language, its page and its query with it', () => {
+		const nowOf = (href: string) => doctorAddressOfNow(new URL(href), 'eleni-palia', 'eleni-nea');
+
+		expect(nowOf('http://x/doctors/eleni-palia')).toBe('/doctors/eleni-nea');
+		expect(nowOf('http://x/en/doctors/eleni-palia/booking/time?office=off-2')).toBe(
+			'/en/doctors/eleni-nea/booking/time?office=off-2'
+		);
+		expect(nowOf('http://x/doctors/eleni-palia/details/reviews?mention=trust')).toBe(
+			'/doctors/eleni-nea/details/reviews?mention=trust'
+		);
+		expect(
+			doctorAddressOfNow(new URL('http://x/doctors/eleni-nea?office=1'), 'eleni-nea', 'eleni-nea')
+		).toBeNull();
 	});
 
 	it('Π7: an address is untrusted — only plain ids and a `YYYY-MM-DD` day survive; an unknown section is none', () => {

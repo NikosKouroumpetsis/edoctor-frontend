@@ -5,6 +5,7 @@
 	import { m } from '$paraglide/messages.js';
 	import { readServerNow } from '$shared/lib/server-clock';
 	import type { SupportedLocale } from '$shared/preferences/i18n/locales';
+	import { mayDeleteHere } from '$shared/state/on-behalf';
 	import { DateOfBirthField } from '$shared/ui/molecules/date-of-birth-field';
 	import { SelectableCards } from '$shared/ui/molecules/selectable-cards';
 	import { TextField } from '$shared/ui/molecules/text-field';
@@ -37,6 +38,7 @@
 	} = $props();
 
 	const options = $derived({ locale });
+	const mayDelete = mayDeleteHere();
 	const insurance = useDoctorInsurance({
 		locale: () => locale,
 		account: () => facts,
@@ -199,14 +201,16 @@
 						onclick={() => input?.click()}
 						data-testid="doctor-account-contract-change"
 					/>
-					<button
-						type="button"
-						onclick={() => insurance.remove()}
-						data-testid="doctor-account-contract-remove"
-						class="flex min-h-touch min-w-touch items-center text-body-md font-semibold text-accent transition-opacity duration-standard ease-standard outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:opacity-70"
-					>
-						{m.doctor_photos_remove({}, options)}
-					</button>
+					{#if mayDelete}
+						<button
+							type="button"
+							onclick={() => insurance.remove()}
+							data-testid="doctor-account-contract-remove"
+							class="flex min-h-touch min-w-touch items-center text-body-md font-semibold text-accent transition-opacity duration-standard ease-standard outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:opacity-70"
+						>
+							{m.doctor_photos_remove({}, options)}
+						</button>
+					{/if}
 				</div>
 			{:else}
 				<Button

@@ -8,8 +8,11 @@ import { createContext } from '$shared/lib/headless';
 export const signInActions = ['fav', 'book', 'fee', 'contact', 'doctor'] as const;
 export type SignInAction = (typeof signInActions)[number];
 
-/** `unknown` until the browser has asked (the server never knows: the cookies live on the API, U-80.1 Ε6). */
-export type SessionStatus = 'unknown' | 'guest' | 'member';
+/**
+ * `unknown` until the browser has asked (the server never knows: the cookies live on the API, U-80.1 Ε6). `staff` (wave 7.1,
+ * screen 140): a member of the eDoctor team — signed in, yet neither a guest nor a `member` of the site.
+ */
+export type SessionStatus = 'unknown' | 'guest' | 'member' | 'staff';
 
 /**
  * `hasPatientProfile`: `false` for an account the server knows no patient for (a doctor's): what only a patient may do
@@ -27,10 +30,28 @@ export type SessionMember = {
 	hasPatientProfile?: boolean;
 };
 
+/** The roles of the eDoctor team, a closed list: a role with no name here is no team's. */
+export const staffRoles = ['ADMIN', 'SEMI_ADMIN', 'SUPPORT'] as const;
+export type StaffRole = (typeof staffRoles)[number];
+
+/**
+ * Wave 7.1 · screen 140: who of the eDoctor team is signed in (`GET /auth/staff/me`) — the role that decides what the
+ * backoffice shows, the name, and the sign-in address as the SERVER hides it (U-168).
+ */
+export type SessionStaff = {
+	tenantUserId: string;
+	role: StaffRole;
+	firstName: string | null;
+	lastName: string | null;
+	maskedLoginEmail: string | null;
+};
+
 /** Where the session's facts come from: the auth module's confirming read, never a copy of it. */
 export type SessionSource = {
 	status: () => SessionStatus;
 	member: () => SessionMember | null;
+	/** Wave 7.1: the member of the eDoctor team; a source that knows none (a harness, the server) leaves it out. */
+	staff?: () => SessionStaff | null;
 	/** `false`: the server did not end the session, so it lives on and nothing here has changed. */
 	signOut: () => Promise<boolean | void>;
 	/** The browser asked and got no answer (an outage): a page waiting on the session says so instead of waiting on. */
@@ -65,7 +86,10 @@ export class Session {
 
 	readonly status = $derived.by(() => this.#source.status());
 	readonly member = $derived.by(() => this.#source.member());
+	readonly staff = $derived.by(() => this.#source.staff?.() ?? null);
+	/** A member of the SITE (a patient, a doctor): the eDoctor team is none, so nothing of a patient is asked for it. */
 	readonly isMember = $derived(this.status === 'member');
+	readonly isStaff = $derived(this.status === 'staff');
 	readonly readFailed = $derived.by(() => this.#source.failed?.() ?? false);
 
 	/** The window (from 744) or the sheet (below it) is open. */
